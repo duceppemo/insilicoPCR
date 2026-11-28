@@ -92,6 +92,21 @@ class SiteSearchTest {
     }
 
     @Test
+    void aSitesTmIsThatOfTheOligoWhereTheFinderAlignedItOnlyWithTheFinder() {
+        PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
+                directory.resolve("primers.fasta")).build();
+        // With BLAST, as in 2.x: the Tm calculation looks for its own alignment under the site.
+        assertFalse(config.ampliconOptions().placedSites());
+        assertFalse(SiteSearch.settings(config).ampliconOptions().placedSites());
+        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BUILTIN);
+        PipelineConfig finder = SiteSearch.settings(config);
+        assertTrue(finder.ampliconOptions().placedSites());
+        // Nothing else of the run changes, and the annealing temperatures of the assays keep it.
+        assertEquals(config.ampliconOptions(), finder.ampliconOptions().withPlacedSites(false));
+        assertTrue(finder.ampliconOptions().withTmGate(config.ampliconOptions().tmGate()).placedSites());
+    }
+
+    @Test
     @Tag("end-to-end")
     void theAssembliesOfTheExampleGiveItsReportWithoutBlastn() throws IOException {
         requireTools();

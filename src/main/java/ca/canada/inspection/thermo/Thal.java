@@ -182,6 +182,66 @@ public final class Thal {
         return new Alignment(parameters, args).run(oligo1, oligo2);
     }
 
+    /** {@link #placed(String, String, int, int, Args, ThalParameters)} with Primer3's default parameters. */
+    public static Result placed(String oligo1, String oligo2, int low, int high, Args args) {
+        return placed(oligo1, oligo2, low, high, args, ThalParameters.defaults());
+    }
+
+    /**
+     * {@link #thal} of two sequences an alignment has placed on each other: the most stable structure of
+     * {@code oligo1} with {@code oligo2} that keeps them where the alignment puts them, computed as Primer3
+     * computes any other. Where {@code thal} looks for its own alignment, anywhere in the two sequences, here a
+     * base of {@code oligo1} pairs only with the base the alignment puts under it or, when the alignment has
+     * indels, with one as far from it as an indel of the alignment moves the bases: an indel sits wherever it is
+     * most stable, not only where the alignment wrote it. The two sequences slid along each other are another
+     * site, and not this one's Tm.
+     *
+     * <p>The place is given by a sum. Number the bases of each sequence from 1 at its 5' end: the sequences being
+     * antiparallel, along a stretch of an alignment without an indel the number of a base of {@code oligo1} plus
+     * that of the base of {@code oligo2} under it stays the same (the length plus 1, for two sequences of one
+     * length paired from end to end), and an indel changes it by its length. Base {@code i} of {@code oligo1} may
+     * pair with base {@code p} of {@code oligo2} when {@code i + p} is {@code low} to {@code high}: the smallest
+     * and the largest sum of the alignment's columns.</p>
+     *
+     * <p>A pair of the alignment is left open where the structure is more stable without it: the bases at an end
+     * past a mismatch, most often. Neither sequence has a longest length here ({@link #MAX_ALIGN} is for
+     * {@code thal}, which tries every place).</p>
+     *
+     * @param args the reaction; its type must be {@link Type#ANY}
+     */
+    public static Result placed(String oligo1, String oligo2, int low, int high, Args args,
+                                ThalParameters parameters) {
+        int lenF = oligo1.length();
+        int lenR = oligo2.length();
+        if (args.type() != Type.ANY) {
+            throw new IllegalArgumentException("Placed sequences: the type must be ANY, not " + args.type());
+        }
+        if (low > high) {
+            throw new IllegalArgumentException("The sums of an alignment, smallest first: " + low + ", " + high);
+        }
+        if (lenF > MAX_SEQ) {
+            return Result.error("Target sequence length > maximum allowed (" + MAX_SEQ
+                    + ") in thermodynamic alignment (1)");
+        }
+        if (lenR > MAX_SEQ) {
+            return Result.error("Target sequence length > maximum allowed (" + MAX_SEQ
+                    + ") in thermodynamic alignment (2)");
+        }
+        if (lenF == 0) {
+            return Result.none("Empty first sequence", -1, -1);
+        }
+        if (lenR == 0) {
+            return Result.none("Empty second sequence", -1, -1);
+        }
+        Alignment alignment = new Alignment(parameters, args);
+        // The table counts the second sequence from its 3' end: base p is its column lenR + 1 - p, and a sum is a
+        // diagonal of the table.
+        alignment.placed = true;
+        alignment.lowDiagonal = lenR + 1 - high;
+        alignment.highDiagonal = lenR + 1 - low;
+        return alignment.run(oligo1, oligo2);
+    }
+
     /** {@code str2int()}: A 0, C 1, G 2, T 3 (and, as in Primer3, the digits 0 to 3 as themselves); else 4. */
     static int str2int(char c) {
         return switch (c) {
@@ -274,6 +334,13 @@ public final class Thal {
         private double[] entropyDPT;
         private double[] send5;
         private double[] hend5;
+        /**
+         * {@link Thal#placed}: whether the two sequences are placed, base i of the first pairing only with a base
+         * j of the second (as the table counts it) whose j - i is {@link #lowDiagonal} to {@link #highDiagonal}.
+         */
+        private boolean placed;
+        private int lowDiagonal;
+        private int highDiagonal;
 
         Alignment(ThalParameters p, Args a) {
             this.p = p;
@@ -383,7 +450,11 @@ public final class Thal {
             enthalpyDPT = new double[len1 * len2];
             entropyDPT = new double[len1 * len2];
             initMatrix();
-            fillMatrix();
+            if (placed) {
+                fillPlaced();
+            } else {
+                fillMatrix();
+            }
             double[] sh = new double[2];
             int bestI = 0;
             int bestJ = 0;
@@ -391,7 +462,10 @@ public final class Thal {
             double bestG = INF;
             if (a.type() == Type.ANY) {
                 for (int i = 1; i <= len1; i++) {
-                    for (int j = 1; j <= len2; j++) {
+                    // Placed sequences have a duplex only on their diagonals: no other cell could be the best.
+                    int firstJ = placed ? Math.max(1, i + lowDiagonal) : 1;
+                    int lastJ = placed ? Math.min(len2, i + highDiagonal) : len2;
+                    for (int j = firstJ; j <= lastJ; j++) {
                         rsh(i, j, sh);
                         sh[0] = sh[0] + SMALL_NON_ZERO; // added in Primer3 "for compiler optimization -O2 vs -O0"
                         sh[1] = sh[1] + SMALL_NON_ZERO;
@@ -438,7 +512,7 @@ public final class Thal {
         private void initMatrix() {
             for (int i = 1; i <= len1; ++i) {
                 for (int j = 1; j <= len2; ++j) {
-                    if (bpIndx(numSeq1[i], numSeq2[j]) == 0) {
+                    if (bpIndx(numSeq1[i], numSeq2[j]) == 0 || (placed && (j - i < lowDiagonal || j - i > highDiagonal))) {
                         setH(i, j, INF);
                         setS(i, j, -1.0);
                     } else {
@@ -486,18 +560,7 @@ public final class Thal {
                                 }
                                 for (; ii > 0 && jj < j; --ii, ++jj) {
                                     if (Double.isFinite(eH(ii, jj))) {
-                                        sh[0] = -1.0;
-                                        sh[1] = INF;
-                                        calcBulgeInternal(ii, jj, i, j, sh, 0);
-                                        if (sh[0] < MIN_ENTROPY_CUTOFF) {
-                                            // to not give dH any value if dS is unreasonable
-                                            sh[0] = MIN_ENTROPY;
-                                            sh[1] = 0.0;
-                                        }
-                                        if (Double.isFinite(sh[1])) {
-                                            setH(i, j, sh[1]);
-                                            setS(i, j, sh[0]);
-                                        }
+                                        loopFrom(ii, jj, i, j, sh);
                                     }
                                 }
                             }
@@ -505,6 +568,66 @@ public final class Thal {
                     }
                 }
             }
+        }
+
+        /** In {@code fillMatrix()}: the duplex closed by ii-jj, then a bulge or internal loop up to i-j, if better. */
+        private void loopFrom(int ii, int jj, int i, int j, double[] sh) {
+            sh[0] = -1.0;
+            sh[1] = INF;
+            calcBulgeInternal(ii, jj, i, j, sh, 0);
+            if (sh[0] < MIN_ENTROPY_CUTOFF) {
+                // to not give dH any value if dS is unreasonable
+                sh[0] = MIN_ENTROPY;
+                sh[1] = 0.0;
+            }
+            if (Double.isFinite(sh[1])) {
+                setH(i, j, sh[1]);
+                setS(i, j, sh[0]);
+            }
+        }
+
+        /**
+         * {@code fillMatrix()} for placed sequences ({@link #placed}): the cells of their diagonals, and for each
+         * the cells before it on those diagonals, all in the order {@code fillMatrix()} meets them.
+         */
+        private void fillPlaced() {
+            double[] sh = new double[2];
+            for (int i = 1; i <= len1; ++i) {
+                for (int j = Math.max(1, i + lowDiagonal); j <= Math.min(len2, i + highDiagonal); ++j) {
+                    if (!Double.isFinite(eH(i, j))) {
+                        continue;
+                    }
+                    sh[0] = -1.0;
+                    sh[1] = INF;
+                    lsh(i, j, sh);
+                    if (Double.isFinite(sh[1])) {
+                        setS(i, j, sh[0]);
+                        setH(i, j, sh[1]);
+                    }
+                    if (i > 1 && j > 1) {
+                        maxTM(i, j);
+                        for (int d = 3; d <= maxLoop + 2; d++) {
+                            for (int ii = firstBefore(i, j, d); ii >= lastBefore(i, j, d); --ii) {
+                                int jj = j + i - d - ii;
+                                if (Double.isFinite(eH(ii, jj))) {
+                                    loopFrom(ii, jj, i, j, sh);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // The cells (ii, jj) before (i, j) with (i - ii) + (j - jj) = d, as fillMatrix() goes through them (ii
+        // from i - 1 down, jj up to j - 1), that are on the diagonals of placed sequences: lowDiagonal <= jj - ii
+        // <= highDiagonal, where jj - ii = j + i - d - 2 ii.
+        private int firstBefore(int i, int j, int d) {
+            return Math.min(Math.min(i - 1, j + i - d - 1), Math.floorDiv(j + i - d - lowDiagonal, 2));
+        }
+
+        private int lastBefore(int i, int j, int d) {
+            return Math.max(Math.max(1, i - d + 1), -Math.floorDiv(-(j + i - d - highDiagonal), 2));
         }
 
         private void fillMatrix2() {
@@ -1281,7 +1404,7 @@ public final class Thal {
                     ps2[j - 1] = i;
                     done = true;
                 }
-                for (int d = 3; !done && d <= maxLoop + 2; ++d) {
+                for (int d = 3; !placed && !done && d <= maxLoop + 2; ++d) {
                     int ii = i - 1;
                     int jj = -ii - d + (j + i);
                     if (jj < 1) {
@@ -1299,6 +1422,21 @@ public final class Thal {
                             ps2[j - 1] = i;
                             done = true;
                             break;
+                        }
+                    }
+                }
+                for (int d = 3; placed && !done && d <= maxLoop + 2; ++d) {
+                    for (int ii = firstBefore(i, j, d); !done && ii >= lastBefore(i, j, d); --ii) {
+                        int jj = j + i - d - ii;
+                        sh[0] = -1.0;
+                        sh[1] = INF;
+                        calcBulgeInternal(ii, jj, i, j, sh, 1);
+                        if (equal(eS(i, j), sh[0]) && equal(eH(i, j), sh[1])) {
+                            i = ii;
+                            j = jj;
+                            ps1[i - 1] = j;
+                            ps2[j - 1] = i;
+                            done = true;
                         }
                     }
                 }

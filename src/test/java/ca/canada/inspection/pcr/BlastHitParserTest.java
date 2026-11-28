@@ -92,7 +92,7 @@ class BlastHitParserTest {
         String blastLine = line("assay-F", 0, 0, 20, 18, 101, 118, aligned, 1, 18, aligned);
         assertTrue(BlastHitParser.parse(blastLine, PRIMERS, needing(1)).isEmpty());
         BlastHitParser.Pending site = BlastHitParser.parseSite(blastLine, PRIMERS, STRICT, any -> null).orElseThrow();
-        assertTrue(!site.primes() && site.strand() == null, "no Tm is worked out for it");
+        assertTrue(!site.primes() && site.placement() == null, "no Tm is worked out for it");
     }
 
     @Test

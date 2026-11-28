@@ -50,11 +50,13 @@ class TmGateTest {
         String reverse = Dna.reverseComplement(PRIMER);
         String plusContig = FLANK + PRIMER + FLANK;
         BlastResult plus = parse(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), plusContig, STRICT).orElseThrow();
-        assertEquals(reverse, TmGate.strandUnder(plus, new TrimmedEnds.Template(plusContig)));
+        // The oligo's first base on the strand's last: 1 + 20, all along a site without an indel.
+        assertEquals(new TmGate.Placement(reverse, 21, 21), TmGate.placement(plus, new TrimmedEnds.Template(plusContig), true));
 
         String minusContig = FLANK + reverse + FLANK;
         BlastResult minus = parse(line("g-F", 0, 21, 40, reverse, 20, 1, reverse), minusContig, STRICT).orElseThrow();
-        assertEquals(reverse, TmGate.strandUnder(minus, new TrimmedEnds.Template(minusContig)));
+        assertEquals(new TmGate.Placement(reverse, 21, 21),
+                TmGate.placement(minus, new TrimmedEnds.Template(minusContig), true));
 
         // On the minus strand, the 5' bases BLAST left out are to the right of the site: taken from there, a mismatch
         // in them included (the primer's 2nd base, contig position 39).
@@ -62,7 +64,8 @@ class TmGateTest {
         String cutContig = FLANK + changed + FLANK;
         String aligned = reverse.substring(0, 15);
         BlastResult cut = parse(line("g-F", 0, 21, 35, aligned, 20, 6, aligned), cutContig, gated(ANY)).orElseThrow();
-        assertEquals(changed, TmGate.strandUnder(cut, new TrimmedEnds.Template(cutContig)));
+        // The bases left out lie as the alignment's end does: the place is the whole site's.
+        assertEquals(new TmGate.Placement(changed, 21, 21), TmGate.placement(cut, new TrimmedEnds.Template(cutContig), true));
     }
 
     @Test
@@ -217,7 +220,7 @@ class TmGateTest {
         assertTrue(gate.perfectTm(longOligo) > 60, "" + gate.perfectTm(longOligo));
         // A site one base longer than the oligo (an insertion near its 5' end) keeps its slack.
         String strand = Dna.reverseComplement(longOligo.substring(0, 10) + "A" + longOligo.substring(10));
-        assertTrue(gate.tm(longOligo, strand) > 60);
+        assertTrue(gate.tm(longOligo, TmGate.Placement.anywhere(strand)) > 60);
     }
 
     @Test
@@ -227,13 +230,79 @@ class TmGateTest {
         String seventy = "ACGTTGCAAGTCCATGGTAC" + "TTGACCAGTAGCATCAGGTC" + PRIMER + "GATTACAGGC";
         String last60 = seventy.substring(10);
         // Its 3' end past the sequence's end: the 8 3'-most bases pair with nothing.
-        double threePrimeOff = gate.tm(seventy, Dna.reverseComplement(seventy.substring(0, 62)));
-        assertEquals(gate.tm(last60, Dna.reverseComplement(seventy.substring(10, 62))), threePrimeOff, 0.3);
+        double threePrimeOff = gate.tm(seventy, TmGate.Placement.anywhere(Dna.reverseComplement(seventy.substring(0, 62))));
+        assertEquals(gate.tm(last60, TmGate.Placement.anywhere(Dna.reverseComplement(seventy.substring(10, 62)))), threePrimeOff, 0.3);
         // Its 5' end past the sequence's start: the 60 kept all pair. Cutting the strand by the 10 bases cut from the
         // oligo took 8 of them away (the strand had only 2 bases past the 60).
-        double fivePrimeOff = gate.tm(seventy, Dna.reverseComplement(seventy.substring(8)));
+        double fivePrimeOff = gate.tm(seventy, TmGate.Placement.anywhere(Dna.reverseComplement(seventy.substring(8))));
         assertEquals(gate.perfectTm(last60), fivePrimeOff, 0.3);
         assertTrue(fivePrimeOff > threePrimeOff, fivePrimeOff + " " + threePrimeOff);
+    }
+
+    @Test
+    void aPlacedOligoLongerThanSixtyBasesIsScoredWhole() {
+        // Placed on its site, an oligo of any length has its Tm: no search for an alignment, no longest pair.
+        String tail = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT";
+        String longOligo = tail.substring(0, 63 - 40) + PRIMER + PRIMER;
+        TmGate gate = TmGate.DEFAULT;
+        double whole = gate.tm(longOligo, TmGate.Placement.endOnEnd(Dna.reverseComplement(longOligo)));
+        // The 3 bases more than 60 barely count (three T: a hair lower).
+        assertEquals(gate.perfectTm(longOligo.substring(3)), whole, 0.5);
+        // A site one base longer than the oligo (an insertion near its 5' end): the oligo's two ends a base apart.
+        String strand = Dna.reverseComplement(longOligo.substring(0, 10) + "A" + longOligo.substring(10));
+        double inserted = gate.tm(longOligo, new TmGate.Placement(strand, 64, 65));
+        assertTrue(inserted > 60 && inserted < whole, inserted + " vs " + whole);
+    }
+
+    @Test
+    void aPlacedOligoRunningOffEitherEndOfItsSequenceIsScoredOnTheBasesUnderIt() {
+        // A 70-mer on 62 bases of a sequence: the Tm of the 62 that have a template.
+        TmGate gate = TmGate.DEFAULT;
+        String seventy = "ACGTTGCAAGTCCATGGTAC" + "TTGACCAGTAGCATCAGGTC" + PRIMER + "GATTACAGGC";
+        // Its 3' end past the sequence's end: its 5' base lies on the strand's last (1 + 62), and the 8 3'-most
+        // bases pair with nothing.
+        String first62 = seventy.substring(0, 62);
+        double threePrimeOff = gate.tm(seventy, new TmGate.Placement(Dna.reverseComplement(first62), 63, 63));
+        assertEquals(gate.tm(first62, TmGate.Placement.endOnEnd(Dna.reverseComplement(first62))), threePrimeOff, 0.5);
+        // Its 5' end past the sequence's start: its 3' base lies on the strand's first (70 + 1).
+        String last62 = seventy.substring(8);
+        double fivePrimeOff = gate.tm(seventy, new TmGate.Placement(Dna.reverseComplement(last62), 71, 71));
+        assertEquals(gate.tm(last62, TmGate.Placement.endOnEnd(Dna.reverseComplement(last62))), fivePrimeOff, 0.5);
+        // Put a base off its place, the oligo pairs with next to nothing: no other place is looked for.
+        assertTrue(gate.tm(seventy, new TmGate.Placement(Dna.reverseComplement(last62), 72, 72)) < fivePrimeOff - 40);
+    }
+
+    @Test
+    void anAlignmentPlacesItsOligoAndAnIndelMovesItByItsLength() {
+        // The contig lacks the primer's 9th base: 8 bases, a gap, 11 bases. On the minus strand of the contig the
+        // primer's first base lies on the last of the 19 under it (1 + 19), its last on the first (20 + 1).
+        String site = PRIMER.substring(0, 8) + PRIMER.substring(9);
+        String contig = FLANK + site + FLANK;
+        String gapped = PRIMER.substring(0, 8) + "-" + PRIMER.substring(9);
+        BlastResult deleted = BlastHitParser.hit(line("g-F", 0, 21, 39, gapped, 1, 20, PRIMER), PRIMERS).orElseThrow();
+        TmGate.Placement placed = TmGate.placement(deleted, new TrimmedEnds.Template(contig), true);
+        assertEquals(new TmGate.Placement(Dna.reverseComplement(site), 20, 21), placed);
+        // The same site read from the other strand of the contig.
+        String reverseContig = Dna.reverseComplement(contig);
+        String reverseGapped = Dna.reverseComplement(PRIMER.substring(9)) + "-"
+                + Dna.reverseComplement(PRIMER.substring(0, 8));
+        BlastResult minus = BlastHitParser.hit(line("g-F", 0, 21, 39, reverseGapped, 20, 1,
+                Dna.reverseComplement(PRIMER)), PRIMERS).orElseThrow();
+        assertEquals(placed, TmGate.placement(minus, new TrimmedEnds.Template(reverseContig), true));
+        // A contig with a base more: the sums the other way.
+        String longer = PRIMER.substring(0, 8) + "T" + PRIMER.substring(8);
+        BlastResult inserted = BlastHitParser.hit(line("g-F", 0, 21, 41, longer, 1, 20,
+                PRIMER.substring(0, 8) + "-" + PRIMER.substring(8)), PRIMERS).orElseThrow();
+        assertEquals(new TmGate.Placement(Dna.reverseComplement(longer), 21, 22),
+                TmGate.placement(inserted, new TrimmedEnds.Template(FLANK + longer + FLANK), true));
+        // Not placed, as with BLAST: the strand alone, and thal's own alignment.
+        TmGate.Placement anywhere = TmGate.placement(deleted, new TrimmedEnds.Template(contig), false);
+        assertTrue(anywhere.anywhere() && !placed.anywhere());
+        assertEquals(placed.strand(), anywhere.strand());
+        // Placed, the Tm is that of the two stretches with the bulge between them: here what thal finds too.
+        TmGate gate = TmGate.at(60);
+        assertEquals(gate.siteTm(deleted, anywhere), gate.siteTm(deleted, placed), 1e-9);
+        assertTrue(gate.siteTm(deleted, placed) < gate.perfectTm(PRIMER) - 5);
     }
 
     @Test

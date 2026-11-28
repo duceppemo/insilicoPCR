@@ -27,6 +27,23 @@
     primer's under a 3' rule that takes mismatches) needs 4 of its bases in
     a row; sites the rules reject are found for the reasons given, not
     exhaustively.
+- With the finder, a site's Tm is that of the oligo where the finder aligned
+  it (`Thal.placed`): Primer3's calculation and parameters, without its
+  search for an alignment of its own anywhere in the bases under the site.
+  An indel still sits wherever it is most stable; the oligo slid along the
+  template is another site. A run with BLAST works out its Tms as before.
+  - 0.02 ms a site instead of 0.3, and an oligo longer than 60 bases is
+    scored whole.
+  - The same Tm for every perfect site, 98% of the sites with one
+    substitution and nearly every site with an indel. Where it differs it
+    is most often higher: Primer3's search had read a mismatch as a bulge on
+    each strand, a structure that melts lower than the stretch before it.
+  - On the benchmark, 6 of the full tier's 1,415 scored assembly cases give
+    a product that 2.x's rule does not (primers melting above 66 °C, two
+    mismatches, 50 to 53 °C by the search and 55 °C or more in place); the
+    standard tier and every read case are unchanged. The numbers are in
+    `docs/wiki/Architecture.md`; which Tm is 3.0's rule is decided when the
+    finder becomes the default.
 
 ### Tests
 

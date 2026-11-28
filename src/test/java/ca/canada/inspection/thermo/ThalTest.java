@@ -161,6 +161,87 @@ class ThalTest {
         assertTrue(Double.isNaN(empty1.dS()));
     }
 
+    /** The reverse complement: the strand a sequence anneals to. */
+    private static String strandOf(String sequence) {
+        StringBuilder strand = new StringBuilder();
+        for (int i = sequence.length() - 1; i >= 0; i--) {
+            strand.append("TGCA".charAt("ACGT".indexOf(sequence.charAt(i))));
+        }
+        return strand.toString();
+    }
+
+    @Test
+    void placedOnItsPerfectSiteASequenceHasTheStructureThalFinds() {
+        // The number of an oligo base plus that of the strand base under it: the length plus 1, from end to end.
+        java.util.Random random = new java.util.Random(20261128);
+        for (int k = 0; k < 300; k++) {
+            StringBuilder bases = new StringBuilder();
+            for (int length = 18 + random.nextInt(13); length > 0; length--) {
+                bases.append("ACGT".charAt(random.nextInt(4)));
+            }
+            String oligo = bases.toString();
+            String strand = strandOf(oligo);
+            assertEquals(Thal.thal(oligo, strand, Args.DEFAULTS),
+                    Thal.placed(oligo, strand, oligo.length() + 1, oligo.length() + 1, Args.DEFAULTS), oligo);
+        }
+        // With template bases beside the site: the same place is 4 bases further from the strand's 3' end.
+        String primer = "ACGGACACATGCCCGCTA";
+        String strand = strandOf("GATC" + primer);
+        Result placed = Thal.placed(primer, strand, 19, 19, Args.DEFAULTS);
+        assertEquals(Thal.thal(primer, strand, Args.DEFAULTS), placed);
+        assertEquals(List.of("                      ", "    ACGGACACATGCCCGCTA", "    TGCCTGTGTACGGGCGAT",
+                "CTAG                  "), placed.structure());
+    }
+
+    @Test
+    void aPlacedSequenceIsNotSlidAlongTheOther() {
+        // One base off its place, the primer pairs with almost nothing: thal would find the site again.
+        String primer = "ACGGACACATGCCCGCTA";
+        String strand = strandOf("GATC" + primer);
+        double there = Thal.placed(primer, strand, 19, 19, Args.DEFAULTS).tm();
+        assertTrue(Thal.placed(primer, strand, 20, 20, Args.DEFAULTS).tm() < there - 50);
+        assertTrue(Thal.placed(primer, strand, 18, 18, Args.DEFAULTS).tm() < there - 50);
+        // Past the strand altogether: no structure.
+        Result nowhere = Thal.placed(primer, strand, 40, 40, Args.DEFAULTS);
+        assertFalse(nowhere.found());
+        assertEquals(0.0, nowhere.tm());
+        // A site twice in a row: each place has the Tm of the site, and the place between them has none of it.
+        String twice = strandOf(primer + primer);
+        double perfect = Thal.thal(primer, strandOf(primer), Args.DEFAULTS).tm();
+        assertEquals(perfect, Thal.placed(primer, twice, 37, 37, Args.DEFAULTS).tm(), PRINTED_TM);
+        assertEquals(perfect, Thal.placed(primer, twice, 19, 19, Args.DEFAULTS).tm(), PRINTED_TM);
+        assertTrue(Thal.placed(primer, twice, 28, 28, Args.DEFAULTS).tm() < perfect - 50);
+    }
+
+    @Test
+    void anIndelOfAPlacedSequenceSitsWhereItIsMostStable() {
+        // The template lacks the primer's 13th base: the primer's two ends lie a base apart (26 and 27), and the
+        // structure has the bulge, whichever column the alignment wrote its gap in.
+        Args reaction = new Args(Type.ANY, Thal.MAX_LOOP, 50, 3, 0.8, 250, Thal.TEMP_KELVIN);
+        String primer = "GAAGTCGGACTACCTGGTGACTTGCA";
+        String strand = strandOf(primer.substring(0, 12) + primer.substring(13));
+        Result both = Thal.placed(primer, strand, 26, 27, reaction);
+        assertEquals(Thal.thal(primer, strand, reaction), both);
+        assertEquals(List.of("            C             ", "GAAGTCGGACTA CTGGTGACTTGCA", "CTTCAGCCTGAT GACCACTGAACGT",
+                "            -             "), both.structure());
+        // Either end alone melts lower: 12 and 13 pairs for 25.
+        assertTrue(Thal.placed(primer, strand, 26, 26, reaction).tm() < both.tm() - 8);
+        assertTrue(Thal.placed(primer, strand, 27, 27, reaction).tm() < both.tm() - 8);
+    }
+
+    @Test
+    void placedSequencesHaveNoLongestPair() {
+        Result seventy = Thal.placed("A".repeat(70), "T".repeat(70), 71, 71, Args.DEFAULTS);
+        assertTrue(seventy.found() && seventy.tm() > 50, seventy.message());
+        assertTrue(Thal.placed("A".repeat(Thal.MAX_SEQ + 1), "ACGT", 5, 5, Args.DEFAULTS).message().endsWith("(1)"));
+        assertTrue(Thal.placed("ACGT", "A".repeat(Thal.MAX_SEQ + 1), 5, 5, Args.DEFAULTS).message().endsWith("(2)"));
+        assertEquals("Empty first sequence", Thal.placed("", "ACGT", 5, 5, Args.DEFAULTS).message());
+        assertEquals("Empty second sequence", Thal.placed("ACGT", "", 5, 5, Args.DEFAULTS).message());
+        assertThrows(IllegalArgumentException.class, () -> Thal.placed("ACGT", "ACGT", 6, 5, Args.DEFAULTS));
+        assertThrows(IllegalArgumentException.class,
+                () -> Thal.placed("ACGT", "ACGT", 5, 5, Args.DEFAULTS.withType(Type.END1)));
+    }
+
     @Test
     void maxLoopIsZeroToThirty() {
         assertThrows(IllegalArgumentException.class, () -> new Args(Type.ANY, 31, 50, 0, 0.8, 50, 310.15));

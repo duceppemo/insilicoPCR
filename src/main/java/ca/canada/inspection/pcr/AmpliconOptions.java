@@ -12,13 +12,18 @@ import ca.canada.inspection.util.Numbers;
  * @param minAmpliconLength     minimum reported amplicon length in bp (0 = no limit)
  * @param maxAmpliconLength     maximum reported amplicon length in bp (0 = no limit)
  * @param tmGate                the Tm rule a primer or probe site must pass ({@code --anneal-temp}, since 2.0)
+ * @param placedSites           whether a site's alignment places its oligo, and its Tm is that of the oligo there
+ *                              ({@link TmGate.Placement}; towards 3.0): the program's own finder aligns each
+ *                              oligo from end to end. Without it, as in 2.x, the Tm calculation looks for its own
+ *                              alignment in the bases under the site: BLAST's alignment can stop short of them
  */
 public record AmpliconOptions(
         int threePrimeWindow,
         int maxThreePrimePenalty,
         int minAmpliconLength,
         int maxAmpliconLength,
-        TmGate tmGate
+        TmGate tmGate,
+        boolean placedSites
 ) {
     public static final int DEFAULT_THREE_PRIME_WINDOW = 5;
     public static final int DEFAULT_THREE_PRIME_PENALTY = 0;
@@ -47,9 +52,22 @@ public record AmpliconOptions(
         }
     }
 
+    /** The options of a run that searches with BLAST: {@code placedSites} is false. */
+    public AmpliconOptions(int threePrimeWindow, int maxThreePrimePenalty, int minAmpliconLength, int maxAmpliconLength,
+                           TmGate tmGate) {
+        this(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, tmGate, false);
+    }
+
     /** These options with the Tm gate {@code gate}. */
     public AmpliconOptions withTmGate(TmGate gate) {
-        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, gate);
+        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, gate,
+                placedSites);
+    }
+
+    /** These options for sites whose alignment places their oligo, or not ({@link #placedSites}). */
+    public AmpliconOptions withPlacedSites(boolean placed) {
+        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength,
+                tmGate, placed);
     }
 
     /** Whether a product length range is one: the minimum at most the maximum, 0 being no maximum. */

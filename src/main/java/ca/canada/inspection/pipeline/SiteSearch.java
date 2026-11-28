@@ -20,7 +20,8 @@ import java.util.Map;
  * The search for primer sites without BLAST (towards 3.0): the program's own finder ({@link SiteFinder}) in place
  * of {@code blastn}, wherever a run searches a FASTA file (contigs, reads, extended reads). It writes the table
  * {@code blastn} wrote ({@link BlastField}), each site aligned from end to end, so that the steps after it judge
- * its sites as they judged BLAST's.
+ * its sites as they judged BLAST's, but for the Tm: that of the oligo where the finder's alignment puts it
+ * ({@link #settings}).
  *
  * <p>Not the default yet: a run uses it when the system property {@code insilicopcr.finder}, or the environment
  * variable {@code INSILICOPCR_FINDER}, is {@code builtin}. The run's log says which search it used.</p>
@@ -46,6 +47,14 @@ final class SiteSearch {
     static boolean wanted() {
         String asked = System.getProperty(PROPERTY, System.getenv(VARIABLE));
         return BUILTIN.equalsIgnoreCase(asked);
+    }
+
+    /**
+     * The settings of a run as its search needs them: with the program's own finder, each site's Tm is that of the
+     * oligo where the finder's alignment puts it ({@link AmpliconOptions#placedSites}); with BLAST, unchanged.
+     */
+    static PipelineConfig settings(PipelineConfig settings) {
+        return wanted() ? settings.withAmpliconOptions(settings.ampliconOptions().withPlacedSites(true)) : settings;
     }
 
     /**

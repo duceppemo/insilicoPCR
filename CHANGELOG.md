@@ -24,6 +24,13 @@
     standard tiers. On reads the standard tier finds 118 of 144: products
     through a repeat or a tandem repeat, the bait gap of the Limitations
     page, and one 800-bp product at 15x are missed.
+  - The full tier's baseline (`benchmark/baselines/full.tsv`, 1,979 scored
+    cases) gives the rates on 2.1.1. On assemblies, 1,413 of 1,415: one
+    site that melts at 56 °C with three mismatches is not found, and one
+    insertion site is accepted on a Tm the rule's windows do not reach. On
+    reads, 468 of 564: of 252 products of 100 bp to 4.5 kb, all but 3,
+    missed at 15x; the bait gap 20 of 36; a repeat of 150, 300 and 600 bp
+    inside a 1.5-kb product 12, 6 and 1 of 24; a tandem repeat 0 of 24.
 
 ## 2.1.1 (2026-11-27)
 

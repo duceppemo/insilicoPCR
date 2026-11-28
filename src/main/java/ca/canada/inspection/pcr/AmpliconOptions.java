@@ -64,6 +64,15 @@ public record AmpliconOptions(
                 placedSites);
     }
 
+    /**
+     * Whether a probe is looked for only between the sites of its assay's primers, on contigs (towards 3.0): so
+     * does the program's own finder, whose sites are the placed ones ({@link #placedSites}). BLAST looks for every
+     * oligo everywhere.
+     */
+    public boolean probesBetweenPrimers() {
+        return placedSites;
+    }
+
     /** These options for sites whose alignment places their oligo, or not ({@link #placedSites}). */
     public AmpliconOptions withPlacedSites(boolean placed) {
         return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength,

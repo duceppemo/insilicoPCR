@@ -55,6 +55,48 @@ class FastaSearchTest {
     }
 
     @Test
+    void aProbeIsFoundInAProductThatLiesAcrossTwoPiecesOfALongSequence() throws IOException {
+        String reverse = "CTGAAGTCGGACTACCTGGTGA";
+        String probe = "ACGGTTCAGGTCAAGTCCATCGTA";
+        Random random = new Random(23);
+        // The forward primer before the end of the first piece, the probe and the other primer after it.
+        StringBuilder chromosome = new StringBuilder(random(random, FastaSearch.CHUNK + 50_000));
+        chromosome.replace(FastaSearch.CHUNK - 300, FastaSearch.CHUNK - 300 + PRIMER.length(), PRIMER);
+        chromosome.replace(FastaSearch.CHUNK + 100, FastaSearch.CHUNK + 100 + probe.length(), probe);
+        chromosome.replace(FastaSearch.CHUNK + 400, FastaSearch.CHUNK + 400 + reverse.length(),
+                SiteFinderTest.reverseComplement(reverse));
+        // The probe alone, far from any product.
+        chromosome.replace(5_000, 5_000 + probe.length(), probe);
+        StringBuilder fasta = new StringBuilder(">chromosome\n").append(chromosome).append('\n');
+        // A read that holds a product, and one that holds the probe alone.
+        fasta.append(">product\n").append(PRIMER).append(random(random, 40)).append(probe).append(random(random, 40))
+                .append(SiteFinderTest.reverseComplement(reverse)).append("\n>probe_alone\n").append(random(random, 40))
+                .append(probe).append(random(random, 40)).append('\n');
+        Path file = Files.writeString(folder.resolve("product.fasta"), fasta);
+        List<SiteFinder.Oligo> oligos = List.of(new SiteFinder.Oligo("a-F", PRIMER, true, SiteFinder.STACK * 12, 0, false),
+                new SiteFinder.Oligo("a-R", reverse, true, SiteFinder.STACK * 12, 0, false),
+                new SiteFinder.Oligo("a-P", probe, false, SiteFinder.STACK * 12, 0, true));
+        SiteFinder finder = new SiteFinder(oligos, new SiteFinder.Inner(
+                site -> site.mismatches() + site.gaps() == 0, 5_000, false));
+
+        List<FastaSearch.Found> one = FastaSearch.search(file, Map.of(), finder, 1);
+        List<FastaSearch.Found> eight = FastaSearch.search(file, Map.of(), finder, 8);
+
+        assertEquals(one, eight);
+        List<String> probes = one.stream().filter(found -> found.site().oligo() == 2
+                && found.site().matches() == probe.length()).map(found -> found.sequence() + ":" + found.site().start())
+                .toList();
+        assertEquals(List.of("chromosome:" + (FastaSearch.CHUNK + 101), "product:" + (PRIMER.length() + 41)), probes);
+        // The same file as reads: the probe is looked up everywhere too.
+        SiteFinder forReads = new SiteFinder(oligos, new SiteFinder.Inner(
+                site -> site.mismatches() + site.gaps() == 0, 5_000, true));
+        assertEquals(List.of("chromosome:5001", "chromosome:" + (FastaSearch.CHUNK + 101), "product:"
+                + (PRIMER.length() + 41), "probe_alone:41"), FastaSearch.search(file, Map.of(), forReads, 4).stream()
+                .filter(found -> found.site().oligo() == 2 && found.site().matches() == probe.length())
+                .map(found -> found.sequence() + ":" + found.site().start()).toList());
+    }
+
+    @Test
     void aCircleIsSearchedAcrossItsOriginOverItsLengthAsACircle() throws IOException {
         Random random = new Random(22);
         String circle = PRIMER.substring(8) + random(random, 500) + PRIMER.substring(0, 8);

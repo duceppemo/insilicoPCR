@@ -95,17 +95,27 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     roles.add(group.probe());
                 }
                 boolean everyOligoHasASite = true;
+                boolean probeNotLookedFor = false;
                 for (List<String> role : roles) {
                     if (role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of()).isEmpty())) {
+                        continue;
+                    }
+                    // The program's own finder looks for a probe between its primers' sites: where no two of them
+                    // face each other it was not looked for, and has no best site to speak of.
+                    if (options.probesBetweenPrimers() && group.hasProbe() && role == group.probe()
+                            && role.stream().noneMatch(misses::containsKey)) {
+                        probeNotLookedFor = true;
                         continue;
                     }
                     everyOligoHasASite = false;
                     found.add(withoutSite(sample.getName(), assay, role, misses, primers, gate, options, where, alone));
                 }
                 if (everyOligoHasASite) {
-                    found.add(new NoProduct(sample.getName(), assay, "", "every oligo has a site" + where
+                    found.add(new NoProduct(sample.getName(), assay, "", (probeNotLookedFor ? "each primer has a site"
+                            : "every oligo has a site") + where
                             + ", but no forward and reverse site face each other on one sequence" + lengths(options)
-                            + (group.hasProbe() ? " with a probe site between them" : "") + alone,
+                            + (probeNotLookedFor ? " (the probe is looked for between two such sites)"
+                            : group.hasProbe() ? " with a probe site between them" : "") + alone,
                             "", Double.NaN, gate.minimumTm(group.forward().getFirst())));
                 }
             });
@@ -158,8 +168,8 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     best == null ? "" : site(best.hit()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
         }
         if (best == null) {
-            return new NoProduct(sample, assay, closest, "no site: BLAST found no match" + where + alone, "", Double.NaN,
-                    gate.minimumTm(closest));
+            return new NoProduct(sample, assay, closest, (options.placedSites() ? "no site: none was found"
+                    : "no site: BLAST found no match") + where + alone, "", Double.NaN, gate.minimumTm(closest));
         }
         BlastResult hit = best.hit();
         String binding = binding(hit);

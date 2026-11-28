@@ -77,6 +77,9 @@ public final class FastaSearch {
                         continue;
                     }
                     byte[] sequence = bases.copy(length);
+                    // The oligos looked for between the sites of others (probes) come once those are known: in the
+                    // task of a sequence searched in one piece, in a task after the others for a longer one.
+                    boolean whole = length <= CHUNK;
                     for (int from = 0; from < length; from += CHUNK) {
                         int start = from;
                         int end = Math.min(length, from + CHUNK);
@@ -90,9 +93,43 @@ public final class FastaSearch {
                             try {
                                 List<Site> sites = new ArrayList<>();
                                 scan.scan(sequence, length, circular, number, start, end, sites::add);
+                                if (whole && finder.hasInner()) {
+                                    List<Site> between = new ArrayList<>();
+                                    scan.between(sequence, length, circular, number, sites, between::add);
+                                    sites.addAll(between);
+                                }
                                 return sites;
                             } finally {
                                 idle.add(scan);
+                                inFlight.release();
+                            }
+                        }));
+                    }
+                    if (!whole && finder.hasInner()) {
+                        // The pool takes its tasks in the order they were given: when this one starts, the pieces
+                        // of its sequence are done or being searched by other threads, and it waits for no task
+                        // still in the queue.
+                        List<Future<List<Site>>> pieces = List.copyOf(tasks);
+                        inFlight.acquireUninterruptibly();
+                        tasks.add(pool.submit(() -> {
+                            SiteFinder.Scan scan = null;
+                            try {
+                                List<Site> sites = new ArrayList<>();
+                                for (Future<List<Site>> piece : pieces) {
+                                    sites.addAll(result(piece));
+                                }
+                                scan = idle.poll();
+                                if (scan == null) {
+                                    scan = finder.scan();
+                                    scans.add(scan);
+                                }
+                                List<Site> between = new ArrayList<>();
+                                scan.between(sequence, length, circular, number, sites, between::add);
+                                return between;
+                            } finally {
+                                if (scan != null) {
+                                    idle.add(scan);
+                                }
                                 inFlight.release();
                             }
                         }));

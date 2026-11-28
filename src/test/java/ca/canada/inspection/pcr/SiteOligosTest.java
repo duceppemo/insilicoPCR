@@ -37,6 +37,56 @@ class SiteOligosTest {
     }
 
     @Test
+    void anAssaysOligosAreAGroupAndItsProbeIsHeldByThePrimerSitesTheRulesAccept() {
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("toxA-F", "TTTCCTCATGCAATTCAAAACC");
+        sequences.put("toxA-R", "ATGTCCGTAATGTAGGCGAAA");
+        sequences.put("toxA-P", "TCAGGACCTAACCTGAGGTAAACC");
+        sequences.put("stx-F_0", "GATTCAGGCTTACCGTGACATC");
+        sequences.put("stx-F_1", "GATTCAGGCTTACCGTGACATT");
+        sequences.put("stx-R", "CTGAAGTCGGACTACCTGGTGA");
+        sequences.put("control", "ACGGTTCAGGTCAAGTCCATCGTA");
+        PrimerPanel panel = PrimerPanel.of(sequences);
+        AmpliconOptions options = AmpliconOptions.defaults().withPlacedSites(true);
+
+        List<SiteFinder.Oligo> oligos = SiteOligos.of(panel, options);
+        assertEquals(List.of(0, 0, 0, 1, 1, 1, -1), oligos.stream().map(SiteFinder.Oligo::group).toList());
+        assertEquals(List.of(false, false, true, false, false, false, false),
+                oligos.stream().map(SiteFinder.Oligo::inner).toList());
+
+        // The reach: the longest product and the two longest oligos; any distance without a longest product.
+        SiteFinder.Inner inner = SiteOligos.inner(oligos, panel, options, false);
+        assertEquals(5_000 + 2 * 24, inner.reach());
+        assertFalse(inner.everywhere());
+        assertEquals(0, SiteOligos.inner(oligos, panel, AmpliconOptions.builder().maxLength(0).build(), true).reach());
+        assertTrue(SiteOligos.inner(oligos, panel, options, true).everywhere());
+
+        // A primer's site holds its probe when the run would accept it: its Tm, and its 3' end.
+        String primer = "TTTCCTCATGCAATTCAAAACC";
+        assertTrue(inner.holds().test(new Site(0, true, 101, 122, 1, 22, primer, primer, 22, 0, 0, 63)));
+        String oneOff = "GTTCCTCATGCAATTCAAAACC";
+        assertTrue(inner.holds().test(new Site(0, true, 101, 122, 1, 22, oneOff, primer, 21, 1, 0, 60)),
+                "a mismatch on the 5' base");
+        String manyOff = "TTAGCTGATGGAAATCAAAACC";
+        assertFalse(inner.holds().test(new Site(0, true, 101, 122, 1, 22, manyOff, primer, 16, 6, 0, 18)),
+                "a site that melts far below the minimum");
+        String endOff = "TTTCCTCATGCAATTCAAAACA";
+        assertFalse(inner.holds().test(new Site(0, true, 101, 122, 1, 22, endOff, primer, 21, 1, 0, 60)),
+                "a site whose 3' base does not pair");
+        // A site cut by the sequence's end is judged by the run with the sequence at hand: it holds.
+        assertTrue(inner.holds().test(new Site(0, true, 1, 18, 5, 22, primer.substring(4), primer.substring(4), 18, 0,
+                0, 51)));
+    }
+
+    @Test
+    void aSiteIsWrittenAsALineOfBlastnsTable() {
+        SiteFinder.Oligo oligo = new SiteFinder.Oligo("toxA-F", "TTTCCTCATGCAATTCAAAACC", true, 1);
+        String reverse = "GGTTTTGAATTGCATGAGGAAA";
+        assertEquals("contig_1\ttoxA-F\t22\t0\t0\t0\t63\t22\t22\t101\t122\t" + reverse + "\t22\t1\t" + reverse,
+                SiteOligos.line("contig_1", oligo, new Site(0, false, 101, 122, 1, 22, reverse, reverse, 22, 0, 0, 63)));
+    }
+
+    @Test
     void theLowestScoreComesFromTheShortestStretchThatMeltsNearTheMinimum() {
         String primer = "TTTCCTCATGCAATTCAAAACC";
         double minimum = GATE.minimumTm();

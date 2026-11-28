@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Towards 3.0
+
+- The program has its own search for primer sites, which 3.0 will use in
+  place of BLAST (`ca.canada.inspection.finder`). Not the default: a run
+  uses it when the environment variable `INSILICOPCR_FINDER` (or the Java
+  system property `insilicopcr.finder`) is `builtin`, and its log says so.
+  Nothing changes for a run that does not ask for it.
+  - A primer is looked up by its last 5 bases, which every site the default
+    3' rule accepts holds, and aligned from end to end where they are found:
+    no accepted site is missed for want of a longer exact match (BLAST needs
+    7 bases in a row). A site's place, mismatches and Tm come from that one
+    alignment, so the Tm no longer depends on where BLAST stopped.
+  - It stands in for `blastn` on contigs, reads and extended reads, and
+    writes the same table: every rule after it is unchanged. A circle is
+    searched as a circle and a long sequence whole.
+  - On the benchmark: every scored case of the full tier's assemblies is
+    right (1,415; two are not with BLAST), and its read cases give the same
+    results as with BLAST, case for case, in 5 minutes instead of 37 (the
+    standard tier: 133 s instead of 344 s). Two *Brucella* read sets with
+    their assemblies give the same too, and the five-isolate example its
+    report, byte for byte.
+  - Known limits, in `docs/wiki/Architecture.md`: a probe's site (and a
+    primer's under a 3' rule that takes mismatches) needs 4 of its bases in
+    a row; sites the rules reject are found for the reasons given, not
+    exhaustively.
+
 ### Tests
 
 - A benchmark is part of the repository (`docs/wiki/Benchmark.md`): samples

@@ -91,6 +91,19 @@ public final class BlastRunner {
         }
         Map<String, Integer> circles = summary.circles();
         circles.forEach(sample.hits()::circular);
+        SiteSearch finder = SiteSearch.active();
+        if (finder != null) {
+            // Towards 3.0: the program's own finder reads the file as it is, circles and long sequences included.
+            finder.search(query, circles, threads, blastTsv);
+            sample.hits().describeAll(summary.descriptions(), summary.lengths());
+            java.util.Set<String> missing = BlastTsv.keepAccepted(blastTsv, List.of(query), context.primers(),
+                    context.config().ampliconOptions(), java.util.function.UnaryOperator.identity(), sample.hits());
+            String warning = ca.canada.inspection.pcr.BlastHits.missingWarning(missing, List.of(query));
+            if (!warning.isEmpty()) {
+                context.monitor().warning(warning);
+            }
+            return;
+        }
         try (BlastQuery blastQuery = BlastQuery.of(query, blastOutput, circles, summary.lengths())) {
             toContig = blastQuery::toContig;
             BlastTsv.runBlastn(context.monitor(), context.dependencies().blastn(), blastQuery.path(),

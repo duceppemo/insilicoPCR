@@ -29,7 +29,8 @@ Each package depends only on those below it in this table, so there are no cycle
 | `pipeline` | The run: its steps, the external programs, the runtime layout (`AppPaths`); no JavaFX (`PackageRulesTest`) | `gel`, `report`, `pcr`, `model`, `util` |
 | `gel` | The synthetic gel: its geometry, the viewers, the image files | `report` (to read `report.tsv`), `pcr` |
 | `report` | The files a run writes and reads back: `report.tsv` (its columns in `ReportColumn`, written by `ConsolidatedReport`, read by `ReportTsv`), `report_samples.tsv`, `report_no_product.tsv`, the HTML report, the FASTQ diagnostics | `pcr`, `model`, `util` |
-| `pcr` | The analysis core: primer IDs, hit filtering, amplicon calling, read-level calls; no report file | `model`, `util`, `thermo` |
+| `pcr` | The analysis core: primer IDs, hit filtering, amplicon calling, read-level calls; no report file | `finder`, `model`, `util`, `thermo` |
+| `finder` | The program's own search for primer sites, without BLAST (towards 3.0, [below](#towards-30-the-site-finder)): words of each oligo looked up along a sequence, and the oligo aligned from end to end where one points | `util` |
 | `util` | Input checks, sequence file helpers, the version (`Version`, filled in from `pom.xml` at build time) | `model` |
 | `model` | `Sample` (its name, files and type, and its `Hits`), `Hits` (accepted primer hits on a set of sequences, with their descriptions, each site's Tm, and the best rejected site of each oligo, a `NearMiss`) and `BlastResult` | nothing |
 | `thermo` | Melting temperatures (since 2.0): Primer3's `thal` (`Thal`, the thermodynamic alignment behind `ntthal`) ported to Java, with Primer3's nearest-neighbour parameters (`ThalParameters`, read from the resources under `thermo/primer3_config`). Under GPL-3.0-or-later, like the Primer3 code it is ported from (GPL-2.0-or-later) | nothing |
@@ -101,6 +102,25 @@ Three classes outside these packages take part in every run as well:
 | `util.InputCheck` | Finds the samples of the input and checks every file before the run; a sample with a faulty file is left out and reported, the others are run |
 | `util.FastqCheck` | Reads a FASTQ file to its end and names the first fault (empty, gzip damaged or cut short, file ending inside a read, malformed read) |
 | `pipeline.RunFailure` | Tells a failure the user can act on (reported as `Error:` and `Cause:` lines) from one that points at the program (reported with its stack trace) |
+
+## Towards 3.0: the site finder (`ca.canada.inspection.finder`)
+
+3.0 replaces BLAST with a search of the program's own. It is in the code now, and not the default: a run uses it when the environment variable `INSILICOPCR_FINDER`, or the Java system property `insilicopcr.finder`, is `builtin`, and says so in its log and in `QAlog.txt` (`Primer sites: the program's own finder, not BLAST`). It stands in for `blastn` wherever a run searches a FASTA file (contigs, baited reads, extended reads) and writes the same table (`pipeline.SiteSearch`), so every step after it, and every rule, is as with BLAST. `BlastTsv.runBlastn` and `BlastRunner` are the two places that choose.
+
+| Class | Responsibility |
+|---|---|
+| `finder.SiteFinder` | The words of every oligo, on both strands, in three tables; one pass along a sequence looks each word up, and each word found is a place to align the oligo |
+| `finder.Aligner` | The oligo aligned from end to end on the template near that place: mismatch 2, each base of an indel 3, an indel as far from the oligo's 3' end as the bases allow. A site's place, its mismatches and the bases under the oligo all come from this one alignment; BLAST's local alignments stopped at a mismatch near an end, and `TrimmedEnds` put the rest back |
+| `finder.FastaSearch` | A FASTA file read once and searched in chunks on the run's threads; the sites in the file's order, the same whatever the threads. Circles are searched as circles, and a long sequence whole: no pieces, no junction |
+| `pcr.SiteOligos` | What the rules need of each oligo's sites, for the finder to propose every site they can accept and few others |
+
+**Which sites can be found.** With the default 3' rule (`--3p-penalty 0`, a window of 5 or more), a primer's site is accepted only when the primer's last bases pair, so a primer is looked up by its last 5 bases: every site the 3' rule accepts holds them, and none is missed whatever its other mismatches. BLAST needed 7 bases in a row somewhere: a 20-base site with mismatches at bases 2, 8 and 15, melting at 56 °C, has none, and 2.x does not find it. A probe, and a primer under a 3' rule that takes mismatches, are looked up by every 4 bases they hold: their sites with no 4 bases in a row left are missed (the Tm rule accepts some, of long oligos melting above 70 °C with a mismatch every fourth base). A primer is also looked up by its words of 8 bases, which finds sites the 3' rule rejects and sites cut by a contig's end: those are for the reasons of `report_no_product.tsv` and the contig-end warning, and are found as BLAST found them, not exhaustively.
+
+**Which sites are proposed.** Computing a site's Tm takes about 0.27 ms, and a primer's last 5 bases come about 10,000 times in a bacterial genome. A site is therefore proposed only when its alignment scores enough: 3 for each pair of neighbouring matched columns (the stacked pairs that hold a duplex), less 1 for each column that does not match, over the alignment's best stretch. The lowest score an accepted site can have is worked out from each oligo: the shortest stretch of it that melts, alone on its perfect complement, within 2.5 °C of the Tm a site needs, less 12. Measured on 355,000 sites the rules accept, of 600 random oligos changed every way that keeps a duplex, none scored more than 9 below its oligo's stretch; `SiteOligosTest` checks it on every build. On random DNA, 2.8% of the places holding an ordinary primer's last bases are proposed, 15% for a primer melting above 68 °C. Each oligo's three best sites below its score are kept too, to say what its best site is.
+
+**One site, one alignment.** An oligo shifted along its own site can align again (a primer ending in `TATATA`, two bases on), and the Tm of the bases under that alignment, most of them the site's own, would accept it as a second site, with a second product a few bases off. Of the alignments of one oligo on one strand that share half its length or more of the sequence, the best is the site; one as good is a site too (a tandem repeat holds a primer at every unit); a worse one is the same site in another register.
+
+On the [benchmark](Benchmark), with the finder: every scored case of the full tier's assemblies is right (1,415; with BLAST two are not), and its read cases give the results of BLAST, case for case, in 5 minutes instead of 37 (the standard tier: 133 s instead of 344 s). On two *Brucella* read sets and their assemblies, the same.
 
 ## Synthetic gel (`ca.canada.inspection.gel`)
 

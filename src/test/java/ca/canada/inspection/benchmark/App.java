@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -12,10 +13,22 @@ import java.util.concurrent.TimeUnit;
  * writes. The benchmark knows nothing of its classes, so that the same cases run against this build, a release
  * unpacked in a folder, and a version whose inside is written anew.
  *
- * @param label   what the scorecard calls it
- * @param command the command before the options
+ * @param label       what the scorecard calls it
+ * @param command     the command before the options
+ * @param environment environment variables the program is run with, beside this process's own
  */
-record App(String label, List<String> command) {
+record App(String label, List<String> command, Map<String, String> environment) {
+
+    App(String label, List<String> command) {
+        this(label, command, Map.of());
+    }
+
+    /** This program, run with {@code variable} set to {@code value}. */
+    App with(String variable, String value) {
+        Map<String, String> more = new java.util.TreeMap<>(environment);
+        more.put(variable, value);
+        return new App(label + ", " + variable + "=" + value, command, more);
+    }
 
     /** A run that takes longer is stopped, and counts as failed. */
     private static final long TIMEOUT_MINUTES = 240;
@@ -86,7 +99,9 @@ record App(String label, List<String> command) {
                 String.valueOf(threads)));
         line.addAll(options);
         long start = System.nanoTime();
-        Process process = new ProcessBuilder(line).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        ProcessBuilder builder = new ProcessBuilder(line).redirectErrorStream(true).redirectOutput(log.toFile());
+        builder.environment().putAll(environment);
+        Process process = builder.start();
         int exitCode;
         try {
             if (process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)) {

@@ -88,6 +88,10 @@ final class QaLogWriter {
                 writeLine(writer, line);
             }
             writeLine(writer, "  Tools: " + context.dependencies().versions());
+            if (SiteSearch.active() != null) {
+                // Towards 3.0: a report made without BLAST says so where its settings are kept.
+                writeLine(writer, SiteSearch.LINE);
+            }
             for (String line : extraLines) {
                 writeLine(writer, line);
             }

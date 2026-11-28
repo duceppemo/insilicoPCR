@@ -1,0 +1,266 @@
+package ca.canada.inspection.finder;
+
+import ca.canada.inspection.util.FastaScanner;
+import ca.canada.inspection.util.SequenceFileUtils;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
+
+/**
+ * Searches the sequences of a FASTA file for the oligos of a {@link SiteFinder}: contigs, reads and extended reads
+ * alike. The file is read once, as every reader of the program reads it ({@link FastaScanner}: a position here is
+ * the one the reports give), and long sequences are searched in chunks on several threads. The sites come back in
+ * the file's order, then by place, whatever the threads: the same file gives the same list.
+ */
+public final class FastaSearch {
+
+    /** Bases searched by one task: small enough for the chromosome of a bacterium to occupy every thread. */
+    static final int CHUNK = 200_000;
+
+    /** A site and the sequence it is on, by its ID. */
+    public record Found(String sequence, Site site) {
+    }
+
+    private FastaSearch() {
+    }
+
+    /**
+     * The sites of {@code finder}'s oligos in {@code fasta}.
+     *
+     * @param circles the sequences searched as circles, by ID, each with its length as a circle (a sequence's first
+     *                bases; the rest repeats its start)
+     * @param threads how many threads search
+     */
+    public static List<Found> search(Path fasta, Map<String, Integer> circles, SiteFinder finder, int threads)
+            throws IOException {
+        List<String> ids = new ArrayList<>();
+        // Each sequence's length when it is a circle, 0 when it is not.
+        List<Integer> circleLengths = new ArrayList<>();
+        List<List<Future<List<Site>>>> pending = new ArrayList<>();
+        ConcurrentLinkedQueue<SiteFinder.Scan> idle = new ConcurrentLinkedQueue<>();
+        List<SiteFinder.Scan> scans = java.util.Collections.synchronizedList(new ArrayList<>());
+        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, threads), task -> {
+            Thread thread = new Thread(task, "site-search");
+            thread.setDaemon(true);
+            return thread;
+        });
+        // No more sequences in memory than the threads can search: the reader waits for them.
+        Semaphore inFlight = new Semaphore(Math.max(1, threads) * 4);
+        try {
+            try (FastaScanner scanner = new FastaScanner(List.of(fasta))) {
+                String header = scanner.nextHeader(null);
+                Bases bases = new Bases();
+                while (header != null) {
+                    String id = SequenceFileUtils.fastaId(header);
+                    bases.clear();
+                    header = scanner.nextHeader(bases::add);
+                    int number = ids.size();
+                    ids.add(id);
+                    List<Future<List<Site>>> tasks = new ArrayList<>();
+                    pending.add(tasks);
+                    Integer circle = circles.get(id);
+                    boolean circular = circle != null && circle > 0;
+                    int length = circular && circle <= bases.length ? circle : bases.length;
+                    circleLengths.add(circular ? length : 0);
+                    if (length == 0) {
+                        continue;
+                    }
+                    byte[] sequence = bases.copy(length);
+                    for (int from = 0; from < length; from += CHUNK) {
+                        int start = from;
+                        int end = Math.min(length, from + CHUNK);
+                        inFlight.acquireUninterruptibly();
+                        tasks.add(pool.submit(() -> {
+                            SiteFinder.Scan scan = idle.poll();
+                            if (scan == null) {
+                                scan = finder.scan();
+                                scans.add(scan);
+                            }
+                            try {
+                                List<Site> sites = new ArrayList<>();
+                                scan.scan(sequence, length, circular, number, start, end, sites::add);
+                                return sites;
+                            } finally {
+                                idle.add(scan);
+                                inFlight.release();
+                            }
+                        }));
+                    }
+                }
+            }
+            List<List<Site>> bySequence = new ArrayList<>();
+            for (List<Future<List<Site>>> tasks : pending) {
+                List<Site> sites = new ArrayList<>();
+                for (Future<List<Site>> task : tasks) {
+                    sites.addAll(result(task));
+                }
+                bySequence.add(sites);
+            }
+            // Each oligo's best sites below what the rules can accept, from every thread: the same ones, whatever
+            // the threads met first.
+            List<List<SiteFinder.NearMiss>> nearMisses = new ArrayList<>();
+            for (int o = 0; o < finder.oligos().size(); o++) {
+                nearMisses.add(new ArrayList<>());
+            }
+            synchronized (scans) {
+                for (SiteFinder.Scan scan : scans) {
+                    scan.nearMisses().forEach(miss -> nearMisses.get(miss.site().oligo()).add(miss));
+                }
+            }
+            for (List<SiteFinder.NearMiss> ofOligo : nearMisses) {
+                ofOligo.stream().distinct().sorted(SiteFinder.WORST_FIRST.reversed()).limit(SiteFinder.NEAR_MISSES)
+                        .forEach(miss -> bySequence.get(miss.sequence()).add(miss.site()));
+            }
+            List<Found> found = new ArrayList<>();
+            int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
+            for (int number = 0; number < bySequence.size(); number++) {
+                String id = ids.get(number);
+                for (Site site : distinct(bySequence.get(number), lengths, circleLengths.get(number))) {
+                    found.add(new Found(id, site));
+                }
+            }
+            return found;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static List<Site> result(Future<List<Site>> task) throws IOException {
+        try {
+            return task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while searching for primer sites", e);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException failure) {
+                throw failure;
+            }
+            throw new IllegalStateException(e.getCause());
+        }
+    }
+
+    /**
+     * The sites in order, each once.
+     *
+     * <ul>
+     *   <li>A site proposed by two of its words is one site; of two alignments of an oligo that end on the same
+     *   base under its 3' end, the one with more matches is kept (then fewer indels).</li>
+     *   <li>Of the alignments of one oligo, on one strand, that share half the oligo's length or more of the
+     *   sequence, the best is the site, and any as good as it is a site too (a tandem repeat holds an oligo at
+     *   every unit). One with more differences is the same site read in another register: where an oligo ends in
+     *   {@code TATATA}, or its last bases come twice a few bases apart, the oligo shifted along its own site
+     *   aligns again, and since the Tm is that of the bases under the alignment, most of them the site's own, it
+     *   would be accepted as a second site, and give a second product a few bases longer or shorter.</li>
+     * </ul>
+     *
+     * @param oligoLengths each oligo's length, by its number
+     * @param circle       the sequence's length when it is a circle, 0 when it is not
+     */
+    static List<Site> distinct(List<Site> sites, int[] oligoLengths, int circle) {
+        List<Site> sorted = new ArrayList<>(sites);
+        sorted.sort(Comparator.comparingInt(Site::oligo).thenComparing(Site::plus)
+                .thenComparingLong(FastaSearch::threePrime)
+                .thenComparing(Comparator.comparingInt(Site::matches).reversed()).thenComparingInt(Site::gaps)
+                .thenComparing(SiteFinder.ORDER));
+        List<Site> once = new ArrayList<>();
+        Site last = null;
+        for (Site site : sorted) {
+            if (last == null || last.oligo() != site.oligo() || last.plus() != site.plus()
+                    || threePrime(last) != threePrime(site)) {
+                once.add(site);
+                last = site;
+            }
+        }
+        // By oligo and strand, then by place: the alignments that share bases are near each other.
+        once.sort(Comparator.comparingInt(Site::oligo).thenComparing(Site::plus).thenComparingLong(Site::start));
+        List<Site> kept = new ArrayList<>();
+        for (int i = 0; i < once.size(); i++) {
+            Site site = once.get(i);
+            int length = oligoLengths[site.oligo()];
+            // Its neighbours in the order, as far as they can share bases with it; on a circle, a site near the
+            // origin also shares bases with those at the other end of the order.
+            boolean atOrigin = circle > 0 && (site.start() <= 2L * length || site.end() > circle - 2L * length);
+            boolean best = true;
+            for (int j = i - 1; j >= 0 && best && sameOligo(once.get(j), site)
+                    && (atOrigin || once.get(j).start() + 2L * length >= site.start()); j--) {
+                best = !better(once.get(j), site, length, circle);
+            }
+            for (int j = i + 1; j < once.size() && best && sameOligo(once.get(j), site)
+                    && (atOrigin || once.get(j).start() <= site.end()); j++) {
+                best = !better(once.get(j), site, length, circle);
+            }
+            if (best) {
+                kept.add(site);
+            }
+        }
+        kept.sort(SiteFinder.ORDER);
+        return kept;
+    }
+
+    private static boolean sameOligo(Site a, Site b) {
+        return a.oligo() == b.oligo() && a.plus() == b.plus();
+    }
+
+    /** Whether {@code other} is the site that {@code site} is another register of. */
+    private static boolean better(Site other, Site site, int length, int circle) {
+        return differences(other, length) < differences(site, length) && 2 * shared(site, other, circle) >= length;
+    }
+
+    /** How far an alignment is from the oligo on its perfect site: as the aligner counts, an unaligned base a mismatch. */
+    private static int differences(Site site, int oligoLength) {
+        int unaligned = oligoLength - (site.oligoTo() - site.oligoFrom() + 1);
+        return Aligner.MISMATCH * (site.mismatches() + unaligned) + Aligner.GAP * site.gaps();
+    }
+
+    /** The bases of the sequence two sites share; on a circle, a site across the origin shares bases at its start too. */
+    private static long shared(Site a, Site b, int circle) {
+        long shared = Math.max(0, Math.min(a.end(), b.end()) - Math.max(a.start(), b.start()) + 1);
+        if (circle > 0) {
+            shared = Math.max(shared, Math.min(a.end(), b.end() + circle) - Math.max(a.start(), b.start() + circle) + 1);
+            shared = Math.max(shared, Math.min(a.end() + circle, b.end()) - Math.max(a.start() + circle, b.start()) + 1);
+        }
+        return shared;
+    }
+
+    /** The sequence's base under the last base of the oligo that is in the alignment. */
+    private static long threePrime(Site site) {
+        return site.plus() ? site.end() : site.start();
+    }
+
+    /** The bases of the sequence being read, as the finder codes them. */
+    private static final class Bases {
+        private byte[] codes = new byte[1 << 16];
+        private int length;
+
+        void clear() {
+            length = 0;
+        }
+
+        void add(int base) {
+            if (length == codes.length) {
+                // Half as much again; a sequence of more than 2 billion bases cannot be held.
+                long larger = Math.min(Integer.MAX_VALUE - 8L, codes.length + (codes.length >> 1) + 1L);
+                if (larger <= codes.length) {
+                    throw new IllegalStateException("A sequence of more than " + codes.length + " bases cannot be searched");
+                }
+                codes = Arrays.copyOf(codes, (int) larger);
+            }
+            codes[length++] = (byte) SiteFinder.code(base);
+        }
+
+        byte[] copy(int bases) {
+            return Arrays.copyOf(codes, bases);
+        }
+    }
+}

@@ -105,6 +105,10 @@ public final class InSilicoPcrPipeline {
         List<String> oligoTms = settings.ampliconOptions().tmGate().oligoLines(primers);
         oligoTms.forEach(monitor::info);
         monitor.info("  Tools: " + dependencies.versions());
+        // Towards 3.0: the program's own search for primer sites, when the run asks for it.
+        if (SiteSearch.begin(primers, settings.ampliconOptions())) {
+            monitor.info(SiteSearch.LINE);
+        }
         // Before any program runs: on Windows, a path too long fails them all, with an obscure error.
         WindowsPathLimit.check(directories, sampleMap.values());
         WindowsCodePage.check(config, dependencies, sampleMap.values());

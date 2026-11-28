@@ -10,6 +10,7 @@ module ca.canada.inspection.insilicopcr {
     exports ca.canada.inspection.model;
     exports ca.canada.inspection.gel;
     exports ca.canada.inspection.dispatchpcr;
+    exports ca.canada.inspection.finder;
     exports ca.canada.inspection.pcr;
     exports ca.canada.inspection.report;
     exports ca.canada.inspection.pipeline;

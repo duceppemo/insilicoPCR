@@ -1,0 +1,112 @@
+package ca.canada.inspection.finder;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FastaSearchTest {
+
+    private static final String PRIMER = "GATTCAGGCTTACCGTGACATC";
+
+    @TempDir
+    Path folder;
+
+    @Test
+    void theSitesComeInTheFilesOrderWhateverTheThreads() throws IOException {
+        Random random = new Random(21);
+        StringBuilder fasta = new StringBuilder();
+        // More bases than a chunk in the first sequence, and many short ones after it.
+        StringBuilder chromosome = new StringBuilder(random(random, FastaSearch.CHUNK + 50_000));
+        chromosome.replace(FastaSearch.CHUNK - 10, FastaSearch.CHUNK - 10 + PRIMER.length(), PRIMER);
+        chromosome.replace(1_000, 1_000 + PRIMER.length(), SiteFinderTest.reverseComplement(PRIMER));
+        fasta.append(">chromosome a long one\n");
+        for (int i = 0; i < chromosome.length(); i += 70) {
+            fasta.append(chromosome, i, Math.min(chromosome.length(), i + 70)).append('\n');
+        }
+        for (int read = 1; read <= 200; read++) {
+            fasta.append(">read_").append(read).append('\n').append(random(random, 60))
+                    .append(read % 50 == 0 ? PRIMER : "").append(random(random, 60)).append('\n');
+        }
+        fasta.append(">empty\n");
+        Path file = Files.writeString(folder.resolve("sample.fasta"), fasta);
+        SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("p-F", PRIMER, true, SiteFinder.STACK * 12),
+                new SiteFinder.Oligo("p-P", "ACGGTTCAGGTCAAGTCCAT", false, SiteFinder.STACK * 12)));
+
+        List<FastaSearch.Found> one = FastaSearch.search(file, Map.of(), finder, 1);
+        List<FastaSearch.Found> eight = FastaSearch.search(file, Map.of(), finder, 8);
+
+        assertEquals(one, eight);
+        List<String> whole = one.stream().filter(found -> found.site().oligo() == 0
+                && found.site().matches() == PRIMER.length()).map(found -> found.sequence() + ":" + found.site().start()
+                + (found.site().plus() ? "+" : "-")).toList();
+        assertEquals(List.of("chromosome:1001-", "chromosome:" + (FastaSearch.CHUNK - 9) + "+", "read_50:61+",
+                "read_100:61+", "read_150:61+", "read_200:61+"), whole);
+        // Each oligo's best sites below the score are there too, among their sequence's sites.
+        assertTrue(one.stream().anyMatch(found -> found.site().oligo() == 1));
+    }
+
+    @Test
+    void aCircleIsSearchedAcrossItsOriginOverItsLengthAsACircle() throws IOException {
+        Random random = new Random(22);
+        String circle = PRIMER.substring(8) + random(random, 500) + PRIMER.substring(0, 8);
+        // As the mini-assembly writes a contig that closes on itself: its first bases again at its end.
+        Path file = Files.writeString(folder.resolve("circle.fasta"), ">plasmid\n" + circle + circle.substring(0, 30)
+                + "\n>linear\n" + circle + "\n");
+        SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("p-F", PRIMER, true, SiteFinder.STACK * 12)));
+
+        List<FastaSearch.Found> found = FastaSearch.search(file, Map.of("plasmid", circle.length()), finder, 2);
+
+        List<FastaSearch.Found> whole = found.stream().filter(one -> one.site().matches() == PRIMER.length()).toList();
+        assertEquals(1, whole.size(), found.toString());
+        assertEquals("plasmid", whole.getFirst().sequence());
+        assertEquals(circle.length() - 7, whole.getFirst().site().start());
+        assertEquals(circle.length() + PRIMER.length() - 8, whole.getFirst().site().end());
+    }
+
+    @Test
+    void anOligoShiftedAlongItsOwnSiteIsNotASecondSite() {
+        // A primer ending in TATATA on its site: its last bases come again two bases on.
+        String primer = "GCAGGTTCAACGGCTATATA";
+        Site site = site(0, true, 101, 120, 1, 20, primer, primer, 20, 0, 0);
+        Site shifted = site(0, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+        // As good a site, half a primer on: a tandem repeat's next unit.
+        Site next = site(0, true, 111, 130, 1, 20, primer, primer, 20, 0, 0);
+        // A worse alignment that shares less than half the oligo with a better one is its own site.
+        Site apart = site(0, true, 112, 131, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
+        // Another oligo, and the other strand, are other sites.
+        Site other = site(1, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+        Site minus = site(0, false, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+
+        List<Site> kept = FastaSearch.distinct(List.of(shifted, site, next, other, minus, site), new int[]{20, 20}, 0);
+        assertEquals(List.of(site, minus, other, next), kept);
+        assertEquals(List.of(site, apart), FastaSearch.distinct(List.of(apart, site), new int[]{20}, 0));
+
+        // On a circle of 1,000 bases, a site that starts at its last bases shares them with one at its start.
+        Site across = site(0, true, 995, 1014, 1, 20, primer, primer, 20, 0, 0);
+        Site atStart = site(0, true, 1, 16, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "").substring(4), primer, 14, 0, 2);
+        assertEquals(List.of(across), FastaSearch.distinct(List.of(atStart, across), new int[]{20}, 1000));
+        assertEquals(List.of(atStart, across), FastaSearch.distinct(List.of(atStart, across), new int[]{20}, 0));
+    }
+
+    private static Site site(int oligo, boolean plus, long start, long end, int from, int to, String template,
+                             String aligned, int matches, int mismatches, int gaps) {
+        return new Site(oligo, plus, start, end, from, to, template, aligned, matches, mismatches, gaps, 0);
+    }
+
+    private static String random(Random random, int length) {
+        StringBuilder bases = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            bases.append("ACGT".charAt(random.nextInt(4)));
+        }
+        return bases.toString();
+    }
+}

@@ -30,6 +30,12 @@ final class BlastTsv {
      */
     static void runBlastn(RunMonitor monitor, Path blastn, Path query, Path database, double evalue, int threads,
                           Path out) {
+        // Towards 3.0: the program's own finder, when the run asks for it (SiteSearch).
+        SiteSearch finder = SiteSearch.active();
+        if (finder != null) {
+            finder.search(query, java.util.Map.of(), threads, out);
+            return;
+        }
         // A report of the last run open in Excel: blastn said only "File is not accessible".
         try {
             Files.deleteIfExists(out);

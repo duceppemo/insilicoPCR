@@ -77,6 +77,8 @@ scripts/benchmark/run.sh --tier standard --suite sites
 scripts/benchmark/run.sh --tier standard --app ~/insilicoPCR-2.1.1/insilicoPCR-linux-x64
 ```
 
+Environment variables go to the program as they are: `INSILICOPCR_FINDER=builtin scripts/benchmark/run.sh ...` runs the cases with the program's own search for primer sites in place of BLAST ([Architecture](Architecture#towards-30-the-site-finder)).
+
 The script compiles the tests and starts `benchmark.Benchmark`; it needs a JDK of the project's Java version and the tools of `runtime/` (Git LFS). `MAVEN_OFFLINE=1` builds without the network. Exit code 0: done, and no case worse than the baseline when one is given; 1: a case is worse, or a run failed; 2: wrong command line.
 
 ## The baseline

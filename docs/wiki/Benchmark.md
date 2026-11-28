@@ -34,7 +34,7 @@ A sample and assay that no case names must give no product: a product there is s
 |---|---|---|---|
 | `ci` | 10 assays for each kind of site; 2 for each kind of product in reads, one sequencing run | about a minute and a half | the tests (`BenchmarkTest`), on every build |
 | `standard` | the same sites; 3 for each kind in reads, three sequencing runs, products to 4.5 kb | about 6 minutes | by hand, before a change to the calling is merged |
-| `full` | 60 and 12, in a chromosome of 3 Mb | long | by hand, for rates |
+| `full` | 60 and 12, in a chromosome of 3 Mb | about 40 minutes | by hand, for rates |
 
 Every tier makes its own cases: a baseline compares only with a run of the same tier. Changing a seed, a count, or the order of the random draws in `Suites` changes every case of the tier, and its baseline must be written again.
 

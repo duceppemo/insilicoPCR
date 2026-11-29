@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Finds the places of a sequence where the oligos of a panel may anneal, on either strand: short words of each
@@ -23,6 +24,11 @@ import java.util.function.Consumer;
  *   <li>An anchored oligo is also looked up by its words of {@link #LONG_WORD} bases. This finds sites the 3' rule
  *   rejects and sites cut by the end of a sequence, which are reported to say why an assay has no product.</li>
  * </ul>
+ *
+ * <p>An oligo that counts only between the sites of others ({@link Oligo#inner}: a probe, inside the product of its
+ * assay's primers) is not looked up by words: once a sequence's other sites are known, it is aligned at every base
+ * between those that hold it ({@link Scan#between}). No site of it there is missed for want of a word, and it is
+ * not looked for along the rest of the sequence.</p>
  *
  * <p>A finder is built once for a panel and used by any number of threads, each with its own {@link Scan}.</p>
  */
@@ -46,6 +52,8 @@ public final class SiteFinder {
     public static final int NEAR_MISSES = 3;
     /** The fewest bases of an oligo on a sequence for a site cut by the sequence's end to be proposed. */
     static final int MIN_ON_SEQUENCE = 8;
+    /** In place of a slack: the oligo is aligned with its 3' end on every base in turn. */
+    private static final int EVERY_BASE = -1;
 
     /**
      * An oligo to look for.
@@ -54,11 +62,36 @@ public final class SiteFinder {
      * @param sequence  its bases, 5' to 3', {@code ACGT} in upper case
      * @param anchored  whether a site is accepted only when the oligo's last {@link #ANCHOR} bases pair
      * @param minScore  the lowest score ({@link Site#score}) of a site the rules can accept
+     * @param group     the oligos it goes with (an assay), by a number from 0; -1 for none
+     * @param inner     whether its sites count only between two sites of the other oligos of its group that face
+     *                  each other (a probe, inside a product of its assay's primers)
      */
-    public record Oligo(String id, String sequence, boolean anchored, int minScore) {
+    public record Oligo(String id, String sequence, boolean anchored, int minScore, int group, boolean inner) {
+
+        /** An oligo of no group, looked for along the whole sequence. */
+        public Oligo(String id, String sequence, boolean anchored, int minScore) {
+            this(id, sequence, anchored, minScore, -1, false);
+        }
+    }
+
+    /**
+     * How the inner oligos ({@link Oligo#inner}) are looked for.
+     *
+     * @param holds      whether a site of another oligo of the group can be one end of what holds an inner oligo:
+     *                   whether the rules accept it. Asked from any thread
+     * @param reach      the most bases from the first base of one such site to the last base of the one facing it;
+     *                   0 for any distance
+     * @param everywhere whether the inner oligos are also looked up by their words along the whole sequence, as
+     *                   the other oligos are: for reads, which can hold a probe without its primers
+     */
+    public record Inner(Predicate<Site> holds, int reach, boolean everywhere) {
     }
 
     private final List<Oligo> oligos;
+    private final Inner inner;
+    /** For each group, its inner oligos; empty without {@link #inner}. */
+    private final int[][] innerOf;
+    private final boolean anyInner;
     private final byte[][] codes;
     /** Words to oligos, as lists in one array: for word {@code w}, entries from {@code heads[w]} to {@code heads[w + 1]}. */
     private final int[] anchorHeads;
@@ -69,15 +102,42 @@ public final class SiteFinder {
     private final int[] longEntries;
     private final int longest;
 
+    /** A finder that looks for every oligo along the whole sequence. */
     public SiteFinder(List<Oligo> oligos) {
+        this(oligos, null);
+    }
+
+    /**
+     * @param inner how the inner oligos are looked for; {@code null} to look for them as for the others
+     */
+    public SiteFinder(List<Oligo> oligos, Inner inner) {
         this.oligos = List.copyOf(oligos);
+        this.inner = inner;
         codes = new byte[oligos.size()][];
         int most = 0;
+        int groups = 0;
         for (int o = 0; o < oligos.size(); o++) {
             codes[o] = codes(oligos.get(o).sequence());
             most = Math.max(most, codes[o].length);
+            groups = Math.max(groups, oligos.get(o).group() + 1);
         }
         longest = most;
+        List<List<Integer>> innerByGroup = new ArrayList<>();
+        for (int g = 0; g < groups; g++) {
+            innerByGroup.add(new ArrayList<>());
+        }
+        boolean some = false;
+        for (int o = 0; o < oligos.size() && inner != null; o++) {
+            if (isInner(o)) {
+                innerByGroup.get(oligos.get(o).group()).add(o);
+                some = true;
+            }
+        }
+        innerOf = new int[groups][];
+        for (int g = 0; g < groups; g++) {
+            innerOf[g] = innerByGroup.get(g).stream().mapToInt(Integer::intValue).toArray();
+        }
+        anyInner = some;
         // An entry: the oligo, its strand, and where in the oligo (or its reverse complement) the word starts.
         List<int[]> anchors = new ArrayList<>();
         List<int[]> words = new ArrayList<>();
@@ -86,6 +146,9 @@ public final class SiteFinder {
             byte[] forward = codes[o];
             byte[] reverse = reverseComplement(forward);
             int n = forward.length;
+            if (isInner(o) && !inner.everywhere()) {
+                continue;
+            }
             if (oligos.get(o).anchored() && n >= ANCHOR) {
                 anchors.add(new int[]{word(forward, n - ANCHOR, ANCHOR), entry(o, true, n - ANCHOR)});
                 anchors.add(new int[]{word(reverse, 0, ANCHOR), entry(o, false, 0)});
@@ -104,6 +167,16 @@ public final class SiteFinder {
 
     public List<Oligo> oligos() {
         return oligos;
+    }
+
+    /** Whether an oligo is looked for between the sites of its group. */
+    private boolean isInner(int oligo) {
+        return inner != null && oligos.get(oligo).inner() && oligos.get(oligo).group() >= 0;
+    }
+
+    /** Whether some oligo is looked for between the sites of its group: {@link Scan#between} has work to do. */
+    public boolean hasInner() {
+        return anyInner;
     }
 
     private static void addWords(List<int[]> into, int oligo, byte[] forward, byte[] reverse, int length) {
@@ -287,6 +360,109 @@ public final class SiteFinder {
             }
         }
 
+        /**
+         * Proposes the sites of the inner oligos ({@link Oligo#inner}) of a sequence whose other sites are known:
+         * each inner oligo is aligned with its 3' end on every base, on both strands, from the first base of a
+         * site of its group read as the sequence to the last base of one read the other way, when both hold it
+         * ({@link Inner#holds}) and lie within reach ({@link Inner#reach}). On a circle, round the origin too.
+         *
+         * @param found the sites proposed on the whole sequence ({@link #scan}); read, not changed
+         * @param sites takes the inner oligos' sites, in no order; a site may be proposed more than once
+         */
+        public void between(byte[] sequence, int length, boolean circular, int sequenceNumber, List<Site> found,
+                            Consumer<Site> sites) {
+            if (!anyInner || found.isEmpty()) {
+                return;
+            }
+            this.sequence = sequence;
+            this.length = length;
+            this.circular = circular;
+            this.sequenceNumber = sequenceNumber;
+            // By group: where a held site that reads as the sequence starts, and where one read the other way ends.
+            List<long[]> starts = new ArrayList<>();
+            List<long[]> ends = new ArrayList<>();
+            for (Site site : found) {
+                int group = oligos.get(site.oligo()).group();
+                if (group < 0 || innerOf[group].length == 0 || isInner(site.oligo()) || !inner.holds().test(site)) {
+                    continue;
+                }
+                (site.plus() ? starts : ends).add(new long[]{group, site.plus() ? site.start() : site.end()});
+            }
+            if (starts.isEmpty() || ends.isEmpty()) {
+                return;
+            }
+            Comparator<long[]> order = Comparator.<long[]>comparingLong(pair -> pair[0]).thenComparingLong(pair -> pair[1]);
+            starts.sort(order);
+            ends.sort(order);
+            List<long[]> spans = new ArrayList<>();
+            int e = 0;
+            for (int s = 0; s < starts.size(); ) {
+                long group = starts.get(s)[0];
+                int nextStart = s;
+                while (nextStart < starts.size() && starts.get(nextStart)[0] == group) {
+                    nextStart++;
+                }
+                while (e < ends.size() && ends.get(e)[0] < group) {
+                    e++;
+                }
+                int nextEnd = e;
+                while (nextEnd < ends.size() && ends.get(nextEnd)[0] == group) {
+                    nextEnd++;
+                }
+                spans.clear();
+                for (int a = s; a < nextStart; a++) {
+                    for (int b = e; b < nextEnd; b++) {
+                        long from = starts.get(a)[1];
+                        long to = ends.get(b)[1];
+                        // On a circle a site's end can be given past the sequence's end: brought back first.
+                        if (circular && to > length && to - length >= from) {
+                            to -= length;
+                        }
+                        if (to < from) {
+                            if (!circular) {
+                                continue;
+                            }
+                            to += length;
+                        }
+                        long span = to - from + 1;
+                        if ((inner.reach() > 0 && span > inner.reach()) || (circular && span > length)) {
+                            continue;
+                        }
+                        spans.add(new long[]{from, to});
+                    }
+                }
+                align(innerOf[(int) group], spans, sites);
+                s = nextStart;
+                e = nextEnd;
+            }
+        }
+
+        /** Aligns each of {@code inner} with its 3' end on every base of {@code spans} (from 1), each base once. */
+        private void align(int[] inner, List<long[]> spans, Consumer<Site> sites) {
+            if (spans.isEmpty()) {
+                return;
+            }
+            spans.sort(Comparator.<long[]>comparingLong(span -> span[0]).thenComparingLong(span -> span[1]));
+            long from = spans.getFirst()[0];
+            long to = spans.getFirst()[1];
+            for (int i = 1; i <= spans.size(); i++) {
+                if (i < spans.size() && spans.get(i)[0] <= to + 1) {
+                    to = Math.max(to, spans.get(i)[1]);
+                    continue;
+                }
+                for (int oligo : inner) {
+                    for (long position = from; position <= to; position++) {
+                        candidate(oligo, true, (int) (position - 1), EVERY_BASE, sites);
+                        candidate(oligo, false, (int) (position - 1), EVERY_BASE, sites);
+                    }
+                }
+                if (i < spans.size()) {
+                    from = spans.get(i)[0];
+                    to = spans.get(i)[1];
+                }
+            }
+        }
+
         private void lookUp(int[] heads, int[] entries, int key, int wordLength, int position, Consumer<Site> sites) {
             int wordStart = position - (wordLength - 1);
             for (int e = heads[key]; e < heads[key + 1]; e++) {
@@ -318,6 +494,14 @@ public final class SiteFinder {
             return position < 0 || position >= length ? Aligner.View.BEYOND : sequence[position];
         }
 
+        /**
+         * Aligns an oligo with its 3' end on a base, or within {@code slack} bases of it, and proposes the site
+         * when it scores enough.
+         *
+         * @param slack how far from {@code threePrime} the oligo's 3' end may lie; {@link #EVERY_BASE} when every
+         *              base is tried in turn: the 3' end is then on that base, and an alignment that starts with an
+         *              indel there is left to the next base, which gives the same site without it
+         */
         private void candidate(int oligo, boolean plus, int threePrime, int slack, Consumer<Site> sites) {
             byte[] bases = codes[oligo];
             int n = bases.length;
@@ -325,7 +509,11 @@ public final class SiteFinder {
                 int base = base(plus ? threePrime - offset : threePrime + offset);
                 return plus || base > 3 ? base : 3 - base;
             };
-            Aligner.Result alignment = aligner.align(bases, view, slack, BAND);
+            boolean everyBase = slack == EVERY_BASE;
+            Aligner.Result alignment = aligner.align(bases, view, everyBase ? 0 : slack, BAND);
+            if (everyBase && alignment.ops()[0] != Aligner.PAIR) {
+                return;
+            }
             // Columns beyond the end of a linear sequence, and indels left at an end by them, are not the site's.
             int firstColumn = 0;
             int lastColumn = alignment.columns() - 1;

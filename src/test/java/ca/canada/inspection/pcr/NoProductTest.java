@@ -89,6 +89,42 @@ class NoProductTest {
     }
 
     @Test
+    void aProbeLookedForBetweenItsPrimersSitesIsNamedOnlyWhereItWasLookedFor() {
+        // The program's own finder looks for a probe between two sites of its primers that face each other.
+        AmpliconOptions finder = GATED.withPlacedSites(true);
+        PrimerPanel primers = panel("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER);
+        // Both primers on the plus strand: nothing to hold the probe, which was not looked for and is not named.
+        Sample apart = sample("s", Sample.FileType.FASTA);
+        apart.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        apart.hits().add("a-R", plus("a-R", 400, PRIMER), 60);
+        Map<String, Sample> samples = Map.of("s", apart);
+        List<NoProduct> found = NoProduct.of(samples, primers, finder, Products.ofRun(samples, primers, finder, Map.of()));
+        assertEquals(1, found.size(), found.toString());
+        assertEquals("", found.getFirst().oligo());
+        assertEquals("each primer has a site, but no forward and reverse site face each other on one sequence within"
+                + " 5000 bp (--max-length) (the probe is looked for between two such sites)", found.getFirst().reason());
+
+        // A primer without a site: it is named, and the probe is not.
+        Sample one = sample("s", Sample.FileType.FASTA);
+        one.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        samples = Map.of("s", one);
+        found = NoProduct.of(samples, primers, finder, Products.ofRun(samples, primers, finder, Map.of()));
+        assertEquals(List.of("a-R"), found.stream().map(NoProduct::oligo).toList());
+        assertEquals("no site: none was found", found.getFirst().reason());
+
+        // The primers face each other and the probe between them melts too low: it is named, with its best site.
+        Sample between = sample("s", Sample.FileType.FASTA);
+        between.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        between.hits().add("a-R", minus("a-R", 400, PRIMER), 60);
+        between.hits().nearMiss("a-P", NearMiss.of(plus("a-P", 200, PRIMER), 48.3, 0));
+        samples = Map.of("s", between);
+        found = NoProduct.of(samples, primers, finder, Products.ofRun(samples, primers, finder, Map.of()));
+        assertEquals(List.of("a-P"), found.stream().map(NoProduct::oligo).toList());
+        assertEquals("no site reaches 55 °C; the best melts at 48.3 °C", found.getFirst().reason());
+        assertEquals("c1:200-219(+)", found.getFirst().site());
+    }
+
+    @Test
     void aSiteThatFailsTheThreePrimeRuleSaysByHowMuch() {
         Sample sample = sample("s", Sample.FileType.FASTA);
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);

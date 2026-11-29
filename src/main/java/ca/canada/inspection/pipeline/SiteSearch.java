@@ -37,10 +37,17 @@ final class SiteSearch {
     /** The search of the run going on, or {@code null} for BLAST: set when a run starts, as its Tm threads are. */
     private static volatile SiteSearch active;
 
-    private final SiteFinder finder;
+    /** For contigs: a probe is looked for between its primers' sites, and nowhere else. */
+    private final SiteFinder contigs;
+    /** For reads, which can hold a probe without its primers: a probe is also looked up along each read. */
+    private final SiteFinder reads;
 
-    private SiteSearch(SiteFinder finder) {
-        this.finder = finder;
+    private SiteSearch(PrimerPanel primers, AmpliconOptions options) {
+        // The sites are judged as the run judges them: placed (settings).
+        AmpliconOptions placed = options.withPlacedSites(true);
+        List<SiteFinder.Oligo> oligos = SiteOligos.of(primers, placed);
+        contigs = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, placed, false));
+        reads = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, placed, true));
     }
 
     /** Whether this run searches with the program's own finder. */
@@ -63,7 +70,7 @@ final class SiteSearch {
      * @return whether the run uses the finder
      */
     static boolean begin(PrimerPanel primers, AmpliconOptions options) {
-        active = wanted() ? new SiteSearch(new SiteFinder(SiteOligos.of(primers, options))) : null;
+        active = wanted() ? new SiteSearch(primers, options) : null;
         return active != null;
     }
 
@@ -76,8 +83,12 @@ final class SiteSearch {
      * Searches {@code fasta} and writes its sites to {@code out}, as {@code blastn} wrote its hits.
      *
      * @param circles the sequences searched as circles, by ID, each with its length as a circle
+     * @param ofReads whether the sequences are reads (baited, merged or extended), not contigs: a read can hold a
+     *                probe without its primers, and such reads count (they draw the reads of a product's middle,
+     *                and the FASTQ diagnostics count them)
      */
-    void search(Path fasta, Map<String, Integer> circles, int threads, Path out) {
+    void search(Path fasta, Map<String, Integer> circles, int threads, Path out, boolean ofReads) {
+        SiteFinder finder = ofReads ? reads : contigs;
         List<SiteFinder.Oligo> oligos = finder.oligos();
         try {
             List<FastaSearch.Found> found = FastaSearch.search(fasta, circles, finder, threads);
@@ -98,26 +109,8 @@ final class SiteSearch {
         }
     }
 
-    /** A site as a line of blastn's table: the sequence is the query, the oligo the subject. */
+    /** A site as a line of blastn's table ({@link SiteOligos#line}). */
     static String line(String sequence, SiteFinder.Oligo oligo, Site site) {
-        String[] fields = new String[BlastField.values().length];
-        fields[BlastField.QSEQID.ordinal()] = sequence;
-        fields[BlastField.SSEQID.ordinal()] = oligo.id();
-        fields[BlastField.POSITIVE.ordinal()] = String.valueOf(site.matches());
-        fields[BlastField.MISMATCH.ordinal()] = String.valueOf(site.mismatches());
-        fields[BlastField.GAPS.ordinal()] = String.valueOf(site.gaps());
-        // BLAST's statistics have no meaning here: the score that proposed the site stands for BLAST's.
-        fields[BlastField.EVALUE.ordinal()] = "0";
-        fields[BlastField.BITSCORE.ordinal()] = String.valueOf(site.score());
-        fields[BlastField.SLEN.ordinal()] = String.valueOf(oligo.sequence().length());
-        fields[BlastField.LENGTH.ordinal()] = String.valueOf(site.templateAligned().length());
-        fields[BlastField.QSTART.ordinal()] = String.valueOf(site.start());
-        fields[BlastField.QEND.ordinal()] = String.valueOf(site.end());
-        fields[BlastField.QSEQ.ordinal()] = site.templateAligned();
-        // On the minus strand BLAST numbers the subject backwards: from the oligo's 3' end to its 5' end.
-        fields[BlastField.SSTART.ordinal()] = String.valueOf(site.plus() ? site.oligoFrom() : site.oligoTo());
-        fields[BlastField.SEND.ordinal()] = String.valueOf(site.plus() ? site.oligoTo() : site.oligoFrom());
-        fields[BlastField.SSEQ.ordinal()] = site.oligoAligned();
-        return String.join("\t", fields);
+        return SiteOligos.line(sequence, oligo, site);
     }
 }

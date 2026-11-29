@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SiteFinderTest {
@@ -196,6 +197,119 @@ class SiteFinderTest {
         chunks.sort(SiteFinder.ORDER);
         assertEquals(whole, chunks);
         assertTrue(whole.stream().anyMatch(site -> site.templateAligned().equals(PRIMER)));
+    }
+
+    /** The other primer of an assay, and its probe: neither has a word of 4 bases of the flanks or of each other's site. */
+    private static final String REVERSE = "CTGAAGTCGGACTACCTGGTGA";
+    private static final String PROBE = "ACGGTTCAGGTCAAGTCCATCGTA";
+    private static final String BETWEEN = "TGTGCATGCAACACGTTGTGCACA";
+
+    /** An assay: forward and reverse primers anchored, and a probe looked for between their sites. */
+    private static List<SiteFinder.Oligo> assay(int group) {
+        return List.of(new SiteFinder.Oligo("a-F", PRIMER, true, SiteFinder.STACK * 6, group, false),
+                new SiteFinder.Oligo("a-R", REVERSE, true, SiteFinder.STACK * 6, group, false),
+                // A score no chance alignment reaches, at every base of a product.
+                new SiteFinder.Oligo("a-P", PROBE, false, 28, group, true));
+    }
+
+    /** The probe's sites: the whole sequence scanned, then the probes between the sites that hold them. */
+    private static List<Site> probeSites(SiteFinder finder, String sequence, boolean circular) {
+        SiteFinder.Scan scan = finder.scan();
+        List<Site> found = new ArrayList<>();
+        byte[] codes = codes(sequence);
+        scan.scan(codes, codes.length, circular, 0, 0, codes.length, found::add);
+        List<Site> between = new ArrayList<>();
+        scan.between(codes, codes.length, circular, 0, found, between::add);
+        found.addAll(between);
+        int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
+        // Whole ones: the end of a sequence can hold a few bases of a probe, as of any oligo.
+        return FastaSearch.distinct(found, lengths, circular ? codes.length : 0).stream()
+                .filter(site -> finder.oligos().get(site.oligo()).inner() && site.oligoFrom() == 1
+                        && site.oligoTo() == PROBE.length()).toList();
+    }
+
+    private static SiteFinder.Inner held(int reach, boolean everywhere) {
+        return new SiteFinder.Inner(site -> true, reach, everywhere);
+    }
+
+    @Test
+    void aProbeIsLookedForBetweenTheSitesOfItsPrimersAndNowhereElse() {
+        // A product with the probe in it, read from the other strand; and the probe again after the product.
+        String product = PRIMER + BETWEEN + reverseComplement(PROBE) + BETWEEN + reverseComplement(REVERSE);
+        String sequence = LEFT + product + RIGHT + PROBE + LEFT;
+        Site inside = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
+        assertEquals(false, inside.plus());
+        assertEquals(LEFT.length() + PRIMER.length() + BETWEEN.length() + 1, inside.start());
+        assertEquals(reverseComplement(PROBE), inside.templateAligned());
+        assertEquals(PROBE.length(), inside.matches());
+
+        // For reads, a probe is also looked up along the whole sequence: the one outside the product too.
+        List<Site> everywhere = probeSites(new SiteFinder(assay(0), held(0, true)), sequence, false);
+        assertEquals(2, everywhere.size(), everywhere.toString());
+        assertEquals(LEFT.length() + product.length() + RIGHT.length() + 1, everywhere.get(1).start());
+
+        // A finder told nothing of inner oligos looks for the probe as for any other.
+        assertEquals(everywhere, probeSites(new SiteFinder(assay(0)), sequence, false));
+        assertFalse(new SiteFinder(assay(0)).hasInner());
+        assertTrue(new SiteFinder(assay(0), held(0, false)).hasInner());
+    }
+
+    @Test
+    void aProbeBetweenItsPrimersNeedsNoWordOfItsOwn() {
+        // Every fourth base of the site differs: no four bases in a row are the probe's.
+        StringBuilder site = new StringBuilder(PROBE);
+        for (int at = 3; at < PROBE.length(); at += 4) {
+            site.setCharAt(at, PROBE.charAt(at) == 'A' ? 'C' : 'A');
+        }
+        String sequence = LEFT + PRIMER + BETWEEN + site + BETWEEN + reverseComplement(REVERSE) + RIGHT;
+        Site found = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
+        assertEquals(site.toString(), found.templateAligned());
+        assertEquals(6, found.mismatches());
+        // By its words it is not found: along a read, such a site is missed.
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0)), sequence, false));
+    }
+
+    @Test
+    void whatHoldsAProbeIsTwoSitesOfItsOwnAssayThatFaceEachOtherWithinReach() {
+        String product = PRIMER + BETWEEN + PROBE + BETWEEN + reverseComplement(REVERSE);
+        String sequence = LEFT + product + RIGHT;
+        assertEquals(1, probeSites(new SiteFinder(assay(0), held(product.length(), false)), sequence, false).size());
+        // One base short of the product, from the first base of one primer's site to the last of the other's.
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), held(product.length() - 1, false)), sequence,
+                false));
+        // Sites the rules do not accept hold nothing.
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), new SiteFinder.Inner(site -> false, 0, false)),
+                sequence, false));
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), new SiteFinder.Inner(
+                site -> site.oligo() == 0, 0, false)), sequence, false));
+        // The primers of another assay hold nothing of this one's.
+        List<SiteFinder.Oligo> twoAssays = new ArrayList<>(assay(0).subList(0, 2));
+        twoAssays.add(new SiteFinder.Oligo("b-P", PROBE, false, 28, 1, true));
+        assertEquals(List.of(), probeSites(new SiteFinder(twoAssays, held(0, false)), sequence, false));
+        // Primers that point away from each other make no product: the probe between them is not looked for.
+        String apart = LEFT + reverseComplement(REVERSE) + BETWEEN + PROBE + BETWEEN + PRIMER + RIGHT;
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), held(0, false)), apart, false));
+        // One primer on both strands makes a product too.
+        String onePrimer = LEFT + PRIMER + BETWEEN + PROBE + BETWEEN + reverseComplement(PRIMER) + RIGHT;
+        assertEquals(1, probeSites(new SiteFinder(assay(0), held(0, false)), onePrimer, false).size());
+    }
+
+    @Test
+    void aProbeIsFoundInAProductRoundTheOriginOfACircle() {
+        // The primers point away from each other along the sequence as written, and towards each other round
+        // the origin, which the probe lies across.
+        String circle = PROBE.substring(10) + BETWEEN + reverseComplement(REVERSE) + LEFT + RIGHT + PRIMER + BETWEEN
+                + PROBE.substring(0, 10);
+        Site across = only(probeSites(new SiteFinder(assay(0), held(0, false)), circle, true));
+        assertEquals(circle.length() - 9, across.start());
+        assertEquals(circle.length() + PROBE.length() - 10, across.end());
+        assertEquals(PROBE, across.templateAligned());
+        // Read as a linear sequence, it holds no product, and no probe.
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), held(0, false)), circle, false));
+        // The other way round the circle is longer than the reach: only the product's own bases are searched.
+        int product = PRIMER.length() + 2 * BETWEEN.length() + PROBE.length() + REVERSE.length();
+        assertEquals(1, probeSites(new SiteFinder(assay(0), held(product, false)), circle, true).size());
+        assertEquals(List.of(), probeSites(new SiteFinder(assay(0), held(product - 1, false)), circle, true));
     }
 
     private static SiteFinder.Oligo anchored(String primer) {

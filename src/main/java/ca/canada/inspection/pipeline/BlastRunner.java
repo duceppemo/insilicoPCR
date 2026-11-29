@@ -94,7 +94,7 @@ public final class BlastRunner {
         SiteSearch finder = SiteSearch.active();
         if (finder != null) {
             // Towards 3.0: the program's own finder reads the file as it is, circles and long sequences included.
-            finder.search(query, circles, threads, blastTsv);
+            finder.search(query, circles, threads, blastTsv, false);
             sample.hits().describeAll(summary.descriptions(), summary.lengths());
             java.util.Set<String> missing = BlastTsv.keepAccepted(blastTsv, List.of(query), context.primers(),
                     context.config().ampliconOptions(), java.util.function.UnaryOperator.identity(), sample.hits());

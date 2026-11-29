@@ -23,10 +23,25 @@
     standard tier: 133 s instead of 344 s). Two *Brucella* read sets with
     their assemblies give the same too, and the five-isolate example its
     report, byte for byte.
-  - Known limits, in `docs/wiki/Architecture.md`: a probe's site (and a
-    primer's under a 3' rule that takes mismatches) needs 4 of its bases in
-    a row; sites the rules reject are found for the reasons given, not
-    exhaustively.
+  - Known limits, in `docs/wiki/Architecture.md`: the site of a primer
+    under a 3' rule that takes mismatches, and a probe's on a read without
+    its primers, need 4 of their bases in a row; sites the rules reject are
+    found for the reasons given, not exhaustively.
+- With the finder, a probe is looked for inside products: on contigs it is
+  aligned at every base between two sites of its assay's primers that the
+  rules accept and that face each other within the longest product, and
+  nowhere else.
+  - Every site of a probe in a product is found, whatever its mismatches
+    (it needed 4 bases in a row).
+  - The rest of the genome is not searched for probes: on a 3.3 Mb assembly
+    with 300 probe assays, 6 s instead of 88 s, and the same probe site in
+    each product.
+  - `report_no_product.tsv` names a probe only where it was looked for,
+    between primer sites that face each other, with its best site there;
+    otherwise the line is about the primers.
+  - On reads a probe is also looked up along each read, as before: reads
+    that hold a probe without its primers still draw the reads of a
+    product's middle, and are counted by the FASTQ diagnostics.
 - With the finder, a site's Tm is that of the oligo where the finder aligned
   it (`Thal.placed`): Primer3's calculation and parameters, without its
   search for an alignment of its own anywhere in the bases under the site.

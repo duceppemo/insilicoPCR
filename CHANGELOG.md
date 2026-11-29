@@ -19,6 +19,10 @@
     the HTML report does not count it as positive (its cell says why, and
     the products table tags the probe "not detected"), and the steps that
     ask whether an assay has its product are told it has none.
+  - On the gel it has a band, since the primers make it. Coloured by assay
+    or by size check, the band is in a colour of its own (dark grey), and
+    the legend lists "Probe not detected" when the gel has one; its
+    tooltip says so too.
   - For products found on contigs (an assembly, or the mini-assembly of a
     read set). Products called straight from reads or by read extension
     still need their probe; they follow.

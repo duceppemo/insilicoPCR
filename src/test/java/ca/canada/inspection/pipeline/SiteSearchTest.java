@@ -88,6 +88,9 @@ class SiteSearchTest {
         assertTrue(SiteSearch.active() != null);
         System.setProperty(SiteSearch.PROPERTY, "Builtin");
         assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
+        // An empty value is no value: a variable set to nothing in a job script.
+        System.setProperty(SiteSearch.PROPERTY, " ");
+        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
         System.setProperty(SiteSearch.PROPERTY, " Blast ");
         assertFalse(SiteSearch.begin(panel, AmpliconOptions.defaults()));
         assertNull(SiteSearch.active());
@@ -112,6 +115,18 @@ class SiteSearchTest {
         // With BLAST, as in 2.x: the Tm calculation looks for its own alignment under the site.
         System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
         assertFalse(SiteSearch.settings(config).ampliconOptions().placedSites());
+    }
+
+    @Test
+    void theLogSaysHowManySamplesAreSearchedAtOnceWhenTheMemorySetsIt() {
+        assertEquals("Search for primer sites: 12 samples at a time, each with 2 threads (within 24 GB)",
+                BlastRunner.atOnceLine(true, 12, 2, 24));
+        assertEquals("Search for primer sites: 1 sample at a time, each with 1 thread (within 2 GB)",
+                BlastRunner.atOnceLine(true, 1, 1, 2));
+        assertEquals("BLAST: 12 searches at a time, each with 2 threads (about 2 GB each, within 24 GB)",
+                BlastRunner.atOnceLine(false, 12, 2, 24));
+        assertEquals("BLAST: 1 search at a time, each with 1 thread (about 2 GB each, within 2 GB)",
+                BlastRunner.atOnceLine(false, 1, 1, 2));
     }
 
     @Test

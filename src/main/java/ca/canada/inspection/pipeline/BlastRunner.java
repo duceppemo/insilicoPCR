@@ -28,13 +28,7 @@ public final class BlastRunner {
         int each = ChildJavaMemory.blastnThreads(threads, atOnce);
         boolean finder = SiteSearch.active() != null;
         if (atOnce < Math.min(threads, samples.size())) {
-            String eachText = each + (each == 1 ? " thread" : " threads");
-            context.monitor().info(finder
-                    ? "Search for primer sites: " + atOnce + (atOnce == 1 ? " sample" : " samples") + " at a time, each"
-                    + " with " + eachText + " (within " + context.childJavaMemoryBudgetGiB() + " GB)"
-                    : "BLAST: " + atOnce + (atOnce == 1 ? " search" : " searches") + " at a time, each with " + eachText
-                    + " (about " + ChildJavaMemory.BLASTN_GIB + " GB each, within "
-                    + context.childJavaMemoryBudgetGiB() + " GB)");
+            context.monitor().info(atOnceLine(finder, atOnce, each, context.childJavaMemoryBudgetGiB()));
         }
         ParallelStageRunner.run(finder ? "The search for primer sites" : "BLAST", samples, atOnce, context.monitor(),
                 sample -> blast(context, sample, refused, each), context.monitor()::blastProgress);
@@ -63,6 +57,16 @@ public final class BlastRunner {
 
     /** An assembly blastn could not search, and why. */
     private record Refused(InputCheck.Issue issue, ProgramFailedException failure) {
+    }
+
+    /** What the log says when the memory budget, not the threads, sets how many samples are searched at once. */
+    static String atOnceLine(boolean finder, int atOnce, int each, int budgetGiB) {
+        String threads = each + (each == 1 ? " thread" : " threads");
+        return finder
+                ? "Search for primer sites: " + atOnce + (atOnce == 1 ? " sample" : " samples") + " at a time, each"
+                + " with " + threads + " (within " + budgetGiB + " GB)"
+                : "BLAST: " + atOnce + (atOnce == 1 ? " search" : " searches") + " at a time, each with " + threads
+                + " (about " + ChildJavaMemory.BLASTN_GIB + " GB each, within " + budgetGiB + " GB)";
     }
 
     /** The FASTA file searched for {@code sample} ({@link PipelineContext#searchedFasta}): one, always. */

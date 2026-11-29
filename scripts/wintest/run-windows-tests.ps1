@@ -647,11 +647,15 @@ public static class FakeData {
     # Killed as Task Manager's End task does (TerminateProcess): its programs must not run on.
     # Waited for by name and by what its command line says it does: the run first asks blastn.exe
     # and BBTools' java.exe their versions (-version, --version), children that end at once.
+    # Since 3.0 a run finds its primer sites itself and starts no blastn: the blastn case asks for
+    # BLAST (INSILICOPCR_FINDER=blast), which the program started inherits from here.
     foreach ($k in @(
-            @{ Case = 'kill-during-bbtools'; Input = "$big\reads"; Wait = 'java.exe'; Doing = '\sin1?=' },
-            @{ Case = 'kill-during-blastn'; Input = "$big\genomes"; Wait = 'blastn.exe'; Doing = '\s-query\s' })) {
+            @{ Case = 'kill-during-bbtools'; Input = "$big\reads"; Wait = 'java.exe'; Doing = '\sin1?='; Finder = '' },
+            @{ Case = 'kill-during-blastn'; Input = "$big\genomes"; Wait = 'blastn.exe'; Doing = '\s-query\s'; Finder = 'blast' })) {
         $out = Join-Path $Work "out\$($k.Case)"
+        if ($k.Finder) { $env:INSILICOPCR_FINDER = $k.Finder }
         $p = Start-Case $k.Case $Java (App-Args @('-i', $k.Input, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--input-check', 'quick'))
+        Remove-Item Env:INSILICOPCR_FINDER -ErrorAction SilentlyContinue
         $children = @()
         $working = { param($list) @($list | Where-Object { $_.Name -eq $k.Wait -and $_.CommandLine -match $k.Doing }) }
         # At most 60 s, and not past the run's end (bounded by time, as the lock case above).

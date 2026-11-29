@@ -65,19 +65,6 @@ public final class CliConfig {
         if (cmd.hasOption("threads")) {
             config.threads(parseInt(cmd, "threads"));
         }
-        if (cmd.hasOption("evalue")) {
-            double evalue = parseDouble(cmd, "evalue");
-            if (PipelineConfig.tooSmallForANumber(cmd.getOptionValue("evalue"), evalue)) {
-                // 1e-400 reads as 0: the message said "got: 0.0", not what was given.
-                throw new IllegalArgumentException("--evalue " + PipelineConfig.tooSmallMessage(cmd.getOptionValue("evalue")));
-            }
-            if (!PipelineConfig.validEvalue(evalue)) {
-                // As given, and named as the option: "evalue must be ..., got: -1.0".
-                throw new IllegalArgumentException("--evalue must be a number greater than 0, e.g. "
-                        + PipelineConfig.DEFAULT_EVALUE_TEXT + ", got: " + cmd.getOptionValue("evalue"));
-            }
-            config.evalue(evalue);
-        }
         if (cmd.hasOption("read-min-fraction")) {
             config.readMinFraction(parseFraction(cmd, "read-min-fraction"));
         }
@@ -112,8 +99,11 @@ public final class CliConfig {
     /** The options of 1.x that 2.0 removed: primer sites are judged by Tm, not counted mismatches. */
     static final List<String> REMOVED_IN_2_0 = List.of("-m", "--mismatches", "--probe-mismatches", "--5p-truncation");
 
+    /** The option of BLAST, which 3.0 removed with it: the e-value. */
+    static final List<String> REMOVED_IN_3_0 = List.of("-e", "--evalue");
+
     /**
-     * What to say of {@code error} when it is an option {@link #REMOVED_IN_2_0}: "Unrecognized option" told a 1.x
+     * What to say of {@code error} when it is an option {@link #REMOVED_IN_2_0} or {@link #REMOVED_IN_3_0}: "Unrecognized option" told a 1.x
      * command line nothing of what to give instead.
      */
     static java.util.Optional<String> removedOption(Exception error) {
@@ -127,6 +117,11 @@ public final class CliConfig {
                         + " Tm reaches --anneal-temp (default " + Numbers.plain(TmGate.DEFAULT_ANNEAL_TEMP) + " °C) less"
                         + " --tm-margin (default " + Numbers.plain(TmGate.DEFAULT_MARGIN) + " °C), whatever its mismatches."
                         + " Leave " + option + " out; lower --anneal-temp or raise --tm-margin to accept weaker sites");
+            }
+            if (REMOVED_IN_3_0.contains(option) || option.matches("-e[0-9.]\\S*")) {
+                return java.util.Optional.of((option.startsWith("--") ? option : "-e") + " was removed in 3.0: it was"
+                        + " BLAST's e-value, and the program now finds primer sites itself, every one that can reach"
+                        + " the minimum Tm. Leave it out");
             }
         }
         return java.util.Optional.empty();

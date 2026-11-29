@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when a test class that needs something of the computer was skipped, or did not run:
-# they skip themselves (JUnit assumptions) when BLAST+ or BBTools is missing, when the example
+# they skip themselves (JUnit assumptions) when BBTools is missing, when the example
 # files are Git LFS pointers, without Chrome, or without a display. Nothing failed then, and a
 # runner image without Chrome or xvfb, or an LFS quota, would have turned them off unseen.
 #
@@ -8,7 +8,7 @@
 #
 # --windows: some tests skip themselves there by design (a stand-in program written as a shell
 # script, a POSIX file permission), so a class passes when it ran at least one test unskipped:
-# a missing BLAST+ or BBTools still skips all of EndToEndTest. The Chrome test is not required:
+# a missing BBTools still skips all of EndToEndTest. The Chrome test is not required:
 # it does not find the runner's Chrome.
 set -euo pipefail
 
@@ -19,11 +19,11 @@ if [[ "${1:-}" == "--windows" ]]; then
 fi
 REPORTS="${1:-target/surefire-reports}"
 CLASSES=(
-  ca.canada.inspection.pipeline.EndToEndTest         # BLAST+, BBTools, the example (LFS)
+  ca.canada.inspection.pipeline.EndToEndTest         # BBTools, the example (LFS)
   ca.canada.inspection.gel.SyntheticGelImageTest     # a display
   ca.canada.inspection.insilicopcr.GelLoaderTest     # a display
-  ca.canada.inspection.dispatchpcr.DispatcherTest    # BLAST+
-  ca.canada.inspection.benchmark.BenchmarkTest       # BLAST+, BBTools
+  ca.canada.inspection.dispatchpcr.DispatcherTest    # the installation's layout (runtime/)
+  ca.canada.inspection.benchmark.BenchmarkTest       # BBTools
 )
 if ! $WINDOWS; then
   CLASSES+=(ca.canada.inspection.report.HtmlReportScriptTest) # Chrome

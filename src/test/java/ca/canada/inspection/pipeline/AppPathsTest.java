@@ -29,7 +29,7 @@ class AppPathsTest {
         assertEquals(AppPaths.isWindows() ? "windows" : "linux", AppPaths.platformName());
     }
 
-    /** A conda environment: BLAST+ in bin, bbduk.sh linked into bin from opt/bbmap-x, its classes in current. */
+    /** A conda environment: bbduk.sh linked into bin from opt/bbmap-x, its classes in current. */
     @Test
     @DisabledOnOs(value = OS.WINDOWS, disabledReason = "conda links bbduk.sh into bin; Windows makes no link here")
     void anInstallationWithoutARuntimeFolderRunsTheProgramsOnPath(@TempDir Path prefix) throws IOException {
@@ -38,8 +38,6 @@ class AppPathsTest {
         Files.createDirectories(bbmap.resolve("current"));
         Files.writeString(bbmap.resolve("bbduk.sh"), "");
         Files.createSymbolicLink(bin.resolve("bbduk.sh"), bin.relativize(bbmap.resolve("bbduk.sh")));
-        Files.writeString(bin.resolve("blastn"), "");
-        Files.writeString(bin.resolve("makeblastdb"), "");
         Path elsewhere = Files.createDirectories(prefix.resolve("usr").resolve("bin"));
         Path app = prefix.resolve("share").resolve("insilicopcr");
         Path javaHome = prefix.resolve("lib").resolve("jvm");
@@ -48,7 +46,6 @@ class AppPathsTest {
                 elsewhere + File.pathSeparator + File.pathSeparator + bin, javaHome);
 
         assertEquals(app, layout.appRoot());
-        assertEquals(bin, layout.blastBinDirectory());
         assertEquals(bbmap.toRealPath(), layout.bbmapDirectory(), "the folder the link leads to");
         assertEquals(javaHome.resolve("bin").resolve("java"), layout.javaExecutable(), "the Java running insilicoPCR");
         assertEquals(bbmap.toRealPath().resolve("current"), new RuntimeDependencies(layout).bbtoolsClassPath());
@@ -56,17 +53,14 @@ class AppPathsTest {
 
     @Test
     void anInstalledBbtoolsWithItsJarRunsFromTheJar(@TempDir Path dir) throws IOException {
-        Path blast = Files.createDirectories(dir.resolve("blast"));
-        Files.writeString(AppPaths.executable(blast, "blastn"), "");
-        Files.writeString(AppPaths.executable(blast, "makeblastdb"), "");
+        Path other = Files.createDirectories(dir.resolve("other"));
         Path bbmap = Files.createDirectories(dir.resolve("bbmap"));
         Files.writeString(bbmap.resolve("bbduk.sh"), "");
         Files.writeString(bbmap.resolve("bbtools.jar"), "");
         Files.createDirectories(bbmap.resolve("current"));
 
-        AppPaths.RuntimeLayout layout = AppPaths.installed(dir, bbmap + File.pathSeparator + blast, dir);
+        AppPaths.RuntimeLayout layout = AppPaths.installed(dir, other + File.pathSeparator + bbmap, dir);
 
-        assertEquals(blast, layout.blastBinDirectory());
         assertEquals(bbmap.resolve("bbtools.jar").toRealPath(), new RuntimeDependencies(layout).bbtoolsClassPath()
                 .toRealPath(), "the jar, as in the portable releases, before a current folder");
     }
@@ -74,20 +68,13 @@ class AppPathsTest {
     @Test
     void aProgramMissingFromPathIsNamedWithWhereToGetIt(@TempDir Path dir) throws IOException {
         Path half = Files.createDirectories(dir.resolve("half"));
-        Files.writeString(AppPaths.executable(half, "blastn"), "");
 
-        PipelineException noBlast = assertThrows(PipelineException.class,
-                () -> AppPaths.installed(dir, half.toString(), dir));
-        assertTrue(noBlast.getMessage().startsWith("Unable to find NCBI BLAST+ (blastn and makeblastdb)."),
-                noBlast.getMessage());
-        assertTrue(noBlast.getMessage().contains("conda install -c conda-forge -c bioconda blast"),
-                noBlast.getMessage());
-        assertTrue(RunFailure.isForTheUser(noBlast));
-
-        Files.writeString(AppPaths.executable(half, "makeblastdb"), "");
         PipelineException noBbtools = assertThrows(PipelineException.class,
                 () -> AppPaths.installed(dir, half.toString(), dir));
         assertTrue(noBbtools.getMessage().startsWith("Unable to find BBTools (bbduk.sh)."), noBbtools.getMessage());
+        assertTrue(noBbtools.getMessage().contains("conda install -c conda-forge -c bioconda bbmap"),
+                noBbtools.getMessage());
+        assertTrue(RunFailure.isForTheUser(noBbtools));
 
         assertThrows(PipelineException.class, () -> AppPaths.installed(dir, null, dir), "no PATH at all");
     }

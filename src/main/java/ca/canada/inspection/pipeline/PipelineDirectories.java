@@ -114,18 +114,18 @@ public record PipelineDirectories(Path output, Path detailed, Path consolidated)
     }
 
     /**
-     * Makes the folder of sample {@code sampleName}, without the decompressed assembly a run killed
-     * while searching it left there ({@code blast_query_*.fasta}, a whole genome).
+     * Makes the folder of sample {@code sampleName}, without the decompressed assembly a run of 2.x killed
+     * while BLAST searched it left there ({@code blast_query_*}, a whole genome): a folder can be used again.
      */
     public void createSampleDirectory(String sampleName) {
         Path directory = sample(sampleName).directory();
         createDirectory(directory);
-        try (java.nio.file.DirectoryStream<Path> left = Files.newDirectoryStream(directory, BlastQuery.LEFT_BEHIND)) {
+        try (java.nio.file.DirectoryStream<Path> left = Files.newDirectoryStream(directory, "blast_query_*.fasta")) {
             for (Path file : left) {
                 Files.deleteIfExists(file);
             }
         } catch (IOException ignored) {
-            // A leftover is only clutter; the search writes a new one under its own name.
+            // A leftover is only clutter.
         }
     }
 

@@ -2,7 +2,7 @@
 
 Portable releases are self-contained ZIP archives for end users.
 
-They are designed to run without installing Java, JavaFX, BBMap, or BLAST+ separately.
+They are designed to run without installing Java, JavaFX or BBMap separately.
 
 ## Archive names
 
@@ -11,7 +11,7 @@ They are designed to run without installing Java, JavaFX, BBMap, or BLAST+ separ
 | Linux x64 | `insilicoPCR-<version>-linux-x64.zip` |
 | Windows x64 | `insilicoPCR-<version>-windows-x64.zip` |
 
-Each release also includes a matching `.sha256` checksum file, and `insilicoPCR-<version>-linux-x64-no-runtime.zip`, which uses the Java, BLAST+ and BBTools on `PATH` (see [Installation](Installation)).
+Each release also includes a matching `.sha256` checksum file, and `insilicoPCR-<version>-linux-x64-no-runtime.zip`, which uses the Java and BBTools on `PATH` (see [Installation](Installation)).
 
 The Linux ZIP holds one folder, `insilicoPCR-linux-x64/`; the Windows ZIP has its files at the top.
 
@@ -46,7 +46,6 @@ lib/
 runtime/
   common/bbmap/
   linux/jdk/ or windows/jdk/
-  linux/blast/ or windows/blast/
 run-insilicoPCR.sh or run-insilicoPCR.bat
 README.md
 CHANGELOG.md

@@ -106,7 +106,7 @@
                         </goals>
                     </execution>
                     <!-- Fails the build when line coverage drops below these floors. The pipeline
-                         floor needs the end-to-end tests, which need the BLAST+ and BBTools of
+                         floor needs the end-to-end tests, which need the BBTools of
                          runtime/ (Git LFS); without them, add -Djacoco.haltOnFailure=false. -->
                     <execution>
                         <id>check</id>

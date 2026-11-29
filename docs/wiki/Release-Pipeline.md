@@ -1,6 +1,6 @@
 # Release Pipeline
 
-The release process creates portable ZIP archives for Linux and Windows. Each holds `VERSIONS.txt`, the versions of the Java runtime, BLAST+, BBTools and JavaFX it bundles (the Windows ZIP since 2.1). The Linux archive lists its entries in one order, each dated by the commit; the entries inside the program's jar are dated by its build.
+The release process creates portable ZIP archives for Linux and Windows. Each holds `VERSIONS.txt`, the versions of the Java runtime, BBTools and JavaFX it bundles (the Windows ZIP since 2.1). The Linux archive lists its entries in one order, each dated by the commit; the entries inside the program's jar are dated by its build.
 
 ![insilicoPCR release pipeline](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/release-pipeline.svg)
 
@@ -12,10 +12,10 @@ Releases are fully automated: pushing a `v*` tag builds the Linux and Windows po
 2. Check out the repository, and install JDK 25 (LTS).
 3. Validate runtime assets: the tools under `runtime/`, not Git LFS pointer files (a checkout without LFS), before the tests.
 4. Run the tests, on Linux and, in a job of their own (`windows-tests`), on Windows; then build with Maven.
-5. Stage the application, libraries, JDK, BBMap, and BLAST+ (and, for Linux, the application and libraries alone: the ZIP without a runtime).
+5. Stage the application, libraries, JDK and BBMap (and, for Linux, the application and libraries alone: the ZIP without a runtime).
 6. Create portable ZIP files.
 7. Create SHA256 checksum files.
-8. Smoke test: run the ZIP that was just built, on Linux and on Windows, and the Linux ZIP without a runtime on conda's Java, BLAST+ and BBTools.
+8. Smoke test: run the ZIP that was just built, on Linux and on Windows, and the Linux ZIP without a runtime on conda's Java and BBTools.
 9. Windows test harness: run the Windows ZIP through the situations a Windows user meets (see below).
 10. Publish release artifacts for version tags, once the steps above passed: not over a release that already has files (a run again rebuilds ZIPs that are not the same bytes, and Zenodo and the Bioconda recipe hold the first ones), and a tag with a suffix (`v2.1.0-rc1`) as a pre-release. The release's notes are `docs/release-notes/<version>.md`, when there is one (its highlights and what changes on upgrading), above the list of pull requests GitHub writes. Only this job may write the repository's contents; `newest-tools`, which runs only monthly or by hand, may also open issues; the jobs that run a pull request's code only read it.
 
@@ -25,7 +25,7 @@ The version is written once, as `<version>` in `pom.xml`. The build copies it in
 
 ## Smoke test
 
-`scripts/ci/smoke-test.sh <portable ZIP>` extracts the ZIP, checks that its launcher (`run-insilicoPCR.sh`, or `run-insilicoPCR.bat` on Windows) reports the version the ZIP is named for (every build but a manual CI run, which may name its ZIPs otherwise), and runs the program, through the launcher on Linux, with the bundled Java, BLAST+ and BBTools, into a folder with a space in its path, on the [five-isolate example](https://github.com/duceppemo/insilicoPCR/tree/master/docs/examples/five-isolates), two of the five genomes gzipped. It then runs FASTQ mode (BBDuk, BBMerge, Tadpole) on simulated reads of one of the genomes. It fails the build when `report.tsv` differs from the one kept with the example, when the reads do not give the two expected products at their sizes, or when a folder with faulty files (an assembly of header lines only, an empty library, a gzipped FASTQ file cut short) does not end with those files named in warnings, their samples left out and the good sample reported.
+`scripts/ci/smoke-test.sh <portable ZIP>` extracts the ZIP, checks that its launcher (`run-insilicoPCR.sh`, or `run-insilicoPCR.bat` on Windows) reports the version the ZIP is named for (every build but a manual CI run, which may name its ZIPs otherwise), and runs the program, through the launcher on Linux, with the bundled Java and BBTools, into a folder with a space in its path, on the [five-isolate example](https://github.com/duceppemo/insilicoPCR/tree/master/docs/examples/five-isolates), two of the five genomes gzipped. It then runs FASTQ mode (BBDuk, BBMerge, Tadpole) on simulated reads of one of the genomes. It fails the build when `report.tsv` differs from the one kept with the example, when the reads do not give the two expected products at their sizes, or when a folder with faulty files (an assembly of header lines only, an empty library, a gzipped FASTQ file cut short) does not end with those files named in warnings, their samples left out and the good sample reported.
 
 The same script checks a downloaded release:
 
@@ -49,14 +49,14 @@ release/insilicoPCR-<version>-linux-x64.zip.sha256
 
 ### The ZIP without a runtime
 
-After the Linux ZIP, `scripts/release/package-no-runtime.sh <version>` packs the same `target/insilicoPCR.jar` and `target/lib`, with a launcher that takes Java from `JAVA_HOME` or `PATH` (25 or later) and the licenses of the libraries it holds, without Java, BLAST+ and BBTools:
+After the Linux ZIP, `scripts/release/package-no-runtime.sh <version>` packs the same `target/insilicoPCR.jar` and `target/lib`, with a launcher that takes Java from `JAVA_HOME` or `PATH` (25 or later) and the licenses of the libraries it holds, without Java and BBTools:
 
 ```text
 release/insilicoPCR-<version>-linux-x64-no-runtime.zip
 release/insilicoPCR-<version>-linux-x64-no-runtime.zip.sha256
 ```
 
-It is what the Bioconda package is made from (see [Installation](Installation#without-the-bundled-programs-package-managers-containers)). CI job `conda-check` installs Java 25 and the BLAST+ and BBTools the portable ZIP bundles (read from its `VERSIONS.txt`, `scripts/ci/bundled-version.sh`) from conda-forge and Bioconda, with Miniforge, and runs the smoke test on this ZIP with them on `PATH`; the release waits for it, and publishes the ZIP beside the portable ones.
+It is what the Bioconda package is made from (see [Installation](Installation#without-the-bundled-programs-package-managers-containers)). CI job `conda-check` installs Java 25 and the BBTools the portable ZIP bundles (read from its `VERSIONS.txt`, `scripts/ci/bundled-version.sh`) from conda-forge and Bioconda, with Miniforge, and runs the smoke test on this ZIP with them on `PATH`; the release waits for it, and publishes the ZIP beside the portable ones.
 
 ## Windows packaging
 
@@ -93,8 +93,8 @@ It writes only under its own folder (`work\`, `results\`), apart from a `subst` 
 
 On the first day of each month, CI runs on `master` as it stands, without publishing: the same build, tests, smoke tests and Windows harness, on the newest runner images, Java 25 update and conda packages. A failure there comes from something that changed outside the repository. GitHub mails it to whoever last changed the schedule in the workflow file. The monthly run and a manual run (Actions, *Run workflow*) also run job `newest-tools`:
 
-- It runs the smoke test on the ZIP without a runtime with the newest Java, BLAST+ and BBTools the Bioconda recipe allows (Java 25 or later, BLAST+ 2.17.0 or later, BBTools 40.x), as a new conda installation gets them. `conda-check` keeps the bundled versions, so that a pull request does not fail for a change elsewhere.
-- It reads `VERSIONS.txt` from the latest release's Linux ZIP (`scripts/ci/remote-zip-entry.py`, a few kilobytes of the ZIP) and compares it with the newest Temurin 25 update and the newest BLAST+ and BBTools on Bioconda (`scripts/ci/newer-versions.sh`). For those that are newer, it opens an issue, *Newer versions to bundle: …*, once for each set of versions. A release bundles the newest Java 25 update by itself. BLAST+ and BBTools are the copies under `runtime/`, which are replaced by hand.
+- It runs the smoke test on the ZIP without a runtime with the newest Java and BBTools the Bioconda recipe allows (Java 25 or later, BBTools 40.x), as a new conda installation gets them. `conda-check` keeps the bundled versions, so that a pull request does not fail for a change elsewhere.
+- It reads `VERSIONS.txt` from the latest release's Linux ZIP (`scripts/ci/remote-zip-entry.py`, a few kilobytes of the ZIP) and compares it with the newest Temurin 25 update and the newest BBTools on Bioconda (`scripts/ci/newer-versions.sh`). For those that are newer, it opens an issue, *Newer versions to bundle: …*, once for each set of versions. A release bundles the newest Java 25 update by itself. BBTools is the copy under `runtime/`, which is replaced by hand.
 
 GitHub turns off the schedule of a repository with no activity for 60 days; *Enable workflow* on the Actions page turns it back on.
 
@@ -104,4 +104,4 @@ Each job has a time limit, so that a test hanging (a window under the virtual di
 
 ## Design principle
 
-Release builds should not download BBMap or BLAST+ from external mirrors during CI. The runtime assets are validated from the repository checkout.
+Release builds should not download BBMap from external mirrors during CI. The runtime assets are validated from the repository checkout.

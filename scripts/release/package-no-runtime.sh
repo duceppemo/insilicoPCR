@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The ZIP for package managers and containers (the Bioconda package is made from it): insilicoPCR and
-# its libraries, without the Java runtime, BLAST+ and BBTools the portable ZIP bundles. Without a
-# runtime folder, insilicoPCR runs the BLAST+ and BBTools found on PATH, in the Java runtime that runs it.
+# its libraries, without the Java runtime and BBTools the portable ZIP bundles. Without a runtime
+# folder, insilicoPCR runs the BBTools found on PATH, in the Java runtime that runs it.
 #
 # Run after package-linux-portable.sh, which builds target/insilicoPCR.jar and target/lib.
 #
@@ -34,7 +34,7 @@ cp -R "$ROOT/third_party/OpenJFX" "$STAGE_DIR/third_party/OpenJFX"
 cat > "$STAGE_DIR/run-insilicoPCR.sh" <<'EOF'
 #!/usr/bin/env bash
 # insilicoPCR without a bundled runtime: it needs Java 25 or later (JAVA_HOME, or java on PATH), and
-# runs the NCBI BLAST+ (blastn, makeblastdb) and BBTools (bbduk.sh) found on PATH.
+# runs the BBTools (bbduk.sh) found on PATH.
 set -euo pipefail
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 if [[ -n "${JAVA_HOME:-}" && -x "$JAVA_HOME/bin/java" ]]; then
@@ -61,19 +61,18 @@ exec "$JAVA" --enable-native-access=ca.canada.inspection.insilicopcr,javafx.grap
 EOF
 chmod +x "$STAGE_DIR/run-insilicoPCR.sh"
 
-# CI tests this ZIP with the BLAST+ and BBTools the portable ZIP bundles (job conda-check), read from its
-# VERSIONS.txt: written here by hand, they fell behind the bundle.
+# CI tests this ZIP with the BBTools the portable ZIP bundles (job conda-check), read from its
+# VERSIONS.txt: written here by hand, it fell behind the bundle.
 PORTABLE_VERSIONS="$ROOT/build/insilicoPCR-linux-x64/VERSIONS.txt"
 if [[ -f "$PORTABLE_VERSIONS" ]]; then
-  BLAST_VERSION="$("$ROOT/scripts/ci/bundled-version.sh" "$PORTABLE_VERSIONS" 'BLAST+')"
   BBTOOLS_VERSION="$("$ROOT/scripts/ci/bundled-version.sh" "$PORTABLE_VERSIONS" BBTools)"
-  TESTED="Built and tested with: Java 25, BLAST+ $BLAST_VERSION, BBTools $BBTOOLS_VERSION."
+  TESTED="Built and tested with: Java 25, BBTools $BBTOOLS_VERSION."
 else
   TESTED="Built with: Java 25."
 fi
 {
   echo "insilicoPCR $VERSION, without a bundled runtime"
-  echo "Needs: Java 25 or later, NCBI BLAST+ (blastn, makeblastdb) and BBTools (bbduk.sh) on PATH."
+  echo "Needs: Java 25 or later, and BBTools (bbduk.sh) on PATH."
   echo "$TESTED"
   echo "JavaFX: $(ls "$STAGE_DIR/lib" | sed -n 's/^javafx-base-\(.*\)-linux.jar$/\1/p' | head -n 1) (Linux x64)"
 } > "$STAGE_DIR/VERSIONS.txt"

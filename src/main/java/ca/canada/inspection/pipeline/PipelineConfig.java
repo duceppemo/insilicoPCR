@@ -14,7 +14,6 @@ public record PipelineConfig(
         Path output,
         Path primers,
         int threads,
-        double evalue,
         AmpliconOptions ampliconOptions,
         boolean gel,
         TadpoleOptions tadpole,
@@ -42,44 +41,16 @@ public record PipelineConfig(
             throw new IllegalArgumentException("--memory must be a number of GB, or 0 for automatic, got: "
                     + bbtoolsMemoryGiB);
         }
-        if (!validEvalue(evalue)) {
-            // Infinity (or 1e999, which reads as it) would only fail at blastn, hours into a run.
-            throw new IllegalArgumentException("evalue must be a number greater than 0, e.g. " + DEFAULT_EVALUE_TEXT
-                    + ", got: " + evalue);
-        }
         if (sameFolder(output, input)) {
             // The run writes primer_tmp.fasta there before it lists the input: it would be a sample.
             throw new IllegalArgumentException("The output folder must not be the input folder: " + output);
         }
     }
 
-    /**
-     * Whether {@code text}, read as {@code value}, is a number above 0 too small for a double: 1e-400 reads as 0,
-     * and was told it was not above 0. The command line and the window say so in the same words.
-     */
-    public static boolean tooSmallForANumber(String text, double value) {
-        // Read exactly: -1e-400 is below 0, and 0d or 0x0p0 are 0 (all were told "too small"), whatever Java reads.
-        try {
-            return value == 0 && new java.math.BigDecimal(text.strip()).signum() > 0;
-        } catch (NumberFormatException notDecimal) {
-            return false;
-        }
-    }
-
-    /** What is said of an e-value {@link #tooSmallForANumber}, after the option's or field's name. */
-    public static String tooSmallMessage(String text) {
-        return text.strip() + " is too small for a number of the program (it reads as 0): give 1e-300 or more";
-    }
-
     /** These settings with {@code options} for the primer sites and products. */
     public PipelineConfig withAmpliconOptions(AmpliconOptions options) {
-        return new PipelineConfig(input, output, primers, threads, evalue, options, gel, tadpole, readMinFraction,
+        return new PipelineConfig(input, output, primers, threads, options, gel, tadpole, readMinFraction,
                 readExtension, inputCheck, bbtoolsMemoryGiB);
-    }
-
-    /** Whether blastn takes {@code evalue}: a finite number above 0. */
-    public static boolean validEvalue(double evalue) {
-        return evalue > 0.0 && Double.isFinite(evalue);
     }
 
     /** As written, or one folder reached by two paths (a symbolic link). */
@@ -95,16 +66,8 @@ public record PipelineConfig(
         }
     }
 
-    /** The blastn e-value both front-ends start from, as the application's field shows it. */
-    public static final String DEFAULT_EVALUE_TEXT = "1e5";
     /** Every read of every FASTQ file, as the application always does. */
     public static final InputCheck.Depth DEFAULT_INPUT_CHECK = InputCheck.Depth.FULL;
-    /**
-     * Deliberately permissive: primer hits are filtered by the mismatch and 3'/5'-end rules
-     * instead, and a short primer's e-value grows with contig length.
-     */
-    public static final double DEFAULT_EVALUE = Double.parseDouble(DEFAULT_EVALUE_TEXT);
-
     /**
      * A run of {@code input} with {@code primers} into {@code output}, every other setting at
      * its default until set: the one place the defaults of a run are, for the command line,
@@ -120,7 +83,6 @@ public record PipelineConfig(
         private final Path output;
         private final Path primers;
         private int threads = Runtime.getRuntime().availableProcessors();
-        private double evalue = DEFAULT_EVALUE;
         private AmpliconOptions ampliconOptions = AmpliconOptions.defaults();
         private boolean gel;
         private TadpoleOptions tadpole = TadpoleOptions.DEFAULTS;
@@ -138,12 +100,6 @@ public record PipelineConfig(
         /** Default: every processor. */
         public Builder threads(int threads) {
             this.threads = threads;
-            return this;
-        }
-
-        /** Default: {@link #DEFAULT_EVALUE}. */
-        public Builder evalue(double evalue) {
-            this.evalue = evalue;
             return this;
         }
 
@@ -191,7 +147,7 @@ public record PipelineConfig(
 
         /** @throws IllegalArgumentException when a setting is out of range */
         public PipelineConfig build() {
-            return new PipelineConfig(input, output, primers, threads, evalue, ampliconOptions, gel, tadpole,
+            return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole,
                     readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB);
         }
     }

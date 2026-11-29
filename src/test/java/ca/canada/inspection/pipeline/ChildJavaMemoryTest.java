@@ -85,9 +85,9 @@ class ChildJavaMemoryTest {
     @org.junit.jupiter.api.Test
     void blastnSearchesRunAtOnceAsTheMemoryHolds() {
         // One per thread took 55 to 70 GB at -t 32 with a large panel (about 2 GB each).
-        org.junit.jupiter.api.Assertions.assertEquals(12, ChildJavaMemory.blastnAtOnce(24, 32, 5000));
-        org.junit.jupiter.api.Assertions.assertEquals(8, ChildJavaMemory.blastnAtOnce(64, 8, 5000), "no more than the threads");
-        org.junit.jupiter.api.Assertions.assertEquals(3, ChildJavaMemory.blastnAtOnce(64, 8, 3), "no more than the samples");
-        org.junit.jupiter.api.Assertions.assertEquals(1, ChildJavaMemory.blastnAtOnce(1, 8, 10), "at least one");
+        org.junit.jupiter.api.Assertions.assertEquals(12, ChildJavaMemory.searchesAtOnce(24, 32, 5000));
+        org.junit.jupiter.api.Assertions.assertEquals(8, ChildJavaMemory.searchesAtOnce(64, 8, 5000), "no more than the threads");
+        org.junit.jupiter.api.Assertions.assertEquals(3, ChildJavaMemory.searchesAtOnce(64, 8, 3), "no more than the samples");
+        org.junit.jupiter.api.Assertions.assertEquals(1, ChildJavaMemory.searchesAtOnce(1, 8, 10), "at least one");
     }
 }

@@ -16,7 +16,7 @@ final class TestContexts {
     static PipelineContext writingTo(Path output, Map<String, Sample> samples) {
         PipelineConfig config = PipelineConfig.builder(output.resolveSibling("input"), output, output.resolve("primers.fasta")).threads(1).build();
         RuntimeDependencies dependencies = new RuntimeDependencies(new AppPaths.RuntimeLayout(output,
-                output.resolve("bbmap"), output.resolve("blast"), output.resolve("java")));
+                output.resolve("bbmap"), output.resolve("java")));
         PipelineDirectories directories = new PipelineDirectories(output, output.resolve("detailed_report"),
                 output.resolve(PipelineDirectories.CONSOLIDATED));
         return new PipelineContext(config, dependencies, directories, samples, PrimerPanel.of(Map.of()), 1, new java.util.ArrayList<>(),

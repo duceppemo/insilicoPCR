@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/** Loads, validates, expands, and stages primer FASTA data for BLAST/BBMap. */
+/** Loads, validates, expands, and stages primer FASTA data for the search and BBTools. */
 public final class PrimerService {
     private static final Map<Character, char[]> DEGENERATE_BASES = Map.ofEntries(
             Map.entry('R', new char[]{'A', 'G'}),
@@ -59,7 +59,7 @@ public final class PrimerService {
     }
 
     /**
-     * Reads the run's primer file, expands degenerate bases, and writes the primers for BLAST.
+     * Reads the run's primer file, expands degenerate bases, and writes the primers as they are searched for.
      *
      * @return the validated primers, degenerate ones expanded, with the sizes the file declares
      */
@@ -222,12 +222,12 @@ public final class PrimerService {
             throw new PipelineException("Primer ID must follow the <assay>-F / <assay>-R / <assay>-P naming convention: " + id
                     + " (the role letter ends the ID, or comes before an underscore: toxA-F, toxA-F_2, toxA-P)");
         }
-        // makeblastdb writes any other character as '#' (and still succeeds): the hits of the primer then
-        // name one the run does not know, and the assay was negative everywhere, without a word.
+        // The rule of 2.x, kept: makeblastdb wrote any other character as '#', and the assay was negative
+        // everywhere, without a word. An ID is also a file-name part and a column of every report.
         String outside = id.codePoints().filter(c -> c < 0x21 || c > 0x7E).collect(StringBuilder::new,
                 StringBuilder::appendCodePoint, StringBuilder::append).toString();
         if (!outside.isEmpty()) {
-            throw new PipelineException("Primer ID " + id + " has a character BLAST cannot keep in an ID (" + outside
+            throw new PipelineException("Primer ID " + id + " has a character an ID cannot hold (" + outside
                     + "): rename the primer with letters A-Z, digits and punctuation only, such as "
                     + asciiSuggestion(id));
         }
@@ -304,8 +304,8 @@ public final class PrimerService {
         }
         if (normalized.length() < MIN_OLIGO_LENGTH) {
             throw new PipelineException("Primer " + id + " is " + normalized.length() + (normalized.length() == 1
-                    ? " base" : " bases") + " long: BLAST finds no site of an oligo under " + MIN_OLIGO_LENGTH
-                    + " bases (its shortest word), and the assay would be negative everywhere");
+                    ? " base" : " bases") + " long: an oligo must be at least " + MIN_OLIGO_LENGTH
+                    + " bases long to be searched for");
         }
         return normalized;
     }

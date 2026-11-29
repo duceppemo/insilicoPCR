@@ -75,12 +75,12 @@ public final class FastqSettingsDialog {
                         + ReadExtensionCaller.Mode.DEFAULT + ".");
 
         dialog.section("Memory");
-        // For assemblies too: it sizes the BLAST searches running at once (since 0.15.3), not only BBTools.
-        TextField bbtoolsMemory = dialog.field("Memory for BBTools and BLAST (GB, empty: automatic)",
+        // For assemblies too: it limits how many samples are searched for the primers at once.
+        TextField bbtoolsMemory = dialog.field("Memory for BBTools (GB, empty: automatic)",
                 current.bbtoolsMemoryGiB() > 0 ? String.valueOf(current.bbtoolsMemoryGiB()) : "",
                 "Memory the BBTools programs running at once share (FASTQ input: "
-                        + ca.canada.inspection.pipeline.ChildJavaMemory.limits() + "), and that the BLAST searches"
-                        + " running at once share, about 2 GB each, for assemblies too (--memory). Set it on a computer"
+                        + ca.canada.inspection.pipeline.ChildJavaMemory.limits() + "), and that limits how many samples"
+                        + " are searched for the primers at once, for assemblies too (--memory). Set it on a computer"
                         + " shared with others. Empty: " + RunSettings.bbtoolsMemory(PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY)
                         + ".");
 
@@ -110,7 +110,7 @@ public final class FastqSettingsDialog {
                 + "\nTadpole: " + String.join(" ", settings.tadpole().arguments())
                 + "\nRead-level calls: " + RunSettings.readLevelCalls(settings.readMinFraction())
                 + "\nRead extension: " + settings.readExtension()
-                + "\nMemory for BBTools and BLAST: " + RunSettings.bbtoolsMemory(settings.bbtoolsMemoryGiB());
+                + "\nMemory for BBTools: " + RunSettings.bbtoolsMemory(settings.bbtoolsMemoryGiB());
     }
 
     /**
@@ -122,7 +122,7 @@ public final class FastqSettingsDialog {
     static FastqSettings parse(String k, String minSeed, String minCov, String minContig, String readFraction,
                                ReadExtensionCaller.Mode readExtension, String bbtoolsMemory) {
         int memory = bbtoolsMemory.isBlank() ? PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY
-                : SettingsDialog.parseInt(bbtoolsMemory, "Memory for BBTools and BLAST", 1);
+                : SettingsDialog.parseInt(bbtoolsMemory, "Memory for BBTools", 1);
         TadpoleOptions tadpole = new TadpoleOptions(
                 SettingsDialog.parseInt(k, "k-mer length", TadpoleOptions.MIN_K),
                 SettingsDialog.parseInt(minSeed, "Min k-mer count to seed", TadpoleOptions.MIN_COUNT_SEED),

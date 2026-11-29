@@ -154,13 +154,6 @@ public final class Dispatcher {
                 .desc("Primer FASTA file").build());
         options.addOption(Option.builder("t").longOpt("threads").hasArg().argName("n")
                 .desc("Number of worker threads; default: available processors").build());
-        options.addOption(Option.builder("e").longOpt("evalue").hasArg().argName("value")
-                .desc("blastn e-value, for a run that searches with BLAST as 2.x did (the environment variable"
-                        + " INSILICOPCR_FINDER=blast); it changes nothing otherwise: since 3.0 the program finds"
-                        + " primer sites itself, every one that can reach the minimum Tm. Deliberately permissive,"
-                        + " since primer hits are filtered by their Tm and the 3' rule instead, and lowering it"
-                        + " (e.g. to 1e-5) drops valid hits; default: "
-                        + PipelineConfig.DEFAULT_EVALUE_TEXT).build());
         options.addOption(Option.builder("l").longOpt("max-length").hasArg().argName("bp")
                 .desc("Maximum amplicon length in bp, 0 = unlimited; default: "
                         + AmpliconOptions.DEFAULT_MAX_AMPLICON_LENGTH).build());
@@ -215,7 +208,7 @@ public final class Dispatcher {
                         + ReadExtensionCaller.Mode.DEFAULT).build());
         options.addOption(Option.builder().longOpt(CliConfig.MEMORY).hasArg().argName("GB")
                 .desc("Memory in GB that the BBTools programs running at once share in FASTQ mode (" + ChildJavaMemory.limits()
-                        + "), and that the BLAST searches running at once share, about 2 GB each, for assemblies too."
+                        + "), and that limits how many samples are searched for the primers at once, for assemblies too."
                         + " Set it on a computer shared with others; default: " + ChildJavaMemory.automatic()).build());
         options.addOption(Option.builder().longOpt(CliConfig.MEMORY_BEFORE_1_0).hasArg().argName("GB")
                 .desc("Same as --" + CliConfig.MEMORY + " (its name before 1.0)").build());

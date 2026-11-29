@@ -8,11 +8,11 @@ The portable releases are the recommended installation method for end users beca
 
 | | Linux | Windows |
 |---|---|---|
-| System | 64-bit x86 (x86-64), glibc 2.28 or later (BLAST+ needs it): Rocky Linux/RHEL 8 and later, Debian 10 and later, Ubuntu 20.04 and later | 64-bit Windows 10 or 11 (x64) |
+| System | 64-bit x86 (x86-64): Rocky Linux/RHEL 8 and later, Debian 10 and later, Ubuntu 20.04 and later (the systems 2.x ran on, whose BLAST+ needed glibc 2.28; 3.0 bundles no BLAST+, and older systems may run it, untested) | 64-bit Windows 10 or 11 (x64) |
 | Window | GTK 3 (installed with any desktop); the command line needs no display | |
 | Disk | about 270 MB to download, 470 MB extracted, and room for the results (FASTQ mode keeps its baited reads, a few percent of the input) | about 250 MB to download, a similar size extracted |
 
-macOS and ARM processors are not supported: the bundled BLAST+ and Java are built for x86-64.
+macOS and ARM processors are not supported: the bundled Java and JavaFX are built for x86-64.
 
 Memory: FASTA input needs little. FASTQ input runs the BBTools programs in three quarters of the memory the computer has free, shared by the samples processed at once; a sample that runs out of its share is run again alone with all of it. See [Threads and memory in FASTQ mode](Command-line-Interface#threads-and-memory-in-fastq-mode).
 
@@ -70,10 +70,9 @@ Each portable release includes:
 - OpenJDK 25 (LTS) runtime
 - JavaFX 27.0.1 runtime
 - BBTools/BBMap 40.05 (BBDuk, BBMerge and Tadpole, used in FASTQ mode)
-- NCBI BLAST+ 2.17.0 (Linux) or 2.15.0 (Windows)
 - platform launcher script
 
-No separate Java, JavaFX, BBMap, or BLAST+ installation is required. Their versions are in `VERSIONS.txt` (Linux ZIP since 0.15.3, Windows ZIP since 2.1), and each run writes them in `QAlog.txt` and in the HTML report's run details (`Tools:`). Their licenses are in `THIRD-PARTY-NOTICES.md` and `third_party/`.
+No separate Java, JavaFX or BBMap installation is required (up to 2.x the ZIPs also held NCBI BLAST+; since 3.0 insilicoPCR finds primer sites itself). Their versions are in `VERSIONS.txt` (Linux ZIP since 0.15.3, Windows ZIP since 2.1), and each run writes them in `QAlog.txt` and in the HTML report's run details (`Tools:`). Their licenses are in `THIRD-PARTY-NOTICES.md` and `third_party/`.
 
 ## Launcher options
 
@@ -89,7 +88,7 @@ See [Command-line Interface](Command-line-Interface) for every option.
 
 ## With conda (Bioconda)
 
-On Linux x64, conda installs insilicoPCR with Java, BLAST+ and BBTools from the bioconda and conda-forge channels:
+On Linux x64, conda installs insilicoPCR with Java and BBTools from the bioconda and conda-forge channels:
 
 ```bash
 conda create -n insilicopcr -c conda-forge -c bioconda insilicopcr
@@ -98,23 +97,22 @@ insilicoPCR --version
 insilicoPCR -i assemblies/ -p primers.fasta -o results/
 ```
 
-`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's bot updates it after each release, so it can be a release behind for a few days. conda chooses the newest Java (25 or later), BLAST+ (2.17.0 or later) and BBTools (40.x) the channels have; `QAlog.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
+`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's bot updates it after each release, so it can be a release behind for a few days. conda chooses the newest Java (25 or later) and BBTools (40.x) the channels have (the package of 2.x also installs BLAST+, which 3.0 does not use); `QAlog.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
 
 ## Without the bundled programs (package managers, containers)
 
-Since 1.0.1, each release also has `insilicoPCR-<version>-linux-x64-no-runtime.zip` (about 9 MB): insilicoPCR and its libraries, without Java, BLAST+ and BBTools. The Bioconda package is made from it. It is for an environment that provides those programs already, such as a conda environment or a container:
+Since 1.0.1, each release also has `insilicoPCR-<version>-linux-x64-no-runtime.zip` (about 9 MB): insilicoPCR and its libraries, without Java and BBTools. The Bioconda package is made from it. It is for an environment that provides those programs already, such as a conda environment or a container:
 
 | Program | Version | Found as |
 |---|---|---|
 | Java | 25 or later | `JAVA_HOME`, or `java` on `PATH` |
-| NCBI BLAST+ | 2.17.0 tested | `blastn` and `makeblastdb` on `PATH` |
 | BBTools | 40.04 and 40.05 tested | `bbduk.sh` on `PATH`; its classes in `bbtools.jar` or `current/` beside it, links followed |
 
 ```bash
-conda create -n insilicopcr -c conda-forge -c bioconda 'openjdk=25' 'blast=2.17.0' 'bbmap=40.05'
+conda create -n insilicopcr -c conda-forge -c bioconda 'openjdk=25' 'bbmap=40.05'
 conda activate insilicopcr
 unzip insilicoPCR-<version>-linux-x64-no-runtime.zip
 insilicoPCR-<version>-linux-x64-no-runtime/run-insilicoPCR.sh --version
 ```
 
-insilicoPCR takes the programs on `PATH` only when there is no `runtime` folder beside it: a portable ZIP always runs its own. Each run writes the programs it used, with their versions, in `QAlog.txt` (`BLAST Location`, `BBTools Location`, `Tools:`). Results with the versions above are the same as with the portable ZIP; other versions of BLAST+ or BBTools may give other results. The JavaFX libraries in this ZIP are those for Linux x64.
+insilicoPCR takes the programs on `PATH` only when there is no `runtime` folder beside it: a portable ZIP always runs its own. Each run writes the programs it used, with their versions, in `QAlog.txt` (`BBTools Location`, `Tools:`). Results with the versions above are the same as with the portable ZIP; other versions of BBTools may give other results for reads. The JavaFX libraries in this ZIP are those for Linux x64.

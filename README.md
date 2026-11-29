@@ -25,7 +25,7 @@
 
 **insilicoPCR** is a desktop and command-line application that tests PCR and qPCR assays *in silico* against **genome assemblies (FASTA)** and **sequencing reads (FASTQ)**. It reports the amplicons that could form in a real reaction: primer sites that melt at the annealing temperature, convergent on opposite strands, within a product size limit, and free of destabilizing 3'-end mismatches. Use it to validate an assay design against reference genomes, to check **inclusivity** across target strains and **exclusivity** against near neighbours, to predict amplicon sizes, and to find out why an assay fails on particular isolates.
 
-*Keywords: in silico PCR · virtual PCR · electronic PCR (e-PCR) · qPCR · TaqMan probe · primer specificity · assay validation · inclusivity / exclusivity testing · amplicon prediction · primer mismatch analysis · BLAST · BBMap · molecular diagnostics · food safety · genomics*
+*Keywords: in silico PCR · virtual PCR · electronic PCR (e-PCR) · qPCR · TaqMan probe · primer specificity · assay validation · inclusivity / exclusivity testing · amplicon prediction · primer mismatch analysis · BBMap · molecular diagnostics · food safety · genomics*
 
 <p align="center">
   <img src="docs/assets/workflow.svg" alt="insilicoPCR workflow" width="100%">
@@ -40,7 +40,7 @@
 - **Every product is reported, whatever its size**, as a real PCR would amplify it. Declare the size an assay is designed to give and each product is labelled `target`, `other` or `unexpected`.
 - **Faulty input is named, not skipped.** Every file is checked before the run: an empty library, a download cut short or a malformed read leaves its sample out with a warning, and the other samples are run.
 - **Reports you can read.** A self-contained HTML report, a TSV table with each site's Tm and mismatches, a table of the assays that gave no product and why, and a synthetic gel whose bands, on hover, say how each primer and probe binds and what the product was called on.
-- **Nothing to install.** One portable ZIP for Windows or Linux holds the desktop app, the command line, Java, BBTools and BLAST+. On Linux, conda installs it too, from Bioconda.
+- **Nothing to install.** One portable ZIP for Windows or Linux holds the desktop app, the command line, Java and BBTools. On Linux, conda installs it too, from Bioconda.
 - **Works with [primer-finder](https://github.com/duceppemo/primer-finder)**, which designs selective (q)PCR assays and writes primer files in this format.
 
 ### Which samples are positive?
@@ -127,7 +127,7 @@ If you use insilicoPCR in published work, please cite it via the repository DOI 
 }
 ```
 
-Please also cite the underlying tools: NCBI BLAST+ and BBMap (BBDuk/Tadpole).
+Please also cite the underlying tools: Primer3, whose thermodynamic alignment gives the Tm, and BBMap (BBDuk/BBMerge/Tadpole). Up to 2.x, also NCBI BLAST+.
 
 ## License
 

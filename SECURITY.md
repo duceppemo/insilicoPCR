@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of insilicoPCR receives fixes. The portable ZIPs bundle their own Java, JavaFX, BBMap, and NCBI BLAST+ runtimes, so security updates to those components are delivered through new insilicoPCR releases.
+Only the latest release of insilicoPCR receives fixes. The portable ZIPs bundle their own Java, JavaFX and BBMap runtimes, so security updates to those components are delivered through new insilicoPCR releases.
 
 | Version | Supported |
 |---|---|
@@ -22,4 +22,4 @@ When reporting, please include:
 ## Scope notes
 
 - insilicoPCR is a desktop/CLI analysis tool; it makes no network connections at runtime.
-- Issues in the bundled third-party tools (BBMap, BLAST+, the JDK) should be reported upstream, but please also report them here so the bundled versions can be updated.
+- Issues in the bundled third-party tools (BBMap, the JDK) should be reported upstream, but please also report them here so the bundled versions can be updated.

@@ -54,7 +54,7 @@ public class MainRun extends Application {
     private Path primerFile;
     private TextArea outputField;
     private ProgressBar mainProgress;
-    private ProgressBar blastProgress;
+    private ProgressBar sampleProgress;
     private Button gelButton;
     private Button htmlButton;
     private Button runButton;
@@ -90,10 +90,9 @@ public class MainRun extends Application {
         addOutputControls(primaryStage, pane, outputDirField);
         var threadField = addThreadControls(pane);
         var annealField = addAnnealTempControls(pane);
-        var evalueField = addEvalueControls(pane);
         addSettingsButtons(primaryStage, pane);
         addOutputLog(pane);
-        addBottomControls(pane, alertText, threadField, annealField, evalueField);
+        addBottomControls(pane, alertText, threadField, annealField);
 
         scene = new Scene(pane, 800, 500);
         primaryStage.setScene(scene);
@@ -222,27 +221,6 @@ public class MainRun extends Application {
         return field;
     }
 
-    private TextField addEvalueControls(GridPane pane) {
-        var prompt = promptText("E-value");
-        prompt.setTextAlignment(TextAlignment.LEFT);
-        var box = new HBox(10, prompt);
-        box.setAlignment(Pos.TOP_LEFT);
-        pane.add(box, 38, 15, 5, 1);
-
-        var field = new TextField(PipelineConfig.DEFAULT_EVALUE_TEXT);
-        var tip = new Tooltip("BLAST e-value: for a run that searches with BLAST as 2.x did (the environment variable "
-                + "INSILICOPCR_FINDER=blast). It changes nothing otherwise: since 3.0 the program finds primer sites "
-                + "itself, every one that can reach the minimum Tm. Default " + PipelineConfig.DEFAULT_EVALUE_TEXT
-                + " (-e on the command line).");
-        tip.setWrapText(true);
-        tip.setMaxWidth(380);
-        field.setTooltip(tip);
-        field.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        field.setEditable(true);
-        pane.add(field, 44, 14, 4, 3);
-        return field;
-    }
-
     /** Amplicon and FASTQ settings buttons, side by side above the log under the parameter column. */
     private void addSettingsButtons(Stage stage, GridPane pane) {
         var amplicon = new Button(AmpliconSettingsDialog.buttonLabel(ampliconSettings));
@@ -263,7 +241,7 @@ public class MainRun extends Application {
             fastq.setTooltip(new Tooltip(FastqSettingsDialog.summary(settings)));
         }));
 
-        // Vertical margins keep the buttons off the Evalue field above and the log below.
+        // Vertical margins keep the buttons off the log below. (The row above them held BLAST's e-value up to 2.x.)
         GridPane.setMargin(amplicon, new Insets(6, 3, 6, 0));
         GridPane.setMargin(fastq, new Insets(6, 0, 6, 3));
         pane.add(amplicon, 29, 17, 10, 4);
@@ -279,8 +257,7 @@ public class MainRun extends Application {
     private void addBottomControls(GridPane pane,
                                    Text alertText,
                                    ComboBox<Integer> threadField,
-                                   TextField annealField,
-                                   TextField evalueField) {
+                                   TextField annealField) {
         alertText.setStyle("-fx-fill: red;");
 
         mainProgress = new ProgressBar();
@@ -288,10 +265,10 @@ public class MainRun extends Application {
         mainProgress.setVisible(false);
         mainProgress.setManaged(false);
 
-        blastProgress = new ProgressBar();
-        blastProgress.setMaxWidth(Double.MAX_VALUE);
-        blastProgress.setVisible(false);
-        blastProgress.setManaged(false);
+        sampleProgress = new ProgressBar();
+        sampleProgress.setMaxWidth(Double.MAX_VALUE);
+        sampleProgress.setVisible(false);
+        sampleProgress.setManaged(false);
 
         gelButton = new Button("View Gel Image");
         gelButton.setMaxWidth(Double.MAX_VALUE);
@@ -314,7 +291,7 @@ public class MainRun extends Application {
             if (currentlyRunning.get()) {
                 confirmStop();
             } else {
-                startRun(alertText, threadField, annealField, evalueField);
+                startRun(alertText, threadField, annealField);
             }
         });
 
@@ -334,9 +311,9 @@ public class MainRun extends Application {
         // Wrapped to the window: a message holding a long path pushed Run and the buttons beside it out of it.
         alertText.wrappingWidthProperty().bind(pane.widthProperty().subtract(80));
         mainProgress.setTooltip(new javafx.scene.control.Tooltip("Steps of the run done"));
-        blastProgress.setTooltip(new javafx.scene.control.Tooltip("Samples done in the step running"));
+        sampleProgress.setTooltip(new javafx.scene.control.Tooltip("Samples done in the step running"));
         runButton.setDefaultButton(true);
-        VBox bottomPanel = new VBox(5, alertText, mainProgress, buttons, blastProgress);
+        VBox bottomPanel = new VBox(5, alertText, mainProgress, buttons, sampleProgress);
         bottomPanel.setAlignment(Pos.CENTER);
         bottomPanel.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
         pane.add(bottomPanel, 2, 41, 46, 8);
@@ -344,16 +321,15 @@ public class MainRun extends Application {
 
     private void startRun(Text alertText,
                           ComboBox<Integer> threadField,
-                          TextField annealField,
-                          TextField evalueField) {
+                          TextField annealField) {
         if (currentlyRunning.get()) {
             return; // the button is Stop while running; ignore a stray second trigger
         }
         // Every typed value is checked BEFORE any UI state changes, so a bad entry cannot leave the
         // window stuck in the "running" state.
         RunForm.Outcome outcome = new RunForm(inputFile, outDir, primerFile,
-                threadField.getSelectionModel().getSelectedItem(), annealField.getText(),
-                evalueField.getText(), ampliconSettings, fastqSettings).toConfig();
+                threadField.getSelectionModel().getSelectedItem(), annealField.getText(), ampliconSettings,
+                fastqSettings).toConfig();
         if (outcome instanceof RunForm.Outcome.Invalid invalid) {
             alertText.setText(invalid.message());
             return;
@@ -369,11 +345,11 @@ public class MainRun extends Application {
         showProgressBars(true);
         mainProgress.progressProperty().unbind();
         mainProgress.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
-        blastProgress.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
+        sampleProgress.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
         // lastResult stays the last run that finished: a run that fails or is stopped leaves its gel and
         // report to view, as the buttons say (they were turned off for good).
 
-        runningTask = new PcrPipelineTask(config, outputField, blastProgress);
+        runningTask = new PcrPipelineTask(config, outputField, sampleProgress);
         mainProgress.progressProperty().bind(runningTask.progressProperty());
         runningTask.setOnCancelled(event -> {
             // Cancelled is said at once; the run then stops its programs and writes its log. Run comes
@@ -429,8 +405,8 @@ public class MainRun extends Application {
     private void showProgressBars(boolean visible) {
         mainProgress.setVisible(visible);
         mainProgress.setManaged(visible);
-        blastProgress.setVisible(visible);
-        blastProgress.setManaged(visible);
+        sampleProgress.setVisible(visible);
+        sampleProgress.setManaged(visible);
     }
 
     /** Stops the run on show, once asked: its programs end, and it writes no report. */

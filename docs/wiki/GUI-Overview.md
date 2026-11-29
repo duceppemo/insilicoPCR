@@ -15,7 +15,6 @@ The GUI lets users select:
 - output directory
 - number of worker threads (one fewer than the computer's processors at most, so the window stays responsive; the command line's `-t` default is all of them)
 - the annealing temperature, **Anneal (°C)** (default 60; `--anneal-temp`): a primer or probe site is accepted when its Tm on the template reaches it less the Tm margin (since 2.0, in place of the allowed mismatches); an assay whose primer header gives [`ta=`](Primer-FASTA-Format#annealing-temperature-optional) is judged at its own
-- BLAST e-value: only for a run that searches with BLAST as 2.x did; since 3.0 the program finds primer sites itself, and the field changes nothing ([Amplicon Calling](Amplicon-Calling#the-search-for-primer-sites))
 
 Paths can also be typed or pasted into the input, primer and output fields: a leading `~` is your home folder, and a relative path is made absolute.
 
@@ -24,7 +23,7 @@ Two buttons above the log open the remaining settings. Each dialog has **Default
 | Dialog | Settings | Command-line equivalents |
 |---|---|---|
 | **Amplicon settings…** | Tm margin (°C); the reaction the Tm assumes: Na+ / K+ (mM), Mg2+ (mM), dNTP (mM), each oligo (nM); 3' window, max 3' penalty; min and max amplicon length. Since 2.0: probe mismatches and max 5' unpaired bases are gone | `--tm-margin`, `--na`, `--mg`, `--dntp`, `--oligo-conc`, `--3p-window`, `--3p-penalty`, `--min-length`, `--max-length` |
-| **FASTQ settings…** | Tadpole k-mer length, min k-mer count to seed, min contig coverage, min contig length; min share of informative reads for read-level calls; which assays reads are extended for, to find products longer than a read (unreported, target or off); the memory for BBTools and BLAST (empty: automatic; it sizes the BLAST searches of assemblies too) | `--tadpole-k`, `--tadpole-min-seed`, `--tadpole-min-cov`, `--tadpole-min-contig`, `--read-min-fraction`, `--read-extension`, `--memory` (`--bbtools-memory` before 1.0) |
+| **FASTQ settings…** | Tadpole k-mer length, min k-mer count to seed, min contig coverage, min contig length; min share of informative reads for read-level calls; which assays reads are extended for, to find products longer than a read (unreported, target or off); the memory for BBTools (empty: automatic; it also limits how many samples are searched for the primers at once, assemblies too) | `--tadpole-k`, `--tadpole-min-seed`, `--tadpole-min-cov`, `--tadpole-min-contig`, `--read-min-fraction`, `--read-extension`, `--memory` (`--bbtools-memory` before 1.0) |
 
 ![The Amplicon settings and FASTQ settings dialogs, with their defaults](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/gui/settings-dialogs.png)
 
@@ -36,7 +35,7 @@ After the inputs are selected, click **Run** to start the analysis. The run firs
 
 The application displays progress and log output during the run, including the output of the external tools (BBDuk, Tadpole, BBMerge).
 
-The application runs the same pipeline as the command line (since 0.14.0), so FASTQ samples are baited and assembled several at a time, sharing the threads and memory; the log says how (`BBTools: 2 samples at a time, each with 4 threads and -Xmx4g`). The BBTools programs' memory is worked out from the computer; **FASTQ settings…**, **Memory for BBTools and BLAST** sets it instead (on a computer shared with others, say); see [Threads and memory in FASTQ mode](Command-line-Interface#threads-and-memory-in-fastq-mode).
+The application runs the same pipeline as the command line (since 0.14.0), so FASTQ samples are baited and assembled several at a time, sharing the threads and memory; the log says how (`BBTools: 2 samples at a time, each with 4 threads and -Xmx4g`). The BBTools programs' memory is worked out from the computer; **FASTQ settings…**, **Memory for BBTools** sets it instead (on a computer shared with others, say); see [Threads and memory in FASTQ mode](Command-line-Interface#threads-and-memory-in-fastq-mode).
 
 On Linux, starting the launcher from a terminal is recommended because startup messages and errors are also visible in the console.
 

@@ -216,7 +216,7 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0"), "long-R", Set.of("read_1")),
                 Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), PRIMERS,
@@ -341,7 +341,7 @@ class ReadExtensionStageTest {
                                 }
                             }
                         }
-                        default -> { // blastn: each read's own primer, on its plus strand
+                        default -> { // the search: each read's own primer, on its plus strand
                             StringBuilder table = new StringBuilder();
                             for (String line : Files.readAllLines(argument(command, "-query"))) {
                                 if (line.startsWith(">")) {
@@ -375,7 +375,7 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0"), "long-R", Set.of("read_1"),
                 "grow-F", Set.of("read_2"), "grow-R", Set.of("read_3")), Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), primers,
@@ -405,6 +405,21 @@ class ReadExtensionStageTest {
     }
 
     /** The value of {@code name=} among a BBTools command's arguments, or of the argument after {@code name}. */
+    /**
+     * The read-level settings of a run whose search for primer sites {@code monitor} stands in for, as it does
+     * for the programs: a "search" given {@code -query} (the FASTA searched) and {@code -out} (its table).
+     */
+    private ReadLevelStage.Settings searchedBy(RunMonitor monitor) {
+        SiteSearch.standIn((query, out) -> monitor.runProgram(dir, List.of("-query", query.toString(), "-out",
+                out.toString()), "search"));
+        return new ReadLevelStage.Settings(1, 0.3, monitor, 4);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void noSearchLeftBehind() {
+        SiteSearch.end();
+    }
+
     private static Path argument(List<String> command, String name) {
         for (int i = 0; i < command.size(); i++) {
             if (command.get(i).startsWith(name + "=")) {
@@ -437,7 +452,7 @@ class ReadExtensionStageTest {
 
     @Test
     void aRoundThatFailsKeepsWhatTheRoundsBeforeItFound() throws IOException {
-        // Tadpole, blastn and BBDuk stood in for. Round 1 extends both seeds by 40 bases each way, with no product;
+        // Tadpole, the search for primer sites and BBDuk stood in for. Round 1 extends both seeds by 40 bases each way, with no product;
         // the round's bait brings one new pair; Tadpole fails in round 2. The run goes on, the sample's
         // extension with what round 1 found, and a note says where it stopped (it lost every round before).
         int[] tadpoleRuns = {0};
@@ -461,7 +476,7 @@ class ReadExtensionStageTest {
                             Files.writeString(directory.resolve(argument(command, "out")), out);
                         }
                         case "BBDuk" -> bait(directory, command);
-                        default -> Files.writeString(argument(command, "-out"), ""); // blastn: no hit
+                        default -> Files.writeString(argument(command, "-out"), ""); // the search: no hit
                     }
                 } catch (IOException e) {
                     throw new java.io.UncheckedIOException(e);
@@ -484,14 +499,14 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0"), "long-R", Set.of("read_1")),
                 Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), PRIMERS,
                 AmpliconOptions.defaults(), Map.of("S", evidence));
 
         // BBDuk: the round's bait, then the local pool (round 1's extended reads, from the baited reads).
-        assertEquals(List.of("Tadpole", "blastn", "BBDuk", "BBDuk", "Tadpole"), started);
+        assertEquals(List.of("Tadpole", "search", "BBDuk", "BBDuk", "Tadpole"), started);
         assertEquals(List.of("read extension of sample S stopped at round 2 (Tadpole failed with exit code 1); the"
                 + " products of the rounds before are kept"), result.notes());
         assertTrue(result.outcomes().get("S").containsKey("long"), result.outcomes().toString());
@@ -520,7 +535,7 @@ class ReadExtensionStageTest {
                             Files.writeString(directory.resolve(argument(command, "out")), out);
                         }
                         case "BBDuk" -> throw new ProgramFailedException(program, 1, false, "BBDuk failed with exit code 1");
-                        default -> Files.writeString(argument(command, "-out"), ""); // blastn: no hit
+                        default -> Files.writeString(argument(command, "-out"), ""); // the search: no hit
                     }
                 } catch (IOException e) {
                     throw new java.io.UncheckedIOException(e);
@@ -543,13 +558,13 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0"), "long-R", Set.of("read_1")),
                 Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), PRIMERS,
                 AmpliconOptions.defaults(), Map.of("S", evidence));
 
-        assertEquals(List.of("Tadpole", "blastn", "BBDuk"), started);
+        assertEquals(List.of("Tadpole", "search", "BBDuk"), started);
         assertEquals(List.of("read extension of sample S stopped after round 1 (BBDuk failed with exit code 1); the"
                 + " products of the rounds so far are kept"), result.notes());
         assertTrue(result.outcomes().get("S").containsKey("long"), result.outcomes().toString());
@@ -585,7 +600,7 @@ class ReadExtensionStageTest {
                             }
                             bait(directory, command);
                         }
-                        default -> { // blastn: in round 2, both primers on each extended read
+                        default -> { // the search: in round 2, both primers on each extended read
                             StringBuilder table = new StringBuilder();
                             if (tadpoleRuns[0] == 2) {
                                 for (String line : Files.readAllLines(argument(command, "-query"))) {
@@ -621,13 +636,13 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0", "read_2"),
                 "long-R", Set.of("read_1", "read_3")), Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), PRIMERS,
                 AmpliconOptions.defaults(), Map.of("S", evidence));
 
-        assertEquals(List.of("Tadpole", "blastn", "BBDuk", "BBDuk", "Tadpole", "blastn", "BBDuk"), started);
+        assertEquals(List.of("Tadpole", "search", "BBDuk", "BBDuk", "Tadpole", "search", "BBDuk"), started);
         assertEquals(List.of("read extension of sample S stopped at round 2 (BBDuk failed with exit code 1); the"
                 + " products of the rounds before are kept"), result.notes());
         // Round 1's outcome (open, no product), not round 2's unchecked product.
@@ -671,7 +686,7 @@ class ReadExtensionStageTest {
                             }
                             bait(directory, command);
                         }
-                        default -> { // blastn: both primers on each extended read, every round
+                        default -> { // the search: both primers on each extended read, every round
                             StringBuilder table = new StringBuilder();
                             for (String line : Files.readAllLines(argument(command, "-query"))) {
                                 if (line.startsWith(">")) {
@@ -705,7 +720,7 @@ class ReadExtensionStageTest {
         ReadEvidence evidence = new ReadEvidence(Map.of("long-F", Set.of("read_0", "read_2"),
                 "long-R", Set.of("read_1", "read_3")), Map.of(), Map.of());
         ReadExtensionStage.Settings settings = new ReadExtensionStage.Settings(
-                new ReadLevelStage.Settings(Path.of("blastn"), Path.of("primer_tmp.fasta"), 1e5, 1, 0.3, monitor, 4),
+                searchedBy(monitor),
                 new BbtoolsCommands("java", Path.of("bbtools.jar"), 4, 1), ReadExtensionCaller.Mode.UNREPORTED);
 
         ReadExtensionStage.Result result = ReadExtensionStage.run(settings, directories, Map.of("S", sample), PRIMERS,
@@ -718,7 +733,7 @@ class ReadExtensionStageTest {
                 "extensionLocalRef.fasta from doubleTargetMatches.fastq.gz", // the local pool, once
                 "extensionCandidates.fasta from S.fastq"), sources); // round 2: no end grew, the check's own pass
         assertTrue(unionHoldsBoth[0], "the pass baits for the candidate and the ends");
-        assertEquals(List.of("Tadpole", "blastn", "BBDuk", "BBDuk", "BBDuk", "BBDuk", "Tadpole", "blastn", "BBDuk"),
+        assertEquals(List.of("Tadpole", "search", "BBDuk", "BBDuk", "BBDuk", "BBDuk", "Tadpole", "search", "BBDuk"),
                 started);
         assertTrue(result.outcomes().get("S").get("long").called().isEmpty(), "rejected by the read pairs");
         assertTrue(Files.notExists(files.extensionUnionReads()) && Files.notExists(files.extensionUnionRef()),

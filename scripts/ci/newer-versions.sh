@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lists the programs the portable ZIPs bundle that have a newer version out: Java 25 (Temurin, the
-# newest update of the LTS line), NCBI BLAST+ and BBTools (the newest on Bioconda, which follows
-# their releases). One line per program, nothing when the release is up to date.
+# newest update of the LTS line) and BBTools (the newest on Bioconda, which follows its releases). One
+# line per program, nothing when the release is up to date. (Up to 2.x the ZIPs also bundled NCBI BLAST+.)
 #
 #   scripts/ci/newer-versions.sh <VERSIONS.txt of a release>
 #
@@ -17,7 +17,7 @@ versions="$1"
 conda="${CONDA_EXE:-$(command -v conda || true)}"
 [[ -n "$conda" ]] || { echo "conda not found: set CONDA_EXE or put conda on PATH" >&2; exit 2; }
 
-# The version a line of VERSIONS.txt gives, e.g. "BLAST+: blastn: 2.17.0+" -> 2.17.0.
+# The version a line of VERSIONS.txt gives, e.g. "BBTools: BBTools version 40.05" -> 40.05.
 bundled() {
   local value
   value="$(sed -n "s/^$1: //p" "$versions" | grep -oE "$2" | head -n 1 || true)"
@@ -26,7 +26,6 @@ bundled() {
 }
 java_bundled="$(bundled Java 'Temurin-[0-9][^ )]*')"
 java_bundled="${java_bundled#Temurin-}"
-blast_bundled="$(bundled 'BLAST+' '[0-9]+(\.[0-9]+)+')"
 bbtools_bundled="$(bundled BBTools '[0-9]+(\.[0-9]+)+')"
 
 # The newest Temurin 25 for Linux x64, the build CI bundles (setup-java with check-latest).
@@ -40,7 +39,6 @@ newest_on_bioconda() {
     python3 -I -c 'import json, sys; print("\n".join({p["version"] for p in json.load(sys.stdin)[sys.argv[1]]}))' "$1" |
     sort -V | tail -n 1
 }
-blast_newest="$(newest_on_bioconda blast)"
 bbtools_newest="$(newest_on_bioconda bbmap)"
 
 report() {
@@ -50,5 +48,4 @@ report() {
   echo "$1 $3 (the release bundles $2)"
 }
 report Java "$java_bundled" "$java_newest"
-report BLAST+ "$blast_bundled" "$blast_newest"
 report BBTools "$bbtools_bundled" "$bbtools_newest"

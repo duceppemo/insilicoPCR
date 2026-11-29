@@ -5,6 +5,7 @@ import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.ReadExtensionCaller;
 import ca.canada.inspection.pipeline.RunMonitor.Step;
 import ca.canada.inspection.util.InputCheck;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -48,17 +49,22 @@ class EndToEndTest {
     @TempDir
     Path directory;
 
+    /** A test that starts a run's search by hand (readContext) leaves none behind. */
+    @AfterEach
+    void noSearchLeftBehind() {
+        SiteSearch.end();
+    }
+
     @BeforeAll
     static void requireTools() {
         AppPaths.RuntimeLayout layout;
         try {
             layout = AppPaths.discover();
         } catch (RuntimeException e) {
-            assumeTrue(false, "BLAST+ and BBTools are not in runtime/: " + e.getMessage());
+            assumeTrue(false, "BBTools is not in runtime/: " + e.getMessage());
             return;
         }
         // Without Git LFS the tools are small pointer files.
-        assumeTrue(sizeOf(layout.blastnExecutable()) > 100_000, "blastn is a Git LFS pointer");
         assumeTrue(sizeOf(layout.bbmapDirectory().resolve("bbtools.jar")) > 100_000, "bbtools.jar is a Git LFS pointer");
     }
 
@@ -102,10 +108,9 @@ class EndToEndTest {
     }
 
     @Test
-    void aSequenceLongerThanAPieceIsSearchedInPiecesAndItsProductsKeepTheirPlace() throws IOException {
-        // A chromosome-long sequence gave a weak primer site an e-value over the cut-off, which a draft of
-        // the same genome kept: it is searched in overlapping pieces, its hits put back on it. Here the toxA
-        // product of isolate_01 (4001-4312 there) straddles the end of the first piece.
+    void aChromosomeLongSequenceIsSearchedWholeAndItsProductsKeepTheirPlace() throws IOException {
+        // Up to 2.x a sequence over 1 Mb was given to BLAST in overlapping pieces, its hits put back on it. Here
+        // the toxA product of isolate_01 (4001-4312 there) lies across the millionth base, where a piece ended.
         StringBuilder isolate = new StringBuilder();
         for (String line : lines(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"))) {
             if (!line.startsWith(">")) {
@@ -114,7 +119,7 @@ class EndToEndTest {
         }
         java.util.Random random = new java.util.Random(7);
         StringBuilder chromosome = new StringBuilder();
-        int site = BlastQuery.PIECE_LENGTH - 400; // 0-based start of the copied stretch
+        int site = 1_000_000 - 400; // 0-based start of the copied stretch
         while (chromosome.length() < site) {
             chromosome.append("ACGT".charAt(random.nextInt(4)));
         }
@@ -238,7 +243,7 @@ class EndToEndTest {
         assertTrue(monitor.programLines.stream().anyMatch(line -> line.contains("Tadpole")), "no Tadpole output");
         assertTrue(monitor.messages.contains("Completed read-level amplicon search"), monitor.messages.toString());
         assertTrue(monitor.messages.stream().anyMatch(line -> line.startsWith("Done in ")));
-        assertFalse(monitor.blastProgress.isEmpty());
+        assertFalse(monitor.sampleProgress.isEmpty());
         assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("  Tadpole assembly (FASTQ, --tadpole-...): k="));
         assertTrue(monitor.messages.contains("  Search for primer sites: the program's own"),
                 "the run's log lists its settings");
@@ -539,10 +544,8 @@ class EndToEndTest {
                 + "\n>circ-R\n" + reverse + "\n>circ-P\n" + probe + "\n");
         Path output = directory.resolve("circle-out");
 
-        // At a strict e-value: the probe's site, cut in two halves of 10 bases by the origin, is found whole (on the
-        // circle's junction) or not at all. At the default one, its halves are found too, the bases one cuts off
-        // compared with the circle's other end.
-        pipeline(PipelineConfig.builder(input, output, primers).threads(2).evalue(1e-3).build()).run();
+        // The probe's site, cut in two halves of 10 bases by the origin, is found whole, on the circle.
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build()).run();
 
         assertEquals(List.of("plasmid circ 2901-100 200 circ-P 2991-10 20"), cells(report(output), "Sample", "Assay",
                 "GenomeLocation", "AmpliconSize", "Probe", "ProbeLocation", "ProbeSize"));
@@ -793,40 +796,26 @@ class EndToEndTest {
                 .contains("cutshort_R1.fastq.gz"), "named in the HTML report's Input not analysed");
     }
 
-    /** Runs {@code run} as a run that searches with BLAST, as 2.x did ({@link SiteSearch#BLAST}). */
-    private static void withBlast(Runnable run) {
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
-        try {
-            run.run();
-        } finally {
-            System.clearProperty(SiteSearch.PROPERTY);
-        }
-    }
-
     @Test
     void theReadsOfAnUnpairedSampleAreSearchedOnce() throws IOException {
         // Unpaired, the first bait's reads are both what the anchors are found in and what the read-level search
-        // searches: blastn searched them twice, the same reads against the same primers.
+        // searches: up to 0.15 they were searched twice, the same reads for the same primers.
         Path input = Files.createDirectory(directory.resolve("unpaired"));
         Files.copy(EXAMPLE.resolve("reads").resolve("isolate_01_R1.fastq.gz"), input.resolve("isolate_01.fastq.gz"));
-        List<String> programs = Collections.synchronizedList(new ArrayList<>());
-        Recorder monitor = new Recorder() {
-            @Override
-            public void runProgram(Path directory, List<String> command, String program) {
-                programs.add(program);
-                super.runProgram(directory, command, program);
-            }
-        };
+        Recorder monitor = new Recorder();
         Path output = directory.resolve("unpaired-results");
 
-        // With BLAST, whose searches are programs the run starts, and so can be counted.
-        withBlast(() -> pipeline(config(input, output), monitor).run());
+        pipeline(config(input, output), monitor).run();
 
-        // The anchors' search, then the mini-assembly's: none of the baited reads again.
-        assertEquals(2, programs.stream().filter("blastn"::equals).count(), programs.toString());
         assertTrue(monitor.messages.contains("Completed read-level amplicon search"), monitor.messages.toString());
         Path sampleDir = output.resolve("detailed_report").resolve("isolate_01");
-        assertTrue(Files.size(new SampleFiles(sampleDir, "isolate_01").baitedReadsFasta()) > 0);
+        SampleFiles files = new SampleFiles(sampleDir, "isolate_01");
+        assertTrue(Files.size(files.baitedReadsFasta()) > 0);
+        // The anchors' search wrote the reads and their sites where the read-level search reads them: no query
+        // and no table of its own beside them, as a paired sample has.
+        assertTrue(Files.exists(files.baitedReadsHits()), "the reads' sites");
+        assertFalse(Files.exists(files.baitAnchorsQuery()) || Files.exists(files.baitAnchorsHits()),
+                "the reads were written and searched a second time for the anchors");
         assertTrue(products(report(output)).stream().anyMatch(row -> row.startsWith("isolate_01 toxA 312 ")),
                 products(report(output)).toString());
     }
@@ -869,19 +858,6 @@ class EndToEndTest {
         assertEquals(List.of("isolate_03 toxA 312 target"), products(report(output)));
         assertEquals(2, monitor.warnings.stream().filter(line -> line.contains("BBTools cannot be given the file"))
                 .count(), monitor.warnings.toString());
-    }
-
-    @Test
-    void withBlastWhenBlastnRefusesEveryAssemblyTheRunFailsAsBefore() throws IOException {
-        // Not one faulty file among good ones, which would be left out: blastn itself, its database, the disk.
-        Path input = Files.createDirectory(directory.resolve("allgapped"));
-        Files.writeString(input.resolve("gapped.fasta"), ">c1\n" + "-".repeat(60) + "\nACGTACGTACGTACGT\n");
-
-        PipelineException error = assertThrows(PipelineException.class, () -> withBlast(() -> pipeline(
-                config(input, directory.resolve("allgapped-results")), new Recorder()).run()));
-
-        assertEquals("BLAST failed", error.getMessage());
-        assertTrue(error.getCause() instanceof ProgramFailedException, String.valueOf(error.getCause()));
     }
 
     @Test
@@ -1015,15 +991,14 @@ class EndToEndTest {
                 exec '%s' "$@"
                 """.formatted(cases, real.javaExecutable()));
         assertTrue(java.toFile().setExecutable(true));
-        AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(real.appRoot(), real.bbmapDirectory(),
-                real.blastBinDirectory(), java);
-        PipelineConfig config = config(reads, output);
+        AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(real.appRoot(), real.bbmapDirectory(), java);
+        PipelineConfig config = SiteSearch.settings(config(reads, output));
         PipelineDirectories directories = PipelineDirectories.create(output);
         PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, warning -> { });
         PipelineContext context = new PipelineContext(config, new RuntimeDependencies(layout), directories,
                 InputCheck.scan(reads, InputCheck.Depth.QUICK, 2).samples(), primers, budgetGiB, new java.util.ArrayList<>(), monitor);
-        // The baiting searches its first catch for the primers: their database comes first, as in a run.
-        BlastDatabaseBuilder.build(context);
+        // The baiting searches its first catch for the primers: the run's search begins first, as in a run.
+        SiteSearch.begin(primers, config.ampliconOptions());
         return context;
     }
 
@@ -1097,7 +1072,7 @@ class EndToEndTest {
         final List<String> warnings = Collections.synchronizedList(new ArrayList<>());
         final List<String> programLines = Collections.synchronizedList(new ArrayList<>());
         final List<Step> steps = Collections.synchronizedList(new ArrayList<>());
-        final List<Integer> blastProgress = Collections.synchronizedList(new ArrayList<>());
+        final List<Integer> sampleProgress = Collections.synchronizedList(new ArrayList<>());
         private final ExternalProcessTracker tracker = new ExternalProcessTracker();
 
         @Override
@@ -1126,8 +1101,8 @@ class EndToEndTest {
         }
 
         @Override
-        public void blastProgress(int done, int total) {
-            blastProgress.add(done);
+        public void sampleProgress(int done, int total) {
+            sampleProgress.add(done);
         }
     }
 }

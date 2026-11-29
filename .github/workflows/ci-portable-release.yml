@@ -87,8 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      # What the ZIP bundles, from its VERSIONS.txt: conda-check tests the ZIP without a runtime with these.
-      blast: ${{ steps.bundled.outputs.blast }}
+      # What the ZIP bundles, from its VERSIONS.txt: conda-check tests the ZIP without a runtime with it.
       bbtools: ${{ steps.bundled.outputs.bbtools }}
 
     steps:
@@ -125,7 +124,7 @@ jobs:
           fi
           test -f target/site/jacoco/jacoco.xml || { echo "JaCoCo report missing"; exit 1; }
 
-      - name: Require the tests that need BLAST+, Chrome or a display to have run
+      - name: Require the tests that need BBTools, Chrome or a display to have run
         shell: bash
         run: |
           chmod +x scripts/ci/require-tests-ran.sh
@@ -156,9 +155,7 @@ jobs:
           versions=build/insilicoPCR-linux-x64/VERSIONS.txt
           cat "$versions" | tee -a "$GITHUB_STEP_SUMMARY"
           # Each read on its own line: a failure inside "echo ...$(...)" would not fail the step.
-          blast="$(scripts/ci/bundled-version.sh "$versions" 'BLAST+')"
           bbtools="$(scripts/ci/bundled-version.sh "$versions" BBTools)"
-          echo "blast=$blast" >> "$GITHUB_OUTPUT"
           echo "bbtools=$bbtools" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test the Linux ZIP
@@ -182,7 +179,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.value }}
         run: |
           # For package managers (the Bioconda package) and containers: the program and its
-          # libraries, from the build above, without the bundled Java, BLAST+ and BBTools.
+          # libraries, from the build above, without the bundled Java and BBTools.
           chmod +x scripts/release/package-no-runtime.sh
           scripts/release/package-no-runtime.sh "$VERSION"
 
@@ -197,8 +194,8 @@ jobs:
 
   conda-check:
     name: ZIP without a runtime, on conda's tools
-    # The ZIP the Bioconda package is made from, run as a conda installation runs it: Java, BLAST+
-    # and BBTools from conda-forge and Bioconda (BBTools' classes in a folder, not a jar), found on PATH.
+    # The ZIP the Bioconda package is made from, run as a conda installation runs it: Java and
+    # BBTools from conda-forge and Bioconda (BBTools' classes in a folder, not a jar), found on PATH.
     needs: [ linux-zip ]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -221,17 +218,16 @@ jobs:
           activate-environment: ''
           auto-activate: false
 
-      - name: Install Java 25, BLAST+ and BBTools from conda-forge and Bioconda
+      - name: Install Java 25 and BBTools from conda-forge and Bioconda
         shell: bash
         env:
-          BLAST: ${{ needs.linux-zip.outputs.blast }}
           BBTOOLS: ${{ needs.linux-zip.outputs.bbtools }}
         run: |
-          # The versions the portable ZIP bundles (its VERSIONS.txt), so that a change in conda's packages
+          # The BBTools the portable ZIP bundles (its VERSIONS.txt), so that a change in conda's packages
           # does not fail a build, and a bundle replaced under runtime/ is tested here too; the Bioconda
           # recipe takes later ones too.
           "${CONDA:?setup-miniconda sets CONDA}/bin/conda" create --yes --quiet --prefix "$RUNNER_TEMP/env" --override-channels \
-            -c conda-forge -c bioconda 'openjdk=25' "blast=${BLAST:?}" "bbmap=${BBTOOLS:?}"
+            -c conda-forge -c bioconda 'openjdk=25' "bbmap=${BBTOOLS:?}"
 
       - name: Smoke test with conda's tools
         shell: bash
@@ -244,9 +240,9 @@ jobs:
     name: Newest tools, and updates to bundle
     # Monthly and manual runs only. conda-check pins the bundled versions, so that a pull request
     # does not fail for a change elsewhere; this job takes the newest versions the Bioconda recipe
-    # allows (Java 25 or later, BLAST+ 2.17.0 or later, BBTools 40.x), as a new conda installation
-    # does, so that a break reaches us before users. It then compares what the latest release bundles
-    # with the newest Java 25 update, BLAST+ and BBTools, and opens an issue for those that are newer.
+    # allows (Java 25 or later, BBTools 40.x), as a new conda installation does, so that a break
+    # reaches us before users. It then compares what the latest release bundles with the newest
+    # Java 25 update and BBTools, and opens an issue for those that are newer.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: [ linux-zip ]
     runs-on: ubuntu-latest
@@ -272,17 +268,17 @@ jobs:
           activate-environment: ''
           auto-activate: false
 
-      - name: Install the newest Java, BLAST+ and BBTools the Bioconda recipe allows
+      - name: Install the newest Java and BBTools the Bioconda recipe allows
         shell: bash
         run: |
           "${CONDA:?setup-miniconda sets CONDA}/bin/conda" create --yes --quiet --prefix "$RUNNER_TEMP/env" --override-channels \
-            -c conda-forge -c bioconda 'openjdk>=25' 'blast>=2.17.0' 'bbmap>=40.04,<41'
+            -c conda-forge -c bioconda 'openjdk>=25' 'bbmap>=40.04,<41'
 
       - name: Smoke test with them
         shell: bash
         run: |
           export PATH="$RUNNER_TEMP/env/bin:$PATH" JAVA_HOME="$RUNNER_TEMP/env/lib/jvm"
-          { java -version 2>&1 | head -n 1; blastn -version | head -n 1
+          { java -version 2>&1 | head -n 1
             bbduk.sh --version 2>&1 | grep -o 'BBTools version [0-9.]*' | head -n 1; } | tee -a "$GITHUB_STEP_SUMMARY"
           scripts/ci/smoke-test.sh build/*linux-x64-no-runtime.zip
 
@@ -300,7 +296,7 @@ jobs:
             VERSIONS.txt > "$RUNNER_TEMP/VERSIONS.txt"
           scripts/ci/newer-versions.sh "$RUNNER_TEMP/VERSIONS.txt" > "$RUNNER_TEMP/newer.txt"
           if [[ ! -s "$RUNNER_TEMP/newer.txt" ]]; then
-            echo "$tag bundles the newest Java 25 update, BLAST+ and BBTools." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "$tag bundles the newest Java 25 update and BBTools." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # One issue per set of versions: a later run finds it, open or closed, and opens no other.
@@ -316,7 +312,7 @@ jobs:
             sed 's/^/- /' "$RUNNER_TEMP/newer.txt"
             echo
             echo "A release built now bundles the newest Java 25 update by itself (setup-java with check-latest)."
-            echo "BLAST+ and BBTools are the copies committed under runtime/ (Git LFS), replaced by hand."
+            echo "BBTools is the copy committed under runtime/ (Git LFS), replaced by hand."
             echo "This run (${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) tested the"
             echo "ZIP without a runtime on the newest versions the Bioconda recipe allows."
           } > "$RUNNER_TEMP/issue.md"

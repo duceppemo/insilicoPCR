@@ -77,7 +77,7 @@ scripts/benchmark/run.sh --tier standard --suite sites
 scripts/benchmark/run.sh --tier standard --app ~/insilicoPCR-2.1.1/insilicoPCR-linux-x64
 ```
 
-Environment variables go to the program as they are: `INSILICOPCR_FINDER=blast scripts/benchmark/run.sh ...` runs the cases with BLAST, as 2.x searched, in place of the program's own search for primer sites ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)). The baselines are those of the default search, the program's own, and the rule the cases are judged by is 3.0's: BLAST, or a 2.x release given with `--app`, is reported as worse on the sites where its Tm, worked out on its own alignment, falls on the other side of the minimum (15 of the full tier's 1,320 site cases), and on the sites BLAST does not find.
+The baselines are those of this version, and the rule the cases are judged by is 3.0's. A 2.x release given with `--app` searches with BLAST and works out a site's Tm on its own alignment: it is reported as worse on the sites where that Tm falls on the other side of the minimum (15 of the full tier's 1,320 site cases, measured while 3.0 could still be asked to search with BLAST), and on the sites BLAST does not find. Environment variables go to the program as they are.
 
 The script compiles the tests and starts `benchmark.Benchmark`; it needs a JDK of the project's Java version and the tools of `runtime/` (Git LFS). `MAVEN_OFFLINE=1` builds without the network. Exit code 0: done, and no case worse than the baseline when one is given; 1: a case is worse, or a run failed; 2: wrong command line.
 

@@ -17,10 +17,9 @@ Portable releases include:
 - OpenJDK 25 (LTS) runtime
 - JavaFX 27.0.1 runtime
 - BBMap
-- NCBI BLAST+
 - platform launchers
 
-No separate Java, JavaFX, BBMap, or BLAST+ installation is required.
+No separate Java, JavaFX or BBMap installation is required.
 
 ## Starting the graphical application
 

@@ -168,8 +168,7 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     best == null ? "" : site(best.hit()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
         }
         if (best == null) {
-            return new NoProduct(sample, assay, closest, (options.placedSites() ? "no site: none was found"
-                    : "no site: BLAST found no match") + where + alone, "", Double.NaN, gate.minimumTm(closest));
+            return new NoProduct(sample, assay, closest, "no site: none was found" + where + alone, "", Double.NaN, gate.minimumTm(closest));
         }
         BlastResult hit = best.hit();
         String binding = binding(hit);

@@ -20,10 +20,10 @@ class RunFormTest {
     @TempDir
     Path dir;
 
-    private RunForm form(String evalue) throws IOException {
+    private RunForm form() throws IOException {
         Path input = Files.writeString(dir.resolve("genome.fasta"), ">c1\nACGT\n");
         Path primers = Files.writeString(dir.resolve("primers.fasta"), ">a-F\nACGTACGT\n>a-R\nACGTACGT\n");
-        return new RunForm(input, dir.resolve("out"), primers, 3, "60", evalue, AmpliconSettings.DEFAULTS,
+        return new RunForm(input, dir.resolve("out"), primers, 3, "60", AmpliconSettings.DEFAULTS,
                 FastqSettings.DEFAULTS);
     }
 
@@ -33,21 +33,20 @@ class RunFormTest {
         Path primers = Files.writeString(dir.resolve("primers.fasta"), ">a-F\nACGTACGT\n>a-R\nACGTACGT\n");
         for (String bad : new String[]{"hot", "", "101", "-1"}) {
             RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class, new RunForm(input,
-                    dir.resolve("out"), primers, 1, bad, "1e5", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS)
+                    dir.resolve("out"), primers, 1, bad, AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS)
                     .toConfig());
             assertEquals("Annealing temperature must be 0 to 100 °C, e.g. 60.", invalid.message());
         }
         assertEquals(57.5, assertInstanceOf(RunForm.Outcome.Run.class, new RunForm(input, dir.resolve("out"), primers,
-                1, " 57.5 ", "1e5", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig()).config()
+                1, " 57.5 ", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig()).config()
                 .ampliconOptions().tmGate().annealTemp());
     }
 
     @Test
     void aValidFormIsTheRunItShows() throws IOException {
-        PipelineConfig config = assertInstanceOf(RunForm.Outcome.Run.class, form(" 1e3 ").toConfig()).config();
+        PipelineConfig config = assertInstanceOf(RunForm.Outcome.Run.class, form().toConfig()).config();
 
         assertEquals(3, config.threads());
-        assertEquals(1e3, config.evalue());
         assertEquals(ca.canada.inspection.pcr.TmGate.DEFAULT, config.ampliconOptions().tmGate());
         assertEquals(InputCheck.Depth.FULL, config.inputCheck());
         assertEquals(false, config.gel());
@@ -55,26 +54,9 @@ class RunFormTest {
     }
 
     @Test
-    void aWrongEvalueIsAMessage() throws IOException {
-        for (String evalue : new String[]{"abc", "0", "-1", ""}) {
-            RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class, form(evalue).toConfig());
-            assertEquals("E-value must be a number greater than 0, e.g. 1e5.", invalid.message(), evalue);
-        }
-        // Above 0, but too small for a double: in the command line's words, not "must be greater than 0".
-        RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class, form(" 1e-400").toConfig());
-        assertEquals("E-value 1e-400 is too small for a number of the program (it reads as 0): give 1e-300 or more.",
-                invalid.message());
-        // Below 0, or 0 written otherwise: not "too small".
-        for (String evalue : new String[]{"-1e-400", "0d", "0x0p0", "0e-5"}) {
-            assertEquals("E-value must be a number greater than 0, e.g. 1e5.",
-                    assertInstanceOf(RunForm.Outcome.Invalid.class, form(evalue).toConfig()).message(), evalue);
-        }
-    }
-
-    @Test
     void aMissingPathIsAMessage() {
         RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class,
-                new RunForm(null, dir, dir, 1, "60", "1e5", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
+                new RunForm(null, dir, dir, 1, "60", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
         assertEquals("Please choose an input file or folder, a primer file and an output folder", invalid.message());
     }
 
@@ -88,7 +70,7 @@ class RunFormTest {
         try {
             org.junit.jupiter.api.Assumptions.assumeFalse(Files.isReadable(input), "run as root: every folder is readable");
             RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class,
-                    new RunForm(input, dir.resolve("out"), primers, 1, "60", "1e5", AmpliconSettings.DEFAULTS,
+                    new RunForm(input, dir.resolve("out"), primers, 1, "60", AmpliconSettings.DEFAULTS,
                             FastqSettings.DEFAULTS).toConfig());
             assertEquals("Unable to list input directory: " + input + " (" + input + ": permission denied)",
                     invalid.message());
@@ -104,7 +86,7 @@ class RunFormTest {
         Path primers = Files.writeString(dir.resolve("primers.fasta"), ">a-F\nACGTACGT\n>a-R\nACGTACGT\n");
 
         RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class, new RunForm(input.getParent(),
-                dir.resolve("out"), primers, 1, "60", "1e5", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
+                dir.resolve("out"), primers, 1, "60", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
         // The run's words: the window had its own.
         assertEquals(ca.canada.inspection.util.InputCheck.noInputFiles(input.getParent()), invalid.message());
         org.junit.jupiter.api.Assertions.assertTrue(invalid.message().contains("its subfolders S1 hold some, but subfolders are not read"), invalid.message());
@@ -114,7 +96,7 @@ class RunFormTest {
     void theInputFolderAsTheOutputFolderIsAMessage() throws IOException {
         Path primers = Files.writeString(dir.resolve("primers.fasta"), ">a-F\nACGTACGT\n>a-R\nACGTACGT\n");
         RunForm.Outcome.Invalid invalid = assertInstanceOf(RunForm.Outcome.Invalid.class,
-                new RunForm(dir, dir, primers, 1, "60", "1e5", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
+                new RunForm(dir, dir, primers, 1, "60", AmpliconSettings.DEFAULTS, FastqSettings.DEFAULTS).toConfig());
         assertEquals("The output folder must not be the input folder: " + dir, invalid.message());
     }
 
@@ -125,7 +107,7 @@ class RunFormTest {
         FastqSettings fastq = new FastqSettings(FastqSettings.DEFAULTS.tadpole(), 0.3,
                 FastqSettings.DEFAULTS.readExtension(), 16);
         PipelineConfig config = assertInstanceOf(RunForm.Outcome.Run.class, new RunForm(input, dir.resolve("out"),
-                primers, 2, "60", "1e5", AmpliconSettings.DEFAULTS, fastq).toConfig()).config();
+                primers, 2, "60", AmpliconSettings.DEFAULTS, fastq).toConfig()).config();
         assertEquals(16, config.bbtoolsMemoryGiB());
     }
 }

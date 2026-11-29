@@ -38,7 +38,6 @@ class SiteSearchTest {
     @AfterEach
     void noRunGoingOn() {
         // No search is left behind for the tests that follow: as before any run.
-        System.clearProperty(SiteSearch.PROPERTY);
         SiteSearch.end();
     }
 
@@ -82,65 +81,44 @@ class SiteSearchTest {
     }
 
     @Test
-    void aRunSearchesWithTheFinderUnlessBlastIsAskedFor() {
+    void aRunsSearchBeginsWithItAndEndsWithIt() {
         PrimerPanel panel = PrimerPanel.of(Map.of("toxA-F", PRIMER, "toxA-R", "ATGTCCGTAATGTAGGCGAAA"));
-        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
-        assertTrue(SiteSearch.active() != null);
-        System.setProperty(SiteSearch.PROPERTY, "Builtin");
-        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
-        // An empty value is no value: a variable set to nothing in a job script.
-        System.setProperty(SiteSearch.PROPERTY, " ");
-        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
-        System.setProperty(SiteSearch.PROPERTY, " Blast ");
-        assertFalse(SiteSearch.begin(panel, AmpliconOptions.defaults()));
         assertNull(SiteSearch.active());
-        // A name that is neither search stops the run: a mistyped "blast" would run the other one.
-        System.setProperty(SiteSearch.PROPERTY, "blsat");
-        PipelineException refused = assertThrows(PipelineException.class,
-                () -> SiteSearch.begin(panel, AmpliconOptions.defaults()));
-        assertTrue(refused.getMessage().contains("\"blsat\"") && refused.getMessage().contains(SiteSearch.VARIABLE),
-                refused.getMessage());
+        // Nothing is searched for the primers of a run that is not going on.
+        assertThrows(IllegalStateException.class, SiteSearch::ofRun);
+        SiteSearch.begin(panel, AmpliconOptions.defaults());
+        assertTrue(SiteSearch.active() != null && SiteSearch.ofRun() == SiteSearch.active());
+        SiteSearch.end();
+        assertNull(SiteSearch.active());
     }
 
     @Test
-    void aSitesTmIsThatOfTheOligoWhereTheFinderAlignedItUnlessBlastSearches() {
+    void aSitesTmIsThatOfTheOligoWhereItIsAligned() {
         PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
                 directory.resolve("primers.fasta")).build();
-        assertFalse(config.ampliconOptions().placedSites());
-        PipelineConfig finder = SiteSearch.settings(config);
-        assertTrue(finder.ampliconOptions().placedSites());
+        PipelineConfig run = SiteSearch.settings(config);
+        assertTrue(run.ampliconOptions().placedSites());
         // Nothing else of the run changes, and the annealing temperatures of the assays keep it.
-        assertEquals(config.ampliconOptions(), finder.ampliconOptions().withPlacedSites(false));
-        assertTrue(finder.ampliconOptions().withTmGate(config.ampliconOptions().tmGate()).placedSites());
-        // With BLAST, as in 2.x: the Tm calculation looks for its own alignment under the site.
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
-        assertFalse(SiteSearch.settings(config).ampliconOptions().placedSites());
+        assertEquals(config.ampliconOptions(), run.ampliconOptions().withPlacedSites(false));
+        assertTrue(run.ampliconOptions().withTmGate(config.ampliconOptions().tmGate()).placedSites());
     }
 
     @Test
     void theLogSaysHowManySamplesAreSearchedAtOnceWhenTheMemorySetsIt() {
         assertEquals("Search for primer sites: 12 samples at a time, each with 2 threads (within 24 GB)",
-                BlastRunner.atOnceLine(true, 12, 2, 24));
+                SiteSearchRunner.atOnceLine(12, 2, 24));
         assertEquals("Search for primer sites: 1 sample at a time, each with 1 thread (within 2 GB)",
-                BlastRunner.atOnceLine(true, 1, 1, 2));
-        assertEquals("BLAST: 12 searches at a time, each with 2 threads (about 2 GB each, within 24 GB)",
-                BlastRunner.atOnceLine(false, 12, 2, 24));
-        assertEquals("BLAST: 1 search at a time, each with 1 thread (about 2 GB each, within 2 GB)",
-                BlastRunner.atOnceLine(false, 1, 1, 2));
+                SiteSearchRunner.atOnceLine(1, 1, 2));
     }
 
     @Test
-    void theRunsSettingsSayWhichSearchFoundItsSites() {
+    void theRunsSettingsSayHowItsSitesWereFound() {
         PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
                 directory.resolve("primers.fasta")).build();
-        List<String> own = RunSettings.lines(SiteSearch.settings(config), false);
-        assertTrue(own.contains(SiteSearch.line()), own.toString());
-        // The e-value is BLAST's: a run that does not search with it does not list it.
-        assertTrue(own.stream().noneMatch(line -> line.contains("e-value")), own.toString());
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
-        List<String> blast = RunSettings.lines(SiteSearch.settings(config), false);
-        assertTrue(blast.contains("  " + SiteSearch.SETTING + ": " + SiteSearch.WITH_BLAST), blast.toString());
-        assertTrue(blast.stream().anyMatch(line -> line.contains("BLAST e-value (-e)")), blast.toString());
+        List<String> settings = RunSettings.lines(SiteSearch.settings(config), false);
+        assertTrue(settings.contains(SiteSearch.line()), settings.toString());
+        // BLAST's e-value went with it.
+        assertTrue(settings.stream().noneMatch(line -> line.contains("e-value")), settings.toString());
     }
 
     @Test
@@ -222,7 +200,6 @@ class SiteSearchTest {
         }
         try {
             assumeTrue(Files.size(layout.bbmapDirectory().resolve("bbtools.jar")) > 100_000, "bbtools.jar is a Git LFS pointer");
-            assumeTrue(Files.size(layout.blastnExecutable()) > 100_000, "blastn is a Git LFS pointer");
         } catch (IOException e) {
             assumeTrue(false, e.getMessage());
         }

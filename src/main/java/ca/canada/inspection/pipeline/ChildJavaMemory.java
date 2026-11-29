@@ -81,22 +81,22 @@ public final class ChildJavaMemory {
     }
 
     /**
-     * Memory a blastn search may take, in GiB: it holds a batch's hits, 1.7 GB for a 40-assay panel of 617
-     * oligos on a 4.8 Mb genome (3.1 GB with 8 threads); 2 GB for a 48 Mb contig or 20,000 reads.
+     * Memory allowed for the search of one sample for the primers, in GiB. The figure is the one blastn needed
+     * up to 2.x (1.7 GB for a 40-assay panel of 617 oligos on a 4.8 Mb genome, 3.1 GB with 8 threads), kept
+     * since: the program's own search holds the sequence it is reading and its sites, which is far less.
      */
-    static final int BLASTN_GIB = 2;
+    static final int SEARCH_GIB = 2;
 
     /**
-     * How many blastn searches run at once within {@code budgetGiB}: as many as {@code threads} or
-     * {@code items}, but no more than the budget holds at {@link #BLASTN_GIB} each, and at least one.
-     * Before 0.15.3, one per thread: {@code -t 32} took 55 to 70 GB, besides this program's own heap.
+     * How many samples are searched at once within {@code budgetGiB}: as many as {@code threads} or
+     * {@code items}, but no more than the budget holds at {@link #SEARCH_GIB} each, and at least one.
      */
-    static int blastnAtOnce(int budgetGiB, int threads, int items) {
-        return Math.max(1, Math.min(Math.min(threads, Math.max(1, items)), budgetGiB / BLASTN_GIB));
+    static int searchesAtOnce(int budgetGiB, int threads, int items) {
+        return Math.max(1, Math.min(Math.min(threads, Math.max(1, items)), budgetGiB / SEARCH_GIB));
     }
 
-    /** The threads of each of {@code atOnce} blastn searches running at once: the run's, shared. */
-    static int blastnThreads(int threads, int atOnce) {
+    /** The threads of each of {@code atOnce} searches running at once: the run's, shared. */
+    static int searchThreads(int threads, int atOnce) {
         return Math.max(1, threads / atOnce);
     }
 

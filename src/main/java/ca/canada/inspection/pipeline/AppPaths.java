@@ -25,18 +25,17 @@ import java.util.Optional;
  *     bbmap/
  *       bbtools.jar
  *   linux|windows/
- *     blast/bin/
  *     jdk/bin/java[.exe]
  * </pre>
  *
  * <p>Development runs from the Maven project root use the same checked-in
- * runtime/common and runtime/&lt;platform&gt; bioinformatics tools. The bundled JDK
- * is only required in packaged releases; while developing, the current JVM is
- * accepted when runtime/&lt;platform&gt;/jdk is absent.</p>
+ * runtime/common tools. The bundled JDK is only required in packaged releases; while developing, the
+ * current JVM is accepted when runtime/&lt;platform&gt;/jdk is absent. (Up to 2.x the platform folder also
+ * held NCBI BLAST+, {@code blast/bin}: since 3.0 the program finds primer sites itself.)</p>
  *
  * <p>Without a {@code runtime} folder (the ZIP for package managers, a conda installation), insilicoPCR
- * runs the programs installed beside it instead: BLAST+ and BBTools found on {@code PATH}, and BBTools in
- * the Java runtime that runs insilicoPCR. See {@link #installed(Path, String, Path)}.</p>
+ * runs the programs installed beside it instead: BBTools found on {@code PATH}, run in the Java runtime
+ * that runs insilicoPCR. See {@link #installed(Path, String, Path)}.</p>
  */
 public final class AppPaths {
     static final String BBTOOLS_JAR = "bbtools.jar";
@@ -55,10 +54,9 @@ public final class AppPaths {
         Path platformRoot = runtimeRoot.resolve(platform).toAbsolutePath().normalize();
 
         Path bbmap = requireBbmap(runtimeRoot.resolve("common").resolve("bbmap"));
-        Path blastBin = requireBlastBin(platformRoot.resolve("blast").resolve("bin"));
         Path javaExecutable = findJavaExecutable(platformRoot, appRoot)
                 .orElseThrow(() -> missing("bundled Java runtime", platformRoot.resolve("jdk")));
-        return new RuntimeLayout(appRoot, bbmap, blastBin, javaExecutable);
+        return new RuntimeLayout(appRoot, bbmap, javaExecutable);
     }
 
     public static Path applicationRoot() {
@@ -99,10 +97,8 @@ public final class AppPaths {
     }
 
     private static boolean isCompleteRuntimeRoot(Path directory) {
-        Path runtime = directory.resolve("runtime");
-        Path platformRuntime = runtime.resolve(platformName());
-        return Files.isRegularFile(runtime.resolve("common").resolve("bbmap").resolve(BBTOOLS_JAR))
-                && Files.isDirectory(platformRuntime.resolve("blast").resolve("bin"));
+        return Files.isRegularFile(directory.resolve("runtime").resolve("common").resolve("bbmap")
+                .resolve(BBTOOLS_JAR));
     }
 
     public static boolean isWindows() {
@@ -137,18 +133,6 @@ public final class AppPaths {
         throw missing("BBMap runtime jar", jar);
     }
 
-    private static Path requireBlastBin(Path directory) {
-        Path normalized = directory.toAbsolutePath().normalize();
-        Path blastn = normalized.resolve(executableName("blastn"));
-        Path makeblastdb = normalized.resolve(executableName("makeblastdb"));
-
-        if (Files.isRegularFile(blastn) && Files.isRegularFile(makeblastdb)) {
-            return normalized;
-        }
-
-        throw missing("NCBI BLAST executables", normalized);
-    }
-
     private static Optional<Path> findJavaExecutable(Path platformRoot, Path appRoot) {
         Path bundled = platformRoot.resolve("jdk").resolve("bin").resolve(executableName("java"));
         if (Files.isRegularFile(bundled)) {
@@ -169,9 +153,8 @@ public final class AppPaths {
     }
 
     /**
-     * The programs of an installation without a {@code runtime} folder: {@code blastn} and {@code makeblastdb}
-     * from the first folder of {@code path} that has both; BBTools from the folder {@code bbduk.sh} is in,
-     * links followed (conda links it into its {@code bin}), with its classes in {@code bbtools.jar} or in
+     * The programs of an installation without a {@code runtime} folder: BBTools from the folder
+     * {@code bbduk.sh} is in, the first on {@code path}, links followed (conda links it into its {@code bin}), with its classes in {@code bbtools.jar} or in
      * {@code current/}; and the Java runtime in {@code javaHome}, the one running insilicoPCR.
      *
      * @param path the {@code PATH} variable's value, {@code null} when not set
@@ -189,12 +172,6 @@ public final class AppPaths {
                 })
                 .filter(Objects::nonNull)
                 .toList();
-        Path blastBin = folders.stream()
-                .filter(folder -> Files.isRegularFile(executable(folder, "blastn"))
-                        && Files.isRegularFile(executable(folder, "makeblastdb")))
-                .findFirst()
-                .orElseThrow(() -> notOnPath("NCBI BLAST+ (blastn and makeblastdb)", "blast"))
-                .toAbsolutePath().normalize();
         Path bbmap = folders.stream()
                 .map(folder -> folder.resolve("bbduk.sh"))
                 .filter(Files::isRegularFile)
@@ -206,7 +183,7 @@ public final class AppPaths {
                     + ": neither " + BBTOOLS_JAR + " nor a " + BBTOOLS_CLASSES + " folder is there.");
         }
         Path java = javaHome.resolve("bin").resolve(executableName("java")).toAbsolutePath().normalize();
-        return new RuntimeLayout(appRoot, bbmap, blastBin, java);
+        return new RuntimeLayout(appRoot, bbmap, java);
     }
 
     /** The folder {@code file} really is in, links followed. */
@@ -232,17 +209,9 @@ public final class AppPaths {
         );
     }
 
-    public record RuntimeLayout(Path appRoot, Path bbmapDirectory, Path blastBinDirectory, Path javaExecutable) {
+    public record RuntimeLayout(Path appRoot, Path bbmapDirectory, Path javaExecutable) {
         public String javaCommand() {
             return javaExecutable.toString();
-        }
-
-        public Path blastnExecutable() {
-            return AppPaths.executable(blastBinDirectory, "blastn");
-        }
-
-        public Path makeblastdbExecutable() {
-            return AppPaths.executable(blastBinDirectory, "makeblastdb");
         }
     }
 }

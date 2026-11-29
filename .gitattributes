@@ -1,3 +1,1 @@
 runtime/common/bbmap/** filter=lfs diff=lfs merge=lfs -text
-runtime/linux/blast/** filter=lfs diff=lfs merge=lfs -text
-runtime/windows/blast/** filter=lfs diff=lfs merge=lfs -text

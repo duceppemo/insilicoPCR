@@ -186,8 +186,6 @@ function Check-Run($Case, $R, [string]$Output, [string]$Kind, [int]$ExpectExit =
     if (-not [IO.File]::Exists((Long (Join-Path $Output 'consolidated_report\report.html')))) {
         Record $Case 'FAIL' $R.Exit $R.Seconds 'no report.html'; return $false
     }
-    $left = @(Get-ChildItem -LiteralPath $Output -Recurse -Force -Filter 'blast_query_*' -ErrorAction SilentlyContinue)
-    if ($left.Count) { Record $Case 'FAIL' $R.Exit $R.Seconds "$($left.Count) blast_query_* left behind"; return $false }
     Record $Case 'PASS' $R.Exit $R.Seconds ''
     return $true
 }
@@ -342,7 +340,7 @@ foreach ($name in $dataNames.Keys) {
     }
 }
 
-# Accented input folder, plain output folder: blastn -query and BBTools in= with accents.
+# Accented input folder, plain output folder: the program's own reading and BBTools in= with accents.
 $d = New-Data (Join-Path $Work 'data\Entrée données')
 foreach ($kind in 'genomes', 'reads') {
     $out = Join-Path $Work "out\accented-input-$kind"
@@ -538,16 +536,6 @@ try {
 } finally { $h1.Dispose(); $h2.Dispose() }
 Check-Run 'rerun-file-held-open' $r $out 'none' 1 'open in another program' | Out-Null
 
-# The primer database of the last run held by another program (antivirus scanning, a blastn left over).
-$db = Get-ChildItem $out -Filter 'primer_tmp.fasta.n*' | Select-Object -First 1
-if ($db) {
-    $h1 = [IO.File]::Open($db.FullName, 'Open', 'Read', 'Read')
-    try {
-        $r = Run-Case 'rerun-database-held-open' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
-    } finally { $h1.Dispose() }
-    Check-Run 'rerun-database-held-open' $r $out 'none' 1 'open in another program' | Out-Null
-}
-
 # Output is an existing file.
 $file = Join-Path $Work 'out\not-a-folder.txt'
 Set-Content $file 'x'
@@ -645,17 +633,13 @@ public static class FakeData {
     Record 'lock-first-run' $(if ($r.Exit -eq 0) { 'PASS' } else { 'FAIL' }) $r.Exit $r.Seconds "finished after the second was refused; products: $(Get-Products (Join-Path $out 'consolidated_report\report.tsv'))"
 
     # Killed as Task Manager's End task does (TerminateProcess): its programs must not run on.
-    # Waited for by name and by what its command line says it does: the run first asks blastn.exe
-    # and BBTools' java.exe their versions (-version, --version), children that end at once.
-    # Since 3.0 a run finds its primer sites itself and starts no blastn: the blastn case asks for
-    # BLAST (INSILICOPCR_FINDER=blast), which the program started inherits from here.
+    # Waited for by name and by what its command line says it does: the run first asks BBTools'
+    # java.exe its version (--version), a child that ends at once. (Up to 2.x a run also started
+    # blastn.exe, and a second case killed it at work; since 3.0 the program finds primer sites itself.)
     foreach ($k in @(
-            @{ Case = 'kill-during-bbtools'; Input = "$big\reads"; Wait = 'java.exe'; Doing = '\sin1?='; Finder = '' },
-            @{ Case = 'kill-during-blastn'; Input = "$big\genomes"; Wait = 'blastn.exe'; Doing = '\s-query\s'; Finder = 'blast' })) {
+            @{ Case = 'kill-during-bbtools'; Input = "$big\reads"; Wait = 'java.exe'; Doing = '\sin1?=' })) {
         $out = Join-Path $Work "out\$($k.Case)"
-        if ($k.Finder) { $env:INSILICOPCR_FINDER = $k.Finder }
         $p = Start-Case $k.Case $Java (App-Args @('-i', $k.Input, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--input-check', 'quick'))
-        Remove-Item Env:INSILICOPCR_FINDER -ErrorAction SilentlyContinue
         $children = @()
         $working = { param($list) @($list | Where-Object { $_.Name -eq $k.Wait -and $_.CommandLine -match $k.Doing }) }
         # At most 60 s, and not past the run's end (bounded by time, as the lock case above).
@@ -681,11 +665,9 @@ public static class FakeData {
         elseif ($alive) { Record $k.Case 'FAIL' 'killed' 0 "still running 4 s after insilicoPCR was killed: $aliveNames (children were: $names)" }
         else { Record $k.Case 'PASS' 'killed' 0 "children stopped with it: $names" }
         foreach ($a in $alive) { Stop-Process -Id $a.ProcessId -Force -ErrorAction SilentlyContinue }
-        $tmp = @(Get-ChildItem -LiteralPath $out -Recurse -Force -Filter 'blast_query_*' -ErrorAction SilentlyContinue)
-        if ($tmp) { Record "$($k.Case)-leftovers" 'INFO' '' 0 "$($tmp.Count) blast_query_* left (cleaned by the next run into the folder)" }
     }
 
-    # The big genome, gzipped, run to the end (decompressed query, larger BLAST output).
+    # The big genome, gzipped, run to the end.
     $gz = "$big\genomes-gz"
     New-Item -ItemType Directory -Force $gz | Out-Null
     $src = [IO.File]::OpenRead("$big\genomes\big.fasta")

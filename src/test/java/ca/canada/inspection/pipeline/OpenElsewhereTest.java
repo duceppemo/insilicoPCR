@@ -11,12 +11,10 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class OpenElsewhereTest {
 
@@ -35,18 +33,16 @@ class OpenElsewhereTest {
     @Test
     @EnabledOnOs(OS.WINDOWS)
     void aReportOpenInExcelStopsTheSearchSayingSo() throws IOException {
-        // Excel holds the file it shows without letting it be deleted: blastn said "File is not accessible".
+        // Excel holds the file it shows without letting it be replaced.
         Path report = Files.writeString(dir.resolve("s.tsv"), "old");
-        RunMonitor noProgram = new RunMonitor() {
-            @Override
-            public void runProgram(Path directory, List<String> command, String program) {
-                fail("blastn should not have been started");
-            }
-        };
+        Path reads = Files.writeString(dir.resolve("q.fasta"), ">r1\nACGTACGTACGTACGTACGTACGTACGT\n");
+        SiteSearch.begin(ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "TTTCCTCATGCAATTCAAAACC",
+                "a-R", "ATGTCCGTAATGTAGGCGAAA")), ca.canada.inspection.pcr.AmpliconOptions.defaults());
         try (RandomAccessFile held = new RandomAccessFile(report.toFile(), "rw")) {
-            PipelineException error = assertThrows(PipelineException.class, () -> BlastTsv.runBlastn(noProgram,
-                    dir.resolve("blastn.exe"), dir.resolve("q.fasta"), dir.resolve("db"), 10, 1, report));
+            PipelineException error = assertThrows(PipelineException.class, () -> BlastTsv.search(reads, 1, report));
             assertTrue(error.getMessage().contains("it is open in another program"), error.getMessage());
+        } finally {
+            SiteSearch.end();
         }
     }
 }

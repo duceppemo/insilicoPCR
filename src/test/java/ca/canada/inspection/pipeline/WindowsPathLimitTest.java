@@ -59,22 +59,21 @@ class WindowsPathLimitTest {
         // Checked before the input files are read, which can take minutes.
         PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
                 dir.resolve("consolidated_report"));
-        String database = directories.primerDatabase().toAbsolutePath() + ".nhr";
+        String database = directories.primerDatabase().toAbsolutePath().toString();
 
         assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(), database.length() + 1));
         assertThrows(PipelineException.class, () -> WindowsPathLimit.check(directories, List.of(), database.length()));
     }
 
     @Test
-    void anAssemblyCountsItsReportAndItsDecompressedCopy() {
+    void anAssemblyCountsItsTableOfSites() {
         PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
                 dir.resolve("consolidated_report"));
         Sample assembly = sample("a", Sample.FileType.FASTA);
-        String copy = dir.resolve("detailed_report").resolve("a").resolve(BlastQuery.LONGEST_NAME)
-                .toAbsolutePath().toString();
+        String table = directories.sample("a").blastReport().toAbsolutePath().toString();
 
-        assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(assembly), copy.length() + 1));
+        assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(assembly), table.length() + 1));
         assertThrows(PipelineException.class,
-                () -> WindowsPathLimit.check(directories, List.of(assembly), copy.length()));
+                () -> WindowsPathLimit.check(directories, List.of(assembly), table.length()));
     }
 }

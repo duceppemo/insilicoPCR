@@ -6,6 +6,7 @@ import ca.canada.inspection.pcr.FastqDiagnostics.Finding;
 import ca.canada.inspection.pcr.FastqDiagnostics.ReadsWithOligo;
 import ca.canada.inspection.pcr.FastqDiagnostics.Status;
 import ca.canada.inspection.pcr.PrimerPanel;
+import ca.canada.inspection.pcr.ReportRow;
 import ca.canada.inspection.pcr.TestRows;
 import ca.canada.inspection.report.HtmlReport.Cell;
 import ca.canada.inspection.report.HtmlReport.Product;
@@ -54,6 +55,28 @@ class HtmlReportTest {
 
     @TempDir
     Path dir;
+
+    @Test
+    void aProductWithoutItsProbeDoesNotMakeItsAssayPositive() {
+        // A product of the target size whose probe has no accepted site in it: listed, but the cell is not positive,
+        // and says why.
+        ReportRow without = product("its", 436).row().withProbe(new ReportRow.Probe("its-P", 150, 169, 3, 20, 41.3,
+                false));
+        Product notDetected = new Product(without, 20, 20, ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET);
+        Cell cell = HtmlReport.cell("its", List.of(notDetected), SIZES, null, null);
+        assertEquals(State.NONE, cell.state());
+        assertEquals(HtmlReport.NOT_DETECTED, cell.note());
+        assertEquals(1, cell.products().size());
+        assertEquals("its-P (not detected)", notDetected.probeName());
+        assertEquals("3", notDetected.probeMismatches());
+        // With a product the probe detects, the sample is positive as before.
+        Cell both = HtmlReport.cell("its", List.of(notDetected, product("its", 436)), SIZES, null, null);
+        assertEquals(State.TARGET, both.state());
+        assertEquals("", both.note());
+        // A probe without a site in the product has no mismatches to give.
+        Product nowhere = new Product(without.withProbe(ReportRow.Probe.notDetected("its-P")), 20, 20, null);
+        assertEquals("", nowhere.probeMismatches());
+    }
 
     private static Product product(String assay, int size) {
         return new Product(TestRows.row("S", assay, 11, 10 + size, "c1", ""), 0, 0, SIZES.label(assay, size));

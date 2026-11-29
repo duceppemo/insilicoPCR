@@ -154,7 +154,7 @@ public final class Products {
         // Fetched once: both accessors copy, and a FASTQ sample searched at read level
         // has one "contig" per read.
         Map<String, String> contigs = sample.descriptions();
-        HitIndex hits = new HitIndex(byOligo, sample.circles());
+        HitIndex hits = new HitIndex(byOligo, sample.circles(), sample.rejectedProbes());
         // The panel's assays (by name) and their oligos (in primer-file order, the variants of a
         // degenerate oligo as expanded): the report lists products in this order on every run,
         // whatever order the hits are held in.
@@ -186,7 +186,10 @@ public final class Products {
             }
             for (ReportRow row : bestPerProduct(assayRows)) {
                 found.add(row);
-                if (row.pairing() == ReportRow.Pairing.DESIGNED) {
+                // A product without its probe is reported, but is not the assay's product: the assay is not
+                // detected, and the steps that ask whether it has one (the read steps, the split check, the report
+                // of the assays without a product) are told it has none.
+                if (row.pairing() == ReportRow.Pairing.DESIGNED && row.detected()) {
                     designed.computeIfAbsent(assayName, ignored -> new ArrayList<>()).add(row);
                 }
             }
@@ -335,9 +338,20 @@ public final class Products {
         private final Map<String, Map<String, OnContig>> byOligoAndContig = new HashMap<>();
         private final Map<String, Integer> circles;
 
-        HitIndex(Map<String, List<Site>> byOligo, Map<String, Integer> circles) {
+        /** The sites of each probe the rules rejected ({@link Hits#rejectedProbes}). */
+        private final Map<String, List<Site>> rejectedProbes;
+
+        HitIndex(Map<String, List<Site>> byOligo, Map<String, Integer> circles,
+                 Map<String, List<Site>> rejectedProbes) {
             this.byOligo = byOligo;
             this.circles = circles;
+            this.rejectedProbes = rejectedProbes;
+        }
+
+        /** The rejected sites of probe {@code oligoId} on {@code contig}. */
+        List<Site> rejected(String oligoId, String contig) {
+            return rejectedProbes.getOrDefault(oligoId, List.of()).stream()
+                    .filter(site -> site.sequenceId().equals(contig)).toList();
         }
 
         /** The length of {@code contig} as a circle, or 0 for a linear sequence. */
@@ -467,26 +481,53 @@ public final class Products {
                 hit.fivePrimeUnpairedBases(), hit.tm());
     }
 
-    /** One row per probe hit within the amplicon; none when the probe does not bind there. */
+    /**
+     * One row per accepted probe site within the amplicon: the product is detected. When the probe has none there,
+     * one row all the same (since 3.0; before, none): the product is in the tube, not detected, and the row gives
+     * the probe's best rejected site within it, the highest-melting, or no site when none was kept.
+     */
     private static void probeRows(Consumer<ReportRow> rows, HitIndex hits, PrimerId.Assay group, Amplicon amplicon,
                                        ReportRow pair) {
+        boolean detected = false;
         for (String probeId : group.probe()) {
             for (Site probeHit : hits.on(probeId, amplicon.contig())) {
-                int probeStart = Math.min(probeHit.start(), probeHit.end());
-                int probeEnd = Math.max(probeHit.start(), probeHit.end());
-                // The probe must anneal within the amplified product.
-                if (!amplicon.contains(probeStart, probeEnd)) {
-                    continue;
+                ReportRow.Probe probe = within(amplicon, probeId, probeHit, true);
+                if (probe != null) {
+                    rows.accept(pair.withProbe(probe));
+                    detected = true;
                 }
-                // A probe across a circle's origin ends on the circle's start, as the product does, and one that
-                // starts before the origin starts at the circle's end (it read -2).
-                int circle = amplicon.circle();
-                int shownStart = ca.canada.inspection.util.Circles.onCircle(probeStart, circle);
-                int shownEnd = ca.canada.inspection.util.Circles.onCircle(probeEnd, circle);
-                rows.accept(pair.withProbe(new ReportRow.Probe(probeId, shownStart, shownEnd,
-                        probeHit.alignedMismatches(), probeEnd - probeStart + 1, probeHit.tm())));
             }
         }
+        if (detected) {
+            return;
+        }
+        ReportRow.Probe best = null;
+        for (String probeId : group.probe()) {
+            for (Site rejected : hits.rejected(probeId, amplicon.contig())) {
+                ReportRow.Probe probe = within(amplicon, probeId, rejected, false);
+                if (probe != null && (best == null || probe.tm() > best.tm())) {
+                    best = probe;
+                }
+            }
+        }
+        rows.accept(pair.withProbe(best != null ? best : ReportRow.Probe.notDetected(group.probe().getFirst())));
+    }
+
+    /** The site {@code probeHit} of a probe as the report gives it, when it lies within the amplicon; else {@code null}. */
+    private static ReportRow.Probe within(Amplicon amplicon, String probeId, Site probeHit, boolean detected) {
+        int probeStart = Math.min(probeHit.start(), probeHit.end());
+        int probeEnd = Math.max(probeHit.start(), probeHit.end());
+        // The probe must anneal within the amplified product.
+        if (!amplicon.contains(probeStart, probeEnd)) {
+            return null;
+        }
+        // A probe across a circle's origin ends on the circle's start, as the product does, and one that
+        // starts before the origin starts at the circle's end (it read -2).
+        int circle = amplicon.circle();
+        int shownStart = ca.canada.inspection.util.Circles.onCircle(probeStart, circle);
+        int shownEnd = ca.canada.inspection.util.Circles.onCircle(probeEnd, circle);
+        return new ReportRow.Probe(probeId, shownStart, shownEnd, probeHit.alignedMismatches(),
+                probeEnd - probeStart + 1, probeHit.tm(), detected);
     }
 
 }

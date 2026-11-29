@@ -76,6 +76,7 @@ Hydrolysis probes (`-P`) report by 5'→3' exonuclease cleavage while hybridized
 - Every probe base is compared with the template: a probe is aligned from end to end, as a primer is. Ambiguous template bases (`N`, IUPAC codes) do not pair.
 - Probe bases beyond the end of the template (a probe hanging off a contig or read end) have no template: they lower the Tm.
 - An accepted probe hit must lie entirely within the amplicon. Since 3.0 that is where a probe is looked for: at every base between the accepted primer sites of its assay that face each other, so that a probe site in a product is found whatever its mismatches.
+- A product whose probe has no accepted site in it is still a product: since 3.0 it is reported, marked `ProbeDetected` `no`, with the probe's best site in it ([Reports](Reports#probe-detection-column)). The assay is not detected in that sample.
 
 ## Stage 2: amplicon calling
 

@@ -33,9 +33,9 @@ public enum ReportColumn {
     STRAND("Strand", row -> String.valueOf(row.strand())),
     /** The probe columns: empty for a row without a probe (before 1.0, left out when no assay had one). */
     PROBE("Probe", row -> row.probe() == null ? "" : row.probe().id()),
-    PROBE_LOCATION("ProbeLocation", row -> row.probe() == null ? "" : row.probe().start() + "-" + row.probe().end()),
-    PROBE_SIZE("ProbeSize", row -> row.probe() == null ? "" : String.valueOf(row.probe().size())),
-    PROBE_MISMATCHES("ProbeMismatches", row -> row.probe() == null ? "" : String.valueOf(row.probe().mismatches())),
+    PROBE_LOCATION("ProbeLocation", row -> located(row) ? row.probe().start() + "-" + row.probe().end() : ""),
+    PROBE_SIZE("ProbeSize", row -> located(row) ? String.valueOf(row.probe().size()) : ""),
+    PROBE_MISMATCHES("ProbeMismatches", row -> located(row) ? String.valueOf(row.probe().mismatches()) : ""),
     /**
      * Per primer, the bases at its 5' end that do not pair with the template: within its first
      * {@link ca.canada.inspection.pcr.AmpliconOptions#FIVE_PRIME_FREE} bases, the mismatches and indels of its
@@ -59,7 +59,19 @@ public enum ReportColumn {
      */
     FORWARD_TM("ForwardTm", row -> tm(row.forwardTm())),
     REVERSE_TM("ReverseTm", row -> tm(row.reverseTm())),
-    PROBE_TM("ProbeTm", row -> tm(row.probeTm()));
+    PROBE_TM("ProbeTm", row -> tm(row.probeTm())),
+    /**
+     * Whether the probe detects the product (since 3.0), last so that the columns before it stay where they were:
+     * {@code yes} when the probe has an accepted site in the product, {@code no} when it has none (the probe
+     * columns then give its best rejected site there, when one was found), empty for an assay without a probe. A
+     * product with {@code no} does not make its assay positive: a script that counts rows must read this column.
+     */
+    PROBE_DETECTED("ProbeDetected", row -> row.probe() == null ? "" : row.probe().detected() ? "yes" : "no");
+
+    /** Whether the row's probe has a site in the product, accepted or not. */
+    private static boolean located(ReportRow row) {
+        return row.probe() != null && row.probe().located();
+    }
 
     /** The columns before the size check ({@code ExpectedSizes.COLUMN}), in report order: the columns of 1.x. */
     public static final List<ReportColumn> BEFORE_SIZE_CHECK = List.of(values()).subList(0, SOURCE.ordinal() + 1);

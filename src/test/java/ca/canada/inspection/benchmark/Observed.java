@@ -55,6 +55,11 @@ final class Observed {
     static Observed ofText(String report, String noProduct, String qaLog, String diagnostics) {
         Observed observed = new Observed();
         for (Map<String, String> row : rows(report)) {
+            // A product without its probe is reported since 3.0, marked: its assay is not detected, which is what
+            // a case expects of it.
+            if ("no".equals(row.get("ProbeDetected"))) {
+                continue;
+            }
             observed.products.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new ArrayList<>())
                     .add(new Product(Integer.parseInt(row.get("AmpliconSize")), row.getOrDefault("Source", ""),
                             row.getOrDefault("Pairing", "")));

@@ -4,6 +4,25 @@
 
 ### Towards 3.0
 
+- **A product without its probe is reported, as not detected.** For an
+  assay with a probe, a product in which the probe has no accepted site had
+  no row at all: the report could not tell "no product" from "a product the
+  probe misses".
+  - **Breaking:** `report.tsv` has a new last column, `ProbeDetected`
+    (`yes`, `no`, empty for an assay without a probe), and a row for each
+    such product, with `no`. A script that counts an assay's rows as its
+    positives must read the column.
+  - On a `no` row the probe columns give the probe's best rejected site
+    within the product (the highest-melting), when the search kept one
+    there; otherwise only the probe's name.
+  - The assay stays not detected: it is still in `report_no_product.tsv`,
+    the HTML report does not count it as positive (its cell says why, and
+    the products table tags the probe "not detected"), and the steps that
+    ask whether an assay has its product are told it has none.
+  - For products found on contigs (an assembly, or the mini-assembly of a
+    read set). Products called straight from reads or by read extension
+    still need their probe; they follow.
+
 - **A degenerate oligo is one oligo.** A primer or probe with IUPAC codes
   was expanded when the primer file was read, and from there on each of its
   sequences was a primer of its own (`toxA-F_0`, `toxA-F_1`, ...). It is

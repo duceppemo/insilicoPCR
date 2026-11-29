@@ -64,8 +64,10 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                                      List<ReportRow> rows, Map<String, Map<String, String>> readsReportedUnder) {
         Set<List<String>> made = new HashSet<>();
         Set<List<String>> onePrimer = new HashSet<>();
-        rows.forEach(row -> (row.pairing() == ReportRow.Pairing.DESIGNED ? made : onePrimer)
-                .add(List.of(row.sample(), row.assay())));
+        // A product without its probe is no product of its assay: the assay is listed here, with the probe's reason.
+        rows.stream().filter(ReportRow::detected)
+                .forEach(row -> (row.pairing() == ReportRow.Pairing.DESIGNED ? made : onePrimer)
+                        .add(List.of(row.sample(), row.assay())));
         TmGate gate = options.tmGate();
         List<NoProduct> found = new ArrayList<>();
         for (Sample sample : new TreeMap<>(samples).values()) {

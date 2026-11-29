@@ -113,6 +113,17 @@ class GelTextTest {
     }
 
     @Test
+    void aBandOfAProductWithoutItsProbeSaysTheProbeDoesNotDetectIt() {
+        // The product is in the tube, so it has its band; the probe's best site in it melts too low.
+        ReportRow.Probe rejected = new ReportRow.Probe("GamelRos-P", 1001, 1024, 3, 24, 44.6, false);
+        String tip = GelText.tooltip(List.of(GelBand.of(GAMEL.withProbe(rejected), null)));
+        assertTrue(tip.contains("Probe GamelRos-P: 3 mismatches and indels, Tm 44.6 °C (not detected)"), tip);
+        String nowhere = GelText.tooltip(List.of(GelBand.of(GAMEL.withProbe(
+                ReportRow.Probe.notDetected("GamelRos-P")), null)));
+        assertTrue(nowhere.contains("Probe GamelRos-P: no site in the product (not detected)"), nowhere);
+    }
+
+    @Test
     void coMigratingAmpliconsEachGiveTheirWeakestSiteAndTheDetailsHowEachBinds() {
         List<GelBand> bands = List.of(GelBand.of(GAMEL, null), GelBand.of(BM, null));
 

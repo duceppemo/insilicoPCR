@@ -15,7 +15,8 @@ import java.util.Objects;
  * @param site    where the amplicon lies
  * @param forward how the forward primer binds
  * @param reverse how the reverse primer binds
- * @param probe   the probe within the amplicon, or {@code null} for an assay without one
+ * @param probe   the probe within the amplicon ({@link Probe#detected} or not), or {@code null} for an assay
+ *                without one
  * @param source  what the call was made on: a contig of the assembly, reads, or extended reads
  */
 public record ReportRow(String sample, String assay, Site site, Binding forward, Binding reverse, Probe probe,
@@ -67,7 +68,28 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
      * A probe's site in a product: from {@code start} to {@code end}, {@code size} bases. On a circle a site
      * across the origin ends on the circle's start ({@code end < start}), as a product does.
      */
-    public record Probe(String id, int start, int end, int mismatches, int size, double tm) {
+    /**
+     * @param detected whether the rules accept the site: the probe detects the product. A product of an assay
+     *                 with a probe whose probe has no accepted site in it is reported too (since 3.0), with the
+     *                 probe's best rejected site there, or without a site when none was found
+     *                 ({@link #notDetected}); the assay is then not detected in the sample
+     */
+    public record Probe(String id, int start, int end, int mismatches, int size, double tm, boolean detected) {
+        /** A site the rules accept. */
+        public Probe(String id, int start, int end, int mismatches, int size, double tm) {
+            this(id, start, end, mismatches, size, tm, true);
+        }
+
+        /** The probe {@code id} without a site in the product: not detected, and no site of it was found there. */
+        public static Probe notDetected(String id) {
+            return new Probe(id, 0, 0, 0, 0, Double.NaN, false);
+        }
+
+        /** Whether the probe has a site in the product, accepted or not: its place, mismatches and Tm are known. */
+        public boolean located() {
+            return size > 0;
+        }
+
         /** A site whose Tm was not worked out. */
         public Probe(String id, int start, int end, int mismatches, int size) {
             this(id, start, end, mismatches, size, Double.NaN);
@@ -270,6 +292,15 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     /** The Tm of the probe on its site, °C; {@code NaN} without the Tm gate or a probe. */
     public double probeTm() {
         return probe == null ? Double.NaN : probe.tm();
+    }
+
+    /**
+     * Whether the product is detected: always, for an assay without a probe; for an assay with one, when the
+     * probe has an accepted site in the product. A product that is not detected is reported, but does not make its
+     * assay positive.
+     */
+    public boolean detected() {
+        return probe == null || probe.detected();
     }
 
     /** The probe mismatches; 0 when the row has no probe. */

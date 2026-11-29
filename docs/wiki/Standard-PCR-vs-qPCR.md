@@ -31,9 +31,9 @@ Because hydrolysis probes do not extend, the 3'-end rule that applies to primers
 
 Mixed primer files are fully supported. The probe requirement follows each assay:
 
-- assays **with** a `-P` entry use qPCR reporting (probe required);
+- assays **with** a `-P` entry use qPCR reporting: the assay is detected only when the probe has an accepted site inside the product. Since 3.0 a product without it is still reported, marked `ProbeDetected` `no` ([Reports](Reports#probe-detection-column));
 - assays **without** a probe use standard PCR reporting.
 
-The consolidated report has the probe columns (`Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches`, and since 2.0 `ProbeTm`) whatever the primer file holds (since 1.0; before, only when at least one assay in the file defined a probe); those columns are left empty on rows of probe-less assays.
+The consolidated report has the probe columns (`Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches`, since 2.0 `ProbeTm`, and since 3.0 `ProbeDetected`) whatever the primer file holds (since 1.0; before, only when at least one assay in the file defined a probe); those columns are left empty on rows of probe-less assays.
 
 > Versions before 0.8.0 switched the whole report to qPCR mode as soon as any `-P` primer was present, silently dropping all probe-less assays. If you need that behavior for some reason, run the assay types separately.

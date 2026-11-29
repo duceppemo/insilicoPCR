@@ -53,7 +53,7 @@ class ConsolidatedReportTest {
         // Every column, though no assay has a probe or a size (1.0): the header is the format.
         assertEquals(ConsolidatedReport.HEADER, lines.get(0));
         // The Tm columns after the size check, empty without the Tm gate.
-        assertTrue(lines.get(1).endsWith("\t\t\t\t\t0\t0\tdesigned\tassembly\t\t\t\t"), lines.get(1));
+        assertTrue(lines.get(1).endsWith("\t\t\t\t\t0\t0\tdesigned\tassembly\t\t\t\t\t"), lines.get(1));
 
         String[] row = lines.get(1).split("\t", -1);
         assertEquals("sampleA", row[0]);
@@ -85,15 +85,28 @@ class ConsolidatedReportTest {
     }
 
     @Test
-    void qPcrModeWritesNothingWhenProbeIsOutsideAmplicon() throws IOException {
+    void aProductWhoseProbeLiesOutsideItIsReportedAsNotDetected() throws IOException {
         Sample sample = sampleWithHits();
         sample.hits().add("assay-P", TestHits.plusHit("assay-P", "contig1", 900)); // outside 101-600
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sample));
         PrimerPanel primers = PrimerPanel.of(Map.of(
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
-        assertEquals(1, Files.readAllLines(report).size(), "only the header is expected");
+        // Up to 2.x, only the header: the product had no row. It is reported since 3.0, not detected; the probe's
+        // site outside it is not the product's.
+        List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
+        Path report = ConsolidatedReport.write(tempDir, rows, primers);
+        List<String> lines = Files.readAllLines(report);
+        assertEquals(2, lines.size(), lines.toString());
+        String[] row = lines.get(1).split("\t", -1);
+        assertEquals("assay-P", row[13]);
+        assertEquals(List.of("", "", ""), List.of(row[14], row[15], row[16]), "no site of the probe in the product");
+        assertEquals("no", row[25]);
+        assertTrue(!rows.getFirst().detected() && !rows.getFirst().probe().located());
+        // Read back as written.
+        assertEquals(rows.getFirst().probe(), ca.canada.inspection.report.ReportTsv.read(report).getFirst().probe());
+        // The assay has no product of its own: the steps that ask are told so.
+        assertTrue(Products.sizes(samples.get("sampleA"), primers, DEFAULTS).isEmpty());
     }
 
     @Test
@@ -116,7 +129,8 @@ class ConsolidatedReportTest {
 
         String[] pcrRow = lines.get(1).split("\t", -1);
         assertEquals("assay", pcrRow[1]);
-        assertEquals(25, pcrRow.length, "every column, the probe ones empty for probe-less assays");
+        assertEquals(26, pcrRow.length, "every column, the probe ones empty for probe-less assays");
+        assertEquals("", pcrRow[25], "ProbeDetected, empty for an assay without a probe");
         assertEquals("", pcrRow[13]);
         assertEquals("0", pcrRow[17], "the 5' columns follow the probe columns");
 
@@ -130,14 +144,44 @@ class ConsolidatedReportTest {
 
     @Test
     void assayWithDefinedProbeStaysNegativeWhenProbeDoesNotHit() throws IOException {
-        // The primer file defines assay-P, but no probe hit was found: the primer
-        // pair alone must NOT produce a row for this assay.
+        // The primer file defines assay-P, but no probe site was found: the primer pair's product is
+        // reported, not detected (up to 2.x it had no row), and the assay stays negative.
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sampleWithHits()));
         PrimerPanel primers = PrimerPanel.of(Map.of(
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
-        assertEquals(1, Files.readAllLines(report).size(), "only the header is expected");
+        List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
+        Path report = ConsolidatedReport.write(tempDir, rows, primers);
+        assertEquals(2, Files.readAllLines(report).size());
+        assertTrue(Files.readAllLines(report).get(1).endsWith("\tno"));
+        assertEquals(List.of("assay"), ca.canada.inspection.pcr.NoProduct.of(samples, primers, DEFAULTS, rows)
+                .stream().map(ca.canada.inspection.pcr.NoProduct::assay).toList());
+    }
+
+    @Test
+    void theBestRejectedSiteOfTheProbeInsideTheProductIsGiven() throws IOException {
+        // Two rejected sites of the probe in the product (101-600) and one outside it: the row gives the one in
+        // the product that melts highest, with its mismatches and Tm.
+        Sample sample = sampleWithHits();
+        String mismatched = "ACGTACGTACTTACGTACGT";
+        sample.hits().addRejectedProbe("assay-P", TestHits.plusHit("assay-P", "contig1", 200, mismatched, PRIMER_20)
+                .withTm(41.2));
+        sample.hits().addRejectedProbe("assay-P", TestHits.plusHit("assay-P", "contig1", 300, mismatched, PRIMER_20)
+                .withTm(48.7));
+        sample.hits().addRejectedProbe("assay-P", TestHits.plusHit("assay-P", "contig1", 900).withTm(54.9));
+        sample.hits().addRejectedProbe("assay-P", TestHits.plusHit("assay-P", "other", 300).withTm(54.9));
+        Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sample));
+        PrimerPanel primers = PrimerPanel.of(Map.of(
+                "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
+
+        List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
+        String[] row = Files.readAllLines(ConsolidatedReport.write(tempDir, rows, primers)).get(1).split("\t", -1);
+
+        assertEquals(List.of("assay-P", "300-319", "20", "1"), List.of(row[13], row[14], row[15], row[16]));
+        assertEquals("48.7", row[24]);
+        assertEquals("no", row[25]);
+        assertEquals(rows.getFirst().probe(), ca.canada.inspection.report.ReportTsv.read(tempDir.resolve("report.tsv"))
+                .getFirst().probe());
     }
 
     @Test
@@ -214,11 +258,12 @@ class ConsolidatedReportTest {
                 ConsolidatedReport.write(tempDir, Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of()), PrimerPanel.of(primers.sequences(), sizes)));
 
         assertEquals(4, lines.size(), "header + three rows expected, got: " + lines);
-        assertTrue(lines.get(0).endsWith("Pairing\tSource\tSizeCheck\tForwardTm\tReverseTm\tProbeTm"), lines.get(0));
+        assertTrue(lines.get(0).endsWith("Pairing\tSource\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected"),
+                lines.get(0));
         Map<String, String> labelBySize = new HashMap<>();
         for (String line : lines.subList(1, lines.size())) {
             String[] row = line.split("\t", -1);
-            assertEquals(25, row.length, line);
+            assertEquals(26, row.length, line);
             labelBySize.put(row[1] + ":" + row[3], row[ReportColumn.BEFORE_SIZE_CHECK.size()]);
         }
         assertEquals(Map.of("assay:500", "target", "assay:60", "unexpected", "plain:200", ""), labelBySize);
@@ -273,8 +318,8 @@ class ConsolidatedReportTest {
 
         assertEquals(ConsolidatedReport.HEADER, lines.get(0));
         assertEquals(3, lines.size());
-        assertTrue(lines.get(1).endsWith("\tassay-P\t300-319\t20\t0\t0\t0\tdesigned\tassembly\tother\t\t\t"), lines.get(1));
-        assertTrue(lines.get(2).endsWith("\tassay-P\t35-54\t20\t0\t0\t0\tdesigned\treads\ttarget\t\t\t"), lines.get(2));
+        assertTrue(lines.get(1).endsWith("\tassay-P\t300-319\t20\t0\t0\t0\tdesigned\tassembly\tother\t\t\t\tyes"), lines.get(1));
+        assertTrue(lines.get(2).endsWith("\tassay-P\t35-54\t20\t0\t0\t0\tdesigned\treads\ttarget\t\t\t\tyes"), lines.get(2));
     }
 
     @org.junit.jupiter.api.Test

@@ -162,9 +162,14 @@ public final class HtmlReport {
             return row.strand() == ' ' ? "" : String.valueOf(row.strand());
         }
 
-        /** The probe's mismatches; empty for a row without probe. */
+        /** The probe's mismatches; empty for a row without probe, and for a probe without a site in the product. */
         String probeMismatches() {
-            return row.probe() == null ? "" : String.valueOf(row.probe().mismatches());
+            return row.probe() == null || !row.probe().located() ? "" : String.valueOf(row.probe().mismatches());
+        }
+
+        /** The probe as the products table names it: with a tag when it does not detect the product. */
+        String probeName() {
+            return row.probeId() + (row.detected() ? "" : " (not detected)");
         }
     }
 
@@ -292,6 +297,9 @@ public final class HtmlReport {
                 .toList();
     }
 
+    /** What a cell says of a sample whose only products of an assay lack their probe. */
+    static final String NOT_DETECTED = "Not detected: a product was found, but its probe has no accepted site in it.";
+
     /**
      * Decides what a sample shows for an assay from its products and, without any, from the reads
      * ({@code finding}, its FASTQ diagnostics) or from {@code split}, where a product could span
@@ -299,9 +307,15 @@ public final class HtmlReport {
      */
     static Cell cell(String assay, List<Product> products, ExpectedSizes sizes, Finding finding,
                      SplitAcrossContigs.Split split) {
-        Set<ExpectedSizes.Label> labels = products.stream().map(Product::label).filter(java.util.Objects::nonNull)
+        // A product without its probe is listed, but does not make the assay positive.
+        List<Product> detected = products.stream().filter(product -> product.row().detected()).toList();
+        Set<ExpectedSizes.Label> labels = detected.stream().map(Product::label).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
-        AssayVerdict verdict = AssayVerdict.of(assay, products.size(), labels, sizes, finding, split);
+        AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
+        if (detected.isEmpty() && !products.isEmpty()) {
+            String note = NOT_DETECTED + (verdict.note().isEmpty() ? "" : " " + verdict.note());
+            return new Cell(State.of(verdict.kind()), products, note);
+        }
         return new Cell(State.of(verdict.kind()), products, verdict.note());
     }
 
@@ -701,7 +715,7 @@ public final class HtmlReport {
             }
             html.append("<td>").append(escape(product.strand())).append("</td>");
             if (probes) {
-                html.append("<td>").append(escape(product.row().probeId())).append("</td><td class=\"num\">")
+                html.append("<td>").append(escape(product.probeName())).append("</td><td class=\"num\">")
                         .append(escape(product.probeMismatches())).append("</td>");
                 if (tms) {
                     html.append("<td class=\"num\">").append(escape(ReportColumn.tm(product.row().probeTm())))

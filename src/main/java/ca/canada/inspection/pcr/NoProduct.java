@@ -100,9 +100,9 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     if (role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of()).isEmpty())) {
                         continue;
                     }
-                    // The program's own finder looks for a probe between its primers' sites: where no two of them
-                    // face each other it was not looked for, and has no best site to speak of.
-                    if (options.probesBetweenPrimers() && group.hasProbe() && role == group.probe()
+                    // A probe is looked for between its primers' sites: where no two of them face each other it was
+                    // not looked for, and has no best site to speak of.
+                    if (group.hasProbe() && role == group.probe()
                             && role.stream().noneMatch(misses::containsKey)) {
                         probeNotLookedFor = true;
                         continue;

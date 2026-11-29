@@ -48,8 +48,8 @@ class SiteSearchRunnerTest {
             samples.put(name, sample);
         }
         PipelineContext base = TestContexts.writingTo(output, samples);
-        PipelineConfig config = SiteSearch.settings(PipelineConfig.builder(dir.resolve("input"), output,
-                output.resolve("primers.fasta")).threads(threads).build());
+        PipelineConfig config = PipelineConfig.builder(dir.resolve("input"), output,
+                output.resolve("primers.fasta")).threads(threads).build();
         PrimerPanel primers = PrimerPanel.of(Map.of("toxA-F", FORWARD, "toxA-R", REVERSE));
         SiteSearch.begin(primers, config.ampliconOptions());
         return new PipelineContext(config, base.dependencies(), base.directories(), samples, primers, budgetGiB,

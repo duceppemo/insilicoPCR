@@ -3,35 +3,32 @@ package ca.canada.inspection.pcr;
 import ca.canada.inspection.util.Numbers;
 
 /**
- * Parameters controlling which BLAST primer hits are accepted and which
- * forward/reverse hit pairs are reported as amplicons.
+ * Parameters controlling which primer and probe sites are accepted and which
+ * forward/reverse site pairs are reported as amplicons.
  *
  * @param threePrimeWindow      number of bases at the primer 3' end checked separately
  * @param maxThreePrimePenalty  maximum weighted 3' penalty tolerated inside the window
  *                              (see {@link ca.canada.inspection.model.BlastResult#threePrimePenalty(int)})
  * @param minAmpliconLength     minimum reported amplicon length in bp (0 = no limit)
  * @param maxAmpliconLength     maximum reported amplicon length in bp (0 = no limit)
- * @param tmGate                the Tm rule a primer or probe site must pass ({@code --anneal-temp}, since 2.0)
- * @param placedSites           whether a site's alignment places its oligo, and its Tm is that of the oligo there
- *                              ({@link TmGate.Placement}; towards 3.0): the program's own finder aligns each
- *                              oligo from end to end. Without it, as in 2.x, the Tm calculation looks for its own
- *                              alignment in the bases under the site: BLAST's alignment can stop short of them
+ * @param tmGate                the Tm rule a primer or probe site must pass ({@code --anneal-temp}, since 2.0):
+ *                              the Tm of the oligo where the site's alignment puts it ({@link TmGate.Placement},
+ *                              since 3.0)
  */
 public record AmpliconOptions(
         int threePrimeWindow,
         int maxThreePrimePenalty,
         int minAmpliconLength,
         int maxAmpliconLength,
-        TmGate tmGate,
-        boolean placedSites
+        TmGate tmGate
 ) {
     public static final int DEFAULT_THREE_PRIME_WINDOW = 5;
     public static final int DEFAULT_THREE_PRIME_PENALTY = 0;
     /**
      * The 5' bases of a primer whose differences from the template are reported as unpaired 5' bases, not as
-     * mismatches (the {@code 5PrimeUnpaired} columns): BLAST trims terminal mismatches, so a single SNP near the 5'
-     * end shows up as several unaligned bases. They do not decide whether a site is accepted, its Tm does; the FASTQ
-     * bait leaves them out of its k-mers. The 1.x option {@code --5p-truncation}, at its default.
+     * mismatches (the {@code 5PrimeUnpaired} columns): up to 2.x BLAST trimmed terminal mismatches, so a single SNP
+     * near the 5' end showed up as several unaligned bases. They do not decide whether a site is accepted, its Tm
+     * does; the FASTQ bait leaves them out of its k-mers. The 1.x option {@code --5p-truncation}, at its default.
      */
     public static final int FIVE_PRIME_FREE = 5;
     public static final int DEFAULT_MIN_AMPLICON_LENGTH = 0;
@@ -52,31 +49,9 @@ public record AmpliconOptions(
         }
     }
 
-    /** The options of a run that searches with BLAST: {@code placedSites} is false. */
-    public AmpliconOptions(int threePrimeWindow, int maxThreePrimePenalty, int minAmpliconLength, int maxAmpliconLength,
-                           TmGate tmGate) {
-        this(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, tmGate, false);
-    }
-
     /** These options with the Tm gate {@code gate}. */
     public AmpliconOptions withTmGate(TmGate gate) {
-        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, gate,
-                placedSites);
-    }
-
-    /**
-     * Whether a probe is looked for only between the sites of its assay's primers, on contigs (towards 3.0): so
-     * does the program's own finder, whose sites are the placed ones ({@link #placedSites}). BLAST looks for every
-     * oligo everywhere.
-     */
-    public boolean probesBetweenPrimers() {
-        return placedSites;
-    }
-
-    /** These options for sites whose alignment places their oligo, or not ({@link #placedSites}). */
-    public AmpliconOptions withPlacedSites(boolean placed) {
-        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength,
-                tmGate, placed);
+        return new AmpliconOptions(threePrimeWindow, maxThreePrimePenalty, minAmpliconLength, maxAmpliconLength, gate);
     }
 
     /** Whether a product length range is one: the minimum at most the maximum, 0 being no maximum. */

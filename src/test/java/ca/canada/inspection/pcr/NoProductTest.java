@@ -72,26 +72,23 @@ class NoProductTest {
         sample.hits().nearMiss("a-R", NearMiss.of(minus("a-R", 900, PRIMER), 41.2, 0));
         sample.hits().nearMiss("a-R", NearMiss.of(weak, 51.46, 0));
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(minus("a-R", 700, PRIMER), 3));
-        // A probe BLAST did not find at all.
+        // The assay's probe has no site either. It is looked for between two primer sites that face each other,
+        // and there are none: it was not looked for, and is not named (2.x looked for it everywhere, and named it).
         List<NoProduct> found = of(panel("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER), sample);
 
-        assertEquals(2, found.size(), found.toString());
+        assertEquals(1, found.size(), found.toString());
         NoProduct reverse = found.getFirst();
         assertEquals(List.of("s", "a", "a-R", "c1:400-419(-)"), List.of(reverse.sample(), reverse.assay(),
                 reverse.oligo(), reverse.site()));
         assertEquals("no site reaches 55 °C; the best melts at 51.5 °C", reverse.reason());
         assertEquals(51.46, reverse.siteTm());
         assertEquals(55.0, reverse.neededTm());
-        NoProduct probe = found.get(1);
-        assertEquals("a-P", probe.oligo());
-        assertEquals("no site: none was found", probe.reason());
-        assertEquals("", probe.site());
     }
 
     @Test
     void aProbeLookedForBetweenItsPrimersSitesIsNamedOnlyWhereItWasLookedFor() {
-        // The program's own finder looks for a probe between two sites of its primers that face each other.
-        AmpliconOptions finder = GATED.withPlacedSites(true);
+        // A probe is looked for between two sites of its primers that face each other.
+        AmpliconOptions finder = GATED;
         PrimerPanel primers = panel("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER);
         // Both primers on the plus strand: nothing to hold the probe, which was not looked for and is not named.
         Sample apart = sample("s", Sample.FileType.FASTA);

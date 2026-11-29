@@ -71,7 +71,7 @@ public final class InSilicoPcrPipeline {
         // The primer file first: a mistake there is found at once, not after reading every input.
         PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, monitor::warning);
         // The Tm rule judges the sites of an assay that declares ta= at its own annealing temperature.
-        PipelineConfig settings = SiteSearch.settings(PrimerService.withAnnealTemps(config, primers));
+        PipelineConfig settings = PrimerService.withAnnealTemps(config, primers);
         // Site Tms on the run's threads (-t), not every core.
         ca.canada.inspection.pcr.BlastHits.tmThreads(config.threads());
         done(Step.PRIMERS);

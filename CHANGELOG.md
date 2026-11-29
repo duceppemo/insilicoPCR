@@ -4,6 +4,26 @@
 
 ### Towards 3.0
 
+- **One way to work out a Tm.** The 2.x calculation, which let Primer3's
+  search find its own alignment of an oligo on the bases under a site, is
+  removed: only a run with BLAST used it. A site's Tm is that of the oligo
+  where its alignment puts it, and so is an oligo's own Tm, on its perfect
+  complement (the Tms in the log and `QAlog.txt`, and the "unlikely to
+  anneal" notes).
+  - Nothing changes in the results: every benchmark case is the same as its
+    baseline. The two calculations give an oligo of 7 to 60 bases the same
+    Tm on its complement (checked on 20,000, repeats and palindromes among
+    them).
+  - An oligo longer than 60 bases has the Tm of the whole of it in the log,
+    as its sites already had; 2.x gave that of its 3'-most 60 (half a degree
+    apart at most on the cases tested).
+  - `report_no_product.tsv` names a probe only where it was looked for,
+    between two sites of its primers that face each other, whatever built
+    the run's options (a test that built them as 2.x did still named one
+    looked for nowhere).
+  - `AmpliconOptions.placedSites` and `SiteSearch.settings` are gone.
+    `Thal.thal`, the port of Primer3's own search, stays in `thermo` as what
+    `Thal.placed` is checked against; no run calls it.
 - **BLAST is removed.** A run starts no `blastn` and no `makeblastdb`, and
   the program no longer needs them installed. To compare a result with
   2.x's, run a 2.x release beside it (the benchmark does, with `--app`).
@@ -26,8 +46,8 @@
   - What is kept from BLAST is the shape of the per-sample table
     (`detailed_report/<sample>/<sample>.tsv`, the columns 2.x asked of
     blastn), and with it the names of the classes that read it. The 2.x way
-    of working out a site's Tm, which only a run with BLAST used, is still
-    in the code, used by no run.
+    of working out a site's Tm, which only a run with BLAST used, was still
+    in the code after this change; the entry above removes it.
   - The memory setting (`--memory`) still limits how many samples are
     searched at once, at 2 GB each: blastn's figure, kept as a caution.
   - Removed with it: `BlastRunner` (now `SiteSearchRunner`), `BlastQuery`

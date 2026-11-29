@@ -51,7 +51,7 @@ public record PrimerId(String assay, Role role) {
 
     /**
      * The role of {@code id}, or {@code null} when it does not follow the convention; as
-     * {@link #parse} reads it, without making the assay name (it runs once per BLAST hit).
+     * {@link #parse} reads it, without making the assay name (it runs once per site).
      */
     public static Role roleOf(String id) {
         int lastDash = id.lastIndexOf('-');

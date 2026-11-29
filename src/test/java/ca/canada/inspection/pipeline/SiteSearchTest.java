@@ -1,10 +1,6 @@
 package ca.canada.inspection.pipeline;
 
-import ca.canada.inspection.finder.Site;
-import ca.canada.inspection.finder.SiteFinder;
-import ca.canada.inspection.model.BlastResult;
 import ca.canada.inspection.pcr.AmpliconOptions;
-import ca.canada.inspection.pcr.BlastHitParser;
 import ca.canada.inspection.pcr.PrimerPanel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
@@ -39,45 +35,6 @@ class SiteSearchTest {
     void noRunGoingOn() {
         // No search is left behind for the tests that follow: as before any run.
         SiteSearch.end();
-    }
-
-    @Test
-    void aSiteIsWrittenAsBlastWroteAHitAlignedFromEndToEnd() {
-        SiteFinder.Oligo oligo = new SiteFinder.Oligo("toxA-F", PRIMER, true, 1);
-        PrimerPanel panel = PrimerPanel.of(Map.of("toxA-F", PRIMER));
-        String reverse = "GGTTTTGAATTGCATGAGGAAA";
-
-        BlastResult plus = BlastHitParser.hit(SiteSearch.line("contig_1", oligo, new Site(0, true, 101, 122, 1, 22,
-                PRIMER, PRIMER, 22, 0, 0, 63)), panel).orElseThrow();
-        assertEquals("contig_1", plus.queryID());
-        assertEquals("toxA-F", plus.subjectID());
-        assertTrue(plus.isPlusStrand());
-        assertEquals(101, plus.qstart());
-        assertEquals(122, plus.qend());
-        assertEquals(0, plus.fivePrimeUncovered() + plus.threePrimeUncovered());
-        assertEquals(0, plus.threePrimePenalty(5));
-        assertEquals(101, plus.fivePrimeTerminus());
-
-        // The minus strand: the subject numbered backwards, the alignment as the sequence reads.
-        BlastResult minus = BlastHitParser.hit(SiteSearch.line("contig_1", oligo, new Site(0, false, 101, 122, 1, 22,
-                reverse, reverse, 22, 0, 0, 63)), panel).orElseThrow();
-        assertFalse(minus.isPlusStrand());
-        assertEquals(22, minus.sstart());
-        assertEquals(1, minus.send());
-        assertEquals(122, minus.fivePrimeTerminus());
-        assertEquals(0, minus.threePrimePenalty(5));
-
-        // A mismatch on the 3' base is in the alignment, and the 3' rule counts it there: 3, and 1 for a C.
-        String ended = PRIMER.substring(0, 21) + "A";
-        BlastResult mismatched = BlastHitParser.hit(SiteSearch.line("contig_1", oligo, new Site(0, true, 101, 122, 1,
-                22, ended, PRIMER, 21, 1, 0, 60)), panel).orElseThrow();
-        assertEquals(4, mismatched.threePrimePenalty(5));
-
-        // A site cut by the sequence's start: its first 4 bases are not in the alignment.
-        BlastResult cut = BlastHitParser.hit(SiteSearch.line("contig_1", oligo, new Site(0, true, 1, 18, 5, 22,
-                PRIMER.substring(4), PRIMER.substring(4), 18, 0, 0, 51)), panel).orElseThrow();
-        assertEquals(4, cut.fivePrimeUncovered());
-        assertEquals(-3, cut.fivePrimeTerminus());
     }
 
     @Test
@@ -145,7 +102,7 @@ class SiteSearchTest {
         assertTrue(qa.stream().noneMatch(line -> line.startsWith("  Tools:") && line.contains("BLAST")), qa.toString());
         // The sample's table of sites, under blastn's header.
         List<String> table = lines(output.resolve("detailed_report").resolve("isolate_01").resolve("isolate_01.tsv"));
-        assertEquals(BlastTsv.HEADER, table.getFirst());
+        assertEquals(SitesFile.HEADER, table.getFirst());
         assertTrue(table.size() > 1);
     }
 

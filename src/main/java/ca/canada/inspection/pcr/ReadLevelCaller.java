@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Sample;
 
@@ -274,12 +274,12 @@ public final class ReadLevelCaller {
                                         ReadSequences sequences) {
         requireFraction(minSupportFraction);
         Hits reads = withContainedHits(searched, readLengths);
-        Map<String, List<BlastResult>> hits = reads.byOligo();
+        Map<String, List<Site>> hits = reads.byOligo();
 
         Map<String, Set<String>> readsWithOligo = new HashMap<>();
         hits.forEach((oligo, list) -> {
             Set<String> ids = new HashSet<>();
-            list.forEach(hit -> ids.add(hit.queryID()));
+            list.forEach(hit -> ids.add(hit.sequenceId()));
             readsWithOligo.put(oligo, ids);
         });
 
@@ -293,7 +293,7 @@ public final class ReadLevelCaller {
         // Only reads carrying a primer of an assay with a product are compared by sequence.
         Set<String> wanted = new HashSet<>();
         for (String assay : rowsByAssay.keySet()) {
-            pcrPrimerHits(reads, groups.get(assay)).forEach(hit -> wanted.add(hit.queryID()));
+            pcrPrimerHits(reads, groups.get(assay)).forEach(hit -> wanted.add(hit.sequenceId()));
         }
         Map<String, String> readSequences = wanted.isEmpty() ? Map.of() : sequences.fetch(wanted);
 
@@ -311,8 +311,8 @@ public final class ReadLevelCaller {
         Map<String, Integer> checkable = new HashMap<>();
         for (Map.Entry<String, PrimerId.Assay> entry : groups.entrySet()) {
             int longest = 0;
-            for (BlastResult hit : pcrPrimerHits(reads, entry.getValue())) {
-                longest = Math.max(longest, containableLength(hit, readLengths.get(hit.queryID())));
+            for (Site hit : pcrPrimerHits(reads, entry.getValue())) {
+                longest = Math.max(longest, containableLength(hit, readLengths.get(hit.sequenceId())));
             }
             if (longest > 0) {
                 checkable.put(entry.getKey(), longest);
@@ -322,7 +322,7 @@ public final class ReadLevelCaller {
     }
 
     /** Everything about one assay's reads that calling a product needs. */
-    private record Evidence(List<BlastResult> primerHits, Map<String, Integer> readLengths,
+    private record Evidence(List<Site> primerHits, Map<String, Integer> readLengths,
                             Map<String, String> fragments, Map<String, String> sequences,
                             double minSupportFraction) {
         String fragment(String read) {
@@ -332,20 +332,19 @@ public final class ReadLevelCaller {
 
 
     /**
-     * Keeps only hits whose full primer lies inside the read. The hit filters tolerate a
-     * few unaligned 5' primer bases (a 5'-proximal mismatch makes BLAST trim them); on a
-     * read, those bases are more often simply beyond the read end, and the amplicon would
-     * then be clipped and undersized. A read-level call must hold the whole product.
+     * Keeps only the sites whose full primer lies inside the read. The rules can accept a
+     * primer with a few 5' bases beyond the end of the read; the amplicon would then be
+     * clipped and undersized. A read-level call must hold the whole product.
      */
     static Hits withContainedHits(Hits reads, Map<String, Integer> readLengths) {
         return reads.filtered(hit -> {
-            Integer length = readLengths.get(hit.queryID());
+            Integer length = readLengths.get(hit.sequenceId());
             return length != null && hit.fullStart() >= 1 && hit.fullEnd() <= length;
         });
     }
 
     /** The hits of an assay's forward and reverse primers (not its probe). */
-    private static List<BlastResult> pcrPrimerHits(Hits reads, PrimerId.Assay group) {
+    private static List<Site> pcrPrimerHits(Hits reads, PrimerId.Assay group) {
         if (group == null) {
             return List.of();
         }
@@ -405,13 +404,13 @@ public final class ReadLevelCaller {
         // informative by definition.
         Set<String> informative = new HashSet<>(supporting);
         Set<String> elsewhere = new HashSet<>();
-        for (BlastResult hit : evidence.primerHits()) {
-            String fragment = evidence.fragment(hit.queryID());
+        for (Site hit : evidence.primerHits()) {
+            String fragment = evidence.fragment(hit.sequenceId());
             if (informative.contains(fragment)
-                    || containableLength(hit, evidence.readLengths().get(hit.queryID())) < shortest) {
+                    || containableLength(hit, evidence.readLengths().get(hit.sequenceId())) < shortest) {
                 continue;
             }
-            if (atProductLocus(hit, evidence.sequences().get(hit.queryID()), shortest, flanks.get(role(hit)))) {
+            if (atProductLocus(hit, evidence.sequences().get(hit.sequenceId()), shortest, flanks.get(role(hit)))) {
                 informative.add(fragment);
             } else {
                 elsewhere.add(fragment);
@@ -440,14 +439,14 @@ public final class ReadLevelCaller {
     private static Map<PrimerId.Role, List<String>> productFlanks(Map<String, int[]> spans, Evidence evidence,
                                                               int shortest) {
         Map<PrimerId.Role, Map<String, Integer>> counts = new HashMap<>();
-        for (BlastResult hit : evidence.primerHits()) {
-            int[] span = spans.get(hit.queryID());
-            String sequence = evidence.sequences().get(hit.queryID());
+        for (Site hit : evidence.primerHits()) {
+            int[] span = spans.get(hit.sequenceId());
+            String sequence = evidence.sequences().get(hit.sequenceId());
             if (span == null || sequence == null) {
                 continue;
             }
             // The hit that bounds the amplicon, not another copy of the primer on the read.
-            boolean bounds = hit.isPlusStrand() ? hit.fullStart() == span[0] : hit.fullEnd() == span[1];
+            boolean bounds = hit.plus() ? hit.fullStart() == span[0] : hit.fullEnd() == span[1];
             String flank = bounds ? flank(sequence, hit, flankLength(hit, shortest)) : null;
             if (flank != null) {
                 counts.computeIfAbsent(role(hit), ignored -> new HashMap<>()).merge(flank, 1, Integer::sum);
@@ -468,7 +467,7 @@ public final class ReadLevelCaller {
      * sequence, nothing to compare with, too few bases between the primers) counts as
      * being at the locus, which is the cautious side: it can only lower the support.
      */
-    private static boolean atProductLocus(BlastResult hit, String sequence, int shortest, List<String> flanks) {
+    private static boolean atProductLocus(Site hit, String sequence, int shortest, List<String> flanks) {
         if (sequence == null || flanks == null || flanks.isEmpty()) {
             return true;
         }
@@ -486,19 +485,19 @@ public final class ReadLevelCaller {
     }
 
     /** Bases compared after a primer: up to {@link #LOCUS_WINDOW}, within the shortest product. */
-    private static int flankLength(BlastResult hit, int shortest) {
-        return Math.min(LOCUS_WINDOW, shortest - hit.slen());
+    private static int flankLength(Site hit, int shortest) {
+        return Math.min(LOCUS_WINDOW, shortest - hit.oligoLength());
     }
 
     /**
      * The {@code length} bases following the primer's 3' end, read in the primer's
      * direction, or {@code null} when there are too few to judge by or the read ends first.
      */
-    static String flank(String sequence, BlastResult hit, int length) {
+    static String flank(String sequence, Site hit, int length) {
         if (length < MIN_LOCUS_WINDOW) {
             return null;
         }
-        if (hit.isPlusStrand()) {
+        if (hit.plus()) {
             int from = hit.fullEnd();
             return from + length > sequence.length() ? null
                     : sequence.substring(from, from + length).toUpperCase(Locale.ROOT);
@@ -530,10 +529,10 @@ public final class ReadLevelCaller {
     }
 
     /** The role of the primer a hit belongs to. */
-    private static PrimerId.Role role(BlastResult hit) {
-        PrimerId.Role role = PrimerId.roleOf(hit.subjectID());
+    private static PrimerId.Role role(Site hit) {
+        PrimerId.Role role = PrimerId.roleOf(hit.oligoId());
         if (role == null) {
-            throw new IllegalArgumentException("Not a primer ID of the <assay>-F/-R/-P convention: " + hit.subjectID());
+            throw new IllegalArgumentException("Not a primer ID of the <assay>-F/-R/-P convention: " + hit.oligoId());
         }
         return role;
     }
@@ -542,11 +541,11 @@ public final class ReadLevelCaller {
      * Longest amplicon starting at this primer's 5' end that fits in the read. Hits are
      * already restricted to primers fully inside the read ({@link #withContainedHits}).
      */
-    static int containableLength(BlastResult hit, Integer readLength) {
+    static int containableLength(Site hit, Integer readLength) {
         if (readLength == null) {
             return 0;
         }
-        return hit.toQueryEnd(readLength);
+        return hit.toSequenceEnd(readLength);
     }
 
     /**

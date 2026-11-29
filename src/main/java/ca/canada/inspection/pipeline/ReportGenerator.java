@@ -202,7 +202,7 @@ public final class ReportGenerator {
     }
 
     private static Map<String, Integer> sequenceLengths(PipelineContext context, Sample sample) {
-        // Read with the BLAST query (FastaSummary); the file again only for a sample searched otherwise.
+        // Read as the sample was searched (FastaSummary); the file again only for a sample searched otherwise.
         Map<String, Integer> known = sample.hits().lengths();
         if (!known.isEmpty()) {
             return known;

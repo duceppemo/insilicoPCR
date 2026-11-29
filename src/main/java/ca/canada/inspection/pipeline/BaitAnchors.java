@@ -1,6 +1,6 @@
 package ca.canada.inspection.pipeline;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Hits;
 
 import java.io.BufferedWriter;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * The reads of the first baiting that hold a primer site the rules accept (searched with blastn, as
+ * The reads of the first baiting that hold a primer site the rules accept (searched as
  * contigs are), with their mates: what the second baiting starts from. The first baiting matches
  * k-mers shorter than the primers, within an edit (in 1.x, within {@code -m} substitutions and indels),
  * and with permissive settings it catches reads of rRNA, mitochondria and repeats that share such a k-mer with a primer
@@ -43,18 +43,17 @@ final class BaitAnchors {
             int records = paired ? writeQuery(firstBait, query) : writeReads(firstBait, query);
             Hits accepted = new Hits();
             if (records > 0) {
-                BlastTsv.search(query, threads, hits);
-                BlastTsv.keepAccepted(hits, List.of(query), context.primers(), context.config().ampliconOptions(),
-                        accepted);
+                SitesFile.search(query, threads, hits);
+                SitesFile.keepAccepted(hits, context.primers(), context.config().ampliconOptions(), accepted);
             }
             // Read r of the first baiting is query r; a read with a site keeps its mate (paired reads come as
             // mates one after the other).
             BitSet keep = new BitSet(records);
             int[] withSite = {0};
             accepted.byOligo().values().forEach(list -> {
-                for (BlastResult hit : list) {
+                for (Site hit : list) {
                     // r<index>, or read_<index> as the read-level search names the reads
-                    String id = hit.queryID();
+                    String id = hit.sequenceId();
                     int record = Integer.parseInt(id.substring(id.startsWith("read_") ? 5 : 1));
                     if (!keep.get(record)) {
                         withSite[0]++;

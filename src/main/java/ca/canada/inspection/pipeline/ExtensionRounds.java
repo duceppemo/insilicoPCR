@@ -1,6 +1,6 @@
 package ca.canada.inspection.pipeline;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.AmpliconOptions;
@@ -63,7 +63,7 @@ final class ExtensionRounds {
     private Map<String, Outcome> latest = Map.of();
     private Map<String, String> latestReads = Map.of();
     private List<String> latestHits = List.of();
-    /** The hits of the last round extended (also of one that failed after its BLAST search). */
+    /** The hits of the last round extended (also of one that failed after its search). */
     private Hits roundHits = new Hits();
     /**
      * Whether {@link SampleFiles#candidateReads} holds the reads checked in the round of {@link #latest} (a check
@@ -176,9 +176,8 @@ final class ExtensionRounds {
             throw new PipelineException("Tadpole wrote no extended reads");
         }
         Map<String, Integer> lengths = SequenceFileUtils.sequenceLengths(extendedFile);
-        ReadLevelStage.runBlast(settings.search(), settings.search().threads(), extendedFile, files.extendedReadsHits());
-        roundHits = ReadExtensionStage.extendedHits(name, files.extendedReadsHits(), extendedFile, lengths, primers,
-                options, settings.search().monitor()::warning);
+        ReadLevelStage.searchReads(settings.search(), settings.search().threads(), extendedFile, files.extendedReadsHits());
+        roundHits = ReadExtensionStage.extendedHits(files.extendedReadsHits(), lengths, primers, options);
         return new Round(lengths, ReadExtensionCaller.evaluate(name, roundHits, lengths, open, primers, options, reach,
                 known));
     }
@@ -293,9 +292,9 @@ final class ExtensionRounds {
                 continue;
             }
             for (String oligo : seed.role() == PrimerId.Role.FORWARD ? group.forward() : group.reverse()) {
-                for (BlastResult hit : roundHits.byOligo().getOrDefault(oligo, List.of())) {
-                    if (hit.queryID().equals(seed.id())) {
-                        directions.put(seed.id(), hit.isPlusStrand());
+                for (Site hit : roundHits.byOligo().getOrDefault(oligo, List.of())) {
+                    if (hit.sequenceId().equals(seed.id())) {
+                        directions.put(seed.id(), hit.plus());
                     }
                 }
             }
@@ -388,7 +387,7 @@ final class ExtensionRounds {
             }
         }
         List<String> finalHits = new ArrayList<>(settledHits);
-        latestHits.stream().filter(line -> !line.equals(BlastTsv.HEADER) && !settledReads.containsKey(
+        latestHits.stream().filter(line -> !line.equals(SitesFile.HEADER) && !settledReads.containsKey(
                 line.substring(0, Math.max(0, line.indexOf('\t'))))).forEach(finalHits::add);
         ReadExtensionStage.writeExtended(finalReads, files.extendedReads(), finalHits, files.extendedReadsHits());
 

@@ -9,16 +9,16 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * The accepted primer hits on a set of sequences, with those sequences' descriptions: a
+ * The accepted primer and probe sites on a set of sequences, with those sequences' descriptions: a
  * sample's contigs, or the reads a FASTQ-mode search looks at. What the amplicon calling
  * works on; a {@link Sample} holds the hits on its own sequences, and the read searches
  * make one of their own, without making a sample of their reads.
  */
 public final class Hits {
-    private final HashMap<String, ArrayList<BlastResult>> byOligo = new HashMap<>();
+    private final HashMap<String, ArrayList<Site>> byOligo = new HashMap<>();
     private final HashMap<String, String> descriptions = new HashMap<>();
     /** Primer hits whose 3' end runs off the end of a contig, by oligo: for the split warning only. */
-    private final HashMap<String, ArrayList<BlastResult>> cutByEnd = new HashMap<>();
+    private final HashMap<String, ArrayList<Site>> cutByEnd = new HashMap<>();
     /** The circular sequences, each with its length as a circle ({@link ca.canada.inspection.util.Circles}). */
     private final HashMap<String, Integer> circles = new HashMap<>();
     /** The length of each sequence searched, by ID: what the split check asks of contig ends. */
@@ -29,13 +29,13 @@ public final class Hits {
     private final HashMap<Key<?>, Object> derived = new HashMap<>();
 
     /** Adds an accepted hit of oligo {@code oligoId}. */
-    public synchronized void add(String oligoId, BlastResult hit) {
+    public synchronized void add(String oligoId, Site hit) {
         byOligo.computeIfAbsent(oligoId, ignored -> new ArrayList<>()).add(hit);
         derived.clear();
     }
 
     /** Adds an accepted hit of oligo {@code oligoId} whose site melts at {@code tm} °C (the Tm rule's). */
-    public void add(String oligoId, BlastResult hit, double tm) {
+    public void add(String oligoId, Site hit, double tm) {
         add(oligoId, hit.withTm(tm));
     }
 
@@ -71,13 +71,13 @@ public final class Hits {
      * Adds a hit of oligo {@code oligoId} whose 3' end runs off the end of its contig: not a site a product is
      * made from, but where one could span the break ({@code SplitAcrossContigs}).
      */
-    public synchronized void addCutByEnd(String oligoId, BlastResult hit) {
+    public synchronized void addCutByEnd(String oligoId, Site hit) {
         cutByEnd.computeIfAbsent(oligoId, ignored -> new ArrayList<>()).add(hit);
     }
 
     /** The hits of {@code oligoIds} cut by a contig end ({@link #addCutByEnd}), in that order. */
-    public synchronized List<BlastResult> cutByEnd(Collection<String> oligoIds) {
-        List<BlastResult> hits = new ArrayList<>();
+    public synchronized List<Site> cutByEnd(Collection<String> oligoIds) {
+        List<Site> hits = new ArrayList<>();
         for (String id : oligoIds) {
             hits.addAll(cutByEnd.getOrDefault(id, new ArrayList<>()));
         }
@@ -96,8 +96,8 @@ public final class Hits {
     }
 
     /** The hits of each oligo, by oligo ID; a copy, in no particular order. */
-    public synchronized Map<String, List<BlastResult>> byOligo() {
-        HashMap<String, List<BlastResult>> copy = new HashMap<>();
+    public synchronized Map<String, List<Site>> byOligo() {
+        HashMap<String, List<Site>> copy = new HashMap<>();
         byOligo.forEach((key, value) -> copy.put(key, List.copyOf(value)));
         return Map.copyOf(copy);
     }
@@ -108,10 +108,10 @@ public final class Hits {
     }
 
     /** The hits of {@code oligoIds}, in that order. */
-    public synchronized List<BlastResult> of(Collection<String> oligoIds) {
-        List<BlastResult> hits = new ArrayList<>();
+    public synchronized List<Site> of(Collection<String> oligoIds) {
+        List<Site> hits = new ArrayList<>();
         for (String id : oligoIds) {
-            List<BlastResult> ofId = byOligo.get(id);
+            List<Site> ofId = byOligo.get(id);
             if (ofId != null) {
                 hits.addAll(ofId);
             }
@@ -120,7 +120,7 @@ public final class Hits {
     }
 
     /** The hits {@code keep} keeps, with every description and length. */
-    public synchronized Hits filtered(Predicate<BlastResult> keep) {
+    public synchronized Hits filtered(Predicate<Site> keep) {
         Hits kept = new Hits();
         kept.descriptions.putAll(descriptions);
         kept.lengths.putAll(lengths);

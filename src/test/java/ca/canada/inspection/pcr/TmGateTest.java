@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.thermo.Thal;
 import org.junit.jupiter.api.Test;
 
@@ -16,11 +16,10 @@ class TmGateTest {
 
     /** Not its own reverse complement, so that a strand mixed up shows. */
     private static final String PRIMER = "GAAGTCGGACTACCTGGTGA";
-    private static final String FLANK = "TTGCAACGTAGCATCGATGG";
     private static final PrimerPanel PRIMERS = PrimerPanel.of(Map.of("g-F", PRIMER, "g-P", PRIMER));
     private static final AmpliconOptions STRICT = AmpliconOptions.defaults();
 
-    // outfmt: qseqid sseqid positive mismatch gaps evalue bitscore slen length qstart qend qseq sstart send sseq
+    // A line of the table of sites (SiteTable): the sequence's row, the oligo's first and last base, its row.
     private static String line(String sseqid, int mismatch, int qstart, int qend, String qseq, int sstart, int send,
                                String sseq) {
         return String.join("\t", "contig1", sseqid, String.valueOf(qseq.length() - mismatch),
@@ -28,8 +27,14 @@ class TmGateTest {
                 String.valueOf(qstart), String.valueOf(qend), qseq, String.valueOf(sstart), String.valueOf(send), sseq);
     }
 
-    private static Optional<BlastResult> parse(String blastLine, String contig, AmpliconOptions options) {
-        return BlastHitParser.parse(blastLine, PRIMERS, options, hit -> new TrimmedEnds.Template(contig));
+    /** The site of a line, as read. */
+    private static Site site(String line) {
+        return SiteTable.parse(line, PRIMERS).orElseThrow();
+    }
+
+    /** The site of a line, when {@code options} accept it. */
+    private static Optional<Site> parse(String line, AmpliconOptions options) {
+        return SiteRules.accepted(site(line), options);
     }
 
     /** The Tm rule with a site needing {@code minimumTm}, above 0 °C ({@link #ANY}: any site with a duplex). */
@@ -40,40 +45,40 @@ class TmGateTest {
     /** A minimum any site with a duplex reaches. */
     private static final double ANY = 0.01;
 
-    private static double tm(String blastLine, String contig) {
-        BlastResult hit = parse(blastLine, contig, gated(ANY)).orElseThrow();
-        return TmGate.at(60).siteTm(hit, new TrimmedEnds.Template(contig));
+    private static double tm(String line) {
+        return TmGate.at(60).siteTm(site(line));
     }
 
     @Test
     void theOligoAnnealsToTheOtherStrandOfItsSite() {
         String reverse = Dna.reverseComplement(PRIMER);
-        String plusContig = FLANK + PRIMER + FLANK;
-        BlastResult plus = parse(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), plusContig, STRICT).orElseThrow();
+        Site plus = site(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER));
         // The oligo's first base on the strand's last: 1 + 20, all along a site without an indel.
-        assertEquals(new TmGate.Placement(reverse, 21, 21), TmGate.placement(plus, new TrimmedEnds.Template(plusContig)));
+        assertEquals(new TmGate.Placement(reverse, 21, 21), TmGate.placement(plus));
 
-        String minusContig = FLANK + reverse + FLANK;
-        BlastResult minus = parse(line("g-F", 0, 21, 40, reverse, 20, 1, reverse), minusContig, STRICT).orElseThrow();
-        assertEquals(new TmGate.Placement(reverse, 21, 21),
-                TmGate.placement(minus, new TrimmedEnds.Template(minusContig)));
+        Site minus = site(line("g-F", 0, 21, 40, reverse, 20, 1, reverse));
+        assertEquals(new TmGate.Placement(reverse, 21, 21), TmGate.placement(minus));
 
-        // On the minus strand, the 5' bases BLAST left out are to the right of the site: taken from there, a mismatch
-        // in them included (the primer's 2nd base, contig position 39).
+        // A mismatch is a base of the strand like any other (the primer's 2nd base, contig position 39).
         String changed = reverse.substring(0, 18) + (reverse.charAt(18) == 'A' ? 'C' : 'A') + reverse.substring(19);
-        String cutContig = FLANK + changed + FLANK;
-        String aligned = reverse.substring(0, 15);
-        BlastResult cut = parse(line("g-F", 0, 21, 35, aligned, 20, 6, aligned), cutContig, gated(ANY)).orElseThrow();
-        // The bases left out lie as the alignment's end does: the place is the whole site's.
-        assertEquals(new TmGate.Placement(changed, 21, 21), TmGate.placement(cut, new TrimmedEnds.Template(cutContig)));
+        Site mismatched = site(line("g-F", 1, 21, 40, changed, 20, 1, reverse));
+        assertEquals(new TmGate.Placement(changed, 21, 21), TmGate.placement(mismatched));
+
+        // The oligo's bases beyond the end of the sequence face nothing: the strand is the bases under the others,
+        // and the oligo lies on it as on the whole site (its 9th base on the strand's 12th; its 12th on the 1st).
+        Site cutFive = site(line("g-F", 0, 1, 12, PRIMER.substring(8), 9, 20, PRIMER.substring(8)));
+        assertEquals(new TmGate.Placement(Dna.reverseComplement(PRIMER.substring(8)), 21, 21),
+                TmGate.placement(cutFive));
+        Site cutThree = site(line("g-F", 0, 21, 32, PRIMER.substring(0, 12), 1, 12, PRIMER.substring(0, 12)));
+        assertEquals(new TmGate.Placement(Dna.reverseComplement(PRIMER.substring(0, 12)), 13, 13),
+                TmGate.placement(cutThree));
     }
 
     @Test
     void aPerfectSiteHasThePrimersTmOnItsComplement() {
-        String contig = FLANK + PRIMER + FLANK;
         double expected = Thal.thal(PRIMER, Dna.reverseComplement(PRIMER),
                 new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, 50, 3, 0.8, 250, Thal.TEMP_KELVIN)).tm();
-        assertEquals(expected, tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), contig), 1e-9);
+        assertEquals(expected, tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER)), 1e-9);
         assertTrue(expected > 55 && expected < 70, String.valueOf(expected));
     }
 
@@ -82,102 +87,89 @@ class TmGateTest {
         // Two central mismatches (rejected at 1.x's -m 0): accepted by a Tm gate the site reaches, rejected by one it
         // does not.
         String site = PRIMER.substring(0, 8) + "TC" + PRIMER.substring(10);
-        String contig = FLANK + site + FLANK;
         String blastLine = line("g-F", 2, 21, 40, site, 1, 20, PRIMER);
-        double siteTm = tm(blastLine, contig);
-        double perfect = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), FLANK + PRIMER + FLANK);
+        double siteTm = tm(blastLine);
+        double perfect = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER));
         assertTrue(siteTm < perfect - 5, siteTm + " vs " + perfect);
-        assertTrue(parse(blastLine, contig, gated(siteTm - 0.5)).isPresent());
-        assertTrue(parse(blastLine, contig, gated(siteTm + 0.5)).isEmpty());
+        assertTrue(parse(blastLine, gated(siteTm - 0.5)).isPresent());
+        assertTrue(parse(blastLine, gated(siteTm + 0.5)).isEmpty());
     }
 
     @Test
     void basesPastTheContigEndLowerTheTmInsteadOfCountingAsFree() {
         // The primer's first 8 bases hang off the contig start: 1.x's --5p-truncation 8 accepted the 12 left at
         // -m 0. They melt far below the whole site, and the site is accepted only when that Tm is enough.
-        String contig = PRIMER.substring(8) + FLANK + FLANK;
         String blastLine = line("g-F", 0, 1, 12, PRIMER.substring(8), 9, 20, PRIMER.substring(8));
-        double cut = tm(blastLine, contig);
-        double whole = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), FLANK + PRIMER + FLANK);
+        double cut = tm(blastLine);
+        double whole = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER));
         assertTrue(cut < whole - 15, cut + " vs " + whole);
-        assertTrue(parse(blastLine, contig, gated(cut - 0.5)).isPresent());
-        assertTrue(parse(blastLine, contig, gated(cut + 0.5)).isEmpty());
+        assertTrue(parse(blastLine, gated(cut - 0.5)).isPresent());
+        assertTrue(parse(blastLine, gated(cut + 0.5)).isEmpty());
     }
 
     @Test
     void aPrimerMustStillPassThe3PrimeRule() {
-        // The last base mismatched, BLAST stops one short: the duplex is stable, the 3' end does not pair.
+        // The last base mismatched: the duplex is stable, the 3' end does not pair.
         String site = PRIMER.substring(0, 19) + "T";
-        String contig = FLANK + site + FLANK;
-        String primerLine = line("g-F", 0, 21, 39, PRIMER.substring(0, 19), 1, 19, PRIMER.substring(0, 19));
-        double siteTm = TmGate.at(60).siteTm(
-                parse(primerLine, contig, AmpliconOptions.builder().threePrimePenalty(9).tmGate(TmGate.at(5.01)).build())
-                        .orElseThrow(),
-                new TrimmedEnds.Template(contig));
+        String primerLine = line("g-F", 1, 21, 40, site, 1, 20, PRIMER);
+        double siteTm = tm(primerLine);
         assertTrue(siteTm > 40, String.valueOf(siteTm));
-        assertTrue(parse(primerLine, contig, gated(siteTm - 5)).isEmpty(), "3' penalty 3 > 0");
+        assertTrue(parse(primerLine, gated(siteTm - 5)).isEmpty(), "3' penalty 3 > 0");
         // A probe does not extend: its Tm alone decides.
         String probeLine = primerLine.replace("g-F", "g-P");
-        assertTrue(parse(probeLine, contig, gated(siteTm - 5)).isPresent());
+        assertTrue(parse(probeLine, gated(siteTm - 5)).isPresent());
     }
 
     @Test
     void aSiteWithUnpairedFivePrimeBasesIsJudgedByItsTmLikeAnyOther() {
-        // The first 5 bases mismatched, as the ITS5 primer's on G. pallida: BLAST aligns the other 15. No count
-        // decides: the site's Tm does, for a primer and a probe alike.
+        // The first 5 bases mismatched, as the ITS5 primer's on G. pallida. No count decides: the site's Tm does,
+        // for a primer and a probe alike.
         StringBuilder tail = new StringBuilder();
         for (char base : PRIMER.substring(0, 5).toCharArray()) {
             tail.append("ACGT".charAt(("CATG".indexOf(base))));
         }
-        String contig = FLANK + tail + PRIMER.substring(5) + FLANK;
-        String primerLine = line("g-F", 0, 26, 40, PRIMER.substring(5), 6, 20, PRIMER.substring(5));
-        double site = tm(primerLine, contig);
-        double perfect = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER), FLANK + PRIMER + FLANK);
+        String primerLine = line("g-F", 5, 21, 40, tail + PRIMER.substring(5), 1, 20, PRIMER);
+        double site = tm(primerLine);
+        double perfect = tm(line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER));
         assertTrue(site < perfect - 3, site + " vs " + perfect);
-        assertTrue(parse(primerLine, contig, gated(site - 0.1)).isPresent());
-        assertTrue(parse(primerLine, contig, gated(site + 0.1)).isEmpty());
-        assertTrue(parse(primerLine.replace("g-F", "g-P"), contig, gated(site - 0.1)).isPresent());
-        assertTrue(parse(primerLine.replace("g-F", "g-P"), contig, gated(site + 0.1)).isEmpty());
+        assertTrue(parse(primerLine, gated(site - 0.1)).isPresent());
+        assertTrue(parse(primerLine, gated(site + 0.1)).isEmpty());
+        assertTrue(parse(primerLine.replace("g-F", "g-P"), gated(site - 0.1)).isPresent());
+        assertTrue(parse(primerLine.replace("g-F", "g-P"), gated(site + 0.1)).isEmpty());
     }
 
     @Test
-    void theReadKeepsEachAcceptedSitesTmForTheReport(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
-            throws java.io.IOException {
-        String contig = FLANK + PRIMER + FLANK;
+    void theReadKeepsEachAcceptedSitesTmForTheReport() throws java.io.IOException {
         String blastLine = line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER);
-        java.nio.file.Path searched = java.nio.file.Files.writeString(dir.resolve("c.fasta"), ">contig1\n" + contig + "\n");
         ca.canada.inspection.model.Hits into = new ca.canada.inspection.model.Hits();
-        BlastHits.read(new java.io.BufferedReader(new java.io.StringReader(blastLine + "\n")), java.util.List.of(searched),
-                into, PRIMERS, gated(40), java.util.function.UnaryOperator.identity(), ignored -> { });
-        BlastResult hit = into.byOligo().get("g-F").getFirst();
-        assertEquals(tm(blastLine, contig), hit.tm(), 1e-9);
+        SiteTable.read(new java.io.BufferedReader(new java.io.StringReader(blastLine + "\n")), into, PRIMERS,
+                gated(40), ignored -> { }, false);
+        Site hit = into.byOligo().get("g-F").getFirst();
+        assertEquals(tm(blastLine), hit.tm(), 1e-9);
         assertEquals(hit.tm(), into.filtered(kept -> true).byOligo().get("g-F").getFirst().tm(), 1e-9);
-        assertTrue(Double.isNaN(BlastHitParser.hit(blastLine, PRIMERS).orElseThrow().tm()), "not worked out yet");
+        assertTrue(Double.isNaN(site(blastLine).tm()), "not worked out yet");
 
         // On the run's threads (-t), not every core: the same Tm.
-        BlastHits.tmThreads(1);
+        SiteTable.tmThreads(1);
         try {
             ca.canada.inspection.model.Hits one = new ca.canada.inspection.model.Hits();
-            BlastHits.read(new java.io.BufferedReader(new java.io.StringReader(blastLine + "\n")),
-                    java.util.List.of(searched), one, PRIMERS, gated(40), java.util.function.UnaryOperator.identity(),
-                    ignored -> { });
+            SiteTable.read(new java.io.BufferedReader(new java.io.StringReader(blastLine + "\n")), one, PRIMERS,
+                    gated(40), ignored -> { }, false);
             assertEquals(hit.tm(), one.byOligo().get("g-F").getFirst().tm(), 1e-9);
         } finally {
-            BlastHits.tmThreads(0);
+            SiteTable.tmThreads(0);
         }
-        assertThrows(IllegalArgumentException.class, () -> BlastHits.tmThreads(-1));
     }
 
     @Test
     void anAssayThatDeclaresItsAnnealingTemperatureIsJudgedAtIt() {
-        String contig = FLANK + PRIMER + FLANK;
         String blastLine = line("g-F", 0, 21, 40, PRIMER, 1, 20, PRIMER);
-        double perfect = tm(blastLine, contig);
+        double perfect = tm(blastLine);
         // --anneal-temp above the site's Tm: rejected; its assay's ta= below it: accepted, the other assays unchanged.
         TmGate gate = new TmGate(perfect + 3, 0, 50, 3, 0.8, 250);
-        assertTrue(parse(blastLine, contig, STRICT.withTmGate(gate)).isEmpty());
+        assertTrue(parse(blastLine, STRICT.withTmGate(gate)).isEmpty());
         TmGate own = gate.withAssayTemps(AnnealTemps.of(new java.util.HashMap<>(Map.of("g", perfect - 1))));
-        assertTrue(parse(blastLine, contig, STRICT.withTmGate(own)).isPresent());
+        assertTrue(parse(blastLine, STRICT.withTmGate(own)).isPresent());
         assertEquals(perfect - 1, own.minimumTm("g-F_1"), 1e-9);
         assertEquals(perfect + 3, own.minimumTm("other-F"), 1e-9);
         assertEquals(perfect + 3, own.minimumTm(), 1e-9);
@@ -271,24 +263,19 @@ class TmGateTest {
         // The contig lacks the primer's 9th base: 8 bases, a gap, 11 bases. On the minus strand of the contig the
         // primer's first base lies on the last of the 19 under it (1 + 19), its last on the first (20 + 1).
         String site = PRIMER.substring(0, 8) + PRIMER.substring(9);
-        String contig = FLANK + site + FLANK;
         String gapped = PRIMER.substring(0, 8) + "-" + PRIMER.substring(9);
-        BlastResult deleted = BlastHitParser.hit(line("g-F", 0, 21, 39, gapped, 1, 20, PRIMER), PRIMERS).orElseThrow();
-        TmGate.Placement placed = TmGate.placement(deleted, new TrimmedEnds.Template(contig));
+        Site deleted = site(line("g-F", 0, 21, 39, gapped, 1, 20, PRIMER));
+        TmGate.Placement placed = TmGate.placement(deleted);
         assertEquals(new TmGate.Placement(Dna.reverseComplement(site), 20, 21), placed);
         // The same site read from the other strand of the contig.
-        String reverseContig = Dna.reverseComplement(contig);
         String reverseGapped = Dna.reverseComplement(PRIMER.substring(9)) + "-"
                 + Dna.reverseComplement(PRIMER.substring(0, 8));
-        BlastResult minus = BlastHitParser.hit(line("g-F", 0, 21, 39, reverseGapped, 20, 1,
-                Dna.reverseComplement(PRIMER)), PRIMERS).orElseThrow();
-        assertEquals(placed, TmGate.placement(minus, new TrimmedEnds.Template(reverseContig)));
+        Site minus = site(line("g-F", 0, 21, 39, reverseGapped, 20, 1, Dna.reverseComplement(PRIMER)));
+        assertEquals(placed, TmGate.placement(minus));
         // A contig with a base more: the sums the other way.
         String longer = PRIMER.substring(0, 8) + "T" + PRIMER.substring(8);
-        BlastResult inserted = BlastHitParser.hit(line("g-F", 0, 21, 41, longer, 1, 20,
-                PRIMER.substring(0, 8) + "-" + PRIMER.substring(8)), PRIMERS).orElseThrow();
-        assertEquals(new TmGate.Placement(Dna.reverseComplement(longer), 21, 22),
-                TmGate.placement(inserted, new TrimmedEnds.Template(FLANK + longer + FLANK)));
+        Site inserted = site(line("g-F", 0, 21, 41, longer, 1, 20, PRIMER.substring(0, 8) + "-" + PRIMER.substring(8)));
+        assertEquals(new TmGate.Placement(Dna.reverseComplement(longer), 21, 22), TmGate.placement(inserted));
         // The Tm is that of the two stretches with the bulge between them: here what Primer3 finds too, left to
         // look for its own alignment on the strand, as 2.x judged every site.
         TmGate gate = TmGate.at(60);
@@ -346,21 +333,18 @@ class TmGateTest {
     }
 
     @Test
-    void theReadKeepsEachOligosBestRejectedSite(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
-            throws java.io.IOException {
+    void theReadKeepsEachOligosBestRejectedSite() throws java.io.IOException {
         // Two sites, one central mismatch and three: both under a gate above the better one; the better is kept.
         String one = PRIMER.substring(0, 9) + "A" + PRIMER.substring(10);
         String three = PRIMER.substring(0, 6) + "AAA" + PRIMER.substring(9);
-        String fasta = ">c1\n" + FLANK + one + FLANK + "\n>c3\n" + FLANK + three + FLANK + "\n";
         String table = line("g-F", 3, 21, 40, three, 1, 20, PRIMER).replaceFirst("^contig1", "c3") + "\n"
                 + line("g-F", 1, 21, 40, one, 1, 20, PRIMER).replaceFirst("^contig1", "c1") + "\n";
-        java.nio.file.Path searched = java.nio.file.Files.writeString(dir.resolve("c.fasta"), fasta);
         ca.canada.inspection.model.Hits into = new ca.canada.inspection.model.Hits();
-        BlastHits.read(new java.io.BufferedReader(new java.io.StringReader(table)), java.util.List.of(searched),
-                into, PRIMERS, gated(80), java.util.function.UnaryOperator.identity(), ignored -> { });
+        SiteTable.read(new java.io.BufferedReader(new java.io.StringReader(table)), into, PRIMERS, gated(80),
+                ignored -> { }, false);
         assertTrue(into.byOligo().isEmpty());
         ca.canada.inspection.model.NearMiss best = into.nearMisses().get("g-F");
-        assertEquals("c1", best.hit().queryID());
+        assertEquals("c1", best.site().sequenceId());
         assertTrue(best.tm() < 80 && !best.failsThreePrimeRule(), String.valueOf(best.tm()));
     }
 
@@ -377,11 +361,9 @@ class TmGateTest {
     }
 
     @Test
-    void theParallelReadKeepsTheHitsAndTheirOrder(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
-            throws java.io.IOException {
-        // More hits than BlastHits holds back at once, sites of 0 to 3 mismatches: the gate keeps some, rejects others.
+    void theParallelReadKeepsTheHitsAndTheirOrder() throws java.io.IOException {
+        // More sites than SiteTable.read holds back at once, sites of 0 to 3 mismatches: the gate keeps some, rejects others.
         AmpliconOptions options = gated(50);
-        StringBuilder fasta = new StringBuilder();
         StringBuilder table = new StringBuilder();
         java.util.List<String> expected = new java.util.ArrayList<>();
         java.util.Random random = new java.util.Random(7);
@@ -398,20 +380,16 @@ class TmGateTest {
                 mismatches += site[k] == PRIMER.charAt(k) ? 0 : 1;
             }
             String id = "contig_" + n;
-            fasta.append('>').append(id).append('\n').append(FLANK).append(siteText).append(FLANK).append('\n');
             String hit = line("g-F", mismatches, 21, 40, siteText, 1, 20, PRIMER).replaceFirst("^contig1", id);
             table.append(hit).append('\n');
-            String contig = FLANK + siteText + FLANK;
-            BlastHitParser.parse(hit, PRIMERS, options, h -> new TrimmedEnds.Template(contig))
-                    .ifPresent(accepted -> expected.add(accepted.queryID()));
+            parse(hit, options).ifPresent(accepted -> expected.add(accepted.sequenceId()));
         }
-        java.nio.file.Path searched = java.nio.file.Files.writeString(dir.resolve("contigs.fasta"), fasta);
         ca.canada.inspection.model.Hits into = new ca.canada.inspection.model.Hits();
         java.util.List<String> acceptedLines = new java.util.ArrayList<>();
-        BlastHits.read(new java.io.BufferedReader(new java.io.StringReader(table.toString())), java.util.List.of(searched),
-                into, PRIMERS, options, java.util.function.UnaryOperator.identity(), acceptedLines::add);
+        SiteTable.read(new java.io.BufferedReader(new java.io.StringReader(table.toString())), into, PRIMERS, options,
+                acceptedLines::add, false);
         java.util.List<String> read = into.byOligo().getOrDefault("g-F", java.util.List.of()).stream()
-                .map(BlastResult::queryID).toList();
+                .map(Site::sequenceId).toList();
         assertTrue(expected.size() > 1000 && expected.size() < 19_000, expected.size() + " accepted");
         assertEquals(expected, read);
         assertEquals(expected, acceptedLines.stream().map(l -> l.substring(0, l.indexOf('\t'))).toList());

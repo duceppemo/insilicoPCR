@@ -118,23 +118,23 @@ class FastaSearchTest {
     void anOligoShiftedAlongItsOwnSiteIsNotASecondSite() {
         // A primer ending in TATATA on its site: its last bases come again two bases on.
         String primer = "GCAGGTTCAACGGCTATATA";
-        Site site = site(0, true, 101, 120, 1, 20, primer, primer, 20, 0, 0);
-        Site shifted = site(0, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+        Candidate site = site(0, true, 101, 120, 1, 20, primer, primer, 20, 0, 0);
+        Candidate shifted = site(0, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
         // As good a site, half a primer on: a tandem repeat's next unit.
-        Site next = site(0, true, 111, 130, 1, 20, primer, primer, 20, 0, 0);
+        Candidate next = site(0, true, 111, 130, 1, 20, primer, primer, 20, 0, 0);
         // A worse alignment that shares less than half the oligo with a better one is its own site.
-        Site apart = site(0, true, 112, 131, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
+        Candidate apart = site(0, true, 112, 131, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
         // Another oligo, and the other strand, are other sites.
-        Site other = site(1, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
-        Site minus = site(0, false, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+        Candidate other = site(1, true, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
+        Candidate minus = site(0, false, 101, 122, 1, 20, "GCAGGTTCAACGGCTATATATA", "GCAGGTTCAACGGC--TATATA", 20, 0, 2);
 
-        List<Site> kept = FastaSearch.distinct(List.of(shifted, site, next, other, minus, site), new int[]{20, 20}, 0);
+        List<Candidate> kept = FastaSearch.distinct(List.of(shifted, site, next, other, minus, site), new int[]{20, 20}, 0);
         assertEquals(List.of(site, minus, other, next), kept);
         assertEquals(List.of(site, apart), FastaSearch.distinct(List.of(apart, site), new int[]{20}, 0));
 
         // On a circle of 1,000 bases, a site that starts at its last bases shares them with one at its start.
-        Site across = site(0, true, 995, 1014, 1, 20, primer, primer, 20, 0, 0);
-        Site atStart = site(0, true, 1, 16, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "").substring(4), primer, 14, 0, 2);
+        Candidate across = site(0, true, 995, 1014, 1, 20, primer, primer, 20, 0, 0);
+        Candidate atStart = site(0, true, 1, 16, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "").substring(4), primer, 14, 0, 2);
         assertEquals(List.of(across), FastaSearch.distinct(List.of(atStart, across), new int[]{20}, 1000));
         assertEquals(List.of(atStart, across), FastaSearch.distinct(List.of(atStart, across), new int[]{20}, 0));
     }
@@ -144,8 +144,8 @@ class FastaSearchTest {
         // Two readings of one place: one with fewer differences, one with more that the rules accept (the stretch
         // that melts lies on its line and not on the other's).
         String primer = "GCAGGTTCAACGGCTATATA";
-        Site fewer = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
-        Site more = site(0, true, 103, 123, 1, 20, "AGGTTCAACGGCTATGTATAC", "GCAGGTTCAACGGCTA-TATA", 15, 5, 1);
+        Candidate fewer = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
+        Candidate more = site(0, true, 103, 123, 1, 20, "AGGTTCAACGGCTATGTATAC", "GCAGGTTCAACGGCTA-TATA", 15, 5, 1);
         // By the alignments alone, the one with fewer differences is the site.
         assertEquals(List.of(fewer), FastaSearch.distinct(List.of(more, fewer), new int[]{20}, 0));
         // The one the rules accept is, when only one is; and the other is no second site.
@@ -153,21 +153,21 @@ class FastaSearchTest {
         assertEquals(List.of(fewer), FastaSearch.distinct(List.of(more, fewer), new int[]{20}, 0, fewer::equals));
         assertEquals(List.of(fewer), FastaSearch.distinct(List.of(more, fewer), new int[]{20}, 0, any -> false));
         // Two that end on the same base: the one with more matches, unless only the other is accepted.
-        Site gapped = site(0, true, 99, 120, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "T"), "GCAGGTTCAACGGC--TATATA",
+        Candidate gapped = site(0, true, 99, 120, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "T"), "GCAGGTTCAACGGC--TATATA",
                 20, 0, 2);
-        Site sameEnd = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTTTATA", primer, 19, 1, 0);
+        Candidate sameEnd = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTTTATA", primer, 19, 1, 0);
         assertEquals(List.of(gapped), FastaSearch.distinct(List.of(sameEnd, gapped), new int[]{20}, 0));
         assertEquals(List.of(sameEnd), FastaSearch.distinct(List.of(sameEnd, gapped), new int[]{20}, 0, sameEnd::equals));
         // Sites apart are not asked about: each stays, whatever the rules say of it.
-        Site apart = site(0, true, 301, 320, 1, 20, primer, primer, 20, 0, 0);
+        Candidate apart = site(0, true, 301, 320, 1, 20, primer, primer, 20, 0, 0);
         assertEquals(List.of(fewer, apart), FastaSearch.distinct(List.of(apart, fewer), new int[]{20}, 0, any -> {
             throw new AssertionError("asked of a site with no other reading");
         }));
     }
 
-    private static Site site(int oligo, boolean plus, long start, long end, int from, int to, String template,
+    private static Candidate site(int oligo, boolean plus, long start, long end, int from, int to, String template,
                              String aligned, int matches, int mismatches, int gaps) {
-        return new Site(oligo, plus, start, end, from, to, template, aligned, matches, mismatches, gaps, 0);
+        return new Candidate(oligo, plus, start, end, from, to, template, aligned, matches, mismatches, gaps, 0);
     }
 
     private static String random(Random random, int length) {

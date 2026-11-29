@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Sample;
 
 import java.util.ArrayList;
@@ -31,17 +31,17 @@ public final class SplitAcrossContigs {
      * @param sameContig   both primers point off the two ends of one contig
      * @param probe        the assay has a probe, which cannot be checked across the break
      */
-    public record Split(String sample, String assay, BlastResult forward, int forwardToEnd, BlastResult reverse,
+    public record Split(String sample, String assay, Site forward, int forwardToEnd, Site reverse,
                         int reverseToEnd, int minimumSize, boolean sameContig, boolean probe) {
 
         /** What the user is told, without a {@code Warning:} prefix. */
         public String message() {
             String where = sameContig
-                    ? "near both ends of " + forward.queryID() + ": " + hit(forward, forwardToEnd) + ", and "
-                    + hit(reverse, reverseToEnd) + ". If " + forward.queryID() + " is circular (a plasmid or a"
+                    ? "near both ends of " + forward.sequenceId() + ": " + hit(forward, forwardToEnd) + ", and "
+                    + hit(reverse, reverseToEnd) + ". If " + forward.sequenceId() + " is circular (a plasmid or a"
                     + " closed chromosome), a product of at least " + minimumSize + " bp spans its end"
-                    : "near the ends of two contigs: " + hit(forward, forwardToEnd) + " on " + forward.queryID()
-                    + ", and " + hit(reverse, reverseToEnd) + " on " + reverse.queryID() + ". Joined, they would"
+                    : "near the ends of two contigs: " + hit(forward, forwardToEnd) + " on " + forward.sequenceId()
+                    + ", and " + hit(reverse, reverseToEnd) + " on " + reverse.sequenceId() + ". Joined, they would"
                     + " give a product of at least " + minimumSize + " bp: the assembly may break inside it";
             return "sample " + sample + ", assay " + assay + ": no product, but the primers bind " + where
                     + (probe ? " (the probe cannot be checked across the break)" : "")
@@ -51,14 +51,14 @@ public final class SplitAcrossContigs {
         /** Report cell note. */
         public String note() {
             return sameContig
-                    ? "No product, but the primers point off both ends of " + forward.queryID() + ": if it is"
+                    ? "No product, but the primers point off both ends of " + forward.sequenceId() + ": if it is"
                     + " circular, a product of at least " + minimumSize + " bp spans its end."
-                    : "No product, but the primers point off the ends of " + forward.queryID() + " and "
-                    + reverse.queryID() + ": joined, they would give a product of at least " + minimumSize + " bp.";
+                    : "No product, but the primers point off the ends of " + forward.sequenceId() + " and "
+                    + reverse.sequenceId() + ": joined, they would give a product of at least " + minimumSize + " bp.";
         }
 
-        private static String hit(BlastResult hit, int toEnd) {
-            return hit.subjectID() + " at " + hit.qstart() + "-" + hit.qend() + "(" + (hit.isPlusStrand() ? '+' : '-')
+        private static String hit(Site hit, int toEnd) {
+            return hit.oligoId() + " at " + hit.start() + "-" + hit.end() + "(" + (hit.plus() ? '+' : '-')
                     + "), " + (hit.threePrimeUncovered() > 0 ? "its 3' end past the contig's end"
                     : toEnd + " bp from the end");
         }
@@ -82,9 +82,9 @@ public final class SplitAcrossContigs {
             }
             // With the primers whose 3' end runs off a contig end: a break inside a primer's site left the assay
             // negative without a word.
-            List<BlastResult> forward = new ArrayList<>(sample.hits().of(group.forward()));
+            List<Site> forward = new ArrayList<>(sample.hits().of(group.forward()));
             forward.addAll(sample.hits().cutByEnd(group.forward()));
-            List<BlastResult> reverse = new ArrayList<>(sample.hits().of(group.reverse()));
+            List<Site> reverse = new ArrayList<>(sample.hits().of(group.reverse()));
             reverse.addAll(sample.hits().cutByEnd(group.reverse()));
             if (forward.isEmpty() || reverse.isEmpty()) {
                 continue; // a primer that does not bind: an ordinary negative
@@ -96,9 +96,9 @@ public final class SplitAcrossContigs {
             // A circle is whole: a product across its origin is searched (AmpliconCaller), and none joins it to
             // another sequence.
             Map<String, Integer> circles = sample.hits().circles();
-            for (BlastResult f : forward) {
-                for (BlastResult r : reverse) {
-                    if (circles.containsKey(f.queryID()) || circles.containsKey(r.queryID())) {
+            for (Site f : forward) {
+                for (Site r : reverse) {
+                    if (circles.containsKey(f.sequenceId()) || circles.containsKey(r.sequenceId())) {
                         continue;
                     }
                     Split split = split(sample.getName(), assay, f, r, lengths, group.hasProbe());
@@ -114,22 +114,22 @@ public final class SplitAcrossContigs {
         return splits;
     }
 
-    private static Split split(String sample, String assay, BlastResult forward, BlastResult reverse,
+    private static Split split(String sample, String assay, Site forward, Site reverse,
                                Map<String, Integer> lengths, boolean probe) {
-        Integer forwardLength = lengths.get(forward.queryID());
-        Integer reverseLength = lengths.get(reverse.queryID());
+        Integer forwardLength = lengths.get(forward.sequenceId());
+        Integer reverseLength = lengths.get(reverse.sequenceId());
         if (forwardLength == null || reverseLength == null) {
             return null;
         }
-        boolean sameContig = forward.queryID().equals(reverse.queryID());
+        boolean sameContig = forward.sequenceId().equals(reverse.sequenceId());
         if (sameContig) {
             // Only primers pointing off opposite ends, each beyond the other: divergent on the contig.
-            if (forward.isPlusStrand() == reverse.isPlusStrand()) {
+            if (forward.plus() == reverse.plus()) {
                 return null;
             }
-            BlastResult right = forward.isPlusStrand() ? forward : reverse; // extends towards the end
-            BlastResult left = forward.isPlusStrand() ? reverse : forward;  // extends towards the start
-            if (right.qstart() <= left.qend()) {
+            Site right = forward.plus() ? forward : reverse; // extends towards the end
+            Site left = forward.plus() ? reverse : forward;  // extends towards the start
+            if (right.start() <= left.end()) {
                 return null; // convergent: a product on the contig, or none for another reason
             }
         }
@@ -137,8 +137,8 @@ public final class SplitAcrossContigs {
         // holds each primer in full, so never less than the longer one: two 17-mers each cut after 7 bases made "at
         // least 15 bp". Not more either: the primer bases past a contig end may be on the other contig (contigs that
         // overlap, as a de Bruijn assembler's do), so adding them (0.15.4) could overstate it.
-        long minimumSize = Math.max((long) forward.toQueryEnd(forwardLength) + reverse.toQueryEnd(reverseLength),
-                Math.max(forward.slen(), reverse.slen()));
+        long minimumSize = Math.max((long) forward.toSequenceEnd(forwardLength) + reverse.toSequenceEnd(reverseLength),
+                Math.max(forward.oligoLength(), reverse.oligoLength()));
         if (minimumSize > Integer.MAX_VALUE) {
             return null; // longer than any product looked for
         }
@@ -157,8 +157,8 @@ public final class SplitAcrossContigs {
     }
 
     /** Contig bases past the primer's 3' end, in the direction it extends (also in the FASTQ diagnostics). */
-    static int toEnd(BlastResult hit, int contigLength) {
-        return hit.isPlusStrand() ? contigLength - hit.qend() : hit.qstart() - 1;
+    static int toEnd(Site hit, int contigLength) {
+        return hit.plus() ? contigLength - hit.end() : hit.start() - 1;
     }
 
 }

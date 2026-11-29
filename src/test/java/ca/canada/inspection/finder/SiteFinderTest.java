@@ -19,7 +19,7 @@ class SiteFinderTest {
 
     @Test
     void aPerfectSiteIsFoundOnEitherStrandWithItsPlaceAndItsBases() {
-        Site plus = only(sites(anchored(PRIMER), LEFT + PRIMER + RIGHT, false));
+        Candidate plus = only(sites(anchored(PRIMER), LEFT + PRIMER + RIGHT, false));
         assertTrue(plus.plus());
         assertEquals(LEFT.length() + 1, plus.start());
         assertEquals(LEFT.length() + PRIMER.length(), plus.end());
@@ -34,7 +34,7 @@ class SiteFinderTest {
         // On the minus strand the sequence holds the primer's reverse complement, and the alignment reads as the
         // sequence does.
         String reverse = reverseComplement(PRIMER);
-        Site minus = only(sites(anchored(PRIMER), LEFT + reverse + RIGHT, false));
+        Candidate minus = only(sites(anchored(PRIMER), LEFT + reverse + RIGHT, false));
         assertEquals(false, minus.plus());
         assertEquals(LEFT.length() + 1, minus.start());
         assertEquals(LEFT.length() + PRIMER.length(), minus.end());
@@ -46,7 +46,7 @@ class SiteFinderTest {
     void mismatchesStayMismatchesWhereverTheyAre() {
         // At the 5' end, where a local alignment would stop short of them: the site is the oligo's whole length.
         String site = "CCGTCAGGCTTACCGAGACATC"; // bases 1, 2, 3 and 16
-        Site found = only(sites(anchored(PRIMER), LEFT + site + RIGHT, false));
+        Candidate found = only(sites(anchored(PRIMER), LEFT + site + RIGHT, false));
         assertEquals(LEFT.length() + 1, found.start());
         assertEquals(site, found.templateAligned());
         assertEquals(PRIMER, found.oligoAligned());
@@ -58,7 +58,7 @@ class SiteFinderTest {
     void anIndelIsPlacedAndTheSiteIsAsLongAsTheTemplateUnderTheOligo() {
         // The template lacks the primer's 10th base.
         String deleted = PRIMER.substring(0, 9) + PRIMER.substring(10);
-        Site deletion = only(sites(anchored(PRIMER), LEFT + deleted + RIGHT, false));
+        Candidate deletion = only(sites(anchored(PRIMER), LEFT + deleted + RIGHT, false));
         assertEquals(LEFT.length() + 1, deletion.start());
         assertEquals(LEFT.length() + PRIMER.length() - 1, deletion.end());
         assertEquals(PRIMER.substring(0, 9) + "-" + PRIMER.substring(10), deletion.templateAligned());
@@ -68,7 +68,7 @@ class SiteFinderTest {
 
         // The template has a base more, after the primer's 8th.
         String inserted = PRIMER.substring(0, 8) + "A" + PRIMER.substring(8);
-        Site insertion = only(sites(anchored(PRIMER), LEFT + inserted + RIGHT, false));
+        Candidate insertion = only(sites(anchored(PRIMER), LEFT + inserted + RIGHT, false));
         assertEquals(LEFT.length() + 1, insertion.start());
         assertEquals(LEFT.length() + PRIMER.length() + 1, insertion.end());
         assertEquals(inserted, insertion.templateAligned());
@@ -77,7 +77,7 @@ class SiteFinderTest {
         // In a run of one base, at its 5' side: as far from the 3' end as the bases allow.
         String primer = "GATTCAGGAAAACCGTGACATC";
         String shorter = "GATTCAGGAAACCGTGACATC";
-        Site run = only(sites(anchored(primer), LEFT + shorter + RIGHT, false));
+        Candidate run = only(sites(anchored(primer), LEFT + shorter + RIGHT, false));
         assertEquals("GATTCAGG-AAACCGTGACATC", run.templateAligned());
     }
 
@@ -88,7 +88,7 @@ class SiteFinderTest {
         for (int at = 0; at < PRIMER.length() - SiteFinder.ANCHOR; at += 4) {
             site.setCharAt(at, PRIMER.charAt(at) == 'A' ? 'C' : 'A');
         }
-        List<Site> found = sites(new SiteFinder.Oligo("p-F", PRIMER, true, 1), LEFT + site + RIGHT, false);
+        List<Candidate> found = sites(new SiteFinder.Oligo("p-F", PRIMER, true, 1), LEFT + site + RIGHT, false);
         assertTrue(found.stream().anyMatch(one -> one.plus() && one.end() == LEFT.length() + PRIMER.length()
                 && one.templateAligned().equals(site.toString())), found.toString());
     }
@@ -97,7 +97,7 @@ class SiteFinderTest {
     void aSiteWhoseLastBasesDoNotPairIsStillProposedForTheReasonItFails() {
         // The 3' base differs: the anchor does not find it, a word of the rest does.
         String site = PRIMER.substring(0, PRIMER.length() - 1) + "A";
-        Site found = only(sites(anchored(PRIMER), LEFT + site + RIGHT, false));
+        Candidate found = only(sites(anchored(PRIMER), LEFT + site + RIGHT, false));
         assertEquals(site, found.templateAligned());
         assertEquals(1, found.mismatches());
         assertEquals(PRIMER.length(), found.oligoTo());
@@ -110,7 +110,7 @@ class SiteFinderTest {
         for (int at = 1; at < PRIMER.length(); at += 5) {
             site.setCharAt(at, PRIMER.charAt(at) == 'A' ? 'C' : 'A');
         }
-        List<Site> found = sites(new SiteFinder.Oligo("p-P", PRIMER, false, 1), LEFT + site + RIGHT, false);
+        List<Candidate> found = sites(new SiteFinder.Oligo("p-P", PRIMER, false, 1), LEFT + site + RIGHT, false);
         assertTrue(found.stream().anyMatch(one -> one.plus() && one.templateAligned().equals(site.toString())),
                 found.toString());
     }
@@ -118,7 +118,7 @@ class SiteFinderTest {
     @Test
     void aSiteCutByTheEndOfALinearSequenceKeepsTheBasesThatAreOnIt() {
         // The primer's first 4 bases lie before the sequence's start.
-        Site five = only(sites(anchored(PRIMER), PRIMER.substring(4) + RIGHT, false));
+        Candidate five = only(sites(anchored(PRIMER), PRIMER.substring(4) + RIGHT, false));
         assertEquals(1, five.start());
         assertEquals(PRIMER.length() - 4, five.end());
         assertEquals(5, five.oligoFrom());
@@ -127,7 +127,7 @@ class SiteFinderTest {
 
         // Its last 6 bases lie past the sequence's end: no anchor there, a word of the rest finds it.
         String sequence = LEFT + PRIMER.substring(0, PRIMER.length() - 6);
-        Site three = only(sites(anchored(PRIMER), sequence, false));
+        Candidate three = only(sites(anchored(PRIMER), sequence, false));
         assertEquals(sequence.length(), three.end());
         assertEquals(1, three.oligoFrom());
         assertEquals(PRIMER.length() - 6, three.oligoTo());
@@ -137,7 +137,7 @@ class SiteFinderTest {
     void aSiteAcrossTheOriginOfACircleIsOneSiteThatRunsPastItsEnd() {
         // The circle starts 8 bases into the primer.
         String circle = PRIMER.substring(8) + RIGHT + LEFT + PRIMER.substring(0, 8);
-        Site found = only(sites(anchored(PRIMER), circle, true));
+        Candidate found = only(sites(anchored(PRIMER), circle, true));
         assertEquals(circle.length() - 7, found.start());
         assertEquals(circle.length() + PRIMER.length() - 8, found.end());
         assertEquals(PRIMER, found.templateAligned());
@@ -149,7 +149,7 @@ class SiteFinderTest {
     @Test
     void aBaseThatIsNotOneOfTheFourPairsWithNothing() {
         String site = PRIMER.substring(0, 6) + "N" + PRIMER.substring(7);
-        Site found = only(sites(anchored(PRIMER), (LEFT + site + RIGHT).toLowerCase(java.util.Locale.ROOT), false));
+        Candidate found = only(sites(anchored(PRIMER), (LEFT + site + RIGHT).toLowerCase(java.util.Locale.ROOT), false));
         assertEquals(site, found.templateAligned());
         assertEquals(1, found.mismatches());
     }
@@ -164,7 +164,7 @@ class SiteFinderTest {
             sequence.append("ACGT".charAt(random.nextInt(4)));
         }
         sequence.replace(5_000, 5_000 + PRIMER.length(), PRIMER);
-        List<Site> proposed = new ArrayList<>();
+        List<Candidate> proposed = new ArrayList<>();
         byte[] codes = codes(sequence.toString());
         scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed::add);
 
@@ -197,7 +197,7 @@ class SiteFinderTest {
         String endOff = change(PRIMER, 21);
         String endAndMore = change(PRIMER, 2, 20);
         byte[] codes = codes(String.join(LEFT, LEFT, five, atTheEnd, spread, two, one, endAndMore, endOff, RIGHT));
-        List<Site> proposed = new ArrayList<>();
+        List<Candidate> proposed = new ArrayList<>();
         scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed::add);
 
         assertEquals(List.of(), proposed);
@@ -206,8 +206,8 @@ class SiteFinderTest {
                 .sorted(SiteFinder.WORST_FIRST.reversed()).map(miss -> miss.site().templateAligned()).toList());
         assertEquals(List.of(2.0, 3.0, 4.0), near.stream().filter(SiteFinder.NearMiss::endPairs)
                 .sorted(SiteFinder.WORST_FIRST.reversed()).map(SiteFinder.NearMiss::shortOf).toList());
-        Site atEnd = only(sites(anchored(PRIMER), LEFT + atTheEnd + RIGHT, false));
-        Site spreadOut = only(sites(new SiteFinder.Oligo("p-F", PRIMER, true, 1), LEFT + spread + RIGHT, false));
+        Candidate atEnd = only(sites(anchored(PRIMER), LEFT + atTheEnd + RIGHT, false));
+        Candidate spreadOut = only(sites(new SiteFinder.Oligo("p-F", PRIMER, true, 1), LEFT + spread + RIGHT, false));
         assertTrue(atEnd.score() > spreadOut.score(), atEnd.score() + " and " + spreadOut.score());
         assertEquals(List.of(endOff, endAndMore), near.stream().filter(miss -> !miss.endPairs())
                 .sorted(SiteFinder.WORST_FIRST.reversed()).map(miss -> miss.site().templateAligned()).toList());
@@ -234,9 +234,9 @@ class SiteFinderTest {
         SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("p-F", PRIMER, true, 1),
                 new SiteFinder.Oligo("p-P", "ACGGTTCAGGTCAAGTCCAT", false, 1)));
         byte[] codes = codes(sequence.toString());
-        List<Site> whole = new ArrayList<>();
+        List<Candidate> whole = new ArrayList<>();
         finder.scan().scan(codes, codes.length, false, 0, 0, codes.length, whole::add);
-        List<Site> chunks = new ArrayList<>();
+        List<Candidate> chunks = new ArrayList<>();
         SiteFinder.Scan scan = finder.scan();
         for (int from = 0; from < codes.length; from += 10_000) {
             scan.scan(codes, codes.length, false, 0, from, Math.min(codes.length, from + 10_000), chunks::add);
@@ -261,12 +261,12 @@ class SiteFinderTest {
     }
 
     /** The probe's sites: the whole sequence scanned, then the probes between the sites that hold them. */
-    private static List<Site> probeSites(SiteFinder finder, String sequence, boolean circular) {
+    private static List<Candidate> probeSites(SiteFinder finder, String sequence, boolean circular) {
         SiteFinder.Scan scan = finder.scan();
-        List<Site> found = new ArrayList<>();
+        List<Candidate> found = new ArrayList<>();
         byte[] codes = codes(sequence);
         scan.scan(codes, codes.length, circular, 0, 0, codes.length, found::add);
-        List<Site> between = new ArrayList<>();
+        List<Candidate> between = new ArrayList<>();
         scan.between(codes, codes.length, circular, 0, found, between::add);
         found.addAll(between);
         int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
@@ -285,14 +285,14 @@ class SiteFinderTest {
         // A product with the probe in it, read from the other strand; and the probe again after the product.
         String product = PRIMER + BETWEEN + reverseComplement(PROBE) + BETWEEN + reverseComplement(REVERSE);
         String sequence = LEFT + product + RIGHT + PROBE + LEFT;
-        Site inside = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
+        Candidate inside = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
         assertEquals(false, inside.plus());
         assertEquals(LEFT.length() + PRIMER.length() + BETWEEN.length() + 1, inside.start());
         assertEquals(reverseComplement(PROBE), inside.templateAligned());
         assertEquals(PROBE.length(), inside.matches());
 
         // For reads, a probe is also looked up along the whole sequence: the one outside the product too.
-        List<Site> everywhere = probeSites(new SiteFinder(assay(0), held(0, true)), sequence, false);
+        List<Candidate> everywhere = probeSites(new SiteFinder(assay(0), held(0, true)), sequence, false);
         assertEquals(2, everywhere.size(), everywhere.toString());
         assertEquals(LEFT.length() + product.length() + RIGHT.length() + 1, everywhere.get(1).start());
 
@@ -310,7 +310,7 @@ class SiteFinderTest {
             site.setCharAt(at, PROBE.charAt(at) == 'A' ? 'C' : 'A');
         }
         String sequence = LEFT + PRIMER + BETWEEN + site + BETWEEN + reverseComplement(REVERSE) + RIGHT;
-        Site found = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
+        Candidate found = only(probeSites(new SiteFinder(assay(0), held(0, false)), sequence, false));
         assertEquals(site.toString(), found.templateAligned());
         assertEquals(6, found.mismatches());
         // By its words it is not found: along a read, such a site is missed.
@@ -348,7 +348,7 @@ class SiteFinderTest {
         // the origin, which the probe lies across.
         String circle = PROBE.substring(10) + BETWEEN + reverseComplement(REVERSE) + LEFT + RIGHT + PRIMER + BETWEEN
                 + PROBE.substring(0, 10);
-        Site across = only(probeSites(new SiteFinder(assay(0), held(0, false)), circle, true));
+        Candidate across = only(probeSites(new SiteFinder(assay(0), held(0, false)), circle, true));
         assertEquals(circle.length() - 9, across.start());
         assertEquals(circle.length() + PROBE.length() - 10, across.end());
         assertEquals(PROBE, across.templateAligned());
@@ -368,10 +368,10 @@ class SiteFinderTest {
         String start = "GATTCAGGCTTACCGTG";
         String primer = start + "AAAAAA";
         byte[] codes = codes(LEFT + start + "AAAAA" + RIGHT.substring(2));
-        List<Site> proposed = new ArrayList<>();
+        List<Candidate> proposed = new ArrayList<>();
         new SiteFinder(List.of(anchored(primer))).scan().scan(codes, codes.length, false, 0, 0, codes.length,
                 proposed::add);
-        Site paired = only(proposed.stream().filter(site -> site.templateAligned().endsWith("AAAAA")).distinct()
+        Candidate paired = only(proposed.stream().filter(site -> site.templateAligned().endsWith("AAAAA")).distinct()
                 .toList());
         assertEquals(1, paired.oligoFrom());
         assertEquals(primer.length(), paired.oligoTo());
@@ -394,11 +394,11 @@ class SiteFinderTest {
         // From the words of its 5' part, the oligo's 3' end falls outside what the alignment may use; that is not
         // an oligo cut by the end of the sequence, and no part of it is reported as one.
         String inserted = PRIMER.substring(0, 16) + "TTT" + PRIMER.substring(16);
-        List<Site> found = sites(new SiteFinder.Oligo("p-F", PRIMER, false, 1), LEFT + LEFT + inserted + RIGHT + RIGHT,
+        List<Candidate> found = sites(new SiteFinder.Oligo("p-F", PRIMER, false, 1), LEFT + LEFT + inserted + RIGHT + RIGHT,
                 false);
         assertFalse(found.isEmpty());
         long length = 2L * LEFT.length() + inserted.length() + 2L * RIGHT.length();
-        for (Site site : found) {
+        for (Candidate site : found) {
             boolean atAnEnd = site.start() == 1 || site.end() == length;
             assertTrue(atAnEnd || site.oligoFrom() == 1 && site.oligoTo() == PRIMER.length(), site.toString());
         }
@@ -498,7 +498,7 @@ class SiteFinderTest {
         // The primer's first 6 bases lie before the sequence's start.
         List<Asked> asked = new ArrayList<>();
         int floor = SiteFinder.STACK * (PRIMER.length() - 3);
-        Site cut = only(sites(asking(PRIMER, asked, floor), PRIMER.substring(6) + RIGHT, false));
+        Candidate cut = only(sites(asking(PRIMER, asked, floor), PRIMER.substring(6) + RIGHT, false));
         assertEquals(7, cut.oligoFrom());
         // First as it is, the bases past the end facing nothing; then as it could be, with its score were they paired.
         assertEquals(List.of(new Asked("......" + PRIMER.substring(6), asked.getFirst().low(), asked.getFirst().low(),
@@ -513,16 +513,16 @@ class SiteFinderTest {
     }
 
     /** The sites proposed and the near misses, each once. */
-    static List<Site> sites(SiteFinder.Oligo oligo, String sequence, boolean circular) {
+    static List<Candidate> sites(SiteFinder.Oligo oligo, String sequence, boolean circular) {
         SiteFinder finder = new SiteFinder(List.of(oligo));
         SiteFinder.Scan scan = finder.scan();
-        List<Site> found = new ArrayList<>();
+        List<Candidate> found = new ArrayList<>();
         byte[] codes = codes(sequence);
         scan.scan(codes, codes.length, circular, 0, 0, codes.length, found::add);
         return FastaSearch.distinct(found, new int[]{oligo.sequence().length()}, circular ? codes.length : 0);
     }
 
-    private static Site only(List<Site> sites) {
+    private static Candidate only(List<Candidate> sites) {
         assertEquals(1, sites.size(), sites.toString());
         return sites.getFirst();
     }

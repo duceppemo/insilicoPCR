@@ -24,6 +24,6 @@ package ca.canada.inspection.finder;
  *                        neighbouring columns that both match, the stacked pairs that hold a duplex, less 1 for
  *                        each column that does not match): what a site is proposed by
  */
-public record Site(int oligo, boolean plus, long start, long end, int oligoFrom, int oligoTo, String templateAligned,
-                   String oligoAligned, int matches, int mismatches, int gaps, int score) {
+public record Candidate(int oligo, boolean plus, long start, long end, int oligoFrom, int oligoTo,
+                        String templateAligned, String oligoAligned, int matches, int mismatches, int gaps, int score) {
 }

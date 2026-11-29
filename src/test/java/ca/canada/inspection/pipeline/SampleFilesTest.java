@@ -13,7 +13,7 @@ class SampleFilesTest {
         SampleFiles files = SampleFiles.of(Path.of("detailed_report"), "s");
         Path dir = Path.of("detailed_report", "s");
         assertEquals(dir, files.directory());
-        assertEquals(dir.resolve("s.tsv"), files.blastReport());
+        assertEquals(dir.resolve("s.tsv"), files.sitesTable());
         assertEquals(dir.resolve("s_targetMatches.fastq.gz"), files.targetMatches());
         assertEquals(dir.resolve("s_doubleTargetMatches.fastq.gz"), files.doubleTargetMatches());
         assertEquals(dir.resolve("s_assembly.fasta"), files.assembly());

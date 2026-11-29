@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.NearMiss;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.report.NoProductReport;
@@ -40,11 +40,11 @@ class NoProductTest {
         return sample;
     }
 
-    private static BlastResult plus(String oligo, int at, String sequence) {
+    private static Site plus(String oligo, int at, String sequence) {
         return TestHits.plusHit(oligo, "c1", at, sequence, sequence);
     }
 
-    private static BlastResult minus(String oligo, int at, String sequence) {
+    private static Site minus(String oligo, int at, String sequence) {
         return TestHits.minusHit(oligo, "c1", at, sequence, sequence);
     }
 
@@ -68,7 +68,7 @@ class NoProductTest {
     void anOligoWithoutAnAcceptedSiteIsNamedWithItsBestSiteAndTheRuleItFails() {
         Sample sample = sample("s", Sample.FileType.FASTA);
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
-        BlastResult weak = minus("a-R", 400, PRIMER);
+        Site weak = minus("a-R", 400, PRIMER);
         sample.hits().nearMiss("a-R", NearMiss.of(minus("a-R", 900, PRIMER), 41.2, 0));
         sample.hits().nearMiss("a-R", NearMiss.of(weak, 51.46, 0));
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(minus("a-R", 700, PRIMER), 3));
@@ -145,7 +145,7 @@ class NoProductTest {
         char second = PRIMER.charAt(1) == 'A' ? 'C' : 'A';
         char last = PRIMER.charAt(19) == 'A' ? 'C' : 'A';
         String mismatched = PRIMER.charAt(0) + String.valueOf(second) + PRIMER.substring(2, 19) + last;
-        BlastResult hit = TestHits.plusHit("a-F", "c1", 101, mismatched, PRIMER)
+        Site hit = TestHits.plusHit("a-F", "c1", 101, mismatched, PRIMER)
                 .withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         sample.hits().nearMiss("a-F", NearMiss.failingThreePrimeRule(hit, 3));
 

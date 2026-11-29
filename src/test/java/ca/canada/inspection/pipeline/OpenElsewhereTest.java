@@ -39,7 +39,7 @@ class OpenElsewhereTest {
         SiteSearch.begin(ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "TTTCCTCATGCAATTCAAAACC",
                 "a-R", "ATGTCCGTAATGTAGGCGAAA")), ca.canada.inspection.pcr.AmpliconOptions.defaults());
         try (RandomAccessFile held = new RandomAccessFile(report.toFile(), "rw")) {
-            PipelineException error = assertThrows(PipelineException.class, () -> BlastTsv.search(reads, 1, report));
+            PipelineException error = assertThrows(PipelineException.class, () -> SitesFile.search(reads, 1, report));
             assertTrue(error.getMessage().contains("it is open in another program"), error.getMessage());
         } finally {
             SiteSearch.end();

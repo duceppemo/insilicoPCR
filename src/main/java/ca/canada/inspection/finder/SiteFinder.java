@@ -84,7 +84,7 @@ public final class SiteFinder {
          *               without an indel; an indel of the alignment moves it to another
          * @param low    the lowest line a pair of the alignment lies on
          * @param high   the highest
-         * @param score  the alignment's score ({@link Site#score})
+         * @param score  the alignment's score ({@link Candidate#score})
          * @param beyond from where the answer need not be exact: above it, any value above it will do
          * @return zero or below when the rules can accept the site; above zero when they cannot, the smaller
          *         the nearer the place is to a site they could accept
@@ -133,7 +133,7 @@ public final class SiteFinder {
      * @param everywhere whether the inner oligos are also looked up by their words along the whole sequence, as
      *                   the other oligos are: for reads, which can hold a probe without its primers
      */
-    public record Inner(Predicate<Site> holds, int reach, boolean everywhere) {
+    public record Inner(Predicate<Candidate> holds, int reach, boolean everywhere) {
     }
 
     private final List<Oligo> oligos;
@@ -232,7 +232,7 @@ public final class SiteFinder {
     }
 
     /** Whether the rules accept a site, as far as the finder is told ({@link Inner#holds}); true when it is not told. */
-    public boolean holds(Site site) {
+    public boolean holds(Candidate site) {
         return inner == null || inner.holds().test(site);
     }
 
@@ -381,7 +381,7 @@ public final class SiteFinder {
      *                 place where an anchored oligo's last bases do not pair, the differences of its alignment
      *                 (2 for a mismatch or a base off the sequence, 3 for each base of an indel)
      */
-    public record NearMiss(int sequence, Site site, boolean endPairs, double shortOf) {
+    public record NearMiss(int sequence, Candidate site, boolean endPairs, double shortOf) {
     }
 
     /**
@@ -390,16 +390,16 @@ public final class SiteFinder {
      */
     public static final Comparator<NearMiss> WORST_FIRST = Comparator.comparingDouble(NearMiss::shortOf).reversed()
             .thenComparing(Comparator.comparingInt(NearMiss::sequence).reversed())
-            .thenComparing(NearMiss::site, Comparator.comparing((Site site) -> site, SiteFinder.order()).reversed());
+            .thenComparing(NearMiss::site, Comparator.comparing((Candidate site) -> site, SiteFinder.order()).reversed());
 
-    private static Comparator<Site> order() {
-        return Comparator.comparingLong(Site::start).thenComparingLong(Site::end)
-                .thenComparingInt(Site::oligo).thenComparing(Site::plus).thenComparingInt(Site::oligoFrom)
-                .thenComparingInt(Site::oligoTo).thenComparing(Site::templateAligned).thenComparing(Site::oligoAligned);
+    private static Comparator<Candidate> order() {
+        return Comparator.comparingLong(Candidate::start).thenComparingLong(Candidate::end)
+                .thenComparingInt(Candidate::oligo).thenComparing(Candidate::plus).thenComparingInt(Candidate::oligoFrom)
+                .thenComparingInt(Candidate::oligoTo).thenComparing(Candidate::templateAligned).thenComparing(Candidate::oligoAligned);
     }
 
     /** The order of sites in a table: by place, then oligo, then strand. */
-    public static final Comparator<Site> ORDER = order();
+    public static final Comparator<Candidate> ORDER = order();
 
     public final class Scan {
         private final Aligner aligner = new Aligner();
@@ -450,7 +450,7 @@ public final class SiteFinder {
          * @param sequenceNumber the sequence's number, kept with its near misses
          */
         public void scan(byte[] sequence, int length, boolean circular, int sequenceNumber, int from, int to,
-                         Consumer<Site> sites) {
+                         Consumer<Candidate> sites) {
             this.sequence = sequence;
             this.length = length;
             this.circular = circular;
@@ -501,8 +501,8 @@ public final class SiteFinder {
          * @param found the sites proposed on the whole sequence ({@link #scan}); read, not changed
          * @param sites takes the inner oligos' sites, in no order; a site may be proposed more than once
          */
-        public void between(byte[] sequence, int length, boolean circular, int sequenceNumber, List<Site> found,
-                            Consumer<Site> sites) {
+        public void between(byte[] sequence, int length, boolean circular, int sequenceNumber, List<Candidate> found,
+                            Consumer<Candidate> sites) {
             if (!anyInner || found.isEmpty()) {
                 return;
             }
@@ -513,7 +513,7 @@ public final class SiteFinder {
             // By group: where a held site that reads as the sequence starts, and where one read the other way ends.
             List<long[]> starts = new ArrayList<>();
             List<long[]> ends = new ArrayList<>();
-            for (Site site : found) {
+            for (Candidate site : found) {
                 int group = oligos.get(site.oligo()).group();
                 if (group < 0 || innerOf[group].length == 0 || isInner(site.oligo())) {
                     continue;
@@ -575,7 +575,7 @@ public final class SiteFinder {
         }
 
         /** Aligns each of {@code inner} with its 3' end on every base of {@code spans} (from 1), each base once. */
-        private void align(int[] inner, List<long[]> spans, Consumer<Site> sites) {
+        private void align(int[] inner, List<long[]> spans, Consumer<Candidate> sites) {
             if (spans.isEmpty()) {
                 return;
             }
@@ -600,7 +600,7 @@ public final class SiteFinder {
             }
         }
 
-        private void lookUp(int[] heads, int[] entries, int key, int wordLength, int position, Consumer<Site> sites) {
+        private void lookUp(int[] heads, int[] entries, int key, int wordLength, int position, Consumer<Candidate> sites) {
             int wordStart = position - (wordLength - 1);
             for (int e = heads[key]; e < heads[key + 1]; e++) {
                 int entry = entries[e];
@@ -686,7 +686,7 @@ public final class SiteFinder {
          *              base is tried in turn: the 3' end is then on that base, and an alignment that starts with an
          *              indel there is left to the next base, which gives the same site without it
          */
-        private void candidate(int oligo, boolean plus, int threePrime, int slack, Consumer<Site> sites) {
+        private void candidate(int oligo, boolean plus, int threePrime, int slack, Consumer<Candidate> sites) {
             byte[] bases = codes[oligo];
             int n = bases.length;
             Aligner.View view = offset -> {
@@ -820,7 +820,7 @@ public final class SiteFinder {
             if (!enough && !cut && shortOf > worstKept) {
                 return;
             }
-            Site site = site(oligo, plus, threePrime, alignment, firstColumn, lastColumn, offset, templateBases,
+            Candidate site = site(oligo, plus, threePrime, alignment, firstColumn, lastColumn, offset, templateBases,
                     clippedThree, clippedFive, matches, mismatches, gaps, score);
             if (enough || cut) {
                 sites.accept(site);
@@ -878,7 +878,7 @@ public final class SiteFinder {
             return alignment.ops()[column] == Aligner.PAIR && view.base(offset) != Aligner.View.BEYOND;
         }
 
-        private Site site(int oligo, boolean plus, int threePrime, Aligner.Result alignment, int firstColumn,
+        private Candidate site(int oligo, boolean plus, int threePrime, Aligner.Result alignment, int firstColumn,
                           int lastColumn, int offset, int templateBases, int clippedThree, int clippedFive,
                           int matches, int mismatches, int gaps, int score) {
             byte[] bases = codes[oligo];
@@ -915,7 +915,7 @@ public final class SiteFinder {
             if (circular) {
                 start = Math.floorMod(start, (long) length);
             }
-            return new Site(oligo, plus, start + 1, start + templateBases, clippedFive + 1, n - clippedThree,
+            return new Candidate(oligo, plus, start + 1, start + templateBases, clippedFive + 1, n - clippedThree,
                     templateAligned.toString(), oligoAligned.toString(), matches, mismatches, gaps, score);
         }
     }

@@ -1,6 +1,5 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.finder.Site;
 import ca.canada.inspection.finder.SiteFinder;
 import ca.canada.inspection.thermo.MeltingBound;
 
@@ -70,11 +69,11 @@ public final class SiteOligos {
      * How a run's probes are looked for ({@link SiteFinder.Inner}): between two sites of their assay's primers that
      * the rules accept, a product's length apart at most.
      *
-     * <p>The test of a site is the run's own ({@link BlastHitParser#parse}), on the line the site is written as
-     * ({@link #line}), so that no product the run can report lacks its probe's sites. (A site cut by a sequence's
-     * end holds a probe too, which the finder sees to: the run judges it with the sequence at hand.) The same test
-     * tells the finder which of two readings of one place is its site. The reach is the longest product
-     * ({@code -l}; 0 for any) and the two longest oligos more: a product's length counts from its primers' ends.</p>
+     * <p>The test of a site is the run's own ({@link SiteRules#accepts}), on the site the run makes of the place
+     * ({@link SiteTable#site}), so that no product the run can report lacks its probe's sites. (A site cut by a
+     * sequence's end holds a probe too, which the finder sees to.) The same test tells the finder which of two
+     * readings of one place is its site. The reach is the longest product ({@code -l}; 0 for any) and the two
+     * longest oligos more: a product's length counts from its primers' ends.</p>
      *
      * @param oligos     {@link #of}, for the same primers and options
      * @param everywhere whether the probes are also looked up along whole sequences: for reads
@@ -83,31 +82,8 @@ public final class SiteOligos {
                                          boolean everywhere) {
         int longest = oligos.stream().mapToInt(oligo -> oligo.sequence().length()).max().orElse(0);
         int reach = options.maxAmpliconLength() > 0 ? options.maxAmpliconLength() + 2 * longest : 0;
-        return new SiteFinder.Inner(site -> BlastHitParser.parse(line("", oligos.get(site.oligo()), site), primers,
-                options).isPresent(), reach, everywhere);
-    }
-
-    /** A site as a line of blastn's table: the sequence is the query, the oligo the subject. */
-    public static String line(String sequence, SiteFinder.Oligo oligo, Site site) {
-        String[] fields = new String[BlastField.values().length];
-        fields[BlastField.QSEQID.ordinal()] = sequence;
-        fields[BlastField.SSEQID.ordinal()] = oligo.id();
-        fields[BlastField.POSITIVE.ordinal()] = String.valueOf(site.matches());
-        fields[BlastField.MISMATCH.ordinal()] = String.valueOf(site.mismatches());
-        fields[BlastField.GAPS.ordinal()] = String.valueOf(site.gaps());
-        // BLAST's statistics have no meaning here: the score that proposed the site stands for BLAST's.
-        fields[BlastField.EVALUE.ordinal()] = "0";
-        fields[BlastField.BITSCORE.ordinal()] = String.valueOf(site.score());
-        fields[BlastField.SLEN.ordinal()] = String.valueOf(oligo.sequence().length());
-        fields[BlastField.LENGTH.ordinal()] = String.valueOf(site.templateAligned().length());
-        fields[BlastField.QSTART.ordinal()] = String.valueOf(site.start());
-        fields[BlastField.QEND.ordinal()] = String.valueOf(site.end());
-        fields[BlastField.QSEQ.ordinal()] = site.templateAligned();
-        // On the minus strand BLAST numbers the subject backwards: from the oligo's 3' end to its 5' end.
-        fields[BlastField.SSTART.ordinal()] = String.valueOf(site.plus() ? site.oligoFrom() : site.oligoTo());
-        fields[BlastField.SEND.ordinal()] = String.valueOf(site.plus() ? site.oligoTo() : site.oligoFrom());
-        fields[BlastField.SSEQ.ordinal()] = site.oligoAligned();
-        return String.join("\t", fields);
+        return new SiteFinder.Inner(place -> SiteRules.accepts(SiteTable.site("", oligos.get(place.oligo()), place,
+                primers), options), reach, everywhere);
     }
 
     /**

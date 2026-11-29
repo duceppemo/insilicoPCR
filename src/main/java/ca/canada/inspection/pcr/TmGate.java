@@ -3,6 +3,7 @@ package ca.canada.inspection.pcr;
 import ca.canada.inspection.util.Numbers;
 
 import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.thermo.MeltingBound;
 import ca.canada.inspection.thermo.Thal;
 
 import java.util.Map;
@@ -291,13 +292,27 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
         if (cached != null) {
             return cached;
         }
-        Thal.Args reaction = new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, monovalentMm, divalentMm, dntpMm, oligoNm,
-                Thal.TEMP_KELVIN);
+        Thal.Args reaction = reaction();
         Thal.Result result = anywhere ? Thal.thal(oligo, placement.strand(), reaction)
                 : Thal.placed(oligo, placement.strand(), placement.low(), placement.high(), reaction);
-        double tm = result.found() ? result.tm() : Math.min(0, result.tm());
+        // A structure that takes heat to form is no duplex, whatever temperature the formula gives for it.
+        double tm = result.found() && result.dH() < 0 ? result.tm() : Math.min(0, result.tm());
         remember(key, tm);
         return tm;
+    }
+
+    /** The reaction, as {@code thal} takes it. */
+    private Thal.Args reaction() {
+        return new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, monovalentMm, divalentMm, dntpMm, oligoNm, Thal.TEMP_KELVIN);
+    }
+
+    /**
+     * What tells, without a Tm, that {@code oligo} (upper case) placed on a strand cannot melt at {@code celsius}
+     * under these conditions ({@link MeltingBound}): the placed Tm of {@link #tm} reaches {@code celsius} only
+     * where it says the oligo can melt.
+     */
+    public MeltingBound meltingBound(String oligo, double celsius) {
+        return new MeltingBound(oligo, celsius, reaction());
     }
 
     /** The Tm kept under {@code key}, moved to the young generation when found in the old; {@code null} for none. */

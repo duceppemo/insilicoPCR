@@ -4,7 +4,7 @@ This page explains exactly when insilicoPCR reports an amplicon, and how to tune
 
 ## Overview
 
-BLAST+ (`blastn-short`) finds every place a primer matches a sample sequence. Raw BLAST hits are then passed through two stages:
+insilicoPCR looks for every place a primer can anneal in a sample sequence, and aligns the primer there from end to end: a **hit**. Since 3.0 it does so with a search of its own ([below](#the-search-for-primer-sites)); 2.x searched with BLAST+. Hits are then passed through two stages:
 
 1. **Hit filtering** — is this primer binding good enough to prime extension?
 2. **Amplicon calling** — do an accepted forward hit and an accepted reverse hit form a product that would actually amplify?
@@ -23,7 +23,7 @@ For every primer or probe hit, insilicoPCR checks:
 
 The oligo's Tm on the template under it must reach `--anneal-temp` (default **60 °C**) less `--tm-margin` (default **5 °C**): 55 °C by default. Since 2.0 this one rule replaces the mismatch counts of 1.x (`-m`, `--probe-mismatches`, `--5p-truncation`, all removed). An assay whose primer header gives its own annealing temperature (`ta=55`) is judged at it instead, so that assays published at different temperatures run in one file ([Primer FASTA Format](Primer-FASTA-Format#annealing-temperature-optional)).
 
-The Tm is computed as Primer3's `ntthal` computes it (its thermodynamic alignment, ported to Java): the oligo is aligned to the template strand under it, with its mismatches, bulges, internal loops and dangling ends, and the nearest-neighbour free energies give the Tm. The template is the site BLAST aligned, with the bases BLAST left out of its alignment on either side, as far as the sequence goes. So:
+The Tm is computed as Primer3's `ntthal` computes it (its thermodynamic alignment, ported to Java), with the oligo kept where its hit's alignment puts it: its mismatches, bulges, internal loops and dangling ends are counted, and the nearest-neighbour free energies give the Tm. The template is the bases under the oligo, from its 5' end to its 3' end, and none beside them. (2.x gave the calculation the site BLAST aligned, with the bases BLAST left out on either side, and let it look for its own alignment there: [what that changes](#the-search-for-primer-sites).) So:
 
 - a mismatch costs what it costs where it sits: a G/C pair broken in the middle of a primer lowers the Tm more than an A/T pair at its 5' end;
 - bases at a primer's 5' end that do not pair (a tail, an adapter, a SNP) are not free up to a count, as in 1.x: they lower the Tm, and a site still passes when the rest of the primer melts above the minimum;
@@ -43,7 +43,7 @@ The run's log and `QAlog.txt` list each oligo's Tm on a perfect match (a degener
 
 ### Weighted 3'-end check (`--3p-window`, `--3p-penalty`)
 
-A primer must also pass the 3' rule. DNA polymerase extends from the primer 3' end, so mismatches there matter far more than at the 5' end — and breaking a strong G/C pair near the terminus is worse than breaking an A/T pair. A duplex can melt well above the minimum and still extend poorly from a mismatched 3' end: the Tm does not see that, this rule does. BLAST (`blastn-short`, +1/−3) trims a mismatch near the end of a local alignment together with the matching bases beyond it, so insilicoPCR reads the trimmed 3' bases from the sample sequence and compares them with the primer: one mismatch two bases from the 3' end counts once, not three times. A 3' base beyond the end of a contig or read counts as a mismatch. Within the last `--3p-window` bases (default 5), every imperfection is scored:
+A primer must also pass the 3' rule. DNA polymerase extends from the primer 3' end, so mismatches there matter far more than at the 5' end — and breaking a strong G/C pair near the terminus is worse than breaking an A/T pair. A duplex can melt well above the minimum and still extend poorly from a mismatched 3' end: the Tm does not see that, this rule does. The primer is aligned to its last base, so a mismatch two bases from the 3' end counts once, where it is (BLAST trims a mismatch near the end of its alignment together with the matching bases beyond it; 2.x read those bases back from the sample sequence, to the same effect). A 3' base beyond the end of a contig or read counts as a mismatch. Within the last `--3p-window` bases (default 5), every imperfection is scored:
 
 | Imperfection | Penalty |
 |---|---|
@@ -51,7 +51,7 @@ A primer must also pass the 3' rule. DNA polymerase extends from the primer 3' e
 | Mismatch 1–2 bases from the terminus | 2 |
 | Mismatch 3 or more bases from the terminus | 1 |
 | The broken pair involves a primer G or C within the last 3 bases | +1 |
-| Insertion or deletion (only where BLAST places one: see below) | the mismatch penalty of its position (3, 2 or 1 as above), +1 if a primer G or C within the last 3 bases has no template base, and +1 for the indel. Each base of an indel is scored. An extra template base between two primer bases is scored at the primer base on its 3' side, without the G/C point |
+| Insertion or deletion (see below) | the mismatch penalty of its position (3, 2 or 1 as above), +1 if a primer G or C within the last 3 bases has no template base, and +1 for the indel. Each base of an indel is scored. An extra template base between two primer bases is scored at the primer base on its 3' side, without the G/C point |
 
 The sum must not exceed `--3p-penalty` (default **0**: a perfect 3' window is required).
 
@@ -63,19 +63,19 @@ Worked examples (with a window of 5):
 | A/T mismatch 4 bases from the terminus | 1 | no — needs `--3p-penalty 1` |
 | A/T mismatch on the terminal base | 3 | no — needs `--3p-penalty 3` |
 | G/C mismatch on the terminal base | 4 | no — needs `--3p-penalty 4` |
-| 1-base deletion in the template 2 bases from the terminus (A/T) | 7 (3 mismatches: 2 + 2 + 3) | no — needs `--3p-penalty 7` |
+| 1-base deletion in the template 2 bases from the terminus (A/T) | 3 (2 for its position, +1 for the indel; in 2.x 7, as 3 mismatches) | no — needs `--3p-penalty 3` |
 
 A site must pass both rules: a tolerated 3' mismatch also lowers the site's Tm, which must still reach the minimum.
 
-**Indels near a primer end.** BLAST (`blastn-short`) keeps a gap in an alignment only when about 8 matching bases follow it, so it never places an indel within about 7 bases of either end of a primer: it trims the alignment there instead. Near the 3' end, the trimmed bases are then compared with the template base for base, and an indel shows in the 3' penalty as one mismatch for every base it shifts (the deletion above: 3 mismatches, penalty 7). An indel further in is placed by BLAST; the indel row of the table applies there, which with the default window of 5 is never inside it. The Tm does not depend on where BLAST places an indel: the thermodynamic alignment finds its own, with the bases BLAST left out.
+**Indels in the 3' window.** Since 3.0 the alignment places an indel wherever the primer then differs least from the template, the 3' window included, and the indel row of the table applies there. With the default `--3p-penalty 0` nothing changes: a site with an indel in the window is rejected, as before. With a higher one, a site with such an indel passes at a lower penalty than in 2.x. BLAST (`blastn-short`) keeps a gap in an alignment only when about 8 matching bases follow it, so it never placed an indel within about 7 bases of either end of a primer; 2.x compared those bases with the template one for one, and an indel showed as one mismatch for every base it shifts (the deletion above: 3 mismatches, penalty 7). A run that [searches with BLAST](#the-search-for-primer-sites) still scores it so.
 
 ### Probes are different
 
 Hydrolysis probes (`-P`) report by 5'→3' exonuclease cleavage while hybridized, not by extension, so the primer 3' rule does not apply to them (their 3' end is blocked anyway). A probe site is accepted by the Tm rule alone, with the same minimum as the primers. Probes are typically longer and designed ~8–10 °C hotter than the primers, so a site with a mismatch or two usually still melts above the minimum: the Tm gives them the tolerance that 1.x gave through a separate budget (`--probe-mismatches`, removed in 2.0).
 
-- Every probe base is compared with the template: the thermodynamic alignment reads the bases BLAST left out of its alignment too. Ambiguous template bases (`N`, IUPAC codes) do not pair.
+- Every probe base is compared with the template: a probe is aligned from end to end, as a primer is. Ambiguous template bases (`N`, IUPAC codes) do not pair.
 - Probe bases beyond the end of the template (a probe hanging off a contig or read end) have no template: they lower the Tm.
-- An accepted probe hit must lie entirely within the amplicon.
+- An accepted probe hit must lie entirely within the amplicon. Since 3.0 that is where a probe is looked for: at every base between the accepted primer sites of its assay that face each other, so that a probe site in a product is found whatever its mismatches.
 
 ## Stage 2: amplicon calling
 
@@ -90,8 +90,8 @@ In one reaction, a product at one place (contig, start, end, size) is reported o
 FASTQ input: products called from the reads themselves ([read-level calls](Reports#fastq-mode-and-false-negatives)), and from extended reads, are an assay's forward with its reverse primer only, and so are the products the FASTQ steps count as the assay's own (in the diagnostics, and to decide which assays reads are extended for): a read folding back on one primer, or two reads of two assays, is no call. The mini-assembly, searched like an assembly, gives the others.
 
 1. **Same contig.** Both primers hit the same input sequence.
-2. **Opposite strands, convergent.** One primer anneals to the plus strand and extends rightward; the other anneals to the minus strand and extends leftward — and they must face each other. Divergent (back-to-back) and same-strand pairs never amplify and are rejected, except on a circular sequence, where a back-to-back pair faces each other across the origin (see [Reports](Reports#circular-sequences)). Primers may overlap head to head (a product shorter than the two primers together), as long as each primer's 3' end lies on bases of the other primer that pair with the template, unbroken, up to that primer's 3' end: past every base of it that does not pair, wherever it is: a 5' base BLAST left out of its alignment (and that differs from the template), a mismatch or indel BLAST kept in the alignment, or a 3' base left out (then no primer may overlap it). A 3' end on such a base would sit on a mismatch in the strand the other primer made. Since 1.0; 0.15.4 already kept a 3' end off 5' bases BLAST left out, but let one sit on a mismatch BLAST kept aligned. The assay may legitimately sit on either strand of your genome: `Strand` in the report shows `+` when the forward primer matched the plus strand, `-` when the assay matched the reverse strand.
-3. **Product size limits.** The product (one primer, the template between the two primers' 3' ends, and the other primer) must be at least `--min-length` (default 0) and at most `--max-length` (default **5000 bp**). Both primers count in full, including 5' bases left unaligned and bases that lie beyond a contig end, so a product on a contig that stops inside a primer is sized as on a complete template: at the contig's start, `AmpliconSize` then exceeds the span of `GenomeLocation`, which starts at base 1; at its end, `GenomeLocation` runs past the contig's last base. An indel in a primer site does not change `AmpliconSize`: the primer, not the site, is copied into the product (before 0.15.3 it changed the size by its length). This holds for an indel BLAST places in its alignment, and for one near the 5' end; one within about 7 bases of the 3' end, which BLAST does not place and which is compared base for base (above), still shifts the size by its length — such a site passes only permissive 3' settings, and seldom primes. `GenomeLocation` is the template's, from one primer site's 5' end to the other's: for an indel BLAST places inside a primer site, its span differs from `AmpliconSize` by the indel's length; an indel near either end of a primer, which BLAST does not place, is not seen in the location, which is worked out as if the site had none, and its span is the size. This suppresses "phantom" products from primer sites that are tens of kilobases — or megabases — apart, which would never amplify in a real reaction. Set `-l 0` to disable the cap (e.g., for long-range PCR assessments).
+2. **Opposite strands, convergent.** One primer anneals to the plus strand and extends rightward; the other anneals to the minus strand and extends leftward — and they must face each other. Divergent (back-to-back) and same-strand pairs never amplify and are rejected, except on a circular sequence, where a back-to-back pair faces each other across the origin (see [Reports](Reports#circular-sequences)). Primers may overlap head to head (a product shorter than the two primers together), as long as each primer's 3' end lies on bases of the other primer that pair with the template, unbroken, up to that primer's 3' end: past every base of it that does not pair, wherever it is: a mismatch, an indel, or a base past the end of the sequence (then no primer may overlap it). A 3' end on such a base would sit on a mismatch in the strand the other primer made. Since 1.0. The assay may legitimately sit on either strand of your genome: `Strand` in the report shows `+` when the forward primer matched the plus strand, `-` when the assay matched the reverse strand.
+3. **Product size limits.** The product (one primer, the template between the two primers' 3' ends, and the other primer) must be at least `--min-length` (default 0) and at most `--max-length` (default **5000 bp**). Both primers count in full, including 5' bases left unaligned and bases that lie beyond a contig end, so a product on a contig that stops inside a primer is sized as on a complete template: at the contig's start, `AmpliconSize` then exceeds the span of `GenomeLocation`, which starts at base 1; at its end, `GenomeLocation` runs past the contig's last base. An indel in a primer site does not change `AmpliconSize`: the primer, not the site, is copied into the product (before 0.15.3 it changed the size by its length). `GenomeLocation` is the template's, from one primer site's 5' end to the other's: for an indel inside a primer site, its span differs from `AmpliconSize` by the indel's length. (In 2.x an indel within about 7 bases of a primer's end, which BLAST does not place, was not seen: near the 3' end it shifted the size by its length, and the location was worked out as if the site had none.) This suppresses "phantom" products from primer sites that are tens of kilobases — or megabases — apart, which would never amplify in a real reaction. Set `-l 0` to disable the cap (e.g., for long-range PCR assessments).
 4. **Probe assays only: probe inside the product.** For an assay that defines a `-P` probe, a row is reported only if an accepted probe hit lies entirely within the amplicon (a product of one primer alone too; a product of two assays is reported whatever probe sees it). Probe-less assays in the same primer file are reported on their primer pair alone (per-assay decision; mixing both kinds in one run is supported since 0.8.0).
 
 ## Typical settings
@@ -109,9 +109,32 @@ FASTQ input: products called from the reads themselves ([read-level calls](Repor
 
 ## Degenerate primers
 
-IUPAC degenerate bases are expanded into every explicit combination before BLAST (e.g. `...R...Y...` becomes 4 primers, suffixed `_0`, `_1`, ...). The Tm and the 3' check are worked out for each expanded variant, so a degenerate position never counts as a mismatch. Several variants (or several primers of one role, `assay-F_1`, `assay-F_2`) can make the same product; it is reported once, in one row naming the variants that bind best (fewest primer mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end: a mismatch at a primer's first bases is left out of BLAST's alignment, and counts there, since 0.15.3), as for a product called from reads. Before 0.15.2, each variant pair that made it gave a row of its own: up to 64 rows for one product of two primers with three degenerate bases each.
+IUPAC degenerate bases are expanded into every explicit combination before the search (e.g. `...R...Y...` becomes 4 primers, suffixed `_0`, `_1`, ...). The Tm and the 3' check are worked out for each expanded variant, so a degenerate position never counts as a mismatch. Several variants (or several primers of one role, `assay-F_1`, `assay-F_2`) can make the same product; it is reported once, in one row naming the variants that bind best (fewest primer mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end), as for a product called from reads. Before 0.15.2, each variant pair that made it gave a row of its own: up to 64 rows for one product of two primers with three degenerate bases each.
+
+## The search for primer sites
+
+Since 3.0 insilicoPCR finds primer and probe sites itself. 2.x searched with BLAST+ (`blastn-short`).
+
+- **A primer is looked up by its last 5 bases**, on both strands of every sequence. With the default 3' rule a site is accepted only when those bases pair, so every site the rule can accept is looked at, whatever its other mismatches. With a 3' rule that takes mismatches (`--3p-penalty` above 0, or a window under 5), a primer is looked up by every 4 bases in a row it holds.
+- **At each such place the primer is aligned from end to end** on the sequence, so as to differ least from it: 2 for a mismatch, 3 for each base of an indel. That one alignment gives the site's location, its mismatches, its 3' penalty, and the place the oligo lies at for its Tm.
+- **The place is kept when the oligo can melt there at the minimum Tm.** A lower limit of the duplex's free energy tells it without working the Tm out, and it is proved from the Tm calculation, not fitted to examples: no site the rules accept is left out ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)).
+- **A probe is looked for inside the products** of its assay's primers, at every base between them.
+- A sequence is searched whole, whatever its length, and a circular one as a circle.
+
+What this changes from 2.x:
+
+- **Sites BLAST could not find are found.** BLAST needs 7 matching bases in a row somewhere in a site: a 20-base site with mismatches at bases 2, 8 and 15, melting at 56 °C, has none, and 2.x gave no product for it. In the [benchmark](Benchmark)'s 1,320 planted sites, the search finds every site the rule accepts and no other; BLAST, judged by the same rule, differs on 15.
+- **The Tm is that of the oligo where it is aligned.** 2.x let the Tm calculation look for its own alignment, in a window around the BLAST hit that took in the bases beside the site: the oligo slid along its own site could be taken for the site, and a site's Tm moved by up to 2 °C with the bases beside it. On a perfect site the two Tms are the same number; on a site with one substitution they are the same in 98 of 100. The sites accepted differ for 1 in 1,000 of the sites of ordinary primers, and 4 in 1,000 for primers melting above 66 °C, most of them accepted now and rejected before.
+- **An indel in the 3' window** is scored as an indel ([above](#weighted-3-end-check---3p-window---3p-penalty)); only runs with `--3p-penalty` above 0 can tell.
+- **Gap characters** (`-`) in a sequence are left out, wherever they are; blastn refused a file whose first sequence line held nothing else.
+- **BLAST's e-value (`-e`) no longer limits anything**: there is no such cut-off in the search.
+
+**Searching with BLAST, as 2.x did.** Set the environment variable `INSILICOPCR_FINDER=blast` (or the Java system property `insilicopcr.finder`): the run then searches with `blastn`, and works out each site's Tm as 2.x did. It is there to compare a 3.0 result with 2.x's, and will be removed. The run's settings say which search found its sites (`Search for primer sites`, in the log, `QAlog.txt` and the HTML report).
 
 ## BLAST e-value
+
+Only for a run that searches with BLAST (above); otherwise `-e` changes nothing, and the run says so when one is given.
+
 
 The default `-e`/`--evalue` of `1e5` is deliberately permissive, and lowering it is not a way to make results
 stricter. Each contig (or read) is the BLAST query and the primers are a tiny database, so a primer hit's e-value

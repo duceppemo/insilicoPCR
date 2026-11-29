@@ -4,7 +4,7 @@ insilicoPCR uses a shared pipeline behind both the graphical interface and comma
 
 ![insilicoPCR architecture](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/architecture.svg)
 
-One dispatcher starts the desktop GUI when it is given no arguments and the command line otherwise. Both run the same pipeline stages, which call the bundled external tools (BBTools and BLAST+), pass the BLAST hits to the shared analysis core, and write the reports from the amplicons it calls. The tools come from the portable runtime of the release ZIP or, without one (the ZIP without a runtime, Bioconda), from `PATH`.
+One dispatcher starts the desktop GUI when it is given no arguments and the command line otherwise. Both run the same pipeline stages, which call the bundled external tools (BBTools; BLAST+ only in a run that asks for it, since 3.0), pass the primer sites found to the shared analysis core, and write the reports from the amplicons it calls. The tools come from the portable runtime of the release ZIP or, without one (the ZIP without a runtime, Bioconda), from `PATH`.
 
 ## Entry points
 
@@ -30,7 +30,7 @@ Each package depends only on those below it in this table, so there are no cycle
 | `gel` | The synthetic gel: its geometry, the viewers, the image files | `report` (to read `report.tsv`), `pcr` |
 | `report` | The files a run writes and reads back: `report.tsv` (its columns in `ReportColumn`, written by `ConsolidatedReport`, read by `ReportTsv`), `report_samples.tsv`, `report_no_product.tsv`, the HTML report, the FASTQ diagnostics | `pcr`, `model`, `util` |
 | `pcr` | The analysis core: primer IDs, hit filtering, amplicon calling, read-level calls; no report file | `finder`, `model`, `util`, `thermo` |
-| `finder` | The program's own search for primer sites, without BLAST (towards 3.0, [below](#towards-30-the-site-finder)): words of each oligo looked up along a sequence, and the oligo aligned from end to end where one points | `util` |
+| `finder` | The program's own search for primer sites, without BLAST (the search of a run since 3.0, [below](#the-site-finder-cacanadainspectionfinder)): words of each oligo looked up along a sequence, and the oligo aligned from end to end where one points | `util` |
 | `util` | Input checks, sequence file helpers, the version (`Version`, filled in from `pom.xml` at build time) | `model` |
 | `model` | `Sample` (its name, files and type, and its `Hits`), `Hits` (accepted primer hits on a set of sequences, with their descriptions, each site's Tm, and the best rejected site of each oligo, a `NearMiss`) and `BlastResult` | nothing |
 | `thermo` | Melting temperatures (since 2.0): Primer3's `thal` (`Thal`, the thermodynamic alignment behind `ntthal`) ported to Java, and the same calculation for two sequences an alignment has already placed on each other (`Thal.placed`, what a site's Tm is); what tells, without a Tm, that a placed oligo cannot melt at a temperature (`MeltingBound`, which decides the places the finder proposes); with Primer3's nearest-neighbour parameters (`ThalParameters`, read from the resources under `thermo/primer3_config`). Under GPL-3.0-or-later, like the Primer3 code it is ported from (GPL-2.0-or-later) | nothing |
@@ -46,9 +46,9 @@ The GUI runs the same pipeline: `insilicopcr.PcrPipelineTask` runs `InSilicoPcrP
 | Dependencies | `RuntimeDependencies` | Find the bundled tools, or those on `PATH` |
 | Primers | `PrimerService` | Read the primer FASTA (every assay needs `-F` and `-R`), expand degenerate bases, write `primer_tmp.fasta`; first, so that a mistake there is found before the input is read |
 | Input check | `util.InputCheck` | Find the samples and check their files |
-| BLAST database | `BlastDatabaseBuilder` | `makeblastdb` on the primers; before the reads, whose baiting searches its first catch against it |
+| BLAST database | `BlastDatabaseBuilder` | Only in a run that searches with BLAST: `makeblastdb` on the primers; before the reads, whose baiting searches its first catch against it |
 | Reads | `FastqProcessor`, `BbtoolsCommands`, `ChildJavaMemory` | FASTQ samples: two rounds of BBDuk baiting, Tadpole mini-assembly, BBMerge of baited pairs. Each BBTools command runs in the folder of the file it writes and names its files relative to it (`BbtoolsCommands.Command`): BBTools reads a comma in a file argument as a list of files |
-| BLAST | `BlastRunner`, `BlastQuery`, `BlastTsv`, `util.FastaSummary` | each sample's FASTA read once for its sequences' descriptions, lengths and circles; `blastn` of every sample, several samples at a time within the memory budget (a sequence over 1 Mb in overlapping pieces); each table filtered to the accepted hits as they are attached to their sample, in one pass |
+| BLAST | `BlastRunner`, `BlastQuery`, `BlastTsv`, `util.FastaSummary` | each sample's FASTA read once for its sequences' descriptions, lengths and circles; every sample searched for the primers, several samples at a time within the memory budget, by the program's own finder (`SiteSearch`, [below](#the-site-finder-cacanadainspectionfinder)) or, in a run that asks for it, by `blastn` (a sequence over 1 Mb in overlapping pieces); each table filtered to the accepted hits as they are attached to their sample, in one pass |
 | Read search, read extension | `ReadLevelStage`, `ReadExtensionStage`, `BaitedReads` | FASTQ samples: amplicons called on the baited reads; reads extended for products longer than a read. `BaitedReads` owns the baited reads written as FASTA (written by the read search, read back by both); FASTQ files are read by `util.FastqRecords`, multi-line FASTA by `util.FastaScanner` |
 | Reports | `ReportGenerator`, `FastqDiagnosticsStage`, `QaLogWriter` | Writes `report.tsv`, the FASTQ diagnostics, the HTML report, the `--gel` image and, last, `QAlog.txt`; returns the `RunResult`; runs no program |
 
@@ -103,9 +103,9 @@ Three classes outside these packages take part in every run as well:
 | `util.FastqCheck` | Reads a FASTQ file to its end and names the first fault (empty, gzip damaged or cut short, file ending inside a read, malformed read) |
 | `pipeline.RunFailure` | Tells a failure the user can act on (reported as `Error:` and `Cause:` lines) from one that points at the program (reported with its stack trace) |
 
-## Towards 3.0: the site finder (`ca.canada.inspection.finder`)
+## The site finder (`ca.canada.inspection.finder`)
 
-3.0 replaces BLAST with a search of the program's own. It is in the code now, and not the default: a run uses it when the environment variable `INSILICOPCR_FINDER`, or the Java system property `insilicopcr.finder`, is `builtin`, and says so in its log and in `QAlog.txt` (`Primer sites: the program's own finder, not BLAST`). It stands in for `blastn` wherever a run searches a FASTA file (contigs, baited reads, extended reads) and writes the same table (`pipeline.SiteSearch`), so every step after it, and every rule, is as with BLAST, but for the alignment a site's Tm is worked out from (below). `BlastTsv.runBlastn` and `BlastRunner` are the two places that choose.
+3.0 replaces BLAST with a search of the program's own, and it is the search of a run. It stands in for `blastn` wherever a run searches a FASTA file (contigs, baited reads, extended reads) and writes the same table (`pipeline.SiteSearch`), so every step after it, and every rule, is as with BLAST, but for the alignment a site's Tm is worked out from (below). `BlastTsv.runBlastn` and `BlastRunner` are the two places that choose. BLAST is still there, for a comparison with 2.x: a run searches with it, and works out its sites' Tm as 2.x did, when the environment variable `INSILICOPCR_FINDER`, or the Java system property `insilicopcr.finder`, is `blast` (any other value but `builtin` stops the run). The run's settings say which search found its sites (`Search for primer sites`, in the log, `QAlog.txt` and the HTML report); a run with the program's own makes no primer database, starts no `blastn`, does not list BLAST among its tools, and has no e-value. The search ends with its run (`SiteSearch.end`).
 
 | Class | Responsibility |
 |---|---|
@@ -166,7 +166,7 @@ Three things keep that from costing a site the rules accept:
 
 On the *Brucella* assembly, with 300 primer pairs and their probes (melting at 62 to 84 °C) looked up along the whole genome as they are on reads: 47,455 accepted alignments on 34,680 distinct places. Chosen by the alignments alone, as the finder did at first, 2,101 of those alignments were left with no accepted site on their place; now none is.
 
-On the [benchmark](Benchmark), with the finder: every scored case of the full tier's assemblies is right (1,415; with BLAST two are not), and its read cases give the results of BLAST, case for case, in 5 minutes instead of 37 (the standard tier: 133 s instead of 344 s). On two *Brucella* read sets and their assemblies, the same.
+On the [benchmark](Benchmark), judged by 3.0's rule: every assembly case of the full tier is right (1,534, none left unscored), in 21 s, and its read cases take 4 minutes (with BLAST, 37). The read cases not found (105 of 564) are the gaps of read mode, repeats inside a product and sites no read is baited for ([Limitations](Limitations#known-gaps)), not the search's. Before the rule changed, on the same cases, the finder and BLAST gave the same result for every read case, and for every assembly case but the sites BLAST does not find. On two *Brucella* read sets and their assemblies, the same.
 
 ## Synthetic gel (`ca.canada.inspection.gel`)
 

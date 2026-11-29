@@ -37,11 +37,16 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  temperature instead; default: 60
     --bbtools-memory <GB>        Same as --memory (its name before 1.0)
     --dntp <mM>                  Reaction, for the Tm: dNTP; default: 0.8
- -e,--evalue <value>             blastn e-value; deliberately permissive,
-                                 since primer hits are filtered by their
-                                 Tm and the 3' rule instead, and lowering
-                                 it (e.g. to 1e-5) drops valid hits;
-                                 default: 1e5
+ -e,--evalue <value>             blastn e-value, for a run that searches
+                                 with BLAST as 2.x did (the environment
+                                 variable INSILICOPCR_FINDER=blast); it
+                                 changes nothing otherwise: since 3.0 the
+                                 program finds primer sites itself, every
+                                 one that can reach the minimum Tm.
+                                 Deliberately permissive, since primer
+                                 hits are filtered by their Tm and the 3'
+                                 rule instead, and lowering it (e.g. to
+                                 1e-5) drops valid hits; default: 1e5
  -g,--gel                        Also write the synthetic gel image as PNG
                                  (requires a graphical environment)
  -h,--help                       Print help and usage
@@ -124,7 +129,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `-t`, `--threads` | available processors | Number of worker threads |
 | `--anneal-temp` | `60` | Annealing temperature of the reaction, °C. A primer or probe site is accepted when its Tm on the template reaches it less `--tm-margin`, and a primer's 3' end passes the 3' rule: see [Amplicon Calling](Amplicon-Calling#tm-on-the-template---anneal-temp---tm-margin). An assay whose primer header gives [`ta=`](Primer-FASTA-Format#annealing-temperature-optional) is judged at its own |
 | `--tm-margin` | `5` | How far below `--anneal-temp` a site's Tm may be, °C: sites need 55 °C by default |
-| `-e`, `--evalue` | `1e5` | BLASTN e-value; deliberately permissive, see [BLAST e-value](Amplicon-Calling#blast-e-value) |
+| `-e`, `--evalue` | `1e5` | BLASTN e-value, for a run that searches with BLAST as 2.x did; it changes nothing otherwise (since 3.0), see [The search for primer sites](Amplicon-Calling#the-search-for-primer-sites) and [BLAST e-value](Amplicon-Calling#blast-e-value) |
 | `-l`, `--max-length` | `5000` | Maximum amplicon length in bp; `0` disables the limit |
 | `--min-length` | `0` | Minimum amplicon length in bp |
 | `--3p-window` | `5` | Number of bases at the primer 3' end checked with the weighted penalty |
@@ -145,7 +150,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `-v`, `--version` | | Print version |
 | `-h`, `--help` | | Print help |
 
-The `--read-min-fraction`, `--read-extension` and `--tadpole-*` options only affect FASTQ input, where reads are baited and mini-assembled before BLAST; see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives). `--memory` sets the memory of the BBTools programs of FASTQ input, and since 0.15.3 that of the BLAST searches too, assemblies' included: on a computer shared with others, set it for a run of assemblies as well. In the GUI they are all under **FASTQ settings…**.
+The `--read-min-fraction`, `--read-extension` and `--tadpole-*` options only affect FASTQ input, where reads are baited and mini-assembled before they are searched for the primers; see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives). `--memory` sets the memory of the BBTools programs of FASTQ input, and since 0.15.3 that of the BLAST searches too, assemblies' included: on a computer shared with others, set it for a run of assemblies as well. In the GUI they are all under **FASTQ settings…**.
 
 The values of `--read-extension` and `--input-check` are read in any letter case (`--read-extension Target` is `target`).
 
@@ -153,7 +158,7 @@ The values of `--read-extension` and `--input-check` are read in any letter case
 
 The BBTools programs that bait and assemble the reads run as separate Java processes. Their heap comes out of a budget of three quarters of the memory insilicoPCR leaves free on the computer (a container's limit inside one), and at least half of insilicoPCR's own heap, which the Java `-Xmx` option sets (`java -Xmx96g -jar insilicoPCR.jar ...`, or `JDK_JAVA_OPTIONS=-Xmx96g ./run-insilicoPCR.sh ...` with the launcher, which also works for the application; on Windows, `set JDK_JAVA_OPTIONS=-Xmx96g` before `run-insilicoPCR.bat`); without it, Java takes a quarter of the computer's memory. On a 16 GB computer, that gives BBTools 9 GB (before 0.15.2, the budget was half of insilicoPCR's heap only: 2 GB). The log gives the budget: `Child Java memory: 9 GB for the BBTools programs running at once`. `--memory <GB>` sets it instead (in the application: **FASTQ settings…**, **Memory for BBTools and BLAST**): on a computer shared with others, the automatic budget counts the memory free of insilicoPCR, not of the other users' programs. Samples are processed several at a time, and those running at once share the `-t` threads and that heap. No sample gets less than 4 GB when the budget holds that much: with less to share, fewer samples run at once, and a budget under 4 GB goes whole to one sample at a time. A sample alone gets all the threads and the whole budget, up to 64 GB. Each step is split anew (BBMerge runs on paired samples only), and the read extension, which runs one sample at a time, gives each sample everything. The log says how it was split, for example `BBTools: 2 samples at a time, each with 4 threads and -Xmx4g`. When the threads do not divide evenly, the ones left over go to some of the samples running at once, one each, so all of `-t` is used: `BBTools: 3 samples at a time, each with 5 or 6 threads (16 in all) and -Xmx16g`.
 
-The BLAST searches run within the same budget (since 0.15.3), counted at about 2 GB each: as many at once as it holds, up to one per thread, and the threads left over go to each search. With a large panel each blastn takes 1.7 to 3 GB, and before 0.15.3 one ran per thread, which at `-t 32` needed 55 to 70 GB. The run's log says when the memory limits them (`BLAST: 12 searches at a time, each with 2 threads (about 2 GB each, within 24 GB)`).
+The searches for primer sites run within the same budget: as many samples at once as it holds at about 2 GB each, up to one per thread, and the threads left over go to each search. The figure is blastn's, the search of 2.x (with a large panel each blastn takes 1.7 to 3 GB, and before 0.15.3 one ran per thread, which at `-t 32` needed 55 to 70 GB); since 3.0 the program searches itself, within its own memory, and keeps the same limit. The run's log says when the memory limits them (`Search for primer sites: 12 samples at a time, each with 2 threads (within 24 GB)`).
 
 A sample whose BBTools program runs out of its share of memory is set aside with a warning, and once the other samples are done, it is run again alone, with all the threads and the whole budget, from the step that ran out. Only if it runs out of memory alone too does the run fail, saying to give the BBTools programs more memory with `--memory`; see [Troubleshooting](Troubleshooting#fastq-run-fails-with-ran-out-of-memory-on-sample).
 

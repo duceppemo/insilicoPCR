@@ -14,7 +14,7 @@ geometry/origin-linear	ABSENT	yes	PRIMERS_AT_CONTIG_ENDS
 geometry/probe-in	FOUND	yes	
 geometry/probe-out	ABSENT	yes	site Tm too low
 geometry/seam	FOUND	yes	
-geometry/single	FOUND	yes	3' rule
+geometry/single	FOUND	yes	site Tm too low
 geometry/size150	FOUND	yes	
 geometry/size1500	FOUND	yes	
 geometry/size4000	FOUND	yes	
@@ -26,9 +26,9 @@ geometry/size8000	ABSENT	yes	sites do not pair
 geometry/split	ABSENT	yes	PRIMERS_AT_CONTIG_ENDS
 geometry/twice	FOUND	yes	
 reads/absent_01@assembly	ABSENT	yes	site Tm too low
-reads/absent_01@reads_2x100_short_60x	ABSENT	yes	PARTIAL_BAIT
-reads/absent_01@reads_2x150_15x	ABSENT	yes	PARTIAL_BAIT
-reads/absent_01@reads_2x150_40x	ABSENT	yes	PARTIAL_BAIT
+reads/absent_01@reads_2x100_short_60x	ABSENT	yes	site Tm too low
+reads/absent_01@reads_2x150_15x	ABSENT	yes	site Tm too low
+reads/absent_01@reads_2x150_40x	ABSENT	yes	site Tm too low
 reads/absent_02@assembly	ABSENT	yes	site Tm too low
 reads/absent_02@reads_2x100_short_60x	ABSENT	yes	site Tm too low
 reads/absent_02@reads_2x150_15x	ABSENT	yes	site Tm too low
@@ -218,13 +218,13 @@ reads/div4_12@reads_2x100_short_60x	FOUND	yes
 reads/div4_12@reads_2x150_15x	FOUND	yes	
 reads/div4_12@reads_2x150_40x	FOUND	yes	
 reads/eighth_01@assembly	FOUND	yes	
-reads/eighth_01@reads_2x100_short_60x	FOUND	yes	
+reads/eighth_01@reads_2x100_short_60x	MISSED	yes	site Tm too low
 reads/eighth_01@reads_2x150_15x	FOUND	yes	
 reads/eighth_01@reads_2x150_40x	FOUND	yes	
 reads/eighth_02@assembly	FOUND	yes	
 reads/eighth_02@reads_2x100_short_60x	MISSED	yes	site Tm too low
 reads/eighth_02@reads_2x150_15x	MISSED	yes	site Tm too low
-reads/eighth_02@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_02@reads_2x150_40x	FOUND	yes	
 reads/eighth_03@assembly	FOUND	yes	
 reads/eighth_03@reads_2x100_short_60x	MISSED	yes	site Tm too low
 reads/eighth_03@reads_2x150_15x	MISSED	yes	site Tm too low
@@ -234,37 +234,37 @@ reads/eighth_04@reads_2x100_short_60x	FOUND	yes
 reads/eighth_04@reads_2x150_15x	FOUND	yes	
 reads/eighth_04@reads_2x150_40x	FOUND	yes	
 reads/eighth_05@assembly	FOUND	yes	
-reads/eighth_05@reads_2x100_short_60x	FOUND	yes	
-reads/eighth_05@reads_2x150_15x	FOUND	yes	
+reads/eighth_05@reads_2x100_short_60x	MISSED	yes	site Tm too low
+reads/eighth_05@reads_2x150_15x	MISSED	yes	site Tm too low
 reads/eighth_05@reads_2x150_40x	FOUND	yes	
 reads/eighth_06@assembly	FOUND	yes	
-reads/eighth_06@reads_2x100_short_60x	FOUND	yes	
-reads/eighth_06@reads_2x150_15x	FOUND	yes	
-reads/eighth_06@reads_2x150_40x	FOUND	yes	
+reads/eighth_06@reads_2x100_short_60x	MISSED	yes	site Tm too low
+reads/eighth_06@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_06@reads_2x150_40x	MISSED	yes	site Tm too low
 reads/eighth_07@assembly	FOUND	yes	
 reads/eighth_07@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
 reads/eighth_07@reads_2x150_15x	MISSED	yes	site Tm too low
 reads/eighth_07@reads_2x150_40x	MISSED	yes	site Tm too low
 reads/eighth_08@assembly	FOUND	yes	
-reads/eighth_08@reads_2x100_short_60x	FOUND	yes	
+reads/eighth_08@reads_2x100_short_60x	MISSED	yes	site Tm too low
 reads/eighth_08@reads_2x150_15x	FOUND	yes	
-reads/eighth_08@reads_2x150_40x	FOUND	yes	
+reads/eighth_08@reads_2x150_40x	MISSED	yes	site Tm too low
 reads/eighth_09@assembly	FOUND	yes	
-reads/eighth_09@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
-reads/eighth_09@reads_2x150_15x	MISSED	yes	PARTIAL_BAIT
-reads/eighth_09@reads_2x150_40x	MISSED	yes	PARTIAL_BAIT
+reads/eighth_09@reads_2x100_short_60x	FOUND	yes	
+reads/eighth_09@reads_2x150_15x	FOUND	yes	
+reads/eighth_09@reads_2x150_40x	FOUND	yes	
 reads/eighth_10@assembly	FOUND	yes	
-reads/eighth_10@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_10@reads_2x150_15x	FOUND	yes	
-reads/eighth_10@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_10@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
+reads/eighth_10@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_10@reads_2x150_40x	FOUND	yes	
 reads/eighth_11@assembly	FOUND	yes	
 reads/eighth_11@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_11@reads_2x150_15x	FOUND	yes	
-reads/eighth_11@reads_2x150_40x	FOUND	yes	
+reads/eighth_11@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_11@reads_2x150_40x	MISSED	yes	site Tm too low
 reads/eighth_12@assembly	FOUND	yes	
 reads/eighth_12@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
-reads/eighth_12@reads_2x150_15x	FOUND	yes	
-reads/eighth_12@reads_2x150_40x	FOUND	yes	
+reads/eighth_12@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_12@reads_2x150_40x	MISSED	yes	site Tm too low
 reads/five3_01@assembly	FOUND	yes	
 reads/five3_01@reads_2x100_short_60x	FOUND	yes	
 reads/five3_01@reads_2x150_15x	FOUND	yes	
@@ -371,7 +371,7 @@ reads/len1500_02@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len1500_02@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len1500_03@assembly	FOUND	yes	
 reads/len1500_03@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len1500_03@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/len1500_03@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len1500_03@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len1500_04@assembly	FOUND	yes	
 reads/len1500_04@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
@@ -463,7 +463,7 @@ reads/len3000_01@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len3000_01@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len3000_02@assembly	FOUND	yes	
 reads/len3000_02@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len3000_02@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
+reads/len3000_02@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/len3000_02@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len3000_03@assembly	FOUND	yes	
 reads/len3000_03@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
@@ -503,11 +503,11 @@ reads/len3000_11@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len3000_11@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len3000_12@assembly	FOUND	yes	
 reads/len3000_12@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len3000_12@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
+reads/len3000_12@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/len3000_12@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_01@assembly	FOUND	yes	
 reads/len4500_01@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len4500_01@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/len4500_01@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_01@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_02@assembly	FOUND	yes	
 reads/len4500_02@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
@@ -523,7 +523,7 @@ reads/len4500_04@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_04@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_05@assembly	FOUND	yes	
 reads/len4500_05@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len4500_05@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
+reads/len4500_05@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/len4500_05@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_06@assembly	FOUND	yes	
 reads/len4500_06@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
@@ -539,7 +539,7 @@ reads/len4500_08@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_08@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_09@assembly	FOUND	yes	
 reads/len4500_09@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/len4500_09@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/len4500_09@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/len4500_09@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len4500_10@assembly	FOUND	yes	
 reads/len4500_10@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
@@ -650,8 +650,8 @@ reads/len800_12@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
 reads/len800_12@reads_2x150_15x	FOUND	yes	
 reads/len800_12@reads_2x150_40x	FOUND	yes	
 reads/rep150_01@assembly	FOUND	yes	
-reads/rep150_01@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep150_01@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_01@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_01@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_01@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_02@assembly	FOUND	yes	
 reads/rep150_02@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
@@ -659,91 +659,91 @@ reads/rep150_02@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/rep150_02@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_03@assembly	FOUND	yes	
 reads/rep150_03@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep150_03@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_03@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_03@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_04@assembly	FOUND	yes	
-reads/rep150_04@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep150_04@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep150_04@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep150_04@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_05@assembly	FOUND	yes	
-reads/rep150_05@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
+reads/rep150_05@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep150_05@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_05@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_06@assembly	FOUND	yes	
-reads/rep150_06@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep150_06@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_06@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_06@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_06@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_07@assembly	FOUND	yes	
-reads/rep150_07@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep150_07@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep150_07@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep150_07@reads_2x100_short_60x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep150_07@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_07@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_08@assembly	FOUND	yes	
-reads/rep150_08@reads_2x100_short_60x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
-reads/rep150_08@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_08@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep150_08@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep150_08@reads_2x150_40x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep300_01@assembly	FOUND	yes	
-reads/rep300_01@reads_2x100_short_60x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
-reads/rep300_01@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep300_01@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_01@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_01@reads_2x150_40x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/rep300_02@assembly	FOUND	yes	
-reads/rep300_02@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep300_02@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep300_02@reads_2x150_40x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep300_02@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_02@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_02@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_03@assembly	FOUND	yes	
-reads/rep300_03@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep300_03@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_03@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_03@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep300_03@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_04@assembly	FOUND	yes	
-reads/rep300_04@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep300_04@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_04@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_04@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_04@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_05@assembly	FOUND	yes	
-reads/rep300_05@reads_2x100_short_60x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep300_05@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_05@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep300_05@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_06@assembly	FOUND	yes	
-reads/rep300_06@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep300_06@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_06@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_06@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep300_06@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_07@assembly	FOUND	yes	
 reads/rep300_07@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep300_07@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
 reads/rep300_07@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep300_08@assembly	FOUND	yes	
-reads/rep300_08@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep300_08@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep300_08@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_08@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_08@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep300_08@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_01@assembly	FOUND	yes	
 reads/rep600_01@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_01@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep600_01@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep600_01@reads_2x150_40x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/rep600_02@assembly	FOUND	yes	
 reads/rep600_02@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
-reads/rep600_02@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
-reads/rep600_02@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep600_02@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_02@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep600_03@assembly	FOUND	yes	
 reads/rep600_03@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_03@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_03@reads_2x150_40x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep600_03@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep600_03@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_04@assembly	FOUND	yes	
-reads/rep600_04@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_04@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_04@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_04@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep600_04@reads_2x150_15x	FOUND	yes	CALLED_BY_EXTENSION
+reads/rep600_04@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_05@assembly	FOUND	yes	
-reads/rep600_05@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
-reads/rep600_05@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
-reads/rep600_05@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_05@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_05@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep600_05@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_06@assembly	FOUND	yes	
-reads/rep600_06@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
-reads/rep600_06@reads_2x150_15x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
+reads/rep600_06@reads_2x100_short_60x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep600_06@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_06@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_07@assembly	FOUND	yes	
-reads/rep600_07@reads_2x100_short_60x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
-reads/rep600_07@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep600_07@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
+reads/rep600_07@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep600_07@reads_2x150_40x	MISSED	yes	EXTENSION_NOT_SUPPORTED_BY_PAIRS
 reads/rep600_08@assembly	FOUND	yes	
-reads/rep600_08@reads_2x100_short_60x	FOUND	yes	CALLED_BY_EXTENSION
-reads/rep600_08@reads_2x150_15x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_08@reads_2x100_short_60x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
+reads/rep600_08@reads_2x150_15x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/rep600_08@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
 reads/tandem_01@assembly	FOUND	yes	
 reads/tandem_01@reads_2x100_short_60x	MISSED	yes	EXTENSION_IN_TANDEM_REPEAT
@@ -785,12 +785,12 @@ sites/both1_05	FOUND	yes
 sites/both1_06	FOUND	yes	
 sites/both1_07	FOUND	yes	
 sites/both1_08	FOUND	yes	
-sites/both1_09	FOUND	no	
+sites/both1_09	FOUND	yes	
 sites/both1_10	FOUND	yes	
 sites/both1_11	FOUND	yes	
 sites/both1_12	FOUND	yes	
 sites/both1_13	FOUND	yes	
-sites/both1_14	MISSED	no	site Tm too low
+sites/both1_14	ABSENT	yes	site Tm too low
 sites/both1_15	FOUND	yes	
 sites/both1_16	FOUND	yes	
 sites/both1_17	FOUND	yes	
@@ -806,11 +806,11 @@ sites/both1_26	ABSENT	yes	site Tm too low
 sites/both1_27	FOUND	yes	
 sites/both1_28	FOUND	yes	
 sites/both1_29	FOUND	yes	
-sites/both1_30	MISSED	no	site Tm too low
+sites/both1_30	ABSENT	yes	site Tm too low
 sites/both1_31	FOUND	yes	
 sites/both1_32	FOUND	yes	
 sites/both1_33	ABSENT	yes	site Tm too low
-sites/both1_34	MISSED	no	site Tm too low
+sites/both1_34	ABSENT	yes	site Tm too low
 sites/both1_35	FOUND	yes	
 sites/both1_36	FOUND	yes	
 sites/both1_37	FOUND	yes	
@@ -822,46 +822,46 @@ sites/both1_42	FOUND	yes
 sites/both1_43	FOUND	yes	
 sites/both1_44	FOUND	yes	
 sites/both1_45	FOUND	yes	
-sites/both1_46	FOUND	no	
+sites/both1_46	FOUND	yes	
 sites/both1_47	FOUND	yes	
-sites/both1_48	FOUND	no	
+sites/both1_48	FOUND	yes	
 sites/both1_49	FOUND	yes	
 sites/both1_50	FOUND	yes	
 sites/both1_51	ABSENT	yes	site Tm too low
-sites/both1_52	FOUND	no	
+sites/both1_52	FOUND	yes	
 sites/both1_53	FOUND	yes	
-sites/both1_54	MISSED	no	site Tm too low
+sites/both1_54	ABSENT	yes	site Tm too low
 sites/both1_55	FOUND	yes	
 sites/both1_56	FOUND	yes	
 sites/both1_57	FOUND	yes	
 sites/both1_58	FOUND	yes	
 sites/both1_59	ABSENT	yes	site Tm too low
 sites/both1_60	FOUND	yes	
-sites/del_01	FOUND	no	
+sites/del_01	FOUND	yes	
 sites/del_02	ABSENT	yes	site Tm too low
 sites/del_03	FOUND	yes	
 sites/del_04	ABSENT	yes	site Tm too low
-sites/del_05	MISSED	no	site Tm too low
+sites/del_05	FOUND	yes	
 sites/del_06	ABSENT	yes	site Tm too low
 sites/del_07	ABSENT	yes	site Tm too low
-sites/del_08	MISSED	no	site Tm too low
+sites/del_08	FOUND	yes	
 sites/del_09	ABSENT	yes	site Tm too low
 sites/del_10	ABSENT	yes	site Tm too low
 sites/del_11	ABSENT	yes	site Tm too low
-sites/del_12	FOUND	no	
+sites/del_12	FOUND	yes	
 sites/del_13	ABSENT	yes	site Tm too low
 sites/del_14	ABSENT	yes	site Tm too low
-sites/del_15	MISSED	no	site Tm too low
+sites/del_15	ABSENT	yes	site Tm too low
 sites/del_16	ABSENT	yes	site Tm too low
-sites/del_17	MISSED	no	sites do not pair
+sites/del_17	ABSENT	yes	sites do not pair
 sites/del_18	ABSENT	yes	site Tm too low
 sites/del_19	ABSENT	yes	site Tm too low
 sites/del_20	ABSENT	yes	site Tm too low
 sites/del_21	ABSENT	yes	site Tm too low
 sites/del_22	FOUND	yes	
-sites/del_23	MISSED	no	site Tm too low
-sites/del_24	MISSED	no	site Tm too low
-sites/del_25	MISSED	no	site Tm too low
+sites/del_23	ABSENT	yes	site Tm too low
+sites/del_24	ABSENT	yes	site Tm too low
+sites/del_25	ABSENT	yes	site Tm too low
 sites/del_26	FOUND	yes	
 sites/del_27	FOUND	yes	
 sites/del_28	FOUND	yes	
@@ -869,27 +869,27 @@ sites/del_29	FOUND	yes
 sites/del_30	FOUND	yes	
 sites/del_31	FOUND	yes	
 sites/del_32	FOUND	yes	
-sites/del_33	MISSED	no	site Tm too low
-sites/del_34	MISSED	no	site Tm too low
+sites/del_33	ABSENT	yes	site Tm too low
+sites/del_34	ABSENT	yes	site Tm too low
 sites/del_35	ABSENT	yes	site Tm too low
 sites/del_36	ABSENT	yes	site Tm too low
 sites/del_37	ABSENT	yes	site Tm too low
 sites/del_38	ABSENT	yes	site Tm too low
-sites/del_39	FOUND	no	
+sites/del_39	ABSENT	yes	site Tm too low
 sites/del_40	ABSENT	yes	site Tm too low
-sites/del_41	MISSED	no	site Tm too low
+sites/del_41	ABSENT	yes	site Tm too low
 sites/del_42	ABSENT	yes	site Tm too low
-sites/del_43	MISSED	no	site Tm too low
+sites/del_43	ABSENT	yes	site Tm too low
 sites/del_44	FOUND	yes	
 sites/del_45	FOUND	yes	
 sites/del_46	FOUND	yes	
-sites/del_47	MISSED	no	site Tm too low
+sites/del_47	ABSENT	yes	site Tm too low
 sites/del_48	ABSENT	yes	site Tm too low
 sites/del_49	ABSENT	yes	site Tm too low
 sites/del_50	FOUND	yes	
-sites/del_51	FOUND	no	
+sites/del_51	ABSENT	yes	site Tm too low
 sites/del_52	ABSENT	yes	site Tm too low
-sites/del_53	MISSED	no	site Tm too low
+sites/del_53	ABSENT	yes	site Tm too low
 sites/del_54	ABSENT	yes	site Tm too low
 sites/del_55	ABSENT	yes	site Tm too low
 sites/del_56	ABSENT	yes	site Tm too low
@@ -898,7 +898,7 @@ sites/del_58	FOUND	yes
 sites/del_59	ABSENT	yes	site Tm too low
 sites/del_60	FOUND	yes	
 sites/eighth_01	FOUND	yes	
-sites/eighth_02	FOUND	no	
+sites/eighth_02	FOUND	yes	
 sites/eighth_03	FOUND	yes	
 sites/eighth_04	FOUND	yes	
 sites/eighth_05	FOUND	yes	
@@ -911,10 +911,10 @@ sites/eighth_11	FOUND	yes
 sites/eighth_12	FOUND	yes	
 sites/eighth_13	FOUND	yes	
 sites/eighth_14	FOUND	yes	
-sites/eighth_15	FOUND	no	
-sites/eighth_16	MISSED	no	site Tm too low
+sites/eighth_15	FOUND	yes	
+sites/eighth_16	ABSENT	yes	site Tm too low
 sites/eighth_17	FOUND	yes	
-sites/eighth_18	ABSENT	yes	site Tm too low
+sites/eighth_18	FOUND	yes	
 sites/eighth_19	FOUND	yes	
 sites/eighth_20	FOUND	yes	
 sites/eighth_21	FOUND	yes	
@@ -927,9 +927,9 @@ sites/eighth_27	FOUND	yes
 sites/eighth_28	FOUND	yes	
 sites/eighth_29	FOUND	yes	
 sites/eighth_30	FOUND	yes	
-sites/eighth_31	MISSED	no	site Tm too low
+sites/eighth_31	ABSENT	yes	site Tm too low
 sites/eighth_32	FOUND	yes	
-sites/eighth_33	MISSED	no	site Tm too low
+sites/eighth_33	ABSENT	yes	site Tm too low
 sites/eighth_34	FOUND	yes	
 sites/eighth_35	FOUND	yes	
 sites/eighth_36	FOUND	yes	
@@ -943,20 +943,20 @@ sites/eighth_43	FOUND	yes
 sites/eighth_44	FOUND	yes	
 sites/eighth_45	FOUND	yes	
 sites/eighth_46	FOUND	yes	
-sites/eighth_47	ABSENT	yes	site Tm too low
+sites/eighth_47	FOUND	yes	
 sites/eighth_48	FOUND	yes	
 sites/eighth_49	FOUND	yes	
 sites/eighth_50	FOUND	yes	
 sites/eighth_51	FOUND	yes	
 sites/eighth_52	FOUND	yes	
-sites/eighth_53	ABSENT	yes	site Tm too low
+sites/eighth_53	FOUND	yes	
 sites/eighth_54	FOUND	yes	
 sites/eighth_55	FOUND	yes	
-sites/eighth_56	FOUND	no	
+sites/eighth_56	FOUND	yes	
 sites/eighth_57	FOUND	yes	
 sites/eighth_58	FOUND	yes	
-sites/eighth_59	ABSENT	yes	site Tm too low
-sites/eighth_60	ABSENT	yes	site Tm too low
+sites/eighth_59	FOUND	yes	
+sites/eighth_60	FOUND	yes	
 sites/end_01	ABSENT	yes	3' rule
 sites/end_02	ABSENT	yes	3' rule
 sites/end_03	ABSENT	yes	3' rule
@@ -1030,23 +1030,23 @@ sites/five2_10	FOUND	yes
 sites/five2_11	FOUND	yes	
 sites/five2_12	FOUND	yes	
 sites/five2_13	ABSENT	yes	site Tm too low
-sites/five2_14	FOUND	no	
+sites/five2_14	FOUND	yes	
 sites/five2_15	FOUND	yes	
 sites/five2_16	FOUND	yes	
 sites/five2_17	FOUND	yes	
 sites/five2_18	FOUND	yes	
-sites/five2_19	FOUND	no	
+sites/five2_19	FOUND	yes	
 sites/five2_20	ABSENT	yes	site Tm too low
 sites/five2_21	FOUND	yes	
 sites/five2_22	FOUND	yes	
 sites/five2_23	FOUND	yes	
-sites/five2_24	FOUND	no	
+sites/five2_24	FOUND	yes	
 sites/five2_25	FOUND	yes	
 sites/five2_26	ABSENT	yes	site Tm too low
 sites/five2_27	ABSENT	yes	site Tm too low
 sites/five2_28	ABSENT	yes	site Tm too low
 sites/five2_29	ABSENT	yes	site Tm too low
-sites/five2_30	FOUND	no	
+sites/five2_30	FOUND	yes	
 sites/five2_31	FOUND	yes	
 sites/five2_32	FOUND	yes	
 sites/five2_33	ABSENT	yes	site Tm too low
@@ -1055,14 +1055,14 @@ sites/five2_35	FOUND	yes
 sites/five2_36	FOUND	yes	
 sites/five2_37	ABSENT	yes	site Tm too low
 sites/five2_38	FOUND	yes	
-sites/five2_39	MISSED	no	site Tm too low
+sites/five2_39	ABSENT	yes	site Tm too low
 sites/five2_40	FOUND	yes	
 sites/five2_41	FOUND	yes	
 sites/five2_42	ABSENT	yes	site Tm too low
 sites/five2_43	FOUND	yes	
 sites/five2_44	ABSENT	yes	site Tm too low
 sites/five2_45	FOUND	yes	
-sites/five2_46	MISSED	no	site Tm too low
+sites/five2_46	ABSENT	yes	site Tm too low
 sites/five2_47	FOUND	yes	
 sites/five2_48	FOUND	yes	
 sites/five2_49	FOUND	yes	
@@ -1089,30 +1089,30 @@ sites/five3_09	FOUND	yes
 sites/five3_10	FOUND	yes	
 sites/five3_11	ABSENT	yes	site Tm too low
 sites/five3_12	FOUND	yes	
-sites/five3_13	FOUND	no	
+sites/five3_13	FOUND	yes	
 sites/five3_14	FOUND	yes	
 sites/five3_15	FOUND	yes	
-sites/five3_16	FOUND	no	
+sites/five3_16	FOUND	yes	
 sites/five3_17	FOUND	yes	
 sites/five3_18	FOUND	yes	
-sites/five3_19	FOUND	no	
+sites/five3_19	FOUND	yes	
 sites/five3_20	ABSENT	yes	site Tm too low
 sites/five3_21	FOUND	yes	
 sites/five3_22	ABSENT	yes	site Tm too low
-sites/five3_23	MISSED	no	site Tm too low
+sites/five3_23	ABSENT	yes	site Tm too low
 sites/five3_24	ABSENT	yes	site Tm too low
 sites/five3_25	FOUND	yes	
 sites/five3_26	ABSENT	yes	site Tm too low
 sites/five3_27	FOUND	yes	
 sites/five3_28	FOUND	yes	
-sites/five3_29	FOUND	no	
+sites/five3_29	FOUND	yes	
 sites/five3_30	FOUND	yes	
 sites/five3_31	FOUND	yes	
 sites/five3_32	FOUND	yes	
 sites/five3_33	FOUND	yes	
 sites/five3_34	FOUND	yes	
 sites/five3_35	FOUND	yes	
-sites/five3_36	MISSED	no	site Tm too low
+sites/five3_36	ABSENT	yes	site Tm too low
 sites/five3_37	ABSENT	yes	site Tm too low
 sites/five3_38	ABSENT	yes	site Tm too low
 sites/five3_39	FOUND	yes	
@@ -1121,7 +1121,7 @@ sites/five3_41	FOUND	yes
 sites/five3_42	ABSENT	yes	site Tm too low
 sites/five3_43	FOUND	yes	
 sites/five3_44	ABSENT	yes	site Tm too low
-sites/five3_45	MISSED	no	site Tm too low
+sites/five3_45	ABSENT	yes	site Tm too low
 sites/five3_46	FOUND	yes	
 sites/five3_47	FOUND	yes	
 sites/five3_48	FOUND	yes	
@@ -1137,19 +1137,19 @@ sites/five3_57	FOUND	yes
 sites/five3_58	ABSENT	yes	site Tm too low
 sites/five3_59	ABSENT	yes	site Tm too low
 sites/five3_60	FOUND	yes	
-sites/five4_01	MISSED	no	site Tm too low
+sites/five4_01	ABSENT	yes	site Tm too low
 sites/five4_02	ABSENT	yes	site Tm too low
 sites/five4_03	ABSENT	yes	site Tm too low
 sites/five4_04	ABSENT	yes	site Tm too low
-sites/five4_05	FOUND	no	
-sites/five4_06	MISSED	no	site Tm too low
-sites/five4_07	FOUND	no	
-sites/five4_08	MISSED	no	3' rule
+sites/five4_05	FOUND	yes	
+sites/five4_06	ABSENT	yes	site Tm too low
+sites/five4_07	FOUND	yes	
+sites/five4_08	ABSENT	yes	3' rule
 sites/five4_09	ABSENT	yes	site Tm too low
-sites/five4_10	MISSED	no	site Tm too low
+sites/five4_10	ABSENT	yes	site Tm too low
 sites/five4_11	ABSENT	yes	site Tm too low
 sites/five4_12	FOUND	yes	
-sites/five4_13	MISSED	no	site Tm too low
+sites/five4_13	ABSENT	yes	site Tm too low
 sites/five4_14	FOUND	yes	
 sites/five4_15	FOUND	yes	
 sites/five4_16	ABSENT	yes	site Tm too low
@@ -1165,32 +1165,32 @@ sites/five4_25	FOUND	yes
 sites/five4_26	FOUND	yes	
 sites/five4_27	ABSENT	yes	site Tm too low
 sites/five4_28	FOUND	yes	
-sites/five4_29	MISSED	no	site Tm too low
+sites/five4_29	ABSENT	yes	site Tm too low
 sites/five4_30	ABSENT	yes	site Tm too low
 sites/five4_31	FOUND	yes	
 sites/five4_32	FOUND	yes	
 sites/five4_33	ABSENT	yes	3' rule
 sites/five4_34	FOUND	yes	
 sites/five4_35	ABSENT	yes	site Tm too low
-sites/five4_36	FOUND	no	
+sites/five4_36	FOUND	yes	
 sites/five4_37	ABSENT	yes	site Tm too low
 sites/five4_38	FOUND	yes	
 sites/five4_39	FOUND	yes	
 sites/five4_40	ABSENT	yes	site Tm too low
 sites/five4_41	ABSENT	yes	site Tm too low
 sites/five4_42	ABSENT	yes	site Tm too low
-sites/five4_43	MISSED	no	site Tm too low
+sites/five4_43	ABSENT	yes	site Tm too low
 sites/five4_44	FOUND	yes	
-sites/five4_45	MISSED	no	site Tm too low
+sites/five4_45	ABSENT	yes	site Tm too low
 sites/five4_46	FOUND	yes	
 sites/five4_47	FOUND	yes	
-sites/five4_48	MISSED	no	site Tm too low
-sites/five4_49	MISSED	no	site Tm too low
+sites/five4_48	ABSENT	yes	site Tm too low
+sites/five4_49	ABSENT	yes	site Tm too low
 sites/five4_50	ABSENT	yes	site Tm too low
 sites/five4_51	FOUND	yes	
 sites/five4_52	FOUND	yes	
 sites/five4_53	FOUND	yes	
-sites/five4_54	FOUND	no	
+sites/five4_54	FOUND	yes	
 sites/five4_55	FOUND	yes	
 sites/five4_56	FOUND	yes	
 sites/five4_57	FOUND	yes	
@@ -1211,7 +1211,7 @@ sites/hot2_11	FOUND	yes
 sites/hot2_12	FOUND	yes	
 sites/hot2_13	FOUND	yes	
 sites/hot2_14	FOUND	yes	
-sites/hot2_15	MISSED	no	site Tm too low
+sites/hot2_15	ABSENT	yes	site Tm too low
 sites/hot2_16	FOUND	yes	
 sites/hot2_17	FOUND	yes	
 sites/hot2_18	FOUND	yes	
@@ -1231,7 +1231,7 @@ sites/hot2_31	FOUND	yes
 sites/hot2_32	FOUND	yes	
 sites/hot2_33	FOUND	yes	
 sites/hot2_34	FOUND	yes	
-sites/hot2_35	ABSENT	yes	site Tm too low
+sites/hot2_35	FOUND	yes	
 sites/hot2_36	FOUND	yes	
 sites/hot2_37	FOUND	yes	
 sites/hot2_38	FOUND	yes	
@@ -1266,14 +1266,14 @@ sites/hot3_06	ABSENT	yes	site Tm too low
 sites/hot3_07	FOUND	yes	
 sites/hot3_08	FOUND	yes	
 sites/hot3_09	ABSENT	yes	site Tm too low
-sites/hot3_10	MISSED	no	site Tm too low
-sites/hot3_11	FOUND	no	
+sites/hot3_10	ABSENT	yes	site Tm too low
+sites/hot3_11	FOUND	yes	
 sites/hot3_12	FOUND	yes	
 sites/hot3_13	FOUND	yes	
 sites/hot3_14	FOUND	yes	
 sites/hot3_15	ABSENT	yes	site Tm too low
 sites/hot3_16	FOUND	yes	
-sites/hot3_17	MISSED	no	site Tm too low
+sites/hot3_17	ABSENT	yes	site Tm too low
 sites/hot3_18	FOUND	yes	
 sites/hot3_19	FOUND	yes	
 sites/hot3_20	FOUND	yes	
@@ -1303,7 +1303,7 @@ sites/hot3_43	FOUND	yes
 sites/hot3_44	FOUND	yes	
 sites/hot3_45	ABSENT	yes	site Tm too low
 sites/hot3_46	FOUND	yes	
-sites/hot3_47	FOUND	no	
+sites/hot3_47	FOUND	yes	
 sites/hot3_48	FOUND	yes	
 sites/hot3_49	FOUND	yes	
 sites/hot3_50	FOUND	yes	
@@ -1313,7 +1313,7 @@ sites/hot3_53	FOUND	yes
 sites/hot3_54	FOUND	yes	
 sites/hot3_55	ABSENT	yes	site Tm too low
 sites/hot3_56	FOUND	yes	
-sites/hot3_57	ABSENT	yes	site Tm too low
+sites/hot3_57	ABSENT	yes	sites do not pair
 sites/hot3_58	FOUND	yes	
 sites/hot3_59	ABSENT	yes	site Tm too low
 sites/hot3_60	FOUND	yes	
@@ -1329,15 +1329,15 @@ sites/hot4_09	ABSENT	yes	site Tm too low
 sites/hot4_10	FOUND	yes	
 sites/hot4_11	ABSENT	yes	site Tm too low
 sites/hot4_12	FOUND	yes	
-sites/hot4_13	FOUND	no	
+sites/hot4_13	FOUND	yes	
 sites/hot4_14	ABSENT	yes	site Tm too low
 sites/hot4_15	ABSENT	yes	site Tm too low
 sites/hot4_16	ABSENT	yes	site Tm too low
 sites/hot4_17	FOUND	yes	
 sites/hot4_18	FOUND	yes	
 sites/hot4_19	ABSENT	yes	site Tm too low
-sites/hot4_20	MISSED	no	site Tm too low
-sites/hot4_21	MISSED	no	site Tm too low
+sites/hot4_20	ABSENT	yes	site Tm too low
+sites/hot4_21	ABSENT	yes	site Tm too low
 sites/hot4_22	ABSENT	yes	site Tm too low
 sites/hot4_23	FOUND	yes	
 sites/hot4_24	ABSENT	yes	sites do not pair
@@ -1345,18 +1345,18 @@ sites/hot4_25	ABSENT	yes	site Tm too low
 sites/hot4_26	ABSENT	yes	site Tm too low
 sites/hot4_27	ABSENT	yes	site Tm too low
 sites/hot4_28	ABSENT	yes	site Tm too low
-sites/hot4_29	ABSENT	yes	site Tm too low
+sites/hot4_29	ABSENT	yes	sites do not pair
 sites/hot4_30	FOUND	yes	
-sites/hot4_31	MISSED	no	site Tm too low
+sites/hot4_31	ABSENT	yes	site Tm too low
 sites/hot4_32	FOUND	yes	
 sites/hot4_33	ABSENT	yes	site Tm too low
 sites/hot4_34	FOUND	yes	
 sites/hot4_35	ABSENT	yes	site Tm too low
-sites/hot4_36	MISSED	no	site Tm too low
+sites/hot4_36	ABSENT	yes	site Tm too low
 sites/hot4_37	FOUND	yes	
 sites/hot4_38	FOUND	yes	
 sites/hot4_39	ABSENT	yes	site Tm too low
-sites/hot4_40	MISSED	no	site Tm too low
+sites/hot4_40	ABSENT	yes	site Tm too low
 sites/hot4_41	ABSENT	yes	sites do not pair
 sites/hot4_42	ABSENT	yes	site Tm too low
 sites/hot4_43	ABSENT	yes	site Tm too low
@@ -1371,22 +1371,22 @@ sites/hot4_51	FOUND	yes
 sites/hot4_52	FOUND	yes	
 sites/hot4_53	ABSENT	yes	site Tm too low
 sites/hot4_54	ABSENT	yes	site Tm too low
-sites/hot4_55	MISSED	no	site Tm too low
+sites/hot4_55	ABSENT	yes	site Tm too low
 sites/hot4_56	ABSENT	yes	site Tm too low
 sites/hot4_57	ABSENT	yes	site Tm too low
 sites/hot4_58	ABSENT	yes	site Tm too low
 sites/hot4_59	ABSENT	yes	site Tm too low
-sites/hot4_60	MISSED	no	site Tm too low
+sites/hot4_60	ABSENT	yes	site Tm too low
 sites/hot5_01	ABSENT	yes	site Tm too low
 sites/hot5_02	ABSENT	yes	site Tm too low
 sites/hot5_03	ABSENT	yes	site Tm too low
 sites/hot5_04	ABSENT	yes	site Tm too low
 sites/hot5_05	ABSENT	yes	site Tm too low
 sites/hot5_06	ABSENT	yes	sites do not pair
-sites/hot5_07	FOUND	no	
+sites/hot5_07	FOUND	yes	
 sites/hot5_08	ABSENT	yes	site Tm too low
 sites/hot5_09	ABSENT	yes	site Tm too low
-sites/hot5_10	MISSED	no	site Tm too low
+sites/hot5_10	ABSENT	yes	site Tm too low
 sites/hot5_11	ABSENT	yes	site Tm too low
 sites/hot5_12	ABSENT	yes	site Tm too low
 sites/hot5_13	ABSENT	yes	site Tm too low
@@ -1415,10 +1415,10 @@ sites/hot5_35	FOUND	yes
 sites/hot5_36	ABSENT	yes	site Tm too low
 sites/hot5_37	ABSENT	yes	site Tm too low
 sites/hot5_38	FOUND	yes	
-sites/hot5_39	MISSED	no	site Tm too low
+sites/hot5_39	ABSENT	yes	site Tm too low
 sites/hot5_40	ABSENT	yes	site Tm too low
 sites/hot5_41	ABSENT	yes	site Tm too low
-sites/hot5_42	ABSENT	yes	site Tm too low
+sites/hot5_42	ABSENT	yes	sites do not pair
 sites/hot5_43	FOUND	yes	
 sites/hot5_44	ABSENT	yes	site Tm too low
 sites/hot5_45	ABSENT	yes	site Tm too low
@@ -1426,11 +1426,11 @@ sites/hot5_46	ABSENT	yes	site Tm too low
 sites/hot5_47	ABSENT	yes	site Tm too low
 sites/hot5_48	ABSENT	yes	site Tm too low
 sites/hot5_49	ABSENT	yes	site Tm too low
-sites/hot5_50	MISSED	no	site Tm too low
+sites/hot5_50	ABSENT	yes	site Tm too low
 sites/hot5_51	ABSENT	yes	site Tm too low
-sites/hot5_52	ABSENT	yes	site Tm too low
+sites/hot5_52	ABSENT	yes	sites do not pair
 sites/hot5_53	ABSENT	yes	site Tm too low
-sites/hot5_54	MISSED	no	site Tm too low
+sites/hot5_54	ABSENT	yes	site Tm too low
 sites/hot5_55	ABSENT	yes	site Tm too low
 sites/hot5_56	ABSENT	yes	site Tm too low
 sites/hot5_57	ABSENT	yes	site Tm too low
@@ -1444,7 +1444,7 @@ sites/hotboth2_04	FOUND	yes
 sites/hotboth2_05	FOUND	yes	
 sites/hotboth2_06	FOUND	yes	
 sites/hotboth2_07	FOUND	yes	
-sites/hotboth2_08	MISSED	no	site Tm too low
+sites/hotboth2_08	ABSENT	yes	site Tm too low
 sites/hotboth2_09	FOUND	yes	
 sites/hotboth2_10	FOUND	yes	
 sites/hotboth2_11	FOUND	yes	
@@ -1455,7 +1455,7 @@ sites/hotboth2_15	FOUND	yes
 sites/hotboth2_16	FOUND	yes	
 sites/hotboth2_17	FOUND	yes	
 sites/hotboth2_18	FOUND	yes	
-sites/hotboth2_19	FOUND	no	
+sites/hotboth2_19	FOUND	yes	
 sites/hotboth2_20	FOUND	yes	
 sites/hotboth2_21	FOUND	yes	
 sites/hotboth2_22	FOUND	yes	
@@ -1483,14 +1483,14 @@ sites/hotboth2_43	ABSENT	yes	site Tm too low
 sites/hotboth2_44	FOUND	yes	
 sites/hotboth2_45	FOUND	yes	
 sites/hotboth2_46	FOUND	yes	
-sites/hotboth2_47	MISSED	no	site Tm too low
+sites/hotboth2_47	ABSENT	yes	site Tm too low
 sites/hotboth2_48	FOUND	yes	
 sites/hotboth2_49	FOUND	yes	
 sites/hotboth2_50	FOUND	yes	
 sites/hotboth2_51	ABSENT	yes	site Tm too low
-sites/hotboth2_52	FOUND	no	
+sites/hotboth2_52	FOUND	yes	
 sites/hotboth2_53	FOUND	yes	
-sites/hotboth2_54	MISSED	no	site Tm too low
+sites/hotboth2_54	ABSENT	yes	site Tm too low
 sites/hotboth2_55	FOUND	yes	
 sites/hotboth2_56	FOUND	yes	
 sites/hotboth2_57	FOUND	yes	
@@ -1621,20 +1621,20 @@ sites/ins_01	ABSENT	yes	site Tm too low
 sites/ins_02	FOUND	yes	
 sites/ins_03	FOUND	yes	
 sites/ins_04	ABSENT	yes	site Tm too low
-sites/ins_05	FOUND	no	
-sites/ins_06	MISSED	no	site Tm too low
+sites/ins_05	FOUND	yes	
+sites/ins_06	ABSENT	yes	site Tm too low
 sites/ins_07	FOUND	yes	
-sites/ins_08	FOUND	no	
+sites/ins_08	FOUND	yes	
 sites/ins_09	FOUND	yes	
-sites/ins_10	MISSED	no	site Tm too low
+sites/ins_10	ABSENT	yes	site Tm too low
 sites/ins_11	ABSENT	yes	site Tm too low
-sites/ins_12	MISSED	no	site Tm too low
-sites/ins_13	UNEXPECTED	yes	
+sites/ins_12	FOUND	yes	
+sites/ins_13	ABSENT	yes	site Tm too low
 sites/ins_14	ABSENT	yes	site Tm too low
 sites/ins_15	FOUND	yes	
-sites/ins_16	MISSED	no	site Tm too low
+sites/ins_16	ABSENT	yes	site Tm too low
 sites/ins_17	FOUND	yes	
-sites/ins_18	MISSED	no	site Tm too low
+sites/ins_18	ABSENT	yes	site Tm too low
 sites/ins_19	ABSENT	yes	site Tm too low
 sites/ins_20	FOUND	yes	
 sites/ins_21	FOUND	yes	
@@ -1647,32 +1647,32 @@ sites/ins_27	ABSENT	yes	site Tm too low
 sites/ins_28	FOUND	yes	
 sites/ins_29	ABSENT	yes	site Tm too low
 sites/ins_30	FOUND	yes	
-sites/ins_31	FOUND	no	
+sites/ins_31	FOUND	yes	
 sites/ins_32	FOUND	yes	
 sites/ins_33	ABSENT	yes	site Tm too low
 sites/ins_34	ABSENT	yes	site Tm too low
-sites/ins_35	MISSED	no	site Tm too low
-sites/ins_36	FOUND	no	
+sites/ins_35	ABSENT	yes	site Tm too low
+sites/ins_36	FOUND	yes	
 sites/ins_37	FOUND	yes	
-sites/ins_38	MISSED	no	site Tm too low
+sites/ins_38	ABSENT	yes	site Tm too low
 sites/ins_39	FOUND	yes	
 sites/ins_40	FOUND	yes	
 sites/ins_41	ABSENT	yes	site Tm too low
-sites/ins_42	MISSED	no	site Tm too low
-sites/ins_43	FOUND	no	
-sites/ins_44	MISSED	no	site Tm too low
-sites/ins_45	MISSED	no	site Tm too low
+sites/ins_42	ABSENT	yes	site Tm too low
+sites/ins_43	ABSENT	yes	site Tm too low
+sites/ins_44	ABSENT	yes	site Tm too low
+sites/ins_45	FOUND	yes	
 sites/ins_46	ABSENT	yes	site Tm too low
 sites/ins_47	ABSENT	yes	site Tm too low
 sites/ins_48	FOUND	yes	
 sites/ins_49	FOUND	yes	
 sites/ins_50	FOUND	yes	
 sites/ins_51	FOUND	yes	
-sites/ins_52	MISSED	no	site Tm too low
+sites/ins_52	ABSENT	yes	site Tm too low
 sites/ins_53	ABSENT	yes	site Tm too low
 sites/ins_54	FOUND	yes	
-sites/ins_55	MISSED	no	site Tm too low
-sites/ins_56	MISSED	no	site Tm too low
+sites/ins_55	ABSENT	yes	site Tm too low
+sites/ins_56	ABSENT	yes	site Tm too low
 sites/ins_57	FOUND	yes	
 sites/ins_58	ABSENT	yes	site Tm too low
 sites/ins_59	ABSENT	yes	site Tm too low
@@ -1749,16 +1749,16 @@ sites/sub1_09	FOUND	yes
 sites/sub1_10	FOUND	yes	
 sites/sub1_11	FOUND	yes	
 sites/sub1_12	FOUND	yes	
-sites/sub1_13	MISSED	no	site Tm too low
+sites/sub1_13	ABSENT	yes	site Tm too low
 sites/sub1_14	FOUND	yes	
 sites/sub1_15	FOUND	yes	
 sites/sub1_16	FOUND	yes	
 sites/sub1_17	FOUND	yes	
 sites/sub1_18	ABSENT	yes	site Tm too low
-sites/sub1_19	MISSED	no	site Tm too low
+sites/sub1_19	ABSENT	yes	site Tm too low
 sites/sub1_20	FOUND	yes	
 sites/sub1_21	FOUND	yes	
-sites/sub1_22	FOUND	no	
+sites/sub1_22	FOUND	yes	
 sites/sub1_23	FOUND	yes	
 sites/sub1_24	FOUND	yes	
 sites/sub1_25	FOUND	yes	
@@ -1770,7 +1770,7 @@ sites/sub1_30	ABSENT	yes	site Tm too low
 sites/sub1_31	FOUND	yes	
 sites/sub1_32	FOUND	yes	
 sites/sub1_33	FOUND	yes	
-sites/sub1_34	MISSED	no	site Tm too low
+sites/sub1_34	ABSENT	yes	site Tm too low
 sites/sub1_35	FOUND	yes	
 sites/sub1_36	FOUND	yes	
 sites/sub1_37	FOUND	yes	
@@ -1788,7 +1788,7 @@ sites/sub1_48	FOUND	yes
 sites/sub1_49	FOUND	yes	
 sites/sub1_50	FOUND	yes	
 sites/sub1_51	FOUND	yes	
-sites/sub1_52	MISSED	no	site Tm too low
+sites/sub1_52	ABSENT	yes	site Tm too low
 sites/sub1_53	ABSENT	yes	site Tm too low
 sites/sub1_54	FOUND	yes	
 sites/sub1_55	FOUND	yes	
@@ -1808,22 +1808,22 @@ sites/sub2_08	FOUND	yes
 sites/sub2_09	ABSENT	yes	site Tm too low
 sites/sub2_10	ABSENT	yes	site Tm too low
 sites/sub2_11	ABSENT	yes	site Tm too low
-sites/sub2_12	MISSED	no	site Tm too low
-sites/sub2_13	FOUND	no	
+sites/sub2_12	ABSENT	yes	site Tm too low
+sites/sub2_13	FOUND	yes	
 sites/sub2_14	ABSENT	yes	site Tm too low
-sites/sub2_15	FOUND	no	
+sites/sub2_15	FOUND	yes	
 sites/sub2_16	ABSENT	yes	site Tm too low
 sites/sub2_17	FOUND	yes	
 sites/sub2_18	ABSENT	yes	site Tm too low
 sites/sub2_19	FOUND	yes	
-sites/sub2_20	MISSED	no	site Tm too low
+sites/sub2_20	ABSENT	yes	site Tm too low
 sites/sub2_21	FOUND	yes	
 sites/sub2_22	FOUND	yes	
 sites/sub2_23	ABSENT	yes	site Tm too low
 sites/sub2_24	ABSENT	yes	site Tm too low
 sites/sub2_25	FOUND	yes	
-sites/sub2_26	FOUND	no	
-sites/sub2_27	FOUND	no	
+sites/sub2_26	FOUND	yes	
+sites/sub2_27	FOUND	yes	
 sites/sub2_28	ABSENT	yes	site Tm too low
 sites/sub2_29	ABSENT	yes	site Tm too low
 sites/sub2_30	ABSENT	yes	site Tm too low
@@ -1831,18 +1831,18 @@ sites/sub2_31	ABSENT	yes	site Tm too low
 sites/sub2_32	ABSENT	yes	site Tm too low
 sites/sub2_33	FOUND	yes	
 sites/sub2_34	ABSENT	yes	site Tm too low
-sites/sub2_35	FOUND	no	
+sites/sub2_35	FOUND	yes	
 sites/sub2_36	ABSENT	yes	site Tm too low
-sites/sub2_37	MISSED	no	site Tm too low
+sites/sub2_37	ABSENT	yes	site Tm too low
 sites/sub2_38	ABSENT	yes	site Tm too low
 sites/sub2_39	ABSENT	yes	site Tm too low
 sites/sub2_40	ABSENT	yes	site Tm too low
-sites/sub2_41	MISSED	no	site Tm too low
-sites/sub2_42	MISSED	no	site Tm too low
+sites/sub2_41	ABSENT	yes	site Tm too low
+sites/sub2_42	ABSENT	yes	site Tm too low
 sites/sub2_43	ABSENT	yes	site Tm too low
 sites/sub2_44	FOUND	yes	
 sites/sub2_45	ABSENT	yes	site Tm too low
-sites/sub2_46	MISSED	no	site Tm too low
+sites/sub2_46	ABSENT	yes	site Tm too low
 sites/sub2_47	ABSENT	yes	site Tm too low
 sites/sub2_48	ABSENT	yes	site Tm too low
 sites/sub2_49	FOUND	yes	
@@ -1850,7 +1850,7 @@ sites/sub2_50	FOUND	yes
 sites/sub2_51	ABSENT	yes	site Tm too low
 sites/sub2_52	ABSENT	yes	site Tm too low
 sites/sub2_53	ABSENT	yes	site Tm too low
-sites/sub2_54	MISSED	no	site Tm too low
+sites/sub2_54	ABSENT	yes	site Tm too low
 sites/sub2_55	FOUND	yes	
 sites/sub2_56	ABSENT	yes	site Tm too low
 sites/sub2_57	ABSENT	yes	site Tm too low
@@ -1858,13 +1858,13 @@ sites/sub2_58	ABSENT	yes	site Tm too low
 sites/sub2_59	ABSENT	yes	site Tm too low
 sites/sub2_60	FOUND	yes	
 sites/sub3_01	ABSENT	yes	site Tm too low
-sites/sub3_02	MISSED	yes	site Tm too low
+sites/sub3_02	FOUND	yes	
 sites/sub3_03	ABSENT	yes	site Tm too low
 sites/sub3_04	ABSENT	yes	site Tm too low
 sites/sub3_05	ABSENT	yes	site Tm too low
 sites/sub3_06	ABSENT	yes	site Tm too low
 sites/sub3_07	ABSENT	yes	site Tm too low
-sites/sub3_08	MISSED	no	site Tm too low
+sites/sub3_08	ABSENT	yes	site Tm too low
 sites/sub3_09	ABSENT	yes	site Tm too low
 sites/sub3_10	ABSENT	yes	site Tm too low
 sites/sub3_11	ABSENT	yes	site Tm too low
@@ -1878,7 +1878,7 @@ sites/sub3_18	ABSENT	yes	site Tm too low
 sites/sub3_19	ABSENT	yes	site Tm too low
 sites/sub3_20	ABSENT	yes	site Tm too low
 sites/sub3_21	ABSENT	yes	site Tm too low
-sites/sub3_22	FOUND	no	
+sites/sub3_22	FOUND	yes	
 sites/sub3_23	ABSENT	yes	site Tm too low
 sites/sub3_24	ABSENT	yes	site Tm too low
 sites/sub3_25	ABSENT	yes	site Tm too low
@@ -1898,7 +1898,7 @@ sites/sub3_38	ABSENT	yes	site Tm too low
 sites/sub3_39	ABSENT	yes	site Tm too low
 sites/sub3_40	ABSENT	yes	site Tm too low
 sites/sub3_41	ABSENT	yes	site Tm too low
-sites/sub3_42	MISSED	no	site Tm too low
+sites/sub3_42	ABSENT	yes	site Tm too low
 sites/sub3_43	ABSENT	yes	site Tm too low
 sites/sub3_44	FOUND	yes	
 sites/sub3_45	ABSENT	yes	site Tm too low

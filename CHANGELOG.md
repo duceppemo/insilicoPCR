@@ -4,11 +4,61 @@
 
 ### Towards 3.0
 
-- The program has its own search for primer sites, which 3.0 will use in
-  place of BLAST (`ca.canada.inspection.finder`). Not the default: a run
-  uses it when the environment variable `INSILICOPCR_FINDER` (or the Java
-  system property `insilicopcr.finder`) is `builtin`, and its log says so.
-  Nothing changes for a run that does not ask for it.
+- **The program's own search for primer sites is now the search of a run**,
+  in place of BLAST: nothing has to be set (the entries below describe it,
+  from when a run had to ask for it). BLAST is still there, to compare a
+  result with 2.x's: a run searches with it, and works out its sites' Tm as
+  2.x did, when the environment variable `INSILICOPCR_FINDER` (or the Java
+  system property `insilicopcr.finder`) is `blast`. Any other value but
+  `builtin` stops the run, so that a mistyped one does not pick a search
+  without a word.
+  - What changes in the results, from 2.x
+    (`docs/wiki/Amplicon-Calling.md`, "The search for primer sites"):
+    - Sites BLAST could not find are found (it needs 7 matching bases in a
+      row somewhere in a site).
+    - A site's Tm is that of the oligo where it is aligned, on the bases
+      from its 5' end to its 3' end. 2.x let the Tm calculation look for its
+      own alignment in a window around the BLAST hit. The same number on a
+      perfect site, and on 98 of 100 sites with one substitution; the sites
+      accepted differ for 1 in 1,000 (ordinary primers) to 4 in 1,000
+      (primers melting above 66 °C), most of them accepted now.
+    - With `--3p-penalty` above 0 only: an indel inside the 3' window is
+      scored as an indel, where 2.x counted a mismatch for every base it
+      shifts (a 1-base A/T deletion two bases from the 3' end: 3, where 2.x
+      counted three mismatches, 7 or more).
+      With the default, a site with such an indel is rejected, as before.
+    - Gap characters (`-`) are left out of a sequence wherever they are;
+      blastn refused a file whose first sequence line held nothing else,
+      and its sample was not analysed.
+    - `-e` changes nothing (a run given one says so): the search has no
+      such cut-off.
+  - What a run says: `Search for primer sites: the program's own` among its
+    settings (log, `QAlog.txt`, the HTML report's run details), in place of
+    the e-value; `Tools:` no longer names BLAST+, which is not started, and
+    no primer database is made (`primer_tmp.fasta.n*`);
+    `Completed the search for primer sites` in place of `Completed BLAST`;
+    `no site: none was found` in `report_no_product.tsv`.
+  - The benchmark judges by 3.0's rule: the oligo's Tm where it differs
+    least from the planted site (2 for a mismatch, 3 for each base of an
+    indel), found by a small alignment of the benchmark's own, on the bases
+    under the oligo and none beside them. A site planted with four
+    substitutions near its 5' end can be read with one indel, and is judged
+    so. No case is left unscored for depending on a convention (119 of the
+    full tier's 1,320 site cases were): the search finds every planted site
+    the rule accepts and no other, 1,320 of 1,320. BLAST, judged by the same
+    rule, differs on 15. The baselines are rewritten from the default
+    search; `BenchmarkTest` also runs the quick tier's assembly cases with
+    BLAST.
+  - Measured with the default search: every assembly case of the full
+    tier is right (1,534) and 459 of its 564 read cases, the others being
+    the gaps of read mode (a repeat inside a product, a site no read is
+    baited for). On the standard tier BLAST gives the same result for every
+    case but one, a site its Tm accepts and the rule rejects, in 398 s
+    against 134 s. Two *Brucella* read sets with their assemblies give what
+    they gave, and the five-isolate example its report, byte for byte.
+- The program has its own search for primer sites, which 3.0 uses in place
+  of BLAST (`ca.canada.inspection.finder`). At first a run had to ask for
+  it (`INSILICOPCR_FINDER=builtin`).
   - A primer is looked up by its last 5 bases, which every site the default
     3' rule accepts holds, and aligned from end to end where they are found:
     no accepted site is missed for want of a longer exact match (BLAST needs

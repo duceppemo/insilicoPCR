@@ -230,9 +230,10 @@ public class MainRun extends Application {
         pane.add(box, 38, 15, 5, 1);
 
         var field = new TextField(PipelineConfig.DEFAULT_EVALUE_TEXT);
-        var tip = new Tooltip("BLAST e-value. Deliberately permissive: primer hits are filtered by their Tm and the "
-                + "3'-end rule instead. A short primer's e-value grows with contig length, so a strict value "
-                + "such as 1e-5 drops valid hits. Default " + PipelineConfig.DEFAULT_EVALUE_TEXT + " (-e on the command line).");
+        var tip = new Tooltip("BLAST e-value: for a run that searches with BLAST as 2.x did (the environment variable "
+                + "INSILICOPCR_FINDER=blast). It changes nothing otherwise: since 3.0 the program finds primer sites "
+                + "itself, every one that can reach the minimum Tm. Default " + PipelineConfig.DEFAULT_EVALUE_TEXT
+                + " (-e on the command line).");
         tip.setWrapText(true);
         tip.setMaxWidth(380);
         field.setTooltip(tip);

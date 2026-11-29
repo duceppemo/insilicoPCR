@@ -36,7 +36,13 @@ public final class RunSettings {
                 options.threePrimeWindow() + " / " + options.maxThreePrimePenalty()));
         settings.add(new Setting("Product length (--min-length to --max-length)", options.minAmpliconLength() + " to "
                 + (options.maxAmpliconLength() > 0 ? options.maxAmpliconLength() + " bp" : "no limit")));
-        settings.add(new Setting("BLAST e-value (-e)", number(config.evalue())));
+        // Which search found the sites: the program's own, whose sites are the placed ones, or BLAST.
+        boolean finder = options.placedSites();
+        settings.add(new Setting(SiteSearch.SETTING, finder ? SiteSearch.OWN : SiteSearch.WITH_BLAST));
+        if (!finder) {
+            // BLAST's, and of a run that searches with it only: the program's own search has no such limit.
+            settings.add(new Setting("BLAST e-value (-e)", number(config.evalue())));
+        }
         settings.add(new Setting("Threads (-t)", String.valueOf(config.threads())));
         settings.add(new Setting("Input check (--input-check)", config.inputCheck().option()));
         if (withFastq) {

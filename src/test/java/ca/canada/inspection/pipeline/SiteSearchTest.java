@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -35,9 +36,10 @@ class SiteSearchTest {
     Path directory;
 
     @AfterEach
-    void backToBlast() {
+    void noRunGoingOn() {
+        // No search is left behind for the tests that follow: as before any run.
         System.clearProperty(SiteSearch.PROPERTY);
-        SiteSearch.begin(PrimerPanel.of(Map.of()), AmpliconOptions.defaults());
+        SiteSearch.end();
     }
 
     @Test
@@ -80,37 +82,71 @@ class SiteSearchTest {
     }
 
     @Test
-    void aRunSearchesWithTheFinderOnlyWhenAskedTo() {
+    void aRunSearchesWithTheFinderUnlessBlastIsAskedFor() {
         PrimerPanel panel = PrimerPanel.of(Map.of("toxA-F", PRIMER, "toxA-R", "ATGTCCGTAATGTAGGCGAAA"));
-        assertFalse(SiteSearch.begin(panel, AmpliconOptions.defaults()));
-        assertNull(SiteSearch.active());
-        System.setProperty(SiteSearch.PROPERTY, "Builtin");
         assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
         assertTrue(SiteSearch.active() != null);
-        System.setProperty(SiteSearch.PROPERTY, "blast");
+        System.setProperty(SiteSearch.PROPERTY, "Builtin");
+        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
+        // An empty value is no value: a variable set to nothing in a job script.
+        System.setProperty(SiteSearch.PROPERTY, " ");
+        assertTrue(SiteSearch.begin(panel, AmpliconOptions.defaults()));
+        System.setProperty(SiteSearch.PROPERTY, " Blast ");
         assertFalse(SiteSearch.begin(panel, AmpliconOptions.defaults()));
+        assertNull(SiteSearch.active());
+        // A name that is neither search stops the run: a mistyped "blast" would run the other one.
+        System.setProperty(SiteSearch.PROPERTY, "blsat");
+        PipelineException refused = assertThrows(PipelineException.class,
+                () -> SiteSearch.begin(panel, AmpliconOptions.defaults()));
+        assertTrue(refused.getMessage().contains("\"blsat\"") && refused.getMessage().contains(SiteSearch.VARIABLE),
+                refused.getMessage());
     }
 
     @Test
-    void aSitesTmIsThatOfTheOligoWhereTheFinderAlignedItOnlyWithTheFinder() {
+    void aSitesTmIsThatOfTheOligoWhereTheFinderAlignedItUnlessBlastSearches() {
         PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
                 directory.resolve("primers.fasta")).build();
-        // With BLAST, as in 2.x: the Tm calculation looks for its own alignment under the site.
         assertFalse(config.ampliconOptions().placedSites());
-        assertFalse(SiteSearch.settings(config).ampliconOptions().placedSites());
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BUILTIN);
         PipelineConfig finder = SiteSearch.settings(config);
         assertTrue(finder.ampliconOptions().placedSites());
         // Nothing else of the run changes, and the annealing temperatures of the assays keep it.
         assertEquals(config.ampliconOptions(), finder.ampliconOptions().withPlacedSites(false));
         assertTrue(finder.ampliconOptions().withTmGate(config.ampliconOptions().tmGate()).placedSites());
+        // With BLAST, as in 2.x: the Tm calculation looks for its own alignment under the site.
+        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
+        assertFalse(SiteSearch.settings(config).ampliconOptions().placedSites());
+    }
+
+    @Test
+    void theLogSaysHowManySamplesAreSearchedAtOnceWhenTheMemorySetsIt() {
+        assertEquals("Search for primer sites: 12 samples at a time, each with 2 threads (within 24 GB)",
+                BlastRunner.atOnceLine(true, 12, 2, 24));
+        assertEquals("Search for primer sites: 1 sample at a time, each with 1 thread (within 2 GB)",
+                BlastRunner.atOnceLine(true, 1, 1, 2));
+        assertEquals("BLAST: 12 searches at a time, each with 2 threads (about 2 GB each, within 24 GB)",
+                BlastRunner.atOnceLine(false, 12, 2, 24));
+        assertEquals("BLAST: 1 search at a time, each with 1 thread (about 2 GB each, within 2 GB)",
+                BlastRunner.atOnceLine(false, 1, 1, 2));
+    }
+
+    @Test
+    void theRunsSettingsSayWhichSearchFoundItsSites() {
+        PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
+                directory.resolve("primers.fasta")).build();
+        List<String> own = RunSettings.lines(SiteSearch.settings(config), false);
+        assertTrue(own.contains(SiteSearch.line()), own.toString());
+        // The e-value is BLAST's: a run that does not search with it does not list it.
+        assertTrue(own.stream().noneMatch(line -> line.contains("e-value")), own.toString());
+        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
+        List<String> blast = RunSettings.lines(SiteSearch.settings(config), false);
+        assertTrue(blast.contains("  " + SiteSearch.SETTING + ": " + SiteSearch.WITH_BLAST), blast.toString());
+        assertTrue(blast.stream().anyMatch(line -> line.contains("BLAST e-value (-e)")), blast.toString());
     }
 
     @Test
     @Tag("end-to-end")
     void theAssembliesOfTheExampleGiveItsReportWithoutBlastn() throws IOException {
         requireTools();
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BUILTIN);
         Path output = directory.resolve("results");
         List<String> programs = new java.util.concurrent.CopyOnWriteArrayList<>();
         RunMonitor monitor = new RunMonitor() {
@@ -131,9 +167,15 @@ class SiteSearchTest {
 
         assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(output.resolve("consolidated_report")
                 .resolve("report.tsv")));
-        assertTrue(programs.stream().anyMatch(line -> line.contains("the program's own finder")), programs.toString());
-        assertFalse(programs.contains("program: blastn"), "blastn was run: " + programs);
-        assertTrue(lines(output.resolve("QAlog.txt")).contains(SiteSearch.LINE), "QAlog.txt says which search made it");
+        assertTrue(programs.contains(SiteSearch.line()), programs.toString());
+        assertFalse(programs.contains("program: blastn") || programs.contains("program: makeblastdb"),
+                "BLAST was run: " + programs);
+        assertTrue(programs.stream().noneMatch(line -> line.startsWith("BLAST:") || line.contains("BLAST+")),
+                "BLAST is named among the run's programs: " + programs);
+        assertNull(SiteSearch.active(), "the run's search ends with it");
+        List<String> qa = lines(output.resolve("QAlog.txt"));
+        assertTrue(qa.contains(SiteSearch.line()), "QAlog.txt says which search made it");
+        assertTrue(qa.stream().noneMatch(line -> line.startsWith("  Tools:") && line.contains("BLAST")), qa.toString());
         // The sample's table of sites, under blastn's header.
         List<String> table = lines(output.resolve("detailed_report").resolve("isolate_01").resolve("isolate_01.tsv"));
         assertEquals(BlastTsv.HEADER, table.getFirst());
@@ -144,7 +186,6 @@ class SiteSearchTest {
     @Tag("end-to-end")
     void theReadsOfTheExampleGiveTheProductsOfTheirIsolateWithoutBlastn() throws IOException {
         requireTools();
-        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BUILTIN);
         Path output = directory.resolve("results-reads");
 
         new InSilicoPcrPipeline(PipelineConfig.builder(EXAMPLE.resolve("reads"), output,

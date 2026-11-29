@@ -10,7 +10,8 @@ import java.util.TreeSet;
  * rule says of the changed sites.
  *
  * @param template the product's template in the sample, in the forward primer's sense, with {@link #FLANK} random
- *                 bases on each side: the rule is judged with the bases beside the site, which must be known
+ *                 bases on each side: a site with an indel can be read as starting among them, so they must be
+ *                 known
  * @param verdict  what {@link Rule} says of the product: accepted when every changed site is, rejected when one is
  * @param note     what was changed and each changed site's Tm, for the scorecard:
  *                 {@code F: 7G>A 12C>T; site Tm 57.2 (56.8 to 58.1); accept: Tm}
@@ -19,9 +20,6 @@ record Planted(String template, Rule.Verdict verdict, String note) {
 
     /** Random bases written on each side of a planted product. */
     static final int FLANK = 4;
-
-    /** Product bases beyond a primer's 3' end that the rule's windows take in. */
-    private static final int INSIDE = 2;
 
     /** How a primer site differs from its primer. */
     enum Kind {
@@ -78,16 +76,14 @@ record Planted(String template, Rule.Verdict verdict, String note) {
                 + Seq.reverseComplement(reverse == null ? assay.reverse() : reverse.sense()) + right;
         List<String> notes = new ArrayList<>();
         List<Rule.Verdict> verdicts = new ArrayList<>();
-        // The bases beside a site, in its primer's sense: outside the product before the primer's 5' end, inside
-        // it after its 3' end.
+        // The bases beside a site's 5' end, in its primer's sense: outside the product.
         if (forward != null) {
-            Rule.Site site = rule.judge(assay.forward(), forward.sense(), left, middle.substring(0, INSIDE), true);
+            Rule.Site site = rule.judge(assay.forward(), forward.sense(), left, true);
             notes.add("F: " + forward.changes() + "; " + site.text());
             verdicts.add(site.verdict());
         }
         if (reverse != null) {
-            Rule.Site site = rule.judge(assay.reverse(), reverse.sense(), Seq.reverseComplement(right),
-                    Seq.reverseComplement(middle.substring(middle.length() - INSIDE)), true);
+            Rule.Site site = rule.judge(assay.reverse(), reverse.sense(), Seq.reverseComplement(right), true);
             notes.add("R: " + reverse.changes() + "; " + site.text());
             verdicts.add(site.verdict());
         }

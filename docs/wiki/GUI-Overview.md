@@ -15,7 +15,7 @@ The GUI lets users select:
 - output directory
 - number of worker threads (one fewer than the computer's processors at most, so the window stays responsive; the command line's `-t` default is all of them)
 - the annealing temperature, **Anneal (°C)** (default 60; `--anneal-temp`): a primer or probe site is accepted when its Tm on the template reaches it less the Tm margin (since 2.0, in place of the allowed mismatches); an assay whose primer header gives [`ta=`](Primer-FASTA-Format#annealing-temperature-optional) is judged at its own
-- BLAST e-value
+- BLAST e-value: only for a run that searches with BLAST as 2.x did; since 3.0 the program finds primer sites itself, and the field changes nothing ([Amplicon Calling](Amplicon-Calling#the-search-for-primer-sites))
 
 Paths can also be typed or pasted into the input, primer and output fields: a leading `~` is your home folder, and a relative path is made absolute.
 
@@ -34,7 +34,7 @@ After the inputs are selected, click **Run** to start the analysis. The run firs
 
 ## Progress and logs
 
-The application displays progress and log output during the run, including the output of the external tools (BBDuk, Tadpole, BBMerge, BLAST).
+The application displays progress and log output during the run, including the output of the external tools (BBDuk, Tadpole, BBMerge).
 
 The application runs the same pipeline as the command line (since 0.14.0), so FASTQ samples are baited and assembled several at a time, sharing the threads and memory; the log says how (`BBTools: 2 samples at a time, each with 4 threads and -Xmx4g`). The BBTools programs' memory is worked out from the computer; **FASTQ settings…**, **Memory for BBTools and BLAST** sets it instead (on a computer shared with others, say); see [Threads and memory in FASTQ mode](Command-line-Interface#threads-and-memory-in-fastq-mode).
 

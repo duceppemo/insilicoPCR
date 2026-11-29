@@ -129,6 +129,31 @@ public final class Products {
     }
 
     /**
+     * The designed products of {@code sample}'s assays that their probe does not detect, per assay: reported, but
+     * not among {@link #designed}, which are the products that make an assay positive.
+     */
+    public static Map<String, List<ReportRow>> undetected(Sample sample, PrimerPanel primers,
+                                                          AmpliconOptions options) {
+        return undetected(found(sample, primers, options).rows());
+    }
+
+    /** As {@link #undetected(Sample, PrimerPanel, AmpliconOptions)}, for the reads or extended reads {@code hits}. */
+    public static Map<String, List<ReportRow>> undetected(String sampleName, Hits hits, PrimerPanel primers,
+                                                          AmpliconOptions options) {
+        return undetected(found(sampleName, hits, primers, options).rows());
+    }
+
+    private static Map<String, List<ReportRow>> undetected(List<ReportRow> rows) {
+        Map<String, List<ReportRow>> byAssay = new TreeMap<>();
+        for (ReportRow row : rows) {
+            if (row.pairing() == ReportRow.Pairing.DESIGNED && !row.detected()) {
+                byAssay.computeIfAbsent(row.assay(), ignored -> new ArrayList<>()).add(row);
+            }
+        }
+        return byAssay;
+    }
+
+    /**
      * The rows of a run's report, in its order: each sample's products, then its rows from
      * {@code extraRows} (the products FASTQ mode calls on reads rather than contigs), samples
      * in alphabetical order. What the report file, the HTML report and the gel show.

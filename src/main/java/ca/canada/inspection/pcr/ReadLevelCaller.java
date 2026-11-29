@@ -124,6 +124,16 @@ public final class ReadLevelCaller {
                 missingFromAssembly(products, assembled.get(assay)).stream()
                         .map(product -> reportRow(product, assembledAtItsSize(product, assembled.get(assay))))
                         .forEach(rows::add));
+        // The products the reads hold without their probe (every one reportable), unless the mini-assembly
+        // reports the product at that size already, detected or not.
+        Map<String, List<ReportRow>> assembledWithoutProbe = Products.undetected(sample, primers, options);
+        new TreeMap<>(reads.undetected()).forEach((assay, products) -> {
+            List<Integer> assembledSizes = new ArrayList<>();
+            assembled.getOrDefault(assay, List.of()).forEach(row -> assembledSizes.add(row.size()));
+            assembledWithoutProbe.getOrDefault(assay, List.of()).forEach(row -> assembledSizes.add(row.size()));
+            products.stream().filter(product -> !product.matchesAny(assembledSizes))
+                    .map(product -> reportRow(product, false)).forEach(rows::add);
+        });
         return rows;
     }
 
@@ -225,10 +235,22 @@ public final class ReadLevelCaller {
      * @param checkableLength  per assay, the longest amplicon a read carrying one of
      *                         its primers could have held: from the primer's 5' end to
      *                         the read end in the primer's extension direction
+     * @param undetected       per assay with a probe, the products the reads hold that the probe does not
+     *                         detect ({@link ReadLevelCaller#evaluate}): each reportable, and none of them a call
+     *                         of the assay, which stays not detected
      */
     public record ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
-                               Map<String, Integer> checkableLength) {
+                               Map<String, Integer> checkableLength, Map<String, List<ReadCall>> undetected) {
+        /** Evidence without a product its probe does not detect. */
+        public ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
+                            Map<String, Integer> checkableLength) {
+            this(readsWithOligo, calls, checkableLength, Map.of());
+        }
+
         public ReadEvidence {
+            Map<String, List<ReadCall>> undetectedCopy = new HashMap<>();
+            undetected.forEach((assay, products) -> undetectedCopy.put(assay, List.copyOf(products)));
+            undetected = Map.copyOf(undetectedCopy);
             Map<String, Set<String>> copy = new HashMap<>();
             readsWithOligo.forEach((oligo, ids) -> copy.put(oligo, Set.copyOf(ids)));
             readsWithOligo = Map.copyOf(copy);
@@ -288,11 +310,15 @@ public final class ReadLevelCaller {
         // assay of a reaction (mix=) is called on its own: the report gives a product the two make once
         // (Products#readRowsOncePerReaction), but each one made it.
         Map<String, List<ReportRow>> rowsByAssay = Products.designed(sampleName, reads, primers, options);
+        // The products of an assay with a probe that the reads hold without an accepted site of the probe.
+        Map<String, List<ReportRow>> withoutProbe = Products.undetected(sampleName, reads, primers, options);
         Map<String, PrimerId.Assay> groups = primers.assays();
 
         // Only reads carrying a primer of an assay with a product are compared by sequence.
         Set<String> wanted = new HashSet<>();
-        for (String assay : rowsByAssay.keySet()) {
+        Set<String> withProduct = new java.util.TreeSet<>(rowsByAssay.keySet());
+        withProduct.addAll(withoutProbe.keySet());
+        for (String assay : withProduct) {
             pcrPrimerHits(reads, groups.get(assay)).forEach(hit -> wanted.add(hit.sequenceId()));
         }
         Map<String, String> readSequences = wanted.isEmpty() ? Map.of() : sequences.fetch(wanted);
@@ -307,6 +333,16 @@ public final class ReadLevelCaller {
             }
             calls.put(assay, products);
         });
+        Map<String, List<ReadCall>> undetected = new LinkedHashMap<>();
+        withoutProbe.forEach((assay, rows) -> {
+            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
+                    readSequences, minSupportFraction);
+            List<ReadCall> products = undetected(assay, rows, rowsByAssay.getOrDefault(assay, List.of()),
+                    calls.getOrDefault(assay, List.of()), evidence);
+            if (!products.isEmpty()) {
+                undetected.put(assay, products);
+            }
+        });
 
         Map<String, Integer> checkable = new HashMap<>();
         for (Map.Entry<String, PrimerId.Assay> entry : groups.entrySet()) {
@@ -318,7 +354,39 @@ public final class ReadLevelCaller {
                 checkable.put(entry.getKey(), longest);
             }
         }
-        return new ReadEvidence(readsWithOligo, calls, checkable);
+        return new ReadEvidence(readsWithOligo, calls, checkable, undetected);
+    }
+
+    /**
+     * The products of an assay with a probe that the reads hold but the probe does not detect: of a size at which
+     * the reads holding the product with an accepted probe site are not enough for a call
+     * ({@link ReadCall#isReportable}), while the reads holding it, with the probe or without, are. The same
+     * support rule, asked of the product whatever the probe; the row is one of a read without the probe.
+     *
+     * @param withoutProbe the assay's products on reads without an accepted probe site, a row a read
+     * @param detected     its products on reads with one
+     * @param calls        the calls made of {@code detected}
+     */
+    private static List<ReadCall> undetected(String assay, List<ReportRow> withoutProbe, List<ReportRow> detected,
+                                             List<ReadCall> calls, Evidence evidence) {
+        List<ReportRow> all = new ArrayList<>(detected);
+        all.addAll(withoutProbe);
+        List<ReadCall> products = new ArrayList<>();
+        for (List<ReportRow> productRows : ProductSizes.splitBySize(all)) {
+            List<ReportRow> without = productRows.stream().filter(row -> !row.detected()).toList();
+            List<Integer> sizes = productRows.stream().map(ReportRow::size).toList();
+            if (without.isEmpty() || calls.stream().anyMatch(call -> call.isReportable() && call.matchesAny(sizes))) {
+                continue;
+            }
+            ReadCall product = call(assay, productRows, evidence);
+            if (product.isReportable()) {
+                ReportRow shown = without.stream().min(ReportRow.BEST_BOUND.thenComparing(ReportRow::contig)
+                        .thenComparing(ReportRow.VARIANT_ORDER)).orElseThrow();
+                products.add(new ReadCall(assay, product.supportingReads(), product.informativeReads(),
+                        product.elsewhereReads(), shown, product.sizes(), product.minSupportFraction()));
+            }
+        }
+        return products;
     }
 
     /** Everything about one assay's reads that calling a product needs. */

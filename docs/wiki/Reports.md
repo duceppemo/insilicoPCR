@@ -138,7 +138,8 @@ Since 3.0, last in the file (the columns before it keep their places):
 
 - **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection.
 - On a `no` row, `Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches` and `ProbeTm` give the probe's best rejected site within the product, the one that melts highest. The search keeps the best few rejected sites of each probe in a sample; when none of them lies in this product, `Probe` names the probe and the other four are empty.
-- For now this applies to products found on contigs (an assembly, or the mini-assembly of a read set). A product called straight from reads, or by read extension, is still reported only with its probe.
+- **From reads.** A product called straight from the reads of a read set ([read-level calls](#read-level-calls)) is `detected` when the reads that hold it with an accepted probe site are enough for a call on their own: at least 2 reads or read pairs and `--read-min-fraction` of the informative reads. When they are not, but the reads that hold the product are, with the probe or without, the product is reported with `no`, on the support of all of them; its row is that of a read without the probe, and gives no probe site. The mini-assembly's row is kept when it reports the product already.
+- A product found by [read extension](#read-extension-products-longer-than-a-read) is still reported only with its probe.
 
 ### Primer binding columns
 

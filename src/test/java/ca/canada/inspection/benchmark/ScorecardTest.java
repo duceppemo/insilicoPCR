@@ -59,17 +59,34 @@ class ScorecardTest {
                 Planted.Kind.THREE_PRIME_END, 1, Rule.DEFAULT).verdict());
         assertEquals(Rule.Verdict.REJECT, Planted.changed(random, assay, Planted.Sites.BOTH,
                 Planted.Kind.SUBSTITUTIONS, 8, Rule.DEFAULT).verdict());
-        // The same site under a minimum no window reaches, one every window passes, and one between its windows.
+        // Whatever the minimum, a changed site is judged: accepted under one it reaches.
         Planted changed = Planted.changed(random, assay, Planted.Sites.REVERSE, Planted.Kind.SUBSTITUTIONS, 1,
-                new Rule(0, 0.5, 5));
+                new Rule(0, 0, 5));
         assertEquals(Rule.Verdict.ACCEPT, changed.verdict());
+        // A perfect site has one reading, and its Tm is the oligo's own.
         String forward = assay.forward();
-        Rule.Site site = Rule.DEFAULT.judge(forward, forward, "ACGT", "AC", true);
-        assertTrue(site.lowest() <= site.tm() && site.tm() <= site.highest());
-        assertEquals(Rule.Verdict.BORDERLINE, new Rule(site.tm(), 0.5, 5).judge(forward, forward, "ACGT", "AC", true)
+        Rule.Site site = Rule.DEFAULT.judge(forward, forward, "ACGT", true);
+        assertEquals(site.lowest(), site.highest());
+        assertEquals(Rule.perfectTm(forward), site.tm(), 1e-6);
+        // At the minimum it is accepted, a hundredth under it rejected; within a guard of it, not scored.
+        assertEquals(Rule.Verdict.ACCEPT, new Rule(site.tm(), 0, 5).judge(forward, forward, "ACGT", true).verdict());
+        assertEquals(Rule.Verdict.REJECT, new Rule(site.tm() + 0.01, 0, 5).judge(forward, forward, "ACGT", true)
                 .verdict());
-        assertEquals(Rule.Verdict.REJECT, new Rule(site.highest() + 1, 0.5, 5).judge(forward, forward, "ACGT", "AC",
-                true).verdict());
+        assertEquals(Rule.Verdict.BORDERLINE, new Rule(site.tm(), 0.5, 5).judge(forward, forward, "ACGT", true)
+                .verdict());
+        // The oligo lies where it differs least from the template. A site with a deletion: read with the indel
+        // (3), the bases before it one along, not without it (as many mismatches as bases before it differ).
+        String oligo = "ATCAATTGTGCCCATGAAACG";
+        assertEquals(java.util.Set.of(new Rule.Reading(21, 0, 0)), Rule.readings(oligo, "ACGT" + oligo));
+        String deleted = oligo.substring(0, 9) + oligo.substring(10);
+        assertEquals(java.util.Set.of(new Rule.Reading(20, 0, 1)), Rule.readings(oligo, "ACGT" + deleted));
+        // Four substitutions near the 5' end that one indel explains with fewer differences: so it is read.
+        String four = "AGTCAATGTGCCCATGAAACG";
+        assertEquals(java.util.Set.of(new Rule.Reading(20, 0, 1)), Rule.readings(oligo, "ACGT" + four));
+        Rule.Site read = Rule.DEFAULT.judge(oligo, four, "ACGT", true);
+        assertTrue(read.highest() < read.tm(), "the oligo melts lower there than on the planted reading: " + read.text());
+        assertEquals(Rule.Verdict.REJECT, new Rule((read.highest() + read.tm()) / 2, 0, 5).judge(oligo, four, "ACGT", true)
+                .verdict());
         // A planted product is the assay's, between the bases written beside it.
         Planted perfect = Planted.perfect(random, assay, Rule.DEFAULT);
         assertEquals(assay.product(), perfect.template().substring(Planted.FLANK,

@@ -87,11 +87,7 @@ final class QaLogWriter {
             for (String line : RunSettings.lines(context.config(), context.hasFastqSamples())) {
                 writeLine(writer, line);
             }
-            writeLine(writer, "  Tools: " + context.dependencies().versions());
-            if (SiteSearch.active() != null) {
-                // Towards 3.0: a report made without BLAST says so where its settings are kept.
-                writeLine(writer, SiteSearch.LINE);
-            }
+            writeLine(writer, "  Tools: " + context.dependencies().versions(SiteSearch.active() == null));
             for (String line : extraLines) {
                 writeLine(writer, line);
             }

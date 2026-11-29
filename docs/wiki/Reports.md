@@ -4,8 +4,8 @@ insilicoPCR produces report files that summarize primer hits, predicted amplicon
 
 ## Report types
 
-- runtime and quality logs (`QAlog.txt`): the version, the input files and samples, every setting that decides the results (each with its command-line option: the Tm rule and the reaction it assumes, the 3' rule, product length, BLAST e-value, threads, input check, and the FASTQ settings when there are reads), the versions of the tools used (`Tools:` BLAST+, BBTools, Java; since 0.15.3), the assays sharing a reaction (`mix=`), each oligo's Tm on a perfect match (since 2.0; one below the Tm a site needs is flagged), then what the run found worth a note, and for how many assay-sample pairs (and assays) there was no product (and, apart, a product reported under another assay of the reaction, `mix=`), naming `report_no_product.tsv`. The run's log lists the same settings at its start, and the HTML report under **Run details** (the e-value, threads, input check and Tadpole settings since 0.15.2)
-- detailed per-sample BLAST hit tables (`detailed_report/<sample>/<sample>.tsv`)
+- runtime and quality logs (`QAlog.txt`): the version, the input files and samples, every setting that decides the results (each with its command-line option: the Tm rule and the reaction it assumes, the 3' rule, product length, which search found the primer sites (and BLAST's e-value, in a run that searches with it), threads, input check, and the FASTQ settings when there are reads), the versions of the tools used (`Tools:` BBTools, Java, and BLAST+ in a run that searches with it; since 0.15.3), the assays sharing a reaction (`mix=`), each oligo's Tm on a perfect match (since 2.0; one below the Tm a site needs is flagged), then what the run found worth a note, and for how many assay-sample pairs (and assays) there was no product (and, apart, a product reported under another assay of the reaction, `mix=`), naming `report_no_product.tsv`. The run's log lists the same settings at its start, and the HTML report under **Run details** (the e-value, threads, input check and Tadpole settings since 0.15.2)
+- detailed per-sample tables of the primer and probe sites the rules accept (`detailed_report/<sample>/<sample>.tsv`)
 - consolidated TSV report (`consolidated_report/report.tsv`)
 - the samples of the run (`consolidated_report/report_samples.tsv`, since 1.0): every sample, analysed or left out, with its number of products; see [Samples file](#samples-file)
 - the assays without a product (`consolidated_report/report_no_product.tsv`, since 2.0): for each sample, each assay that gave no product, and why; see [Assays without a product](#assays-without-a-product)
@@ -105,11 +105,11 @@ What a script can rely on:
 | `Sample` | Sample name (from the input file name) |
 | `Assay` | Assay name (primer ID without the `-F`/`-R`/`-P` suffix); for a product of two assays that share a reaction (`mix=`), their names joined by `+` (`stxQ+toxA`), since 0.15.3 |
 | `GenomeLocation` | 1-based start-end of the product on the contig; on a circular sequence, a product across its origin starts after it ends (`1780-279`, since 0.15.3) |
-| `AmpliconSize` | Product length in bp: both primers in full and the template between their 3' ends. It can differ from the span of `GenomeLocation`: by the length of an insertion or deletion BLAST places inside a primer site, where a primer runs off a contig's start (the location then starts at 1), and round a circle's origin, where the location starts after it ends (see [Amplicon Calling](Amplicon-Calling)) |
+| `AmpliconSize` | Product length in bp: both primers in full and the template between their 3' ends. It can differ from the span of `GenomeLocation`: by the length of an insertion or deletion inside a primer site, where a primer runs off a contig's start (the location then starts at 1), and round a circle's origin, where the location starts after it ends (see [Amplicon Calling](Amplicon-Calling)) |
 | `Contig` | Contig/sequence ID the product sits on |
 | `ContigDescription` | Free text from the contig FASTA header; for a product called from reads, how the reads support it (below) |
 | `ForwardPrimer` / `ReversePrimer` | Primer IDs that formed the pair (degenerate variants keep their `_n` suffix). Since 0.15.3 they can name one role twice (`toxA-F` and `toxA-F`: a product of one primer alone, at an inverted repeat) or two assays (a product of two assays in one reaction); the first is then the primer on the plus strand, and `Pairing` says which it is. The HTML report tags such a product **one primer** or **two assays**, and says why in the cell's hover text. See [Amplicon Calling](Amplicon-Calling#stage-2-amplicon-calling) |
-| `ForwardMismatches` / `ReverseMismatches` | Mismatches + indels for each primer, for information: since 2.0 the site's Tm decides, not this count (see [Tm columns](#tm-columns)). The 3' bases BLAST trimmed off its alignment are compared with the template and counted when they do not pair; a 3' base beyond the end of a contig or read counts too. Unpaired 5' bases are not included (see [Primer binding columns](#primer-binding-columns)) |
+| `ForwardMismatches` / `ReverseMismatches` | Mismatches + indels for each primer, for information: since 2.0 the site's Tm decides, not this count (see [Tm columns](#tm-columns)). Every base of the primer is compared with the template, to its 3' end; a 3' base beyond the end of a contig or read counts too. Unpaired 5' bases are not included (see [Primer binding columns](#primer-binding-columns)) |
 | `Forward3PrimeMismatches` / `Reverse3PrimeMismatches` | Number of imperfections within the 3'-end window (default last 5 bases) |
 | `Strand` | `+` when the forward primer matched the plus strand; `-` when the assay matched the reverse strand |
 
@@ -132,7 +132,7 @@ After the probe columns:
 
 | Column | Meaning |
 |---|---|
-| `Forward5PrimeUnpaired` / `Reverse5PrimeUnpaired` | Bases at the primer's 5' end that do not pair with the template: among its first 5, the bases BLAST left out of its alignment that differ from the template and, since 0.15.3, the mismatches and indels it kept aligned there; and every primer base beyond the end of a contig or read, however many. Named `Forward5PrimeUnaligned` / `Reverse5PrimeUnaligned` before 1.0 |
+| `Forward5PrimeUnpaired` / `Reverse5PrimeUnpaired` | Bases at the primer's 5' end that do not pair with the template: among its first 5, the mismatches and indels; and every primer base beyond the end of a contig or read, however many. Named `Forward5PrimeUnaligned` / `Reverse5PrimeUnaligned` before 1.0 |
 
 These bases are **not** counted in the mismatch columns; differences past them are. A row can therefore show
 `0` mismatches for a primer whose first bases do not pair. Whether such a site is accepted is for its Tm to say
@@ -189,7 +189,7 @@ Since 0.15.3, a circular sequence is searched as a circle: a PCR on a plasmid, a
 
 A sequence whose header says it is circular is searched as a circle whatever its length.
 
-A product across the origin is reported with its location starting after it ends: on a 3,000-bp plasmid, `2901-100` is 2,901 to 3,000 then 1 to 100, 200 bp. A primer or probe site across the origin is found whole. In the per-sample BLAST table (`detailed_report/<sample>/<sample>.tsv`) such a site ends past the sequence's length (`2989-3012` on a 3,000-bp circle): its positions go on past the origin, where the report gives them on the circle (`2989-12`). A circle is never in the HTML report's *Primers at contig ends* (`◇`): it has no ends.
+A product across the origin is reported with its location starting after it ends: on a 3,000-bp plasmid, `2901-100` is 2,901 to 3,000 then 1 to 100, 200 bp. A primer or probe site across the origin is found whole. In the per-sample table of sites (`detailed_report/<sample>/<sample>.tsv`) such a site ends past the sequence's length (`2989-3012` on a 3,000-bp circle): its positions go on past the origin, where the report gives them on the circle (`2989-12`). A circle is never in the HTML report's *Primers at contig ends* (`◇`): it has no ends.
 
 The mini-assembly builds its contigs on one thread, since 0.15.3: built on several, its contigs differed between runs of the same reads (a circle written from another point, contigs numbered otherwise, now and then one lost or joined), and so did the report. Its k-mers are still loaded on every thread (Tadpole's `buildthreads=1`, with `ways=31`): the same contigs as on one thread throughout. On 9.7 million baited reads it takes 112 s (305 s on one thread throughout, 43 s on 16 threads throughout, with contigs that varied).
 
@@ -226,7 +226,7 @@ The reasons:
 
 - `no site reaches 55 °C; the best melts at 51.5 °C (2 mismatches and indels, 5 unpaired 5' bases)`: the oligo has sites, all too weak.
 - `no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty) (1 mismatch or indel)`: a primer whose site has a mismatched 3' end. Its other sites, if any, are chance matches.
-- `no site: BLAST found no match`.
+- `no site: none was found` (in a run that searches with BLAST: `no site: BLAST found no match`).
 - `no site reaches 55 °C, and its Tm on a perfect match is 53.3 °C: it is unlikely to anneal at this temperature (lower the annealing temperature, --anneal-temp or the assay's ta=, or raise --tm-margin)`: the oligo itself is too short or too A/T-rich for the run's temperature, and its assay is unlikely to give a product in any sample. For a degenerate oligo, this is said only when every one of its sequences is below.
 - with an empty `Oligo`: `every oligo has a site, but no forward and reverse site face each other on one sequence within 5000 bp (--max-length)`, with `with a probe site between them` for a probe assay.
 - with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). `QAlog.txt` counts these apart from the assays without a product.
@@ -248,17 +248,17 @@ The file is written as `report.tsv` is ([File format](#file-format)). To accept 
 
 ## Detailed per-sample reports
 
-The `detailed_report` folder keeps each sample's BLAST hits that the rules accept (with a header line), the ones its products are made from: useful for auditing a call. Columns follow BLAST `-outfmt "6 qseqid sseqid positive mismatch gaps evalue bitscore slen length qstart qend qseq sstart send sseq"`. Before 0.15.3 it kept every alignment blastn wrote, rejected ones included: 1.5 million lines (140 MB) for one bacterial genome and a 40-assay panel, of which a few thousand were primer sites. A sequence longer than 1 Mb (a chromosome) is searched in overlapping pieces of 1 Mb, since 0.15.3: BLAST's e-value grows with the length of the sequence searched, and on a whole chromosome a primer site with 2 or 3 mismatches could get one above the cut-off and be dropped, though a draft of the same genome kept it. The hits are put back on the sequence, at its own positions, so the table and the report show it whole; each hit comes from the one piece that holds it whole (the pieces share 1,000 bases, each half of the share belonging to one of them).
+The `detailed_report` folder keeps each sample's primer and probe sites that the rules accept (with a header line), the ones its products are made from: useful for auditing a call. Its columns are those 2.x asked of BLAST, `-outfmt "6 qseqid sseqid positive mismatch gaps evalue bitscore slen length qstart qend qseq sstart send sseq"`, the sequence as the query and the oligo as the subject. Since 3.0 the program's own search fills them: each site is the oligo aligned from end to end (`sstart` and `send` are its first and last base), `evalue` is 0, and `bitscore` holds the alignment's score (3 for each pair of neighbouring matched columns, less 1 for each column that does not match), not a BLAST statistic. Before 0.15.3 the table kept every alignment blastn wrote, rejected ones included: 1.5 million lines (140 MB) for one bacterial genome and a 40-assay panel, of which a few thousand were primer sites. In a run that searches with BLAST ([Amplicon Calling](Amplicon-Calling#the-search-for-primer-sites)), a sequence longer than 1 Mb (a chromosome) is searched in overlapping pieces of 1 Mb, since 0.15.3: BLAST's e-value grows with the length of the sequence searched, and on a whole chromosome a primer site with 2 or 3 mismatches could get one above the cut-off and be dropped, though a draft of the same genome kept it. The hits are put back on the sequence, at its own positions, so the table and the report show it whole; each hit comes from the one piece that holds it whole (the pieces share 1,000 bases, each half of the share belonging to one of them). The program's own search reads a sequence whole.
 
 ## FASTQ mode and false negatives
 
 FASTQ input is not assembled into a genome. The reads are baited twice with BBDuk (reads carrying a primer
-k-mer, then reads overlapping those of them that hold a primer site the rules accept, found with blastn: since
+k-mer, then reads overlapping those of them that hold a primer site the rules accept: since
 0.15.3, before which the second baiting started from every read of the first, and with permissive settings took
 whole families of rRNA, mitochondrial and repeat reads that share a short k-mer with a primer and hold no site; and
 since 0.15.3 those reads are trimmed of adapter read-through and poly-G tails first, an adapter in one baiting every
 adapter dimer of the library),
-the baited reads are mini-assembled with Tadpole, and the primers are BLASTed against the resulting contigs. The mini-assembly can **omit the target region** or **break inside the
+the baited reads are mini-assembled with Tadpole, and the resulting contigs are searched for the primers, as an assembly is. The mini-assembly can **omit the target region** or **break inside the
 amplicon**, so the forward and reverse primers land on different contigs. Recruitment reaches only so far from
 each primer: the reads holding a primer site come with their mates (about one fragment length), and the second
 baiting adds the pairs that share a k-mer with one of them, mates included (about one more). A product longer than
@@ -276,7 +276,7 @@ whose Tm is too low, and says so.
 ### Read-level calls
 
 To catch what the mini-assembly misses, the first-pass reads are also searched directly. Overlapping pairs are
-merged with BBMerge, and each read or merged pair is treated as a tiny contig: the primers are BLASTed against it
+merged with BBMerge, and each read or merged pair is treated as a tiny contig: it is searched for the primers
 and the same hit filters, amplicon rules and probe requirement apply. A read only counts when it holds the
 **whole** product, both primers included.
 
@@ -452,7 +452,7 @@ a library),
 `_doubleTargetMatches.fastq.gz` (the second baiting: reads overlapping the anchors), `_assembly.fasta` (the
 mini-assembly, searched like an assembly, its hits in `<sample>.tsv`), `_merged.fastq.gz` / `_unmerged.fastq.gz` (BBMerge output, paired-end input only), `_baitedReads.fasta`
 (the reads searched, renamed `read_<n>` with the original name as description) and `_baitedReads.blast.txt`
-(their BLAST hits the rules accept: since 0.15.3, as in the sample's own table; before, every alignment, half a
+(their primer and probe sites the rules accept, the file named as when BLAST found them: since 0.15.3, as in the sample's own table; before, every alignment, half a
 million lines for one sample), and, when reads were extended, `_extensionSeeds.fasta`, `_extendedReads.fasta`,
 `_extendedReads.blast.txt`, `_extensionCandidates.fasta`, `_extensionCandidateReads.fastq.gz`, `_extensionEnds.fasta`
 and `_extensionReads.fastq.gz`.

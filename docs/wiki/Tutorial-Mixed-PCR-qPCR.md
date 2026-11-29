@@ -81,8 +81,8 @@ From the extracted portable release folder:
 What happens, per sample:
 
 - every input file is checked first; a sample with an empty, damaged or malformed file would be left out with a warning (see [Input check](Running-Analyses#input-check));
-- the two **assemblies** are BLASTed directly against the primer database;
-- the two **read sets** are first baited with BBDuk (a first bait, in two passes since 2.0, then a second bait) and mini-assembled with Tadpole, and the resulting contigs are BLASTed; the baited reads themselves (pairs merged with BBMerge) are also searched, so a target the mini-assembly misses can still be called from reads, and `report_fastq_diagnostics.tsv` explains any assay whose oligos were in the reads but that the assembly missed (see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives));
+- the two **assemblies** are searched for the primers and probe directly;
+- the two **read sets** are first baited with BBDuk (a first bait, in two passes since 2.0, then a second bait) and mini-assembled with Tadpole, and the resulting contigs are searched the same way; the baited reads themselves (pairs merged with BBMerge) are also searched, so a target the mini-assembly misses can still be called from reads, and `report_fastq_diagnostics.tsv` explains any assay whose oligos were in the reads but that the assembly missed (see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives));
 - a primer or probe site is accepted when its Tm on the template reaches its assay's annealing temperature less the `--tm-margin` of 5 °C: 50 °C for `hly702` (`ta=55`), 55 °C for `hlyQ` (`ta=60`) and, for a primer, its 3' end pairs; accepted primer sites are paired into amplicons (convergent orientation, ≤ 5000 bp by default — see [Amplicon Calling](Amplicon-Calling) and [Why Tm](Why-Tm));
 - `--gel` additionally renders the synthetic gel image (requires a graphical environment).
 
@@ -96,7 +96,7 @@ The run takes well under a minute on a desktop machine (14 seconds here). It wri
 | `consolidated_report/report_no_product.tsv` | Every assay without a product in a sample, and why (since 2.0) |
 | `consolidated_report/report_fastq_diagnostics.tsv` | For the read sets: assays not reported although their primers are in the reads (none in this run; without `ta=55`, one: see [section 5](#5-the-consolidated-report)) |
 | `synthetic_gel_report.png` | The gel image asked for with `--gel` |
-| `detailed_report/<sample>/` | The BLAST hits behind each sample's products; for the read sets, also the baited reads and the mini-assembly |
+| `detailed_report/<sample>/` | The primer and probe sites behind each sample's products; for the read sets, also the baited reads and the mini-assembly |
 | `QAlog.txt` | Version, inputs and settings |
 
 ## 4. The HTML report
@@ -137,7 +137,7 @@ How to read it:
 - The *hly* coordinates from the read sample differ from the EGD-e coordinates because they are positions on the Tadpole-assembled contig, not on a reference genome. `Strand` is `-` there: Tadpole happened to assemble the *hly* region in the opposite orientation, so the assay matched the reverse strand — a reminder that assays are detected on either strand.
 - Neither *L. innocua* sample produces a row. **An empty result for the negative control is the expected outcome.** `report_no_product.tsv` says why for each assay and oligo: on the `linnocua_CLIP11262` assembly, the best site of each oligo melts short of what its assay needs: `hlyQ-P` at 54.9 °C against 55 °C and `hly702-F` at 49.9 °C against 50 °C come closest, `hlyQ-R` at 38.2 °C least; in the `ERR6501878` reads, BLAST finds no site at all. (You may notice a harmless `Warning: [blastn] Query is Empty!` in the console: baiting the *L. innocua* reads with *hly* primers catches nothing, so there is no assembly to search.)
 
-**The one weak site, and the annealing temperature.** This strain differs from `hly702-R` at its 4th base from the 5' end (`AAGTG...` where the primer reads `AAGCG...`). BLAST leaves the first four bases of the primer out of its alignment (visible in `detailed_report/SRR17090570/SRR17090570.tsv`), so the mismatch columns stay at `0` and `Reverse5PrimeUnpaired` counts the one of them that does not pair: `1`. The Tm weighs it: the primer melts at 63.4 °C on its perfect complement and at 54.5 °C on this site. A mismatch that close to the 5' end still costs this primer 9 °C.
+**The one weak site, and the annealing temperature.** This strain differs from `hly702-R` at its 4th base from the 5' end (`AAGTG...` where the primer reads `AAGCG...`). A mismatch among a primer's first five bases is counted with its unpaired 5' bases, not in the mismatch columns (the site is in `detailed_report/SRR17090570/SRR17090570.tsv`): those stay at `0`, and `Reverse5PrimeUnpaired` is `1`. The Tm weighs it: the primer melts at 63.4 °C on its perfect complement and at 54.5 °C on this site. A mismatch that close to the 5' end still costs this primer 9 °C.
 
 That site is why `ta=55` matters:
 
@@ -184,4 +184,4 @@ See [GUI Overview](GUI-Overview) for the other buttons and the settings dialogs.
 - Remove the two `size=` words from the primer file and re-run: `report.tsv` leaves its `SizeCheck` column empty and the HTML report shows the same four products in blue, as amplified with no size to compare with.
 - Declare a wrong size instead (`>hly702-F size=500`) and re-run: the 702 bp products are still reported, now labelled `unexpected`, and the HTML report no longer counts them as positive. Nothing is hidden; the label only tells the reader what the size means.
 - Add your own assay for a different gene to the primer FASTA — mixed files are fine as long as every ID ends in `-F`, `-R`, or `-P` (or has one of them before an underscore, `toxA-F_2`).
-- Open `tutorial_results/detailed_report/<sample>/<sample>.tsv` to audit the BLAST hits behind every call.
+- Open `tutorial_results/detailed_report/<sample>/<sample>.tsv` to audit the primer and probe sites behind every call.

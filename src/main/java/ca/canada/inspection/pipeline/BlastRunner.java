@@ -26,12 +26,17 @@ public final class BlastRunner {
         int threads = context.config().threads();
         int atOnce = ChildJavaMemory.blastnAtOnce(context.childJavaMemoryBudgetGiB(), threads, samples.size());
         int each = ChildJavaMemory.blastnThreads(threads, atOnce);
+        boolean finder = SiteSearch.active() != null;
         if (atOnce < Math.min(threads, samples.size())) {
-            context.monitor().info("BLAST: " + atOnce + (atOnce == 1 ? " search" : " searches") + " at a time, each with "
-                    + each + (each == 1 ? " thread" : " threads") + " (about " + ChildJavaMemory.BLASTN_GIB
-                    + " GB each, within " + context.childJavaMemoryBudgetGiB() + " GB)");
+            String eachText = each + (each == 1 ? " thread" : " threads");
+            context.monitor().info(finder
+                    ? "Search for primer sites: " + atOnce + (atOnce == 1 ? " sample" : " samples") + " at a time, each"
+                    + " with " + eachText + " (within " + context.childJavaMemoryBudgetGiB() + " GB)"
+                    : "BLAST: " + atOnce + (atOnce == 1 ? " search" : " searches") + " at a time, each with " + eachText
+                    + " (about " + ChildJavaMemory.BLASTN_GIB + " GB each, within "
+                    + context.childJavaMemoryBudgetGiB() + " GB)");
         }
-        ParallelStageRunner.run("BLAST", samples, atOnce, context.monitor(),
+        ParallelStageRunner.run(finder ? "The search for primer sites" : "BLAST", samples, atOnce, context.monitor(),
                 sample -> blast(context, sample, refused, each), context.monitor()::blastProgress);
         if (refused.isEmpty()) {
             return;

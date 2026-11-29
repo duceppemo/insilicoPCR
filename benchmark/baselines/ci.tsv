@@ -12,7 +12,7 @@ geometry/origin-circular	FOUND	yes
 geometry/origin-linear	ABSENT	yes	PRIMERS_AT_CONTIG_ENDS
 geometry/probe-in	FOUND	yes	
 geometry/probe-out	ABSENT	yes	site Tm too low
-geometry/single	FOUND	yes	3' rule
+geometry/single	FOUND	yes	site Tm too low
 geometry/size150	FOUND	yes	
 geometry/size1500	FOUND	yes	
 geometry/size4000	FOUND	yes	
@@ -70,14 +70,14 @@ reads/len450_02@reads_2x150_40x	FOUND	yes
 reads/rep300_01@assembly	FOUND	yes	
 reads/rep300_01@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/rep300_02@assembly	FOUND	yes	
-reads/rep300_02@reads_2x150_40x	MISSED	yes	NOT_CLOSED_BY_EXTENSION
+reads/rep300_02@reads_2x150_40x	MISSED	yes	EXTENSION_THROUGH_UNRESOLVED_REPEAT
 reads/tandem_01@assembly	FOUND	yes	
 reads/tandem_01@reads_2x150_40x	MISSED	yes	EXTENSION_IN_TANDEM_REPEAT
 reads/tandem_02@assembly	FOUND	yes	
 reads/tandem_02@reads_2x150_40x	MISSED	yes	EXTENSION_IN_TANDEM_REPEAT
 sites/both1_01	FOUND	yes	
-sites/both1_02	FOUND	no	
-sites/both1_03	MISSED	no	site Tm too low
+sites/both1_02	FOUND	yes	
+sites/both1_03	ABSENT	yes	site Tm too low
 sites/both1_04	FOUND	yes	
 sites/both1_05	FOUND	yes	
 sites/both1_06	FOUND	yes	
@@ -85,14 +85,14 @@ sites/both1_07	ABSENT	yes	site Tm too low
 sites/both1_08	FOUND	yes	
 sites/both1_09	FOUND	yes	
 sites/both1_10	FOUND	yes	
-sites/del_01	MISSED	no	site Tm too low
-sites/del_02	MISSED	no	site Tm too low
+sites/del_01	ABSENT	yes	site Tm too low
+sites/del_02	ABSENT	yes	site Tm too low
 sites/del_03	FOUND	yes	
 sites/del_04	FOUND	yes	
-sites/del_05	FOUND	no	
+sites/del_05	ABSENT	yes	site Tm too low
 sites/del_06	FOUND	yes	
 sites/del_07	ABSENT	yes	site Tm too low
-sites/del_08	MISSED	no	site Tm too low
+sites/del_08	ABSENT	yes	site Tm too low
 sites/del_09	FOUND	yes	
 sites/del_10	ABSENT	yes	site Tm too low
 sites/eighth_01	FOUND	yes	
@@ -100,7 +100,7 @@ sites/eighth_02	FOUND	yes
 sites/eighth_03	FOUND	yes	
 sites/eighth_04	ABSENT	yes	site Tm too low
 sites/eighth_05	FOUND	yes	
-sites/eighth_06	MISSED	no	site Tm too low
+sites/eighth_06	ABSENT	yes	site Tm too low
 sites/eighth_07	FOUND	yes	
 sites/eighth_08	FOUND	yes	
 sites/eighth_09	FOUND	yes	
@@ -119,18 +119,18 @@ sites/five2_01	FOUND	yes
 sites/five2_02	FOUND	yes	
 sites/five2_03	FOUND	yes	
 sites/five2_04	ABSENT	yes	site Tm too low
-sites/five2_05	MISSED	no	site Tm too low
-sites/five2_06	FOUND	no	
+sites/five2_05	ABSENT	yes	site Tm too low
+sites/five2_06	FOUND	yes	
 sites/five2_07	FOUND	yes	
 sites/five2_08	FOUND	yes	
-sites/five2_09	MISSED	no	site Tm too low
-sites/five2_10	FOUND	no	
+sites/five2_09	ABSENT	yes	site Tm too low
+sites/five2_10	FOUND	yes	
 sites/five3_01	FOUND	yes	
 sites/five3_02	ABSENT	yes	site Tm too low
 sites/five3_03	FOUND	yes	
 sites/five3_04	ABSENT	yes	site Tm too low
 sites/five3_05	ABSENT	yes	site Tm too low
-sites/five3_06	FOUND	no	
+sites/five3_06	FOUND	yes	
 sites/five3_07	ABSENT	yes	site Tm too low
 sites/five3_08	FOUND	yes	
 sites/five3_09	ABSENT	yes	site Tm too low
@@ -139,7 +139,7 @@ sites/five4_01	FOUND	yes
 sites/five4_02	ABSENT	yes	site Tm too low
 sites/five4_03	ABSENT	yes	site Tm too low
 sites/five4_04	FOUND	yes	
-sites/five4_05	MISSED	no	site Tm too low
+sites/five4_05	ABSENT	yes	site Tm too low
 sites/five4_06	FOUND	yes	
 sites/five4_07	FOUND	yes	
 sites/five4_08	ABSENT	yes	site Tm too low
@@ -157,15 +157,15 @@ sites/hot2_09	FOUND	yes
 sites/hot2_10	FOUND	yes	
 sites/hot3_01	ABSENT	yes	site Tm too low
 sites/hot3_02	FOUND	yes	
-sites/hot3_03	MISSED	no	site Tm too low
+sites/hot3_03	ABSENT	yes	site Tm too low
 sites/hot3_04	FOUND	yes	
-sites/hot3_05	MISSED	no	site Tm too low
+sites/hot3_05	ABSENT	yes	site Tm too low
 sites/hot3_06	FOUND	yes	
 sites/hot3_07	ABSENT	yes	site Tm too low
 sites/hot3_08	ABSENT	yes	site Tm too low
 sites/hot3_09	FOUND	yes	
 sites/hot3_10	ABSENT	yes	site Tm too low
-sites/hot4_01	FOUND	no	
+sites/hot4_01	FOUND	yes	
 sites/hot4_02	FOUND	yes	
 sites/hot4_03	ABSENT	yes	site Tm too low
 sites/hot4_04	ABSENT	yes	site Tm too low
@@ -215,14 +215,14 @@ sites/hotins_07	FOUND	yes
 sites/hotins_08	FOUND	yes	
 sites/hotins_09	FOUND	yes	
 sites/hotins_10	FOUND	yes	
-sites/ins_01	MISSED	no	site Tm too low
-sites/ins_02	MISSED	no	site Tm too low
-sites/ins_03	MISSED	no	site Tm too low
+sites/ins_01	ABSENT	yes	site Tm too low
+sites/ins_02	ABSENT	yes	site Tm too low
+sites/ins_03	ABSENT	yes	site Tm too low
 sites/ins_04	FOUND	yes	
 sites/ins_05	ABSENT	yes	site Tm too low
 sites/ins_06	ABSENT	yes	site Tm too low
 sites/ins_07	FOUND	yes	
-sites/ins_08	FOUND	no	
+sites/ins_08	FOUND	yes	
 sites/ins_09	FOUND	yes	
 sites/ins_10	ABSENT	yes	site Tm too low
 sites/perfect_01	FOUND	yes	
@@ -243,15 +243,15 @@ sites/sub1_05	FOUND	yes
 sites/sub1_06	FOUND	yes	
 sites/sub1_07	FOUND	yes	
 sites/sub1_08	FOUND	yes	
-sites/sub1_09	MISSED	no	site Tm too low
+sites/sub1_09	ABSENT	yes	site Tm too low
 sites/sub1_10	FOUND	yes	
 sites/sub2_01	ABSENT	yes	site Tm too low
 sites/sub2_02	ABSENT	yes	site Tm too low
 sites/sub2_03	ABSENT	yes	site Tm too low
-sites/sub2_04	MISSED	no	site Tm too low
+sites/sub2_04	ABSENT	yes	site Tm too low
 sites/sub2_05	ABSENT	yes	site Tm too low
 sites/sub2_06	ABSENT	yes	site Tm too low
-sites/sub2_07	MISSED	no	site Tm too low
+sites/sub2_07	ABSENT	yes	site Tm too low
 sites/sub2_08	ABSENT	yes	site Tm too low
 sites/sub2_09	ABSENT	yes	site Tm too low
 sites/sub2_10	FOUND	yes	
@@ -260,7 +260,7 @@ sites/sub3_02	ABSENT	yes	site Tm too low
 sites/sub3_03	ABSENT	yes	site Tm too low
 sites/sub3_04	FOUND	yes	
 sites/sub3_05	ABSENT	yes	site Tm too low
-sites/sub3_06	MISSED	no	site Tm too low
+sites/sub3_06	ABSENT	yes	site Tm too low
 sites/sub3_07	FOUND	yes	
 sites/sub3_08	ABSENT	yes	site Tm too low
 sites/sub3_09	FOUND	yes	

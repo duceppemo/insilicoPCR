@@ -155,7 +155,11 @@ public final class Dispatcher {
         options.addOption(Option.builder("t").longOpt("threads").hasArg().argName("n")
                 .desc("Number of worker threads; default: available processors").build());
         options.addOption(Option.builder("e").longOpt("evalue").hasArg().argName("value")
-                .desc("blastn e-value; deliberately permissive, since primer hits are filtered by their Tm and the 3' rule instead, and lowering it (e.g. to 1e-5) drops valid hits; default: "
+                .desc("blastn e-value, for a run that searches with BLAST as 2.x did (the environment variable"
+                        + " INSILICOPCR_FINDER=blast); it changes nothing otherwise: since 3.0 the program finds"
+                        + " primer sites itself, every one that can reach the minimum Tm. Deliberately permissive,"
+                        + " since primer hits are filtered by their Tm and the 3' rule instead, and lowering it"
+                        + " (e.g. to 1e-5) drops valid hits; default: "
                         + PipelineConfig.DEFAULT_EVALUE_TEXT).build());
         options.addOption(Option.builder("l").longOpt("max-length").hasArg().argName("bp")
                 .desc("Maximum amplicon length in bp, 0 = unlimited; default: "

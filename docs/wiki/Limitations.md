@@ -41,7 +41,7 @@ One case makes the report miss a product that a real PCR would give. Unlike the 
 
 A primer site therefore baits its reads when some k consecutive bases of the primer differ from it by 1 edit at most, or, for an oligo of 18 to 21 bases, some 18 by 2 substitutions. A site that an assembly would give falls outside both when it has **2 or more differences in every k-mer of the first bait**, and, in an oligo of 18 to 21 bases, **3 or more (or an indel) in every 18-mer**. Such a site can still melt above the minimum Tm, mostly in a long or G/C-rich oligo: the Tm rule accepts sites that no k-mer bait that takes in a sensible share of the reads would match.
 
-How often, measured on 9 real panels (140 oligos: the *Brucella*, potato cyst nematode, EPPO, endosymbiont and microsatellite panels and the two examples), with BBDuk's own matching checked on 6,000 synthetic reads. Of random sites the Tm rule accepts at 60 °C (and BLAST can find), the bait misses:
+How often, measured on 9 real panels (140 oligos: the *Brucella*, potato cyst nematode, EPPO, endosymbiont and microsatellite panels and the two examples), with BBDuk's own matching checked on 6,000 synthetic reads. Of random sites the Tm rule accepts at 60 °C (those BLAST, the search of 2.x, could find), the bait misses:
 
 | Substitutions in the site | 1 edit alone | With the second pass (2.0) | Were the second pass for every oligo |
 |---|---|---|---|
@@ -55,4 +55,4 @@ When a site baits no read, the same sample gives the product as an assembly and 
 
 See also [Why is an amplicon I expected missing from the report?](FAQ#why-is-an-amplicon-i-expected-missing-from-the-report) for products the rules reject on purpose (a site's Tm, 3'-end mismatches, size limit, orientation, probe); `report_no_product.tsv` names the rule for each assay.
 
-**Gap characters in an assembly shift the locations.** BLAST drops `-` (and other characters that are not bases) from a sequence it reads, and positions are counted on what it keeps: in a FASTA file holding `-` characters, as an aligned FASTA does, `GenomeLocation` is off by their number before the product from a position counted with them. Sizes and mismatches are not affected.
+**Gap characters in an assembly shift the locations.** A `-` in a sequence is left out, and positions are counted on what is kept (as BLAST did up to 2.x): in a FASTA file holding `-` characters, as an aligned FASTA does, `GenomeLocation` is off by their number before the product from a position counted with them. Sizes and mismatches are not affected.

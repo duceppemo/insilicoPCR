@@ -87,7 +87,7 @@ class EndToEndTest {
         assertEquals(result.samples(), PreviousRun.open(output).samples());
         assertTrue(Files.size(output.resolve("consolidated_report").resolve("report.html")) > 0);
         assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("isolate_05.fasta"));
-        assertTrue(Files.readString(output.resolve("QAlog.txt")).matches("(?s).*\\n  Tools: BLAST\\+ 2\\.\\d+\\.\\d+, BBTools \\d+\\.\\d+, Java \\d.*"),
+        assertTrue(Files.readString(output.resolve("QAlog.txt")).matches("(?s).*\\n  Tools: BBTools \\d+\\.\\d+, Java \\d.*"),
                 "the programs' versions in QAlog.txt");
         assertFalse(Files.readString(output.resolve("QAlog.txt")).contains("Primers at contig ends"));
         // LF on every system (on Windows, report.tsv and QAlog.txt ended their lines in CRLF, the other files in LF).
@@ -240,7 +240,8 @@ class EndToEndTest {
         assertTrue(monitor.messages.stream().anyMatch(line -> line.startsWith("Done in ")));
         assertFalse(monitor.blastProgress.isEmpty());
         assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("  Tadpole assembly (FASTQ, --tadpole-...): k="));
-        assertTrue(monitor.messages.contains("  BLAST e-value (-e): 100000"), "the run's log lists its settings");
+        assertTrue(monitor.messages.contains("  Search for primer sites: the program's own"),
+                "the run's log lists its settings");
     }
 
     @Test
@@ -762,7 +763,8 @@ class EndToEndTest {
         Path input = Files.createDirectory(directory.resolve("broken"));
         Files.copy(EXAMPLE.resolve("genomes").resolve("isolate_03.fasta"), input.resolve("isolate_03.fasta"));
         Files.writeString(input.resolve("headers.fasta"), ">only_a_header\n");
-        // An aligned FASTA whose first sequence line is all gaps: the input check passes it, blastn refuses it.
+        // An aligned FASTA whose first sequence line is all gaps: blastn refused it; the program's own search
+        // reads it as it reads any other, its gaps left out.
         Files.writeString(input.resolve("gapped.fasta"), ">c1\n" + "-".repeat(60) + "\nACGTACGTACGTACGT\n");
         gzip(new byte[0], input.resolve("nolibrary_R1.fastq.gz"));
         gzip(new byte[0], input.resolve("nolibrary_R2.fastq.gz"));
@@ -778,16 +780,27 @@ class EndToEndTest {
         for (String expected : List.of("Warning: headers.fasta: the file holds no sequence",
                 "Warning: nolibrary_R1.fastq.gz: the file holds no read",
                 "Warning: nolibrary_R2.fastq.gz: the file holds no read",
-                "Warning: cutshort_R1.fastq.gz: the file cannot be read (the gzip stream ends early",
-                "Warning: gapped.fasta: blastn cannot read the file")) {
+                "Warning: cutshort_R1.fastq.gz: the file cannot be read (the gzip stream ends early")) {
             assertTrue(monitor.warnings.stream().anyMatch(line -> line.startsWith(expected)),
                     "no warning starting with: " + expected + " in " + monitor.warnings);
         }
         assertEquals(List.of("isolate_03 toxA 312 target"), products(report(output)));
-        assertEquals(4, lines(output.resolve("QAlog.txt")).stream()
+        assertTrue(monitor.warnings.stream().noneMatch(line -> line.contains("gapped.fasta")),
+                monitor.warnings.toString());
+        assertEquals(3, lines(output.resolve("QAlog.txt")).stream()
                 .filter(line -> line.startsWith("Sample not analysed: ")).count());
         assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report.html"))
-                .contains("gapped.fasta"), "named in the HTML report's Input not analysed");
+                .contains("cutshort_R1.fastq.gz"), "named in the HTML report's Input not analysed");
+    }
+
+    /** Runs {@code run} as a run that searches with BLAST, as 2.x did ({@link SiteSearch#BLAST}). */
+    private static void withBlast(Runnable run) {
+        System.setProperty(SiteSearch.PROPERTY, SiteSearch.BLAST);
+        try {
+            run.run();
+        } finally {
+            System.clearProperty(SiteSearch.PROPERTY);
+        }
     }
 
     @Test
@@ -806,7 +819,8 @@ class EndToEndTest {
         };
         Path output = directory.resolve("unpaired-results");
 
-        pipeline(config(input, output), monitor).run();
+        // With BLAST, whose searches are programs the run starts, and so can be counted.
+        withBlast(() -> pipeline(config(input, output), monitor).run());
 
         // The anchors' search, then the mini-assembly's: none of the baited reads again.
         assertEquals(2, programs.stream().filter("blastn"::equals).count(), programs.toString());
@@ -858,13 +872,13 @@ class EndToEndTest {
     }
 
     @Test
-    void whenBlastnRefusesEveryAssemblyTheRunFailsAsBefore() throws IOException {
+    void withBlastWhenBlastnRefusesEveryAssemblyTheRunFailsAsBefore() throws IOException {
         // Not one faulty file among good ones, which would be left out: blastn itself, its database, the disk.
         Path input = Files.createDirectory(directory.resolve("allgapped"));
         Files.writeString(input.resolve("gapped.fasta"), ">c1\n" + "-".repeat(60) + "\nACGTACGTACGTACGT\n");
 
-        PipelineException error = assertThrows(PipelineException.class, () -> pipeline(
-                config(input, directory.resolve("allgapped-results")), new Recorder()).run());
+        PipelineException error = assertThrows(PipelineException.class, () -> withBlast(() -> pipeline(
+                config(input, directory.resolve("allgapped-results")), new Recorder()).run()));
 
         assertEquals("BLAST failed", error.getMessage());
         assertTrue(error.getCause() instanceof ProgramFailedException, String.valueOf(error.getCause()));

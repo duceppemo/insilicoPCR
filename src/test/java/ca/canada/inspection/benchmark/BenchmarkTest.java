@@ -49,27 +49,30 @@ class BenchmarkTest {
     }
 
     /**
-     * Towards 3.0: the assembly cases of the quick tier with the program's own search for primer sites in place of
-     * BLAST ({@code INSILICOPCR_FINDER=builtin}). No case may be worse than with BLAST.
+     * The search of 2.x, which a run can still ask for ({@code INSILICOPCR_FINDER=blast}), on the assembly cases of
+     * the quick tier: BLAST's sites, their Tm worked out as 2.x did, judged here by 3.0's rule. No run fails, and it
+     * gives what the program's own search gives but for the few sites on which the two Tms fall on either side of
+     * the minimum (one case in twenty, at the very most).
      */
     @Test
-    void theAssemblyCasesAreNoWorseWithTheProgramsOwnFinder() throws IOException {
+    void theAssemblyCasesStillRunWithBlast() throws IOException {
         requireTools();
         List<Scenario> assemblies = new ArrayList<>(Suites.of(Suites.Tier.CI, "sites"));
         assemblies.addAll(Suites.of(Suites.Tier.CI, "geometry"));
         assemblies.add(Suites.of(Suites.Tier.CI, "reads").getFirst());
         Scorecard scorecard;
         try (PrintStream quiet = new PrintStream(PrintStream.nullOutputStream())) {
-            scorecard = Benchmark.run(App.currentBuild().with("INSILICOPCR_FINDER", "builtin"), assemblies, work, 4,
+            scorecard = Benchmark.run(App.currentBuild().with("INSILICOPCR_FINDER", "blast"), assemblies, work, 4,
                     false, quiet);
         }
-        Scorecard.Difference difference = scorecard.compare(Scorecard.readBaseline(BASELINE));
 
         assertTrue(scorecard.lines().stream().noneMatch(line -> line.result() == Scorecard.Result.FAILED),
                 "a run of the benchmark failed:\n" + scorecard.summary());
-        assertTrue(difference.worse().isEmpty(), "worse than " + BASELINE + ":\n" + difference.text());
-        assertTrue(scorecard.lines().stream().filter(Scorecard.Line::scored).allMatch(line -> line.result().correct),
-                scorecard.summary());
+        long scored = scorecard.lines().stream().filter(Scorecard.Line::scored).count();
+        long wrong = scorecard.lines().stream().filter(Scorecard.Line::scored).filter(line -> !line.result().correct)
+                .count();
+        assertTrue(scored > 200 && wrong * 20 <= scored, wrong + " of " + scored + " cases differ:\n"
+                + scorecard.summary());
     }
 
     /** As the end-to-end tests: skipped without the bundled tools (a checkout without Git LFS). */

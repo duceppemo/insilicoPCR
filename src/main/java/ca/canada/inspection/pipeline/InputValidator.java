@@ -27,7 +27,7 @@ public final class InputValidator {
         }
         try {
             // Its sequences too (bases, degenerate ones): a primer with an X left an empty output folder behind.
-            PrimerService.expand(PrimerService.read(primerFile).sequences());
+            PrimerService.prepare(PrimerService.read(primerFile).sequences());
         } catch (PipelineException e) {
             return e.getMessage();
         }

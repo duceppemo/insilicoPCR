@@ -109,7 +109,13 @@ FASTQ input: products called from the reads themselves ([read-level calls](Repor
 
 ## Degenerate primers
 
-IUPAC degenerate bases are expanded into every explicit combination before the search (e.g. `...R...Y...` becomes 4 primers, suffixed `_0`, `_1`, ...). The Tm and the 3' check are worked out for each expanded variant, so a degenerate position never counts as a mismatch. Several variants (or several primers of one role, `assay-F_1`, `assay-F_2`) can make the same product; it is reported once, in one row naming the variants that bind best (fewest primer mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end), as for a product called from reads. Before 0.15.2, each variant pair that made it gave a row of its own: up to 64 rows for one product of two primers with three degenerate bases each.
+A primer or probe with IUPAC degenerate bases stands for several sequences (`...R...Y...` for 4), and is one oligo of the run: the reports name it by its ID in the primer file, whichever of its sequences binds.
+
+- **Each sequence is judged as an oligo of its own.** Every sequence the oligo stands for is searched for, and the Tm and the 3' check are worked out for each, at the run's oligo concentration (`--oligo-conc`), not at its share of it: a degenerate position never counts as a mismatch where one of its bases pairs. A site is the oligo's when one of its sequences is accepted there.
+- **One row per product.** Several of its sequences (or several primers of one role, `assay-F_1`, `assay-F_2`) can make the same product; it is reported once, with the mismatches and the Tm of those that bind best (fewest primer mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end), as for a product called from reads.
+- **How many sequences.** The log and `QAlog.txt` give each degenerate oligo's Tm on a perfect match as a range, with the number of its sequences; the HTML report's run details list the degenerate oligos with that number.
+
+Up to 2.x the report named the sequence found, by the oligo's ID and a number (`toxA-F_3`); since 3.0 it names the oligo (`toxA-F`). The sample's table of sites still names the sequence ([Primer FASTA Format](Primer-FASTA-Format#degenerate-bases)). Before 0.15.2, each pair of sequences that made a product gave a row of its own: up to 64 rows for one product of two primers with three degenerate bases each.
 
 ## The search for primer sites
 

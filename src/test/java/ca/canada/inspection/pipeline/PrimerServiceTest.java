@@ -16,22 +16,46 @@ class PrimerServiceTest {
 
     @Test
     void nonDegeneratePrimerIsKeptAsIs() {
-        Map<String, String> expanded = PrimerService.expand(map("assay-F", "ACGTACGT"));
+        Map<String, String> expanded = PrimerService.prepare(map("assay-F", "ACGTACGT"));
         assertEquals(Map.of("assay-F", "ACGTACGT"), expanded);
     }
 
     @Test
-    void degeneratePrimerExpandsToAllCombinations() {
-        Map<String, String> expanded = PrimerService.expand(map("assay-F", "ARYTACG"));
-        assertEquals(4, expanded.size()); // R -> A/G, Y -> T/C
-        assertTrue(expanded.containsKey("assay-F_0"));
-        assertTrue(expanded.values().containsAll(java.util.List.of("AATTACG", "AACTACG", "AGTTACG", "AGCTACG")),
-                "unexpected expansions: " + expanded.values());
+    void aDegeneratePrimerStaysOneOligoAndTheBaitTakesEachOfItsSequences() {
+        Map<String, String> prepared = PrimerService.prepare(map("assay-F", "arytacg"));
+        assertEquals(Map.of("assay-F", "ARYTACG"), prepared);
+        // R -> A/G, Y -> T/C: the base nearest the 5' end changes slowest.
+        Map<String, String> expanded = ca.canada.inspection.pcr.PrimerPanel.of(prepared).expanded();
+        assertEquals(java.util.List.of("assay-F_0", "assay-F_1", "assay-F_2", "assay-F_3"),
+                java.util.List.copyOf(expanded.keySet()));
+        assertEquals(java.util.List.of("AATTACG", "AACTACG", "AGTTACG", "AGCTACG"),
+                java.util.List.copyOf(expanded.values()));
+    }
+
+    @Test
+    void aSequenceOfADegeneratePrimerIsNotNamedAsAnotherPrimerIs() {
+        // toxA-F_0 is a primer of the file: the first sequence of degenerate toxA-F takes another name for the bait.
+        Map<String, String> primers = new LinkedHashMap<>();
+        primers.put("toxA-F", "ACGTACR");
+        primers.put("toxA-F_0", "TTGGCCA");
+        Map<String, String> expanded = ca.canada.inspection.pcr.PrimerPanel.of(PrimerService.prepare(primers)).expanded();
+        assertEquals(java.util.List.of("toxA-F_0_", "toxA-F_1", "toxA-F_0"), java.util.List.copyOf(expanded.keySet()));
+        assertEquals("TTGGCCA", expanded.get("toxA-F_0"));
+    }
+
+    @Test
+    void anOligoStandingForTooManySequencesIsRefused() {
+        assertEquals(65_536, ca.canada.inspection.util.Iupac.sequences("ACGTACGNNNNNNNN"));
+        assertDoesNotThrow(() -> PrimerService.prepare(map("x-F", "ACGTACGNNNNNNNN")));
+        PipelineException error = assertThrows(PipelineException.class,
+                () -> PrimerService.prepare(map("x-F", "ACGTACGNNNNNNNNR")));
+        assertEquals("Primer x-F is too degenerate: it stands for more than 65536 sequences (inosine written as N"
+                + " counts as four bases)", error.getMessage());
     }
 
     @Test
     void lowercaseSequencesAreNormalized() {
-        Map<String, String> expanded = PrimerService.expand(map("assay-F", "acgtacg"));
+        Map<String, String> expanded = PrimerService.prepare(map("assay-F", "acgtacg"));
         assertEquals("ACGTACG", expanded.get("assay-F"));
     }
 
@@ -102,27 +126,27 @@ class PrimerServiceTest {
 
     @Test
     void nonConformingPrimerIdsAreRejectedAtLoadTime() {
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("16S_27F", "ACGT")));   // no dash
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("assay-fwd", "ACGT"))); // bad type char
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("-F", "ACGT")));        // empty assay name
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("assay-", "ACGT")));    // dash at end
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("16S_27F", "ACGT")));   // no dash
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("assay-fwd", "ACGT"))); // bad type char
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("-F", "ACGT")));        // empty assay name
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("assay-", "ACGT")));    // dash at end
     }
 
     @Test
     void primerIdsBlastCannotKeepAreRefusedSayingWhy() {
         // makeblastdb wrote Café-F as Caf##-F and succeeded: every hit of the primer was then dropped.
         PipelineException error = assertThrows(PipelineException.class,
-                () -> PrimerService.expand(map("Caf\u00e9-F", "ACGTACGT")));
+                () -> PrimerService.prepare(map("Caf\u00e9-F", "ACGTACGT")));
         assertTrue(error.getMessage().contains("(\u00e9)") && error.getMessage().contains("such as Cafe-F"),
                 error.getMessage());
         assertEquals("stx_-F", PrimerService.asciiSuggestion("stx\u0394-F"));
-        assertDoesNotThrow(() -> PrimerService.expand(map("16S.v2_(a)-F", "ACGTACGT")));
+        assertDoesNotThrow(() -> PrimerService.prepare(map("16S.v2_(a)-F", "ACGTACGT")));
     }
 
     @Test
     void invalidCharactersAreRejected() {
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("assay-F", "ACGU")));
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("assay-F", "ACG T")));
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("assay-F", "ACGU")));
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("assay-F", "ACG T")));
     }
 
     private static Map<String, String> map(String id, String seq) {
@@ -134,7 +158,7 @@ class PrimerServiceTest {
     java.nio.file.Path dir;
 
     @Test
-    void loadAndPrepareReadsMultiLineFastaExpandsAndWritesDatabase() throws java.io.IOException {
+    void loadAndPrepareReadsMultiLineFastaAndWritesTheBaitsSequences() throws java.io.IOException {
         java.nio.file.Path primerFile = java.nio.file.Files.writeString(dir.resolve("primers.fasta"),
                 ">assay-F\nACGT\nacgt\n\n>assay-R\nACRTACG\n");
         java.nio.file.Path input = java.nio.file.Files.writeString(dir.resolve("in.fasta"), ">c\nACGT\n");
@@ -148,10 +172,10 @@ class PrimerServiceTest {
         assertTrue(prepared.expectedSizes().isEmpty());
 
         assertEquals("ACGTACGT", primers.get("assay-F")); // lines joined, uppercased
-        assertEquals("ACATACG", primers.get("assay-R_0"));   // R expanded to A/G
-        assertEquals("ACGTACG", primers.get("assay-R_1"));
-        String db = java.nio.file.Files.readString(directories.primerDatabase());
-        assertTrue(db.contains(">assay-R_0"));
+        assertEquals("ACRTACG", primers.get("assay-R"));  // one oligo, as written
+        // The read bait matches letter for letter: it is given each sequence the oligo stands for (R: A or G).
+        assertEquals(">assay-F\nACGTACGT\n>assay-R_0\nACATACG\n>assay-R_1\nACGTACG\n",
+                java.nio.file.Files.readString(directories.primerDatabase()));
     }
 
     @Test
@@ -164,27 +188,33 @@ class PrimerServiceTest {
                 Map.entry("H", "ATC".toCharArray()), Map.entry("V", "ACG".toCharArray()),
                 Map.entry("N", "ATCG".toCharArray()));
         for (var entry : expected.entrySet()) {
-            Map<String, String> expanded = PrimerService.expand(map("x-F", "AAAAAA" + entry.getKey()));
+            Map<String, String> expanded = ca.canada.inspection.pcr.PrimerPanel.of(
+                    PrimerService.prepare(map("x-F", "AAAAAA" + entry.getKey()))).expanded();
             assertEquals(entry.getValue().length, expanded.size(), "code " + entry.getKey());
+            // In the order its sequences are numbered.
+            for (int i = 0; i < entry.getValue().length; i++) {
+                assertEquals("AAAAAA" + entry.getValue()[i], expanded.get("x-F_" + i), "code " + entry.getKey());
+            }
         }
         // Two Ns expand to 16 combinations.
-        assertEquals(16, PrimerService.expand(map("x-F", "AAAAANN")).size());
+        assertEquals(16, ca.canada.inspection.pcr.PrimerPanel.of(PrimerService.prepare(map("x-F", "AAAAANN")))
+                .expanded().size());
     }
 
     @Test
     void anOligoTooShortToBeSearchedForIsRefusedAndABadCharacterNamed() {
         // Under 7 bases an oligo is not searched for (BLAST's shortest word up to 2.x, kept).
-        PipelineException shortOne = assertThrows(PipelineException.class, () -> PrimerService.expand(map("x-F", "ACGTAC")));
+        PipelineException shortOne = assertThrows(PipelineException.class, () -> PrimerService.prepare(map("x-F", "ACGTAC")));
         assertTrue(shortOne.getMessage().startsWith("Primer x-F is 6 bases long: an oligo must be at least 7 bases long"), shortOne.getMessage());
-        assertEquals(1, PrimerService.expand(map("x-F", "ACGTACG")).size());
-        PipelineException bad = assertThrows(PipelineException.class, () -> PrimerService.expand(map("x-F", "ACGT.ACG")));
+        assertEquals(1, PrimerService.prepare(map("x-F", "ACGTACG")).size());
+        PipelineException bad = assertThrows(PipelineException.class, () -> PrimerService.prepare(map("x-F", "ACGT.ACG")));
         assertTrue(bad.getMessage().startsWith("Primer sequence of x-F holds characters that are not bases (.)"),
                 bad.getMessage());
     }
 
     @Test
     void blankSequencesAreRejected() {
-        assertThrows(RuntimeException.class, () -> PrimerService.expand(map("x-F", "   ")));
+        assertThrows(RuntimeException.class, () -> PrimerService.prepare(map("x-F", "   ")));
     }
 
     @Test
@@ -198,7 +228,7 @@ class PrimerServiceTest {
 
         assertEquals(java.util.List.of("assay-F", "assay-R"), java.util.List.copyOf(file.sequences().keySet()));
         assertTrue(file.expectedSizes().isEmpty());
-        assertEquals(Map.of("assay-F", "ACGTACG", "assay-R", "ACGTACG"), PrimerService.expand(file.sequences()));
+        assertEquals(Map.of("assay-F", "ACGTACG", "assay-R", "ACGTACG"), PrimerService.prepare(file.sequences()));
     }
 
     @Test
@@ -225,7 +255,7 @@ class PrimerServiceTest {
         PrimerPanel prepared = PrimerService.loadAndPrepare(config,
                 PipelineDirectories.create(dir.resolve("out2")), warning -> { });
 
-        assertEquals(java.util.Set.of("its-F", "its-R_0", "its-R_1", "plain-F", "plain-R"), prepared.ids());
+        assertEquals(java.util.Set.of("its-F", "its-R", "plain-F", "plain-R"), prepared.ids());
         assertEquals("target", prepared.expectedSizes().labelText("its", 420));
         assertEquals("other", prepared.expectedSizes().labelText("its", 580));
         assertEquals("unexpected", prepared.expectedSizes().labelText("its", 100));
@@ -307,15 +337,14 @@ class PrimerServiceTest {
 
     @org.junit.jupiter.api.Test
     void aPrimerFileThatWouldLoseAPrimerSilentlyIsRejected() throws java.io.IOException {
-        // X-F_1 would replace the second sequence of the degenerate X-F (R: A or G).
-        java.nio.file.Path clash = java.nio.file.Files.writeString(dir.resolve("clash.fasta"),
+        // Up to 2.x X-F_1 would have replaced the second sequence of the degenerate X-F (R: A or G), and was
+        // refused. A degenerate primer is one oligo since 3.0: the two are two primers of the forward role.
+        java.nio.file.Path both = java.nio.file.Files.writeString(dir.resolve("both.fasta"),
                 ">X-F\nACGTRACGTACG\n>X-F_1\nTTTTTTTTTTTT\n>X-R\nCCCCCCCCCCCC\n");
         java.nio.file.Path out = dir.resolve("out4");
-        var config = PipelineConfig.builder(clash, out, clash).build();
-        assertEquals("Primer X-F is degenerate: its sequences are named X-F_0 to X-F_1, and X-F_1 is also the ID"
-                        + " of a primer; give that primer another ID",
-                assertThrows(PipelineException.class,
-                        () -> PrimerService.loadAndPrepare(config, PipelineDirectories.create(out), warning -> { })).getMessage());
+        var config = PipelineConfig.builder(both, out, both).build();
+        assertEquals(java.util.List.of("X-F", "X-F_1"), PrimerService.loadAndPrepare(config,
+                PipelineDirectories.create(out), warning -> { }).assays().get("X").forward());
 
         java.nio.file.Path noHeader = java.nio.file.Files.writeString(dir.resolve("plain.txt"), "ACGTACGTACGT\n");
         assertEquals("The primer file " + noHeader + " has a sequence before its first header line (a line starting"

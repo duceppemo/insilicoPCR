@@ -9,13 +9,15 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The primers of a run, read once: each oligo's sequence by its ID (degenerate primers
- * expanded, {@code assay-F_0}, {@code assay-F_1}), the assays they form, which of them have
+ * The primers of a run, read once: each oligo's sequence by its ID (a degenerate primer as
+ * it is written, with its IUPAC codes), the assays they form, which of them have
  * a probe, and the product sizes, reactions and annealing temperatures the primer file declares.
  */
 public final class PrimerPanel {
 
     private final Map<String, String> sequences;
+    /** Each sequence searched, by the name it is searched under ({@link #expanded}). */
+    private final Map<String, Searched> searched;
     private final Map<String, PrimerId.Assay> assays;
     private final Set<String> assaysWithProbe;
     private final ExpectedSizes expectedSizes;
@@ -25,6 +27,23 @@ public final class PrimerPanel {
     private PrimerPanel(Map<String, String> sequences, ExpectedSizes expectedSizes, MixGroups mixGroups,
                         AnnealTemps annealTemps) {
         this.sequences = Collections.unmodifiableMap(new LinkedHashMap<>(sequences));
+        Map<String, Searched> each = new LinkedHashMap<>();
+        this.sequences.forEach((id, sequence) -> {
+            String bases = sequence.toUpperCase(java.util.Locale.ROOT);
+            if (!ca.canada.inspection.util.Iupac.isDegenerate(bases)) {
+                each.put(id, new Searched(id, sequence));
+                return;
+            }
+            List<String> all = ca.canada.inspection.util.Iupac.expand(bases);
+            for (int i = 0; i < all.size(); i++) {
+                String name = id + "_" + i;
+                while (this.sequences.containsKey(name) || each.containsKey(name)) {
+                    name += "_";
+                }
+                each.put(name, new Searched(id, all.get(i)));
+            }
+        });
+        this.searched = Collections.unmodifiableMap(each);
         // Read-only all the way down: every step shares these groups.
         Map<String, PrimerId.Assay> grouped = new LinkedHashMap<>();
         PrimerId.byAssay(this.sequences.keySet()).forEach((assay, primers) -> grouped.put(assay, new PrimerId.Assay(
@@ -68,6 +87,45 @@ public final class PrimerPanel {
     /** Sequences by oligo ID, in the order of the primer file. */
     public Map<String, String> sequences() {
         return sequences;
+    }
+
+    /**
+     * One of the sequences an oligo stands for, as it is searched for: an oligo of A, C, G and T has one, itself.
+     *
+     * @param oligoId  the oligo, by its ID in the primer file
+     * @param sequence the sequence, of A, C, G and T
+     */
+    public record Searched(String oligoId, String sequence) {
+    }
+
+    /**
+     * The sequences the oligos stand for, each as an oligo of A, C, G and T, by the name it is searched under:
+     * what the search for primer sites looks for, and what the read bait takes. Each sequence is judged as an
+     * oligo of its own. An oligo without a degenerate base is under its own ID; the sequences of a degenerate one
+     * under its ID and {@code _0}, {@code _1}, and so on, in the order of
+     * {@link ca.canada.inspection.util.Iupac#expand} (with further {@code _} where another oligo has that ID).
+     */
+    public Map<String, String> expanded() {
+        Map<String, String> expanded = new LinkedHashMap<>();
+        searched.forEach((name, one) -> expanded.put(name, one.sequence()));
+        return expanded;
+    }
+
+    /** The sequence searched under {@code name} ({@link #expanded}), with its oligo; {@code null} for a name that is none. */
+    public Searched searched(String name) {
+        return searched.get(name);
+    }
+
+    /** The degenerate oligos, in the order of the primer file, each with how many sequences it stands for. */
+    public Map<String, Long> degenerate() {
+        Map<String, Long> folds = new LinkedHashMap<>();
+        sequences.forEach((id, sequence) -> {
+            long fold = ca.canada.inspection.util.Iupac.sequences(sequence.toUpperCase(java.util.Locale.ROOT));
+            if (fold > 1) {
+                folds.put(id, fold);
+            }
+        });
+        return folds;
     }
 
     public Set<String> ids() {

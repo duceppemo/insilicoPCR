@@ -521,6 +521,52 @@ class EndToEndTest {
     }
 
     @Test
+    void aDegeneratePrimerIsOneOligoOfTheReportAndEachOfItsSequencesIsSearched() throws IOException {
+        // The forward primer's 10th base is R (A or G): one genome holds its site with A, the other with G.
+        java.util.Random random = new java.util.Random(43);
+        String forward = "GATCGGAAGRGCACACGTCT";
+        String reverse = "CTTGCCAGTAGCGTCATACG";
+        Path input = Files.createDirectory(directory.resolve("degenerate-in"));
+        for (char base : "AG".toCharArray()) {
+            StringBuilder genome = new StringBuilder();
+            while (genome.length() < 1_000) {
+                genome.append("ACGT".charAt(random.nextInt(4)));
+            }
+            genome.replace(100, 120, forward.replace('R', base));
+            genome.replace(380, 400, reverseComplement(reverse));
+            Files.writeString(input.resolve("with" + base + ".fasta"), ">c1\n" + genome + "\n");
+        }
+        Path primers = Files.writeString(directory.resolve("degenerate-primers.fasta"), ">deg-F\n" + forward
+                + "\n>deg-R\n" + reverse + "\n");
+        Path output = directory.resolve("degenerate-out");
+        Recorder monitor = new Recorder();
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), monitor).run();
+
+        // The report names the oligo as the primer file does, whichever of its sequences is found.
+        assertEquals(List.of("withA deg deg-F deg-R 300 0", "withG deg deg-F deg-R 300 0"),
+                cells(report(output), "Sample", "Assay", "ForwardPrimer", "ReversePrimer", "AmpliconSize",
+                        "ForwardMismatches"));
+        // The table of a sample's sites names each sequence found: the first is that with A, the second with G
+        // (the other one may be accepted there too, with its mismatch: the report gives the one that binds best).
+        for (String[] sample : new String[][]{{"withA", "deg-F_0"}, {"withG", "deg-F_1"}}) {
+            List<String> named = lines(output.resolve("detailed_report").resolve(sample[0])
+                    .resolve(sample[0] + ".tsv")).stream().skip(1).map(line -> line.split("\t")[1]).toList();
+            assertTrue(named.contains(sample[1]) && named.contains("deg-R"), named.toString());
+            assertTrue(List.of("deg-F_0", "deg-F_1", "deg-R").containsAll(named), named.toString());
+        }
+        // The log, QAlog.txt and the HTML report say how many sequences it stands for.
+        assertTrue(monitor.messages.stream().anyMatch(line -> line.matches(
+                "  deg-F \\d+\\.\\d to \\d+\\.\\d °C \\(2 sequences\\)")), monitor.messages.toString());
+        assertTrue(lines(output.resolve("QAlog.txt")).stream().anyMatch(line -> line.contains("deg-F")
+                && line.contains("(2 sequences)")));
+        assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report.html"))
+                .contains("deg-F: 2 sequences"));
+        assertEquals(List.of(">deg-F_0", forward.replace('R', 'A'), ">deg-F_1", forward.replace('R', 'G'), ">deg-R",
+                reverse), lines(output.resolve("primer_tmp.fasta")));
+    }
+
+    @Test
     void aProductAcrossTheOriginOfACircularSequenceIsReported() throws IOException {
         // A 3,000-bp plasmid marked circular=true: forward at 2,901-2,920, reverse at 81-100, a probe across the
         // origin (2,991-3,000 then 1-10). Written from its origin, the product was in two pieces and not reported;

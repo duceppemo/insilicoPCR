@@ -39,28 +39,31 @@ public final class SiteOligos {
     }
 
     /**
-     * The oligos of {@code primers}, every sequence of a degenerate one, in the panel's order. The oligos of an
-     * assay are a group, and its probes are its inner oligos ({@link SiteFinder.Oligo#inner}): a probe counts only
-     * inside a product of its assay's primers.
+     * The oligos of {@code primers} as they are searched for, every sequence of a degenerate one under its own name
+     * ({@link PrimerPanel#expanded}), in the panel's order: each sequence is judged as an oligo of its own. The
+     * oligos of an assay are a group, and its probes are its inner oligos ({@link SiteFinder.Oligo#inner}): a
+     * probe counts only inside a product of its assay's primers.
      */
     public static List<SiteFinder.Oligo> of(PrimerPanel primers, AmpliconOptions options) {
         TmGate gate = options.tmGate();
         boolean exactEnd = options.maxThreePrimePenalty() == 0 && options.threePrimeWindow() >= SiteFinder.ANCHOR;
-        List<Map.Entry<String, String>> entries = new ArrayList<>(primers.sequences().entrySet());
+        List<Map.Entry<String, String>> entries = new ArrayList<>(primers.expanded().entrySet());
         Map<String, Integer> groups = new HashMap<>();
         for (Map.Entry<String, String> entry : entries) {
-            PrimerId parsed = PrimerId.parse(entry.getKey());
+            PrimerId parsed = PrimerId.parse(primers.searched(entry.getKey()).oligoId());
             if (parsed != null) {
                 groups.putIfAbsent(parsed.assay(), groups.size());
             }
         }
         return entries.stream().map(entry -> {
-            String id = entry.getKey();
+            // Searched under its own name; its role, its assay and the Tm it needs are its oligo's.
+            String name = entry.getKey();
+            String id = primers.searched(name).oligoId();
             String sequence = entry.getValue().toUpperCase(Locale.ROOT).replace('U', 'T');
             boolean probe = PrimerId.isProbe(id);
             boolean anchored = exactEnd && !probe && sequence.length() >= SiteFinder.ANCHOR;
             PrimerId parsed = PrimerId.parse(id);
-            return new SiteFinder.Oligo(id, sequence, anchored, floor(sequence, gate, gate.minimumTm(id)),
+            return new SiteFinder.Oligo(name, sequence, anchored, floor(sequence, gate, gate.minimumTm(id)),
                     parsed == null ? -1 : groups.get(parsed.assay()), probe);
         }).toList();
     }

@@ -124,7 +124,7 @@ Every setting of the window has a command-line equivalent. The command line has 
 | `consolidated_report/report_fastq_diagnostics.tsv` | FASTQ input only: why an assay was not reported although its primers are in the reads |
 | `detailed_report/<sample>/` | The primer and probe sites the rules accept per sample, in the table BLAST wrote up to 2.x (before 0.15.3, every alignment) and, for FASTQ input, the baited reads and mini-assembly |
 | `QAlog.txt` | Version, inputs, the samples analysed, the report written, the settings that decide calls, each oligo's Tm on a perfect match, and how many assays gave no product; written when a run finishes |
-| `primer_tmp.fasta` | The primers as they are searched for, degenerate ones expanded (up to 2.x, also the BLAST database made of them, `primer_tmp.fasta.n*`); the application deletes it no longer, since 0.14.0 |
+| `primer_tmp.fasta` | The primers as they are searched for and as the read bait takes them: each sequence a degenerate one stands for, named `<ID>_0`, `<ID>_1`, and so on (up to 2.x, also the BLAST database made of them, `primer_tmp.fasta.n*`); the application deletes it no longer, since 0.14.0 |
 | `synthetic_gel_report.png` | With `--gel` only: the synthetic gel, in the output folder itself, named after the report (`synthetic_gel_report(1).png` for `report(1).tsv`); a run of more than 100 samples writes one picture per 100 lanes, `synthetic_gel_report_page_001.png`, `synthetic_gel_report_page_002.png`, … |
 | `log.txt` | Application only: what the window showed of each run, added at the end of the run, also one that failed or was stopped |
 

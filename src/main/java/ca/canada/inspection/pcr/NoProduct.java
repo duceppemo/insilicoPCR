@@ -22,7 +22,7 @@ import java.util.TreeMap;
  *
  * @param sample    the sample
  * @param assay     the assay
- * @param oligo     the oligo without an accepted site (of a degenerate oligo, the variant that came closest), or
+ * @param oligo     the oligo without an accepted site (of several primers of one role, the one that came closest), or
  *                  empty when every oligo has one
  * @param reason    why, in words
  * @param site      the oligo's best rejected site, {@code contig:start-end(strand)}; empty for none
@@ -148,7 +148,8 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 closest = id;
             }
         }
-        // Of a degenerate oligo, the variant that melts highest: "below on a perfect match" only when all are.
+        // Of the role's oligos, the one that melts highest (a degenerate oligo by the highest of its sequences):
+        // "below on a perfect match" only when all are.
         String highest = variants.getFirst();
         double perfect = Double.NEGATIVE_INFINITY;
         for (String id : variants) {

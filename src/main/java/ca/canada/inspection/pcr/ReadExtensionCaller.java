@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  */
 public final class ReadExtensionCaller {
 
-    /** Reads used as seeds per primer of an assay (all expanded variants of a degenerate primer together). */
+    /** Reads used as seeds per primer of an assay (several primers of one role together). */
     public static final int MAX_SEEDS_PER_PRIMER = 150;
 
     /** Extended reads seeded by one primer, either one, that must hold a product for it to be called. */

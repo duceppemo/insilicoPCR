@@ -15,7 +15,8 @@ import java.util.Locale;
  *
  * @param sequenceId      the sequence, by its ID
  * @param oligoId         the oligo, by its ID in the primer file
- * @param oligo           the oligo's bases, 5' to 3', as the primer file gives them
+ * @param oligo           the oligo's bases, 5' to 3', as the primer file gives them; of a degenerate oligo, the
+ *                        sequence it is read as on this site: the one of those it stands for that was found here
  * @param plus            whether the oligo reads as the sequence does: it anneals to the other strand, and a primer
  *                        is extended towards higher positions
  * @param start           the first base of the sequence in the alignment, from 1

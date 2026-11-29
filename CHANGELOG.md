@@ -4,6 +4,33 @@
 
 ### Towards 3.0
 
+- **A degenerate oligo is one oligo.** A primer or probe with IUPAC codes
+  was expanded when the primer file was read, and from there on each of its
+  sequences was a primer of its own (`toxA-F_0`, `toxA-F_1`, ...). It is
+  now one oligo, as the file writes it; its sequences are expanded for the
+  search only.
+  - **Breaking:** the reports name it by its own ID: `ForwardPrimer`,
+    `ReversePrimer` and `Probe` in `report.tsv`, `Oligo` in
+    `report_no_product.tsv`, and the HTML report say `toxA-F` where 2.x said
+    `toxA-F_3`. A sample's table of sites and `primer_tmp.fasta` still name
+    the sequence.
+  - Nothing changes in which sites are accepted: every sequence the oligo
+    stands for is still searched and judged as an oligo of its own, at the
+    run's oligo concentration, and a site is the oligo's when one of them
+    is accepted there. Reading a degenerate base as whichever base pairs at
+    the site was tried and dropped: on sites planted with up to three
+    changes it gave another Tm than the best of the sequences for about 1
+    site in 20 (up to 2.5 °C lower), and some sites near the minimum were
+    no longer accepted.
+  - The HTML report's run details list the degenerate oligos with the
+    number of sequences each stands for; the log and `QAlog.txt` already
+    gave it with each oligo's Tm.
+  - A primer named like a sequence of a degenerate one (`X-F_1` beside a
+    degenerate `X-F`) no longer stops the run: the two are two primers of
+    one role.
+  - In `report_no_product.tsv` a degenerate oligo has one best site, the
+    closest of those of its sequences.
+
 - **A site in place of a BLAST hit.** Inside the program a primer or probe
   site was still a BLAST hit (`BlastResult`: query and subject positions,
   the subject numbered backwards on the minus strand), and the code that

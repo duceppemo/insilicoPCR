@@ -244,8 +244,8 @@ public final class ReadLevelCaller {
         }
 
         /**
-         * Distinct reads carrying any of {@code oligoIds}: a read matching two expanded
-         * variants of a degenerate primer is counted once.
+         * Distinct reads carrying any of {@code oligoIds}: a read holding two primers of one
+         * role, or two sequences of a degenerate primer, is counted once.
          */
         public long readsCarrying(Collection<String> oligoIds) {
             Set<String> reads = new HashSet<>();
@@ -419,8 +419,8 @@ public final class ReadLevelCaller {
         elsewhere.removeAll(informative);
 
         // Representative: fewest primer mismatches, then fewest probe mismatches (of the
-        // variants of a degenerate probe that hit a read, the one that matches best), then
-        // a stable order of reads and of probe variants.
+        // sequences of a degenerate probe found on a read, the one that matches best), then
+        // a stable order of reads and of probes.
         ReportRow best = rows.stream()
                 .min(ReportRow.BEST_BOUND
                         .thenComparing(ReportRow::contig)

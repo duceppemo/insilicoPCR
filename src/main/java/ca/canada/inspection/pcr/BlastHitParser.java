@@ -50,9 +50,8 @@ public final class BlastHitParser {
      * A hit with the template strand its oligo anneals to ({@link #parseSite}): the Tm, the costly part (a
      * thermodynamic alignment), can then be computed apart, in parallel.
      *
-     * @param placement         the template strand under the site, and where the oligo lies on it when the
-     *                          site's alignment says ({@link AmpliconOptions#placedSites}); {@code null} for a
-     *                          site that fails the 3' rule, which needs no Tm
+     * @param placement         the template strand under the site, and where the site's alignment puts the oligo
+     *                          on it; {@code null} for a site that fails the 3' rule, which needs no Tm
      * @param threePrimePenalty the 3' penalty of a primer's site ({@code --3p-penalty}); 0 for a probe
      * @param primes            whether it passes the 3' rule (a probe always does: it does not extend)
      */
@@ -115,12 +114,12 @@ public final class BlastHitParser {
      */
     private static Pending judged(BlastResult hit, AmpliconOptions options, TrimmedEnds.Template template) {
         if (PrimerId.isProbe(hit.subjectID())) {
-            return new Pending(hit, TmGate.placement(hit, template, options.placedSites()), 0, true);
+            return new Pending(hit, TmGate.placement(hit, template), 0, true);
         }
         hit = hit.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         int penalty = hit.threePrimePenalty(options.threePrimeWindow());
         boolean primes = penalty <= options.maxThreePrimePenalty();
-        return new Pending(hit, primes ? TmGate.placement(hit, template, options.placedSites()) : null, penalty,
+        return new Pending(hit, primes ? TmGate.placement(hit, template) : null, penalty,
                 primes);
     }
 

@@ -20,7 +20,8 @@ import java.util.Map;
  * The search of a run for primer and probe sites (since 3.0, in place of {@code blastn}): the program's own finder
  * ({@link SiteFinder}), wherever a run searches a FASTA file (contigs, reads, extended reads). It writes the table
  * {@code blastn} wrote ({@link BlastField}), each site aligned from end to end, and the steps after it judge each
- * site by that alignment: its Tm is that of the oligo where the alignment puts it ({@link #settings}).
+ * site by that alignment: its Tm is that of the oligo where the alignment puts it
+ * ({@link ca.canada.inspection.pcr.TmGate.Placement}).
  */
 final class SiteSearch {
 
@@ -53,19 +54,9 @@ final class SiteSearch {
 
     private SiteSearch(PrimerPanel primers, AmpliconOptions options) {
         standIn = null;
-        // The sites are judged as the run judges them: placed (settings).
-        AmpliconOptions placed = options.withPlacedSites(true);
-        List<SiteFinder.Oligo> oligos = SiteOligos.of(primers, placed);
-        contigs = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, placed, false));
-        reads = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, placed, true));
-    }
-
-    /**
-     * The settings of a run as its search needs them: each site's Tm is that of the oligo where the finder's
-     * alignment puts it ({@link AmpliconOptions#placedSites}).
-     */
-    static PipelineConfig settings(PipelineConfig settings) {
-        return settings.withAmpliconOptions(settings.ampliconOptions().withPlacedSites(true));
+        List<SiteFinder.Oligo> oligos = SiteOligos.of(primers, options);
+        contigs = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, options, false));
+        reads = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, options, true));
     }
 
     /** The {@link #SETTING} as a line of a log. */

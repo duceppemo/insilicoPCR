@@ -47,7 +47,7 @@ class SiteOligosTest {
         sequences.put("stx-R", "CTGAAGTCGGACTACCTGGTGA");
         sequences.put("control", "ACGGTTCAGGTCAAGTCCATCGTA");
         PrimerPanel panel = PrimerPanel.of(sequences);
-        AmpliconOptions options = AmpliconOptions.defaults().withPlacedSites(true);
+        AmpliconOptions options = AmpliconOptions.defaults();
 
         List<SiteFinder.Oligo> oligos = SiteOligos.of(panel, options);
         assertEquals(List.of(0, 0, 0, 1, 1, 1, -1), oligos.stream().map(SiteFinder.Oligo::group).toList());
@@ -147,7 +147,7 @@ class SiteOligosTest {
             Random random = new Random(defaultEnd ? 20261133 : 20261134);
             TmGate gate = TmGate.DEFAULT;
             AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
-                    .threePrimePenalty(99)).build().withPlacedSites(true);
+                    .threePrimePenalty(99)).build();
             Map<String, String> sequences = new LinkedHashMap<>();
             while (sequences.size() < (defaultEnd ? 6 : 3)) {
                 String oligo = random(random, 18 + random.nextInt(9));
@@ -237,7 +237,7 @@ class SiteOligosTest {
     private static double siteTm(SiteFinder.Oligo oligo, Site site, PrimerPanel panel, TmGate gate) {
         ca.canada.inspection.model.BlastResult hit = BlastHitParser.hit(SiteOligos.line("dna", oligo, site), panel)
                 .orElseThrow();
-        return gate.siteTm(hit, TmGate.placement(hit, null, true));
+        return gate.siteTm(hit, TmGate.placement(hit, null));
     }
 
     /** @return places aligned, sites the run accepts, those of them with an indel, places the floor passes */
@@ -245,7 +245,7 @@ class SiteOligosTest {
         Random random = new Random(seed);
         TmGate gate = TmGate.at(annealTemp);
         AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
-                .threePrimePenalty(99)).build().withTmGate(gate).withPlacedSites(true);
+                .threePrimePenalty(99)).build().withTmGate(gate);
         Map<String, String> sequences = new LinkedHashMap<>();
         while (sequences.size() < primers) {
             String oligo = random(random, 18 + random.nextInt(11));

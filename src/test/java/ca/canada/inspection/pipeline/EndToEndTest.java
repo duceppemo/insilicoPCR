@@ -992,7 +992,7 @@ class EndToEndTest {
                 """.formatted(cases, real.javaExecutable()));
         assertTrue(java.toFile().setExecutable(true));
         AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(real.appRoot(), real.bbmapDirectory(), java);
-        PipelineConfig config = SiteSearch.settings(config(reads, output));
+        PipelineConfig config = config(reads, output);
         PipelineDirectories directories = PipelineDirectories.create(output);
         PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, warning -> { });
         PipelineContext context = new PipelineContext(config, new RuntimeDependencies(layout), directories,

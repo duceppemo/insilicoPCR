@@ -93,17 +93,6 @@ class SiteSearchTest {
     }
 
     @Test
-    void aSitesTmIsThatOfTheOligoWhereItIsAligned() {
-        PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
-                directory.resolve("primers.fasta")).build();
-        PipelineConfig run = SiteSearch.settings(config);
-        assertTrue(run.ampliconOptions().placedSites());
-        // Nothing else of the run changes, and the annealing temperatures of the assays keep it.
-        assertEquals(config.ampliconOptions(), run.ampliconOptions().withPlacedSites(false));
-        assertTrue(run.ampliconOptions().withTmGate(config.ampliconOptions().tmGate()).placedSites());
-    }
-
-    @Test
     void theLogSaysHowManySamplesAreSearchedAtOnceWhenTheMemorySetsIt() {
         assertEquals("Search for primer sites: 12 samples at a time, each with 2 threads (within 24 GB)",
                 SiteSearchRunner.atOnceLine(12, 2, 24));
@@ -115,7 +104,7 @@ class SiteSearchTest {
     void theRunsSettingsSayHowItsSitesWereFound() {
         PipelineConfig config = PipelineConfig.builder(directory, directory.resolve("out"),
                 directory.resolve("primers.fasta")).build();
-        List<String> settings = RunSettings.lines(SiteSearch.settings(config), false);
+        List<String> settings = RunSettings.lines(config, false);
         assertTrue(settings.contains(SiteSearch.line()), settings.toString());
         // BLAST's e-value went with it.
         assertTrue(settings.stream().noneMatch(line -> line.contains("e-value")), settings.toString());

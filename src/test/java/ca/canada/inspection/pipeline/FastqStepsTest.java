@@ -129,7 +129,7 @@ class FastqStepsTest {
         Files.writeString(bbmap.resolve(AppPaths.BBTOOLS_JAR), "");
         AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(runtime, bbmap, Path.of("java"));
         Path output = dir.resolve("out");
-        PipelineConfig config = SiteSearch.settings(PipelineConfig.builder(input, output, primerFile).threads(1).build());
+        PipelineConfig config = PipelineConfig.builder(input, output, primerFile).threads(1).build();
         PipelineDirectories directories = PipelineDirectories.create(output);
         PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, warning -> { });
         // The run's search, which the baiting uses to find the reads that hold a primer site.

@@ -84,7 +84,7 @@ class NoProductTest {
         assertEquals(55.0, reverse.neededTm());
         NoProduct probe = found.get(1);
         assertEquals("a-P", probe.oligo());
-        assertEquals("no site: BLAST found no match", probe.reason());
+        assertEquals("no site: none was found", probe.reason());
         assertEquals("", probe.site());
     }
 
@@ -204,7 +204,7 @@ class NoProductTest {
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
         // a-R_1 melts at 60 °C on a perfect match: it could anneal, BLAST found no site of either.
         NoProduct one = of(panel("a-F", PRIMER, "a-R_0", AT_RICH, "a-R_1", PRIMER), sample).getFirst();
-        assertEquals("no site: BLAST found no match", one.reason());
+        assertEquals("no site: none was found", one.reason());
         NoProduct both = of(panel("a-F", PRIMER, "a-R_0", AT_RICH, "a-R_1", AT_RICH.replace('A', 'T')), sample)
                 .getFirst();
         assertTrue(both.reason().startsWith("no site reaches 55 °C, and its Tm on a perfect match is "),
@@ -223,7 +223,7 @@ class NoProductTest {
         assertEquals(List.of(ReportRow.Pairing.ONE_PRIMER), rows.stream().map(ReportRow::pairing).toList());
         NoProduct reverse = NoProduct.of(bySample, primers, GATED, rows).getFirst();
         assertEquals("a-R", reverse.oligo());
-        assertEquals("no site: BLAST found no match; the report has a product of one of its primers alone",
+        assertEquals("no site: none was found; the report has a product of one of its primers alone",
                 reverse.reason());
     }
 
@@ -288,7 +288,7 @@ class NoProductTest {
         sample.hits().add("b-F", minus("b-F", 400, PRIMER), 60);
         List<NoProduct> found = of(primers, sample);
         assertEquals(1, found.size(), found.toString());
-        assertEquals(List.of("b", "b-R", "no site: BLAST found no match"),
+        assertEquals(List.of("b", "b-R", "no site: none was found"),
                 List.of(found.getFirst().assay(), found.getFirst().oligo(), found.getFirst().reason()));
         assertTrue(!found.getFirst().reportedUnderAnother());
     }

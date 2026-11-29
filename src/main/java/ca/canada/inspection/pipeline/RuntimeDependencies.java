@@ -24,20 +24,8 @@ public record RuntimeDependencies(AppPaths.RuntimeLayout layout) {
         return layout.bbmapDirectory();
     }
 
-    public Path blastBinDirectory() {
-        return layout.blastBinDirectory();
-    }
-
     public String javaCommand() {
         return layout.javaCommand();
-    }
-
-    public Path blastn() {
-        return layout.blastnExecutable();
-    }
-
-    public Path makeblastdb() {
-        return layout.makeblastdbExecutable();
     }
 
     /**
@@ -56,36 +44,24 @@ public record RuntimeDependencies(AppPaths.RuntimeLayout layout) {
         throw new PipelineException("Missing BBMap runtime: " + jar.toAbsolutePath());
     }
 
-    /** The versions found by {@link #versions}, by the BLAST and BBTools folders they were asked of. */
+    /** The versions found by {@link #versions}, by the BBTools folder they were asked of. */
     private static final java.util.Map<String, String> VERSIONS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The versions of the programs the run uses, for its QAlog.txt and its report ("BLAST+ 2.17.0, BBTools 40.04,
-     * Java 25.0.4"): a result is audited with them. Asked of the programs once; "unknown" for one that does
-     * not say.
-     *
-     * @param withBlast whether the run searches with BLAST: a run that finds its sites itself (the default since
-     *                  3.0) does not start it, and does not name it
+     * The versions of the programs the run uses, for its QAlog.txt and its report ("BBTools 40.05, Java
+     * 25.0.4"): a result is audited with them. Asked of the programs once; "unknown" for one that does not say.
      */
-    public String versions(boolean withBlast) {
-        String blast;
+    public String versions() {
         String bbtools;
         try {
-            blast = withBlast ? blastn().toString() : "";
             bbtools = bbtoolsClassPath().toString();
         } catch (RuntimeException missing) {
             return "unknown (" + missing.getMessage() + ")";
         }
-        return VERSIONS.computeIfAbsent(blast + "|" + bbtools, ignored -> (withBlast ? "BLAST+ "
-                + firstMatch(List.of(blast, "-version"), "blastn: ([0-9.]+)", 20) + ", " : "")
-                + "BBTools " + firstMatch(List.of(javaCommand(), "-cp", bbtools, "jgi.BBDuk", "--version"),
+        return VERSIONS.computeIfAbsent(bbtools, ignored -> "BBTools "
+                + firstMatch(List.of(javaCommand(), "-cp", bbtools, "jgi.BBDuk", "--version"),
                 "BBTools version ([0-9.]+)", 20)
                 + ", Java " + Runtime.version() + " (" + System.getProperty("java.vendor", "?") + ")");
-    }
-
-    /** {@link #versions(boolean)} of a run that searches with BLAST. */
-    public String versions() {
-        return versions(true);
     }
 
     /** The first group of {@code pattern} in what {@code command} prints within {@code seconds}, or "unknown". */

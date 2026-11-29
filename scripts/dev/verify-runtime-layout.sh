@@ -3,9 +3,8 @@ set -euo pipefail
 
 REQUIRE_BINARIES="${REQUIRE_BINARIES:-false}"
 
+# runtime/linux and runtime/windows hold only the JDK a release bundles, added when it is packaged.
 required_dirs=(
-  "runtime/linux"
-  "runtime/windows"
   "runtime/common"
 )
 
@@ -13,8 +12,6 @@ required_files=()
 
 if [[ "$REQUIRE_BINARIES" == "true" ]]; then
   required_dirs+=(
-    "runtime/linux/blast/bin"
-    "runtime/windows/blast/bin"
     "runtime/common/bbmap/config"
     "runtime/common/bbmap/resources"
   )

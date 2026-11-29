@@ -6,7 +6,9 @@ No. Portable releases include the Java runtime.
 
 ## Do I need to install BBMap or BLAST+?
 
-No. Portable releases include BBMap and NCBI BLAST+.
+(BLAST+ is no longer used: since 3.0 insilicoPCR finds primer sites itself.)
+
+No. Portable releases include BBMap, with Java to run it.
 
 ## Can I run insilicoPCR from the terminal?
 

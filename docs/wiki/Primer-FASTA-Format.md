@@ -10,7 +10,7 @@ Each FASTA record ID must end with a role suffix.
 | `-R` | Reverse primer |
 | `-P` | Probe |
 
-The text before the final suffix is treated as the assay, gene, or target name. The role letter ends the ID, or comes before an underscore (`toxB-F_2`, a second forward primer): an ID such as `stxQ-FAM`, a probe named for its dye, `toxA-Rev`, `toxA-F2` or a lower-case role letter, `toxA-f`, is refused with a message, since 0.15.3 (before, the letter after the last `-` was read, so `stxQ-FAM` was a second forward primer, and its assay lost its probe). An oligo must have at least 7 bases, BLAST's shortest word: a shorter one never has a hit, and is refused.
+The text before the final suffix is treated as the assay, gene, or target name. The role letter ends the ID, or comes before an underscore (`toxB-F_2`, a second forward primer): an ID such as `stxQ-FAM`, a probe named for its dye, `toxA-Rev`, `toxA-F2` or a lower-case role letter, `toxA-f`, is refused with a message, since 0.15.3 (before, the letter after the last `-` was read, so `stxQ-FAM` was a second forward primer, and its assay lost its probe). An oligo must have at least 7 bases (the shortest BLAST could find up to 2.x, kept since): a shorter one never has a hit, and is refused.
 
 For example:
 
@@ -116,7 +116,7 @@ ACTG...
 CAGT...
 ```
 
-The ID ends at the first blank (space or tab); anything after it on the header line is a description. Use underscores or hyphens inside the assay name, and keep the final role suffix as the last part of the ID. An ID holds ASCII letters, digits and punctuation only: BLAST writes any other character (`é`, `Δ`) as `#` in its database, and a primer so renamed found nothing, without a word (before 0.15.3). Such an ID is refused, naming the character; the description after the ID can hold any.
+The ID ends at the first blank (space or tab); anything after it on the header line is a description. Use underscores or hyphens inside the assay name, and keep the final role suffix as the last part of the ID. An ID holds ASCII letters, digits and punctuation only: before 0.15.3 any other character (`é`, `Δ`) was written as `#` in BLAST's database, and a primer so renamed found nothing, without a word. Such an ID is refused, naming the character; the description after the ID can hold any.
 
 Good:
 

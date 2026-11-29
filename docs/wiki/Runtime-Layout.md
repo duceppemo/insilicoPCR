@@ -4,15 +4,11 @@ insilicoPCR uses a deterministic portable runtime layout.
 
 ```text
 runtime/
-├── common/
-│   └── bbmap/
-├── linux/
-│   └── blast/
-│       └── bin/
-└── windows/
-    └── blast/
-        └── bin/
+└── common/
+    └── bbmap/
 ```
+
+Up to 2.x it also held NCBI BLAST+ (`runtime/linux/blast`, `runtime/windows/blast`). Since 3.0 the program finds primer sites itself, and BBTools, which runs on Java, is the only program it bundles besides Java.
 
 The bundled JDK is not committed. Release packaging copies `JAVA_HOME` into the staged portable release as:
 
@@ -21,9 +17,9 @@ runtime/linux/jdk/
 runtime/windows/jdk/
 ```
 
-## Why BBMap and BLAST+ are staged
+## Why BBMap is staged
 
-BBMap and BLAST+ are application runtime assets.
+BBMap (BBTools) is an application runtime asset.
 
 Keeping known-good runtime assets in the repository makes release packaging reproducible and avoids relying on external mirrors during CI.
 

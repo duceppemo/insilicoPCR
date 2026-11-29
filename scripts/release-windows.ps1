@@ -53,10 +53,6 @@ function Validate-BundledTools {
     if (-not ($bbdukCandidates | Where-Object { Test-Path $_ -PathType Leaf } | Select-Object -First 1)) {
         throw "Missing BBMap bbduk launcher under runtime\common\bbmap"
     }
-
-    Require-Directory (Join-Path $Root "runtime\windows\blast\bin")
-    Require-File (Join-Path $Root "runtime\windows\blast\bin\blastn.exe")
-    Require-File (Join-Path $Root "runtime\windows\blast\bin\makeblastdb.exe")
 }
 
 Set-Location $Root
@@ -91,7 +87,6 @@ Copy-Item "target\insilicoPCR.jar" $StageDir -Force
 Copy-Item "target\lib" (Join-Path $StageDir "lib") -Recurse -Force
 Copy-Item $env:JAVA_HOME (Join-Path $StageDir "runtime\windows\jdk") -Recurse -Force
 Copy-Item "runtime\common\bbmap" (Join-Path $StageDir "runtime\common\bbmap") -Recurse -Force
-Copy-Item "runtime\windows\blast" (Join-Path $StageDir "runtime\windows\blast") -Recurse -Force
 
 if (Test-Path "README.md") { Copy-Item "README.md" (Join-Path $StageDir "README.md") -Force }
 if (Test-Path "CHANGELOG.md") { Copy-Item "CHANGELOG.md" (Join-Path $StageDir "CHANGELOG.md") -Force }
@@ -119,8 +114,7 @@ echo Could not find bundled Java runtime at: %JAVA%
 exit /b 1
 "@ | Set-Content -Encoding ASCII (Join-Path $StageDir "run-insilicoPCR.bat")
 
-# The versions bundled, for whoever audits a result, as the Linux ZIP lists them: the Windows BLAST+ is its own
-# build, whose version nothing recorded.
+# The versions bundled, for whoever audits a result, as the Linux ZIP lists them.
 function First-Line([string]$Program, [string]$Arguments, [string]$Pattern) {
     $info = New-Object System.Diagnostics.ProcessStartInfo $Program, $Arguments
     $info.RedirectStandardOutput = $true
@@ -144,7 +138,6 @@ $BbDuk = First-Line $BundledJava "-cp `"$BbTools`" jgi.BBDuk --version" 'BBTools
 @(
     "insilicoPCR $Version"
     "Java: $(First-Line $BundledJava '-version' 'Runtime Environment')"
-    "BLAST+: $(First-Line (Join-Path $StageDir 'runtime\windows\blast\bin\blastn.exe') '-version' '^blastn:')"
     "BBTools: $([regex]::Match($BbDuk, 'BBTools version [0-9.]+').Value)"
     "JavaFX: $JavaFx"
 ) | Set-Content -Encoding ASCII (Join-Path $StageDir "VERSIONS.txt")

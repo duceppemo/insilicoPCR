@@ -20,25 +20,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The FASTQ steps of a run with BBTools and blastn stood in for (the end-to-end tests run them, with the
- * tools under runtime/): what each step runs, on which files, in which order.
+ * The FASTQ steps of a run with BBTools stood in for (the end-to-end tests run them, with the tools under
+ * runtime/): what each step runs, on which files, in which order. The reads are searched for the primers as in a
+ * run, by the program itself.
  */
 class FastqStepsTest {
 
     private static final String FORWARD = "GATCCTAGGCATTGCAGTCA";
     private static final String READ = FORWARD + "ACGTTGCAACGTTGCAACGTTGCA";
+    /** A read of the same length that holds no primer. */
+    private static final String OTHER = "TTGCAACGTTGCAACGTTGCAACGTTGCAACGTTGCAACGTTGC";
+    /** Whether no read written holds a primer site: the first read of each file holds the forward primer's. */
+    private boolean noPrimerSite;
 
     @TempDir
     Path dir;
 
-    /** Stand-ins: BBDuk baits two pairs, or copies its input when trimming; Tadpole writes a contig; blastn
-     *  finds the forward primer on the first read it is given. */
+    @org.junit.jupiter.api.AfterEach
+    void noSearchLeftBehind() {
+        SiteSearch.end();
+    }
+
+    /** Stand-ins: BBDuk baits two pairs, or copies its input when trimming; Tadpole writes a contig. */
     private final class Programs implements RunMonitor {
         final List<String> run = Collections.synchronizedList(new ArrayList<>());
         final List<List<String>> commands = Collections.synchronizedList(new ArrayList<>());
         final List<String> messages = Collections.synchronizedList(new ArrayList<>());
-        /** blastn finds no primer on the first bait's reads. */
-        boolean noPrimerSite;
 
         @Override
         public void runProgram(Path directory, List<String> command, String program) {
@@ -64,11 +71,6 @@ class FastqStepsTest {
                     }
                     case "Tadpole" -> Files.writeString(path(directory, command, "out="),
                             ">contig_0,len=44,cov=10.0,gc=0.5,class=long/medium/unanchored\n" + READ + "\n");
-                    case "blastn" -> {
-                        Path out = Path.of(command.get(command.indexOf("-out") + 1));
-                        Files.writeString(out, noPrimerSite ? "" : String.join("\t", "r0", "a-F", "20", "0", "0", "0.001", "40.1", "20",
-                                "20", "1", "20", FORWARD, "1", "20", FORWARD) + "\n");
-                    }
                     default -> throw new AssertionError("unexpected program " + program + ": " + command);
                 }
             } catch (IOException e) {
@@ -89,18 +91,20 @@ class FastqStepsTest {
     }
 
     /** Pairs of {@link #READ}, mates one after the other, gzipped (BBTools writes what the name says). */
-    private static void writeFastq(Path file, int pairs) throws IOException {
+    private void writeFastq(Path file, int pairs) throws IOException {
         writeFastq(file, "p", pairs);
     }
 
     /** {@code pairs} pairs named {@code <prefix>0}, {@code <prefix>1}... for each prefix and count given. */
-    private static void writeFastq(Path file, Object... prefixesAndPairs) throws IOException {
+    private void writeFastq(Path file, Object... prefixesAndPairs) throws IOException {
         StringBuilder reads = new StringBuilder();
         for (int i = 0; i < prefixesAndPairs.length; i += 2) {
             for (int pair = 0; pair < (int) prefixesAndPairs[i + 1]; pair++) {
                 for (int mate = 1; mate <= 2; mate++) {
+                    // The forward primer's site on the first read only, unless on none.
+                    String bases = reads.isEmpty() && !noPrimerSite ? READ : OTHER;
                     reads.append('@').append(prefixesAndPairs[i]).append(pair).append('/').append(mate).append('\n')
-                            .append(READ).append("\n+\n").append("I".repeat(READ.length())).append('\n');
+                            .append(bases).append("\n+\n").append("I".repeat(bases.length())).append('\n');
                 }
             }
         }
@@ -123,12 +127,13 @@ class FastqStepsTest {
         Path runtime = Files.createDirectories(dir.resolve("runtime"));
         Path bbmap = Files.createDirectories(runtime.resolve("bbmap"));
         Files.writeString(bbmap.resolve(AppPaths.BBTOOLS_JAR), "");
-        Path blast = Files.createDirectories(runtime.resolve("blast"));
-        AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(runtime, bbmap, blast, Path.of("java"));
+        AppPaths.RuntimeLayout layout = new AppPaths.RuntimeLayout(runtime, bbmap, Path.of("java"));
         Path output = dir.resolve("out");
-        PipelineConfig config = PipelineConfig.builder(input, output, primerFile).threads(1).build();
+        PipelineConfig config = SiteSearch.settings(PipelineConfig.builder(input, output, primerFile).threads(1).build());
         PipelineDirectories directories = PipelineDirectories.create(output);
         PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, warning -> { });
+        // The run's search, which the baiting uses to find the reads that hold a primer site.
+        SiteSearch.begin(primers, config.ampliconOptions());
         return new PipelineContext(config, new RuntimeDependencies(layout), directories,
                 InputCheck.scan(input, InputCheck.Depth.QUICK, 1).samples(), primers, 8, List.of(), programs);
     }
@@ -140,16 +145,16 @@ class FastqStepsTest {
 
         FastqProcessor.process(context);
 
-        assertEquals(List.of("BBDuk", "BBDuk", "blastn", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
+        assertEquals(List.of("BBDuk", "BBDuk", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
         SampleFiles files = context.directories().sample("s");
         // The second baiting baits from the anchors trimmed of adapters, not from the anchors as they were.
-        List<String> trim = programs.commands.get(3);
-        List<String> second = programs.commands.get(4);
+        List<String> trim = programs.commands.get(2);
+        List<String> second = programs.commands.get(3);
         assertTrue(trim.contains("ref=adapters") && trim.contains("tbo") && trim.contains("interleaved=t")
                 && trim.contains("rieb=f") && !trim.contains("tpe"), "each mate trimmed on its own: " + trim);
         assertEquals(files.baitAnchorsTrimmed().getFileName().toString(),
                 path(null, second, "ref=").getFileName().toString());
-        // The anchors: the read with an accepted primer site (blastn's r0), and its mate.
+        // The anchors: the read with an accepted primer site (the first), and its mate.
         assertEquals(8, countLines(files.baitAnchors()), "one pair, four lines a read");
         assertTrue(programs.messages.contains("Sample s: 1 first-bait read(s) hold an accepted primer site"),
                 programs.messages.toString());
@@ -159,12 +164,12 @@ class FastqStepsTest {
     void withNoReadHoldingAPrimerSiteTheSampleIsNotBaitedAgainNorAssembled() throws IOException {
         // The second bait read the whole sample to keep nothing, and Tadpole assembled nothing.
         Programs programs = new Programs();
-        programs.noPrimerSite = true;
+        noPrimerSite = true;
         PipelineContext context = context(programs);
 
         FastqProcessor.process(context);
 
-        assertEquals(List.of("BBDuk", "BBDuk", "blastn", "BBMerge"), programs.run);
+        assertEquals(List.of("BBDuk", "BBDuk", "BBMerge"), programs.run);
         SampleFiles files = context.directories().sample("s");
         assertEquals(0, countLines(files.doubleTargetMatches()));
         assertEquals(0, Files.size(files.assembly()));
@@ -194,7 +199,7 @@ class FastqStepsTest {
 
         FastqProcessor.process(context);
 
-        assertEquals(List.of("BBDuk", "BBDuk", "BBDuk", "blastn", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
+        assertEquals(List.of("BBDuk", "BBDuk", "BBDuk", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
         // The 17-base oligo baits in a pass of its own (k=16), the others with k=17, then the substitutions.
         List<String> first = programs.commands.get(1);
         List<String> substitutions = programs.commands.get(2);
@@ -219,7 +224,7 @@ class FastqStepsTest {
         FastqProcessor.process(context);
 
         // The two first-bait passes, then the substitution bait of the 20-base primers.
-        assertEquals(List.of("BBDuk", "BBDuk", "BBDuk", "blastn", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
+        assertEquals(List.of("BBDuk", "BBDuk", "BBDuk", "BBDuk", "BBDuk", "Tadpole", "BBMerge"), programs.run);
         Path database = context.directories().primerDatabase();
         List<String> shortPass = programs.commands.get(0);
         List<String> longPass = programs.commands.get(1);

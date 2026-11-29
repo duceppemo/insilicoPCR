@@ -27,14 +27,11 @@ public final class ReadLevelStage {
 
     /**
      * @param blastn             blastn executable
-     * @param primerDatabase     primer FASTA with its BLAST database
-     * @param evalue             blastn e-value, as for contigs
      * @param threads            total threads; split between samples searched in parallel
      * @param minSupportFraction share of informative reads required for a read-level call
      * @param monitor            where program output goes, and whether the run was cancelled
      */
-    public record Settings(Path blastn, Path primerDatabase, double evalue, int threads, double minSupportFraction,
-                           RunMonitor monitor, int memoryBudgetGiB) {
+    public record Settings(int threads, double minSupportFraction, RunMonitor monitor, int memoryBudgetGiB) {
         public Settings {
             ReadLevelCaller.requireFraction(minSupportFraction);
             if (threads < 1) {
@@ -45,9 +42,8 @@ public final class ReadLevelStage {
 
         /** The settings of a run. */
         static Settings of(PipelineContext context) {
-            return new Settings(context.dependencies().blastn(), context.directories().primerDatabase(),
-                    context.config().evalue(), context.config().threads(), context.config().readMinFraction(),
-                    context.monitor(), context.childJavaMemoryBudgetGiB());
+            return new Settings(context.config().threads(), context.config().readMinFraction(), context.monitor(),
+                    context.childJavaMemoryBudgetGiB());
         }
     }
 
@@ -62,10 +58,10 @@ public final class ReadLevelStage {
         if (fastq.isEmpty()) {
             return Map.of();
         }
-        // Samples run in parallel, as many as the memory holds blastn searches (BlastRunner); give each
+        // Samples run in parallel, as many as the memory holds blastn searches (SiteSearchRunner); give each
         // blastn its share of the threads.
-        int atOnce = ChildJavaMemory.blastnAtOnce(settings.memoryBudgetGiB(), settings.threads(), fastq.size());
-        int blastThreads = ChildJavaMemory.blastnThreads(settings.threads(), atOnce);
+        int atOnce = ChildJavaMemory.searchesAtOnce(settings.memoryBudgetGiB(), settings.threads(), fastq.size());
+        int blastThreads = ChildJavaMemory.searchThreads(settings.threads(), atOnce);
         Map<String, ReadEvidence> evidence = new ConcurrentHashMap<>();
         ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(),
                 sample -> evidence.put(sample.getName(), searchSample(settings, blastThreads,
@@ -117,10 +113,9 @@ public final class ReadLevelStage {
                 minSupportFraction, readIds -> BaitedReads.sequences(fasta, readIds));
     }
 
-    /** Searches {@code fasta} for the primers with blastn, as contigs are searched. */
+    /** Searches the reads of {@code fasta} for the primers, as contigs are searched. */
     static void runBlast(Settings settings, int blastThreads, Path fasta, Path hitsFile) {
-        BlastTsv.runBlastn(settings.monitor(), settings.blastn(), fasta, settings.primerDatabase(), settings.evalue(),
-                blastThreads, hitsFile);
+        BlastTsv.search(fasta, blastThreads, hitsFile);
     }
 
     /**

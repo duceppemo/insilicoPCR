@@ -43,8 +43,7 @@ final class BaitAnchors {
             int records = paired ? writeQuery(firstBait, query) : writeReads(firstBait, query);
             Hits accepted = new Hits();
             if (records > 0) {
-                BlastTsv.runBlastn(context.monitor(), context.dependencies().blastn(), query,
-                        context.directories().primerDatabase(), context.config().evalue(), threads, hits);
+                BlastTsv.search(query, threads, hits);
                 BlastTsv.keepAccepted(hits, List.of(query), context.primers(), context.config().ampliconOptions(),
                         accepted);
             }

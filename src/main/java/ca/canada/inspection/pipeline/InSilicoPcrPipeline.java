@@ -100,38 +100,28 @@ public final class InSilicoPcrPipeline {
                     + " is faulty (each is named in a warning above)");
         }
         PipelineContext context = new PipelineContext(settings, dependencies, directories, sampleMap, primers,
-                // The BLAST step adds an assembly blastn refuses (BlastRunner).
+                // The BLAST step adds an assembly blastn refuses (SiteSearchRunner).
                 ChildJavaMemory.budgetGiB(config.bbtoolsMemoryGiB()), issues, monitor);
         logRuntime(context);
-        // The program's own search for primer sites, unless the run asks for BLAST.
-        boolean finder = SiteSearch.begin(primers, settings.ampliconOptions());
+        // The run's search for primer sites.
+        SiteSearch.begin(primers, settings.ampliconOptions());
         RunSettings.lines(settings, context.hasFastqSamples()).forEach(monitor::info);
         // Worked out once, for the log and QAlog.txt: a degenerate panel can have thousands of sequences.
         List<String> oligoTms = settings.ampliconOptions().tmGate().oligoLines(primers);
         oligoTms.forEach(monitor::info);
-        monitor.info("  Tools: " + dependencies.versions(!finder));
-        if (finder && config.evalue() != PipelineConfig.DEFAULT_EVALUE) {
-            monitor.warning("Warning: the e-value (-e) is BLAST's and changes nothing: the program's own search"
-                    + " proposes every site that can reach the minimum Tm");
-        }
+        monitor.info("  Tools: " + dependencies.versions());
         // Before any program runs: on Windows, a path too long fails them all, with an obscure error.
         WindowsPathLimit.check(directories, sampleMap.values());
         WindowsCodePage.check(config, dependencies, sampleMap.values());
         done(Step.INPUT_CHECK);
 
-        // With BLAST, the primers' database first: the baiting of the reads searches its first catch for them.
-        if (!finder) {
-            BlastDatabaseBuilder.build(context);
-        }
-        done(Step.BLAST_DATABASE);
-
         // FASTQ samples: baited and assembled into a mini-assembly, searched like an assembly.
         FastqProcessor.process(context);
         done(Step.READS);
 
-        BlastRunner.run(context);
-        monitor.info(finder ? "Completed the search for primer sites" : "Completed BLAST");
-        done(Step.BLAST);
+        SiteSearchRunner.run(context);
+        monitor.info("Completed the search for primer sites");
+        done(Step.SITE_SEARCH);
 
         // FASTQ samples: products the mini-assembly missed, looked for in the reads themselves.
         ReadLevelStage.Settings search = ReadLevelStage.Settings.of(context);
@@ -182,14 +172,11 @@ public final class InSilicoPcrPipeline {
         }
         monitor.info("Application root: " + context.dependencies().appRoot());
         monitor.info("BBMap: " + context.dependencies().bbmapDirectory());
-        if (!SiteSearch.wanted()) {
-            monitor.info("BLAST: " + context.dependencies().blastBinDirectory());
-        }
         monitor.info("Java: " + context.dependencies().javaCommand());
         monitor.info("Child Java memory: " + context.childJavaMemoryBudgetGiB() + " GB for the BBTools programs"
                 + " running at once, at most " + ChildJavaMemory.MAX_CHILD_GIB + " GB each"
                 + (context.config().bbtoolsMemoryGiB() > 0 ? " (--memory)"
-                : " (three quarters of the memory insilicoPCR leaves free; --memory, or Memory for BBTools and BLAST"
+                : " (three quarters of the memory insilicoPCR leaves free; --memory, or Memory for BBTools"
                 + " in the window's FASTQ settings, sets it)"));
     }
 }

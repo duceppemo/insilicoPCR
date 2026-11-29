@@ -4,7 +4,7 @@
 # Windows.
 #
 # The ZIP without a runtime (for package managers) is run with the Java of JAVA_HOME (or on
-# PATH) and the BLAST+ and BBTools on PATH, as a conda environment gives them.
+# PATH) and the BBTools on PATH, as a conda environment gives it.
 #
 # usage: scripts/ci/smoke-test.sh <portable ZIP> [work directory]
 set -euo pipefail
@@ -25,13 +25,11 @@ NOTICES=(LICENSE THIRD-PARTY-NOTICES.md third_party/OpenJFX/LICENSE third_party/
 if [[ -d "$APP/runtime" ]]; then
   JAVA="$(find "$APP/runtime" -maxdepth 4 \( -name java -o -name java.exe \) -path '*jdk/bin/*' | head -n 1)"
   [[ -n "$JAVA" ]] || { echo "FAIL: no bundled Java under $APP/runtime" >&2; exit 1; }
-  NOTICES+=(third_party/BBTools/license.txt third_party/BLAST/LICENSE)
+  NOTICES+=(third_party/BBTools/license.txt)
 else
   # No runtime: insilicoPCR must take the programs installed beside it.
   if [[ -n "${JAVA_HOME:-}" && -x "$JAVA_HOME/bin/java" ]]; then JAVA="$JAVA_HOME/bin/java"; else JAVA="$(command -v java)"; fi
-  for program in blastn makeblastdb bbduk.sh; do
-    command -v "$program" > /dev/null || { echo "FAIL: $program is not on PATH, for a ZIP without a runtime" >&2; exit 1; }
-  done
+  command -v bbduk.sh > /dev/null || { echo "FAIL: bbduk.sh is not on PATH, for a ZIP without a runtime" >&2; exit 1; }
 fi
 
 # The licenses of what the ZIP bundles: their redistribution requires them.
@@ -81,7 +79,7 @@ cp "$EXAMPLE"/genomes/*.fasta "$WORK/genomes/"
 gzip "$WORK/genomes/isolate_02.fasta" "$WORK/genomes/isolate_04.fasta"
 
 echo "== run on the five-isolate example, from the launcher, into a folder with a space in its path"
-# BLAST+ splits paths at their spaces itself: a user's "C:\Users\Jane Doe\run" must work.
+# A user's "C:\Users\Jane Doe\run" must work.
 RESULTS="$WORK/results with space"
 rm -rf "$RESULTS"
 run_app -i "$WORK/genomes" -p "$EXAMPLE/primers.fasta" -o "$RESULTS" -t 2
@@ -96,8 +94,9 @@ if ! diff <(tr -d '\r' < "$EXAMPLE/report.tsv") <(tr -d '\r' < "$REPORT"); then
   exit 1
 fi
 
-LEFT="$(find "$RESULTS" -name 'blast_query_*' | wc -l)"
-[[ "$LEFT" -eq 0 ]] || { echo "FAIL: $LEFT decompressed BLAST queries left in the results" >&2; exit 1; }
+# Since 3.0 a run starts no BLAST: no database of the primers beside them, as 2.x left one.
+LEFT="$(find "$RESULTS" -name 'primer_tmp.fasta.n*' | wc -l)"
+[[ "$LEFT" -eq 0 ]] || { echo "FAIL: $LEFT files of a BLAST database in the results" >&2; exit 1; }
 
 echo "== FASTQ mode on simulated reads of isolate_01, into a folder with a space and a comma in its path"
 # Baiting (BBDuk), merging (BBMerge) and the mini-assembly (Tadpole), then the same search.

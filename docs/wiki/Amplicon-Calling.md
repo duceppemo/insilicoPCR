@@ -67,7 +67,7 @@ Worked examples (with a window of 5):
 
 A site must pass both rules: a tolerated 3' mismatch also lowers the site's Tm, which must still reach the minimum.
 
-**Indels in the 3' window.** Since 3.0 the alignment places an indel wherever the primer then differs least from the template, the 3' window included, and the indel row of the table applies there. With the default `--3p-penalty 0` nothing changes: a site with an indel in the window is rejected, as before. With a higher one, a site with such an indel passes at a lower penalty than in 2.x. BLAST (`blastn-short`) keeps a gap in an alignment only when about 8 matching bases follow it, so it never placed an indel within about 7 bases of either end of a primer; 2.x compared those bases with the template one for one, and an indel showed as one mismatch for every base it shifts (the deletion above: 3 mismatches, penalty 7). A run that [searches with BLAST](#the-search-for-primer-sites) still scores it so.
+**Indels in the 3' window.** Since 3.0 the alignment places an indel wherever the primer then differs least from the template, the 3' window included, and the indel row of the table applies there. With the default `--3p-penalty 0` nothing changes: a site with an indel in the window is rejected, as before. With a higher one, a site with such an indel passes at a lower penalty than in 2.x. BLAST (`blastn-short`) keeps a gap in an alignment only when about 8 matching bases follow it, so it never placed an indel within about 7 bases of either end of a primer; 2.x compared those bases with the template one for one, and an indel showed as one mismatch for every base it shifts (the deletion above: 3 mismatches, penalty 7).
 
 ### Probes are different
 
@@ -123,29 +123,11 @@ Since 3.0 insilicoPCR finds primer and probe sites itself. 2.x searched with BLA
 
 What this changes from 2.x:
 
-- **Sites BLAST could not find are found.** BLAST needs 7 matching bases in a row somewhere in a site: a 20-base site with mismatches at bases 2, 8 and 15, melting at 56 °C, has none, and 2.x gave no product for it. In the [benchmark](Benchmark)'s 1,320 planted sites, the search finds every site the rule accepts and no other; BLAST, judged by the same rule, differs on 15.
+- **Sites BLAST could not find are found.** BLAST needs 7 matching bases in a row somewhere in a site: a 20-base site with mismatches at bases 2, 8 and 15, melting at 56 °C, has none, and 2.x gave no product for it. In the [benchmark](Benchmark)'s 1,320 planted sites, the search finds every site the rule accepts and no other; BLAST, judged by the same rule, differed on 15.
 - **The Tm is that of the oligo where it is aligned.** 2.x let the Tm calculation look for its own alignment, in a window around the BLAST hit that took in the bases beside the site: the oligo slid along its own site could be taken for the site, and a site's Tm moved by up to 2 °C with the bases beside it. On a perfect site the two Tms are the same number; on a site with one substitution they are the same in 98 of 100. The sites accepted differ for 1 in 1,000 of the sites of ordinary primers, and 4 in 1,000 for primers melting above 66 °C, most of them accepted now and rejected before.
 - **An indel in the 3' window** is scored as an indel ([above](#weighted-3-end-check---3p-window---3p-penalty)); only runs with `--3p-penalty` above 0 can tell.
 - **Gap characters** (`-`) in a sequence are left out, wherever they are; blastn refused a file whose first sequence line held nothing else.
-- **BLAST's e-value (`-e`) no longer limits anything**: there is no such cut-off in the search.
+- **BLAST's e-value (`-e`, `--evalue`) is removed**, from the command line and from the window: there is no such cut-off in the search. A command line that still gives one is told so, and does not run.
+- **BLAST+ is no longer bundled, nor needed**: a run starts no `blastn` and makes no database of the primers (`primer_tmp.fasta.n*`).
 
-**Searching with BLAST, as 2.x did.** Set the environment variable `INSILICOPCR_FINDER=blast` (or the Java system property `insilicopcr.finder`): the run then searches with `blastn`, and works out each site's Tm as 2.x did. It is there to compare a 3.0 result with 2.x's, and will be removed. The run's settings say which search found its sites (`Search for primer sites`, in the log, `QAlog.txt` and the HTML report).
-
-## BLAST e-value
-
-Only for a run that searches with BLAST (above); otherwise `-e` changes nothing, and the run says so when one is given.
-
-
-The default `-e`/`--evalue` of `1e5` is deliberately permissive, and lowering it is not a way to make results
-stricter. Each contig (or read) is the BLAST query and the primers are a tiny database, so a primer hit's e-value
-grows with the length of the contig it sits on and climbs steeply when a few bases are trimmed or mismatched.
-Hits are filtered afterwards by the rules on this page, which do not depend on contig length. A sequence longer than
-1 Mb (a chromosome) is searched in overlapping 1 Mb pieces since 0.15.3, its hits put back on it: on a whole
-chromosome, a primer site with 2 or 3 mismatches could get an e-value over the cut-off and be dropped, though a
-draft of the same genome kept it (see [Reports](Reports#detailed-per-sample-reports)).
-
-On two *Brucella* genome assemblies with a four-assay qPCR panel ([#7](https://github.com/duceppemo/insilicoPCR/issues/7)),
-the weakest hit the 1.x rules accepted had an e-value of 0.79 with no mismatch allowed (a 17-nt primer aligned over
-12 bases, within the 5' allowance of 1.x) and 47 with 2 allowed. A cutoff of `1e-5` lost two assays that the
-assemblies carry; `0.05` dropped 6 accepted hits with no mismatch allowed and 31 with 2. Above `1000` (BLAST's own default for `blastn-short`) nothing changes:
-`1e5` and `1000` returned identical hits. Keep the default unless runtime matters more than sensitivity.
+**Comparing with 2.x.** 3.0 holds no BLAST: to see what the change of search does to your own samples, run a 2.x release on them beside it. The [benchmark](Benchmark) does so for its cases (`--app`). A run's settings say `Search for primer sites: the program's own` (in the log, `QAlog.txt` and the HTML report), where 2.x listed BLAST's e-value.

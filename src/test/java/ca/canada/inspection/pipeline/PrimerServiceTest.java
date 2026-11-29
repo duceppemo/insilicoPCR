@@ -172,10 +172,10 @@ class PrimerServiceTest {
     }
 
     @Test
-    void anOligoShorterThanBlastsWordIsRefusedAndABadCharacterNamed() {
-        // BLAST finds no site of an oligo under 7 bases: the assay was negative everywhere, without a word.
+    void anOligoTooShortToBeSearchedForIsRefusedAndABadCharacterNamed() {
+        // Under 7 bases an oligo is not searched for (BLAST's shortest word up to 2.x, kept).
         PipelineException shortOne = assertThrows(PipelineException.class, () -> PrimerService.expand(map("x-F", "ACGTAC")));
-        assertTrue(shortOne.getMessage().startsWith("Primer x-F is 6 bases long: BLAST finds no site"), shortOne.getMessage());
+        assertTrue(shortOne.getMessage().startsWith("Primer x-F is 6 bases long: an oligo must be at least 7 bases long"), shortOne.getMessage());
         assertEquals(1, PrimerService.expand(map("x-F", "ACGTACG")).size());
         PipelineException bad = assertThrows(PipelineException.class, () -> PrimerService.expand(map("x-F", "ACGT.ACG")));
         assertTrue(bad.getMessage().startsWith("Primer sequence of x-F holds characters that are not bases (.)"),

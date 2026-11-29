@@ -603,6 +603,6 @@ public final class InputCheck {
             return null;
         }
         return new FileFault("two sequences share an ID", "the ID " + id + " names more than one"
-                + " sequence; give each its own (the report and BLAST tell sequences apart by ID)", 0);
+                + " sequence; give each its own (the report tells sequences apart by ID)", 0);
     }
 }

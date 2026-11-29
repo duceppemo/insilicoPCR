@@ -39,10 +39,6 @@ validate_bundled_tools() {
   require_file "$ROOT/runtime/common/bbmap/networks/bbmerge.bbnet.gz"
   require_dir  "$ROOT/runtime/common/bbmap/config"
   require_dir  "$ROOT/runtime/common/bbmap/resources"
-
-  require_dir "$ROOT/runtime/linux/blast/bin"
-  require_executable "$ROOT/runtime/linux/blast/bin/blastn"
-  require_executable "$ROOT/runtime/linux/blast/bin/makeblastdb"
 }
 
 cd "$ROOT"
@@ -70,7 +66,6 @@ cp -RL "$JAVA_HOME/." "$STAGE_DIR/runtime/linux/jdk/"
 
 mkdir -p "$STAGE_DIR/runtime/common" "$STAGE_DIR/runtime/linux"
 cp -R "$ROOT/runtime/common/bbmap" "$STAGE_DIR/runtime/common/bbmap"
-cp -R "$ROOT/runtime/linux/blast" "$STAGE_DIR/runtime/linux/blast"
 
 cp "$ROOT/README.md" "$STAGE_DIR/" 2>/dev/null || true
 cp "$ROOT/CHANGELOG.md" "$STAGE_DIR/" 2>/dev/null || true
@@ -78,7 +73,6 @@ cp "$ROOT/LICENSE" "$STAGE_DIR/" 2>/dev/null || true
 # The bundled programs' and libraries' licenses: their redistribution requires them.
 cp "$ROOT/THIRD-PARTY-NOTICES.md" "$STAGE_DIR/"
 cp -R "$ROOT/third_party" "$STAGE_DIR/third_party"
-rm -rf "$STAGE_DIR/third_party/nghttp2" # a library of the Windows BLAST+ only
 cp "$ROOT/LICENSE.txt" "$STAGE_DIR/" 2>/dev/null || true
 cp "$ROOT/docs/runtime-layout.md" "$STAGE_DIR/" 2>/dev/null || true
 
@@ -105,7 +99,6 @@ EOF
 chmod +x "$STAGE_DIR/run-insilicoPCR.sh"
 find "$STAGE_DIR/runtime/linux/jdk/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
 find "$STAGE_DIR/runtime/common/bbmap" -name '*.sh' -exec chmod +x {} \; 2>/dev/null || true
-find "$STAGE_DIR/runtime/linux/blast/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
 
 ARCHIVE="$RELEASE_DIR/insilicoPCR-${VERSION}-linux-x64.zip"
 rm -f "$ARCHIVE" "$ARCHIVE.sha256"
@@ -114,7 +107,6 @@ rm -f "$ARCHIVE" "$ARCHIVE.sha256"
 {
   echo "insilicoPCR $VERSION"
   echo "Java: $("$STAGE_DIR/runtime/linux/jdk/bin/java" -version 2>&1 | head -n 2 | tail -n 1)"
-  echo "BLAST+: $("$STAGE_DIR/runtime/linux/blast/bin/blastn" -version 2>&1 | head -n 1)"
   echo "BBTools: $("$STAGE_DIR/runtime/linux/jdk/bin/java" -cp "$STAGE_DIR/runtime/common/bbmap/bbtools.jar" jgi.BBDuk --version 2>&1 | grep -o 'BBTools version [0-9.]*' | head -n 1 || true)"
   echo "JavaFX: $(ls "$STAGE_DIR/lib" | sed -n 's/^javafx-base-\(.*\)-linux.jar$/\1/p' | head -n 1)"
 } > "$STAGE_DIR/VERSIONS.txt"

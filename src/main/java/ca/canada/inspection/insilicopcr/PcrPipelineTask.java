@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 final class PcrPipelineTask extends Task<RunResult> {
     private final PipelineConfig config;
     private final TextArea log;
-    private final ProgressBar blastProgress;
+    private final ProgressBar sampleProgress;
     /** This run's programs only: a later run in the same window has its own. */
     private final ExternalProcessTracker processTracker = new ExternalProcessTracker();
     /** Text waiting to be added to the log, so the window gets one update per frame, not one per line. */
@@ -48,10 +48,10 @@ final class PcrPipelineTask extends Task<RunResult> {
      */
     private volatile RunResult finished;
 
-    PcrPipelineTask(PipelineConfig config, TextArea log, ProgressBar blastProgress) {
+    PcrPipelineTask(PipelineConfig config, TextArea log, ProgressBar sampleProgress) {
         this.config = Objects.requireNonNull(config, "config");
         this.log = Objects.requireNonNull(log, "log");
-        this.blastProgress = blastProgress;
+        this.sampleProgress = sampleProgress;
     }
 
     /** The run's result if the pipeline finished, stopped or not; {@code null} if it did not. */
@@ -229,10 +229,10 @@ final class PcrPipelineTask extends Task<RunResult> {
         }
 
         @Override
-        public void blastProgress(int done, int total) {
-            if (blastProgress != null && total > 0) {
+        public void sampleProgress(int done, int total) {
+            if (sampleProgress != null && total > 0) {
                 double fraction = Math.clamp((double) done / total, 0.0, 1.0);
-                Platform.runLater(() -> blastProgress.setProgress(fraction));
+                Platform.runLater(() -> sampleProgress.setProgress(fraction));
             }
         }
     }

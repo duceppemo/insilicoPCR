@@ -31,8 +31,6 @@ class PipelineConfigTest {
     void theBuilderStartsFromTheDocumentedDefaults() {
         PipelineConfig config = PipelineConfig.builder(IN, OUT, PRIMERS).build();
         assertEquals(Runtime.getRuntime().availableProcessors(), config.threads());
-        assertEquals(1e5, config.evalue());
-        assertEquals(PipelineConfig.DEFAULT_EVALUE, Double.parseDouble(PipelineConfig.DEFAULT_EVALUE_TEXT));
         assertEquals(AmpliconOptions.defaults(), config.ampliconOptions());
         assertEquals(ca.canada.inspection.pipeline.TadpoleOptions.DEFAULTS, config.tadpole());
         assertEquals(ca.canada.inspection.pcr.ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION, config.readMinFraction());
@@ -44,7 +42,6 @@ class PipelineConfigTest {
     void invalidArgumentsAreRejected() {
         AmpliconOptions options = AmpliconOptions.defaults();
         assertThrows(IllegalArgumentException.class, () -> PipelineConfig.builder(IN, OUT, PRIMERS).threads(0).build());
-        assertThrows(IllegalArgumentException.class, () -> PipelineConfig.builder(IN, OUT, PRIMERS).evalue(0.0).build());
         assertThrows(NullPointerException.class, () -> PipelineConfig.builder(null, OUT, PRIMERS).build());
         assertThrows(NullPointerException.class,
                 () -> PipelineConfig.builder(IN, OUT, PRIMERS).ampliconOptions(null).build());
@@ -59,16 +56,6 @@ class PipelineConfigTest {
                 () -> PipelineConfig.builder(IN, IN, PRIMERS).build());
         assertEquals("The output folder must not be the input folder: " + IN.toAbsolutePath().normalize(),
                 error.getMessage());
-    }
-
-    @Test
-    void anEvalueBlastnCannotTakeIsRejectedBeforeTheRun() {
-        // Infinity, and 1e999 which reads as it, only failed at blastn, hours into a FASTQ run.
-        for (double evalue : new double[]{Double.POSITIVE_INFINITY, Double.parseDouble("1e999"), Double.NaN}) {
-            assertThrows(IllegalArgumentException.class,
-                    () -> PipelineConfig.builder(IN, OUT, PRIMERS).evalue(evalue).build(), String.valueOf(evalue));
-        }
-        assertEquals(1e300, PipelineConfig.builder(IN, OUT, PRIMERS).evalue(1e300).build().evalue());
     }
 
     @Test

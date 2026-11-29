@@ -21,7 +21,7 @@ When adding or changing features, update the relevant documentation:
 
 Do not commit generated release output, Maven output, IDE folders, JavaFX SDK folders, or JDK/JRE folders.
 
-Curated BBMap and BLAST+ runtime assets are intentionally part of the repository layout.
+Curated BBMap runtime assets are intentionally part of the repository layout.
 
 ## Recommended checks
 

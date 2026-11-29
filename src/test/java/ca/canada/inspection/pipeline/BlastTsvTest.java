@@ -73,14 +73,6 @@ class BlastTsvTest {
     }
 
     @Test
-    void headerMatchesTheOutfmtColumns() {
-        // The header must stay in sync with the BLAST -outfmt specification.
-        String expected = BlastTsv.OUTFMT.replaceFirst("^6 ", "").replace(' ', '\t');
-        assertEquals(expected, BlastTsv.HEADER);
-        assertTrue(BlastTsv.OUTFMT.startsWith("6 "));
-    }
-
-    @Test
     @org.junit.jupiter.api.condition.DisabledOnOs(org.junit.jupiter.api.condition.OS.WINDOWS)
     void theHitFileKeepsTheFolderUsualPermissions() throws IOException {
         // A temporary file is its owner's only; the hit file was too, to colleagues sharing the folder.

@@ -76,7 +76,6 @@ class CliConfigTest {
         assertEquals(AmpliconOptions.DEFAULT_THREE_PRIME_PENALTY, options.maxThreePrimePenalty());
         assertEquals(AmpliconOptions.DEFAULT_MAX_AMPLICON_LENGTH, options.maxAmpliconLength());
         assertEquals(0, options.minAmpliconLength());
-        assertEquals(PipelineConfig.DEFAULT_EVALUE, config.evalue());
         assertTrue(config.threads() >= 1);
         assertFalse(config.gel());
         // The command line sets only what it is given: its defaults are the application's.
@@ -141,10 +140,9 @@ class CliConfigTest {
 
     @Test
     void allFlagsAreParsed() throws Exception {
-        PipelineConfig config = parse("-t", "3", "--anneal-temp", "62", "-e", "1e3",
+        PipelineConfig config = parse("-t", "3", "--anneal-temp", "62",
                 "-l", "0", "--min-length", "80", "--3p-window", "6", "--3p-penalty", "4", "-g");
         assertEquals(3, config.threads());
-        assertEquals(1e3, config.evalue());
         assertTrue(config.gel());
         AmpliconOptions options = config.ampliconOptions();
         assertEquals(62, options.tmGate().annealTemp());
@@ -158,7 +156,6 @@ class CliConfigTest {
     void invalidNumbersAreRejectedWithClearMessages() throws Exception {
         assertThrows(IllegalArgumentException.class, () -> parse("-t", "abc"));
         assertThrows(IllegalArgumentException.class, () -> parse("--anneal-temp", "-1"));
-        assertThrows(IllegalArgumentException.class, () -> parse("-e", "0"));
         assertThrows(IllegalArgumentException.class, () -> parse("-t", "0"));
         assertThrows(IllegalArgumentException.class, () -> parse("--min-length", "6000")); // > max 5000
     }
@@ -234,17 +231,12 @@ class CliConfigTest {
 
     @Test
     void numbersTheProgramCannotHoldAreNamedAsGiven() {
-        // 1e-400 reads as 0: the message said "got: 0.0"; --bbtools-memory -1 said ">= 0", though 0 is refused too;
+        // --bbtools-memory -1 said ">= 0", though 0 is refused too;
         // Tadpole's settings were named by Tadpole's names (minContig), not the options'.
-        assertEquals("--evalue 1e-400 is too small for a number of the program (it reads as 0): give 1e-300 or more",
-                assertThrows(IllegalArgumentException.class, () -> parse("-e", "1e-400")).getMessage());
         assertEquals("--bbtools-memory must be at least 1 GB; leave it out for automatic",
                 assertThrows(IllegalArgumentException.class, () -> parse("--bbtools-memory", "-1")).getMessage());
         assertEquals("Invalid Tadpole setting: --tadpole-min-contig must be >= 1, got: 0",
                 assertThrows(IllegalArgumentException.class, () -> parse("--tadpole-min-contig", "0")).getMessage());
-        // Below 0 or 0, as given and named as the option ("evalue must be ..., got: -1.0").
-        assertEquals("--evalue must be a number greater than 0, e.g. 1e5, got: -1",
-                assertThrows(IllegalArgumentException.class, () -> parse("-e", "-1")).getMessage());
         // An integer too large for one is said to be so, not "must be an integer".
         assertEquals("--3p-window is too large, got: 99999999999 (at most 2147483647)",
                 assertThrows(IllegalArgumentException.class, () -> parse("--3p-window", "99999999999")).getMessage());
@@ -271,6 +263,20 @@ class CliConfigTest {
         Exception attached = assertThrows(Exception.class, () -> parse("-m2"));
         assertTrue(CliConfig.removedOption(attached).orElseThrow(() -> new AssertionError(attached))
                 .startsWith("-m was removed in 2.0"));
+    }
+
+    @Test
+    void theEvalueOfBlastIsRemovedWithIt() {
+        // 3.0 finds primer sites itself: "Unrecognized option: -e" told a 2.x command line nothing.
+        for (String[] given : new String[][]{{"-e", "1e5"}, {"--evalue", "10"}, {"--evalue=10"}, {"-e1e-5"}}) {
+            Exception error = assertThrows(Exception.class, () -> parse(given));
+            String message = CliConfig.removedOption(error).orElseThrow(() -> new AssertionError(error));
+            assertTrue(message.startsWith((given[0].startsWith("--") ? "--evalue" : "-e") + " was removed in 3.0: it was"
+                    + " BLAST's e-value") && message.endsWith("Leave it out"), message);
+        }
+        // Another option that happens to start with -e is not taken for it.
+        Exception other = assertThrows(Exception.class, () -> parse("-extra"));
+        assertTrue(CliConfig.removedOption(other).isEmpty(), String.valueOf(other));
     }
 
     @Test

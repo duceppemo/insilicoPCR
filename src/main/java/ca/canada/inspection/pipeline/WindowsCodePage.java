@@ -39,10 +39,10 @@ final class WindowsCodePage {
     }
 
     /**
-     * The paths a run gives its programs: the output folder (the primer database, the BLAST reports, the
-     * BBTools files), the installation (the BBTools jar) and the samples' files. Not the primer file, which
-     * insilicoPCR reads itself and writes to the output folder for makeblastdb: a primer file in a folder
-     * the code page cannot name is no reason to refuse a run.
+     * The paths a run gives its programs: the output folder (the primers, the BBTools files), the
+     * installation (the BBTools jar) and the samples' files. Not the primer file, which insilicoPCR reads
+     * itself and writes to the output folder: a primer file in a folder the code page cannot name is no
+     * reason to refuse a run.
      */
     static List<Path> givenToPrograms(Path output, Path appRoot, Collection<Sample> samples) {
         List<Path> paths = new ArrayList<>(List.of(output, appRoot));
@@ -62,7 +62,7 @@ final class WindowsCodePage {
             text.codePoints().filter(c -> !encoder.canEncode(Character.toString(c)))
                     .distinct().forEach(missing::appendCodePoint);
             throw new PipelineException("The path " + text + " has a letter (" + missing + ") that is not in this"
-                    + " computer's code page (" + codePage.name() + "): BLAST+ and BBTools would receive it as ?."
+                    + " computer's code page (" + codePage.name() + "): the programs the run starts (BBTools) would receive it as ?."
                     + " Rename the folder or file, or turn on \"Use Unicode UTF-8 for worldwide language support\""
                     + " in Windows' language settings (Administrative language settings, Change system locale).");
         }

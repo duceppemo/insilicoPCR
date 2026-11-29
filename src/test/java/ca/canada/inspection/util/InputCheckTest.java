@@ -405,7 +405,7 @@ class InputCheckTest {
                 "indented.fasta: not a FASTA file (the first line does not start with >)",
                 "noId.fasta: a sequence has no ID (a header line holds nothing after its >; give each sequence an ID)",
                 "sameId.fasta: two sequences share an ID (the ID c1 names more than one sequence; give each its own"
-                        + " (the report and BLAST tell sequences apart by ID))"),
+                        + " (the report tells sequences apart by ID))"),
                 result.issues().stream().map(Issue::describe).toList());
     }
 

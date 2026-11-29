@@ -84,15 +84,13 @@ class DispatcherTest {
     @Test
     @Tag("end-to-end")
     void theCommandLineRunsThePipeline() throws IOException {
-        // The five-isolate example, with the BLAST+ of the checkout (Git LFS) as in EndToEndTest.
-        AppPaths.RuntimeLayout layout;
+        // The five-isolate example: assemblies, which a run searches itself, with no program of runtime/.
         try {
-            layout = AppPaths.discover();
+            AppPaths.discover();
         } catch (RuntimeException e) {
-            assumeTrue(false, "BLAST+ is not in runtime/: " + e.getMessage());
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
             return;
         }
-        assumeTrue(Files.size(layout.blastnExecutable()) > 100_000, "blastn is a Git LFS pointer");
         Path example = Path.of("docs", "examples", "five-isolates").toAbsolutePath();
         Path output = directory.resolve("results");
 

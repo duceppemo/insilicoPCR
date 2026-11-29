@@ -38,7 +38,7 @@ class RuntimeDependenciesTest {
     @Test
     void toolsThatAreNotThereAreUnknownNotAFailedRun() {
         RuntimeDependencies missing = new RuntimeDependencies(new AppPaths.RuntimeLayout(Path.of("no-such-root"),
-                Path.of("no-such-root", "bbmap"), Path.of("no-such-root", "blast"), Path.of(JAVA)));
+                Path.of("no-such-root", "bbmap"), Path.of(JAVA)));
         assertTrue(missing.versions().startsWith("unknown ("), missing.versions());
     }
 }

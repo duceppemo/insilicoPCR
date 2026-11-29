@@ -109,7 +109,7 @@ public final class FastqProcessor {
                         spare.release();
                     }
                 }
-            }, monitor::blastProgress); // the window's second bar: samples done in the step
+            }, monitor::sampleProgress); // the window's second bar: samples done in the step
             if (step.completed != null) {
                 monitor.info(step.completed);
             }

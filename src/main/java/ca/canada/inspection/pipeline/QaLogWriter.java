@@ -68,7 +68,6 @@ final class QaLogWriter {
             writeLine(writer, "Date run: " + QA_DATE_FORMAT.format(LocalDateTime.now()));
             writeLine(writer, "Run by user: " + System.getProperty("user.name"));
             writeLine(writer, "BBTools Location: " + context.dependencies().bbmapDirectory());
-            writeLine(writer, "BLAST Location: " + context.dependencies().blastBinDirectory());
             writeLine(writer, "Output Folder: " + output);
             writeLine(writer, "Primer File: " + context.config().primers());
             writeLine(writer, REPORT_PREFIX + relative(output, report));
@@ -87,7 +86,7 @@ final class QaLogWriter {
             for (String line : RunSettings.lines(context.config(), context.hasFastqSamples())) {
                 writeLine(writer, line);
             }
-            writeLine(writer, "  Tools: " + context.dependencies().versions(SiteSearch.active() == null));
+            writeLine(writer, "  Tools: " + context.dependencies().versions());
             for (String line : extraLines) {
                 writeLine(writer, line);
             }

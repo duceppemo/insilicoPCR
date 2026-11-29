@@ -4,14 +4,42 @@
 
 ### Towards 3.0
 
+- **BLAST is removed.** A run starts no `blastn` and no `makeblastdb`, and
+  the program no longer needs them installed. To compare a result with
+  2.x's, run a 2.x release beside it (the benchmark does, with `--app`).
+  - **Breaking:** `-e`/`--evalue` is refused, as the options removed in 2.0
+    are: `-e was removed in 3.0: it was BLAST's e-value, and the program
+    now finds primer sites itself ... Leave it out`, exit code 2. The
+    window has no e-value field, and its FASTQ settings name
+    `Memory for BBTools`.
+  - The portable ZIPs no longer hold NCBI BLAST+ (`runtime/linux/blast`,
+    `runtime/windows/blast`, its licence and that of nghttp2): about 90 MB
+    of programs less in the repository's files, and `VERSIONS.txt` has no
+    `BLAST+` line. The ZIP without a runtime, and so the conda package,
+    needs Java and BBTools only (the Bioconda recipe still lists `blast`
+    until it is updated for 3.0).
+  - `QAlog.txt` has no `BLAST Location` line; `Tools:` names BBTools and
+    Java; the run's settings say
+    `Search for primer sites: the program's own`. The environment variable
+    `INSILICOPCR_FINDER` and the property `insilicopcr.finder`, which chose
+    the search for one unreleased day, are no longer read.
+  - What is kept from BLAST is the shape of the per-sample table
+    (`detailed_report/<sample>/<sample>.tsv`, the columns 2.x asked of
+    blastn), and with it the names of the classes that read it. The 2.x way
+    of working out a site's Tm, which only a run with BLAST used, is still
+    in the code, used by no run.
+  - The memory setting (`--memory`) still limits how many samples are
+    searched at once, at 2 GB each: blastn's figure, kept as a caution.
+  - Removed with it: `BlastRunner` (now `SiteSearchRunner`), `BlastQuery`
+    (the decompressed copy and the 1 Mb pieces), `BlastDatabaseBuilder`;
+    the Windows test harness's cases that killed a run during blastn and
+    held its database open; BLAST from the packaging scripts, the smoke
+    test and the monthly check of newer versions.
 - **The program's own search for primer sites is now the search of a run**,
   in place of BLAST: nothing has to be set (the entries below describe it,
-  from when a run had to ask for it). BLAST is still there, to compare a
-  result with 2.x's: a run searches with it, and works out its sites' Tm as
-  2.x did, when the environment variable `INSILICOPCR_FINDER` (or the Java
-  system property `insilicopcr.finder`) is `blast`. Any other value but
-  `builtin` stops the run, so that a mistyped one does not pick a search
-  without a word.
+  from when a run had to ask for it). For one more change BLAST was still
+  there behind `INSILICOPCR_FINDER=blast`, to compare with 2.x; the entry
+  above removes it.
   - What changes in the results, from 2.x
     (`docs/wiki/Amplicon-Calling.md`, "The search for primer sites"):
     - Sites BLAST could not find are found (it needs 7 matching bases in a

@@ -38,12 +38,12 @@ If the launcher says `Error: could not find java.dll` or `Could not find Java SE
 
 ## Paths on Windows
 
-- **Letters outside the code page.** Java receives command-line arguments in the computer's code page: a path with a letter outside it (`数据`, `Δ` on a computer set up for English or French) reaches it as `?`, and the run stops saying so. The external programs (BLAST+, BBTools) are given paths the same way, from the application too: the output folder's and the input files' (not the primer file's, which insilicoPCR reads itself). Rename such folders, or turn on **Use Unicode UTF-8 for worldwide language support** (Settings, Time & language, Language & region, Administrative language settings, Change system locale). Accented letters (`Données`, `Résultats`) work.
-- **Long paths.** BLAST+ cannot open a path of 260 characters or more, and Windows starts no program in such a folder, whatever the long-path setting. A run whose files would pass that length is refused at its start, naming the longest path; choose an output folder nearer the top of the drive. The output folder is checked before the input files are read (since 0.15.3), each sample's files once the input check has named the samples.
+- **Letters outside the code page.** Java receives command-line arguments in the computer's code page: a path with a letter outside it (`数据`, `Δ` on a computer set up for English or French) reaches it as `?`, and the run stops saying so. The external programs (BBTools) are given paths the same way, from the application too: the output folder's and the input files' (not the primer file's, which insilicoPCR reads itself). Rename such folders, or turn on **Use Unicode UTF-8 for worldwide language support** (Settings, Time & language, Language & region, Administrative language settings, Change system locale). Accented letters (`Données`, `Résultats`) work.
+- **Long paths.** Windows starts no program in a folder whose path is 260 characters or more, whatever the long-path setting, and the programs a run starts may not open a file whose path is. A run whose files would pass that length is refused at its start, naming the longest path; choose an output folder nearer the top of the drive. The output folder is checked before the input files are read (since 0.15.3), each sample's files once the input check has named the samples.
 - **Sample names Windows cannot give a folder.** A sample's results go to a folder named after it, and Windows cannot make one whose name ends with a space or a dot (`Sample 1 _R1.fastq.gz` gives the sample `Sample 1 `) or is a device name (`con.fasta`, `nul.fa`, `com1.fastq.gz`). Since 0.15.3 such a sample is left out with a warning (`the sample name ends with a space`) and the others are run; before, the whole run stopped with `Trailing char < >`. Rename the file.
 - **FASTQ input from an installation whose path has an accent and a `#` or `%`.** BBTools finds its resources from its own path, and cannot read one that has both (`D:\Données\C# tools`): the run stops naming the folder. Move insilicoPCR to a folder whose path has neither; assemblies run from anywhere.
 - **A trailing backslash before a quote.** In `-i "C:\my data\" -p primers.fasta`, the backslash keeps the quote, and `-i` gets the rest of the line. Leave out the last backslash: `-i "C:\my data"`.
-- **Files open in another program.** A sample's BLAST hits (`detailed_report/<sample>/<sample>.tsv`) or the primer database of the last run, open in Excel or held by an antivirus scan, cannot be replaced by the next run into the same folder, which stops naming the file: close it, or give the run another output folder. The consolidated reports are never replaced (each run writes `report(n).tsv` with the next number), so one open in Excel does not stop a run.
+- **Files open in another program.** A sample's table of primer sites (`detailed_report/<sample>/<sample>.tsv`) of the last run, open in Excel or held by an antivirus scan, cannot be replaced by the next run into the same folder, which stops naming the file: close it, or give the run another output folder. The consolidated reports are never replaced (each run writes `report(n).tsv` with the next number), so one open in Excel does not stop a run.
 
 ## Windows SmartScreen warning
 
@@ -57,9 +57,9 @@ Portable releases include a bundled Java runtime. You should not need system Jav
 
 If Java is reported missing, the release folder may be incomplete or files may have been moved after extraction.
 
-## Missing BBMap or BLAST+
+## Missing BBMap
 
-Portable releases include BBMap and BLAST+.
+Portable releases include BBMap. (Up to 2.x they also held NCBI BLAST+, and a run failed without it; since 3.0 insilicoPCR finds primer sites itself.)
 
 If a tool is reported missing:
 
@@ -105,7 +105,7 @@ These cases remain negative by design (see also the figure on [Limitations](Limi
 
 A `--tadpole-k` longer than a sample's reads leaves its mini-assembly empty: Tadpole builds no contig from reads shorter than its k-mers. Since 1.0 the run says so, `Warning: --tadpole-k 200 is longer than the reads of sample <name> (150 bases at most): its mini-assembly is empty, and its products are looked for in the reads only` (before, only blastn's `Query is Empty` showed it). Use a k shorter than the reads; the default is 31.
 
-## FASTQ run seems to hang after BLAST
+## FASTQ run seems to hang after BLAST (releases before 0.11.0)
 
 Releases before 0.11.0 could spend hours in the read-level search after `blastn` had finished, on samples with hundreds of thousands of baited reads (large primer panels, permissive mismatch settings). One CPU stays busy and nothing is logged. The results are correct but late. Upgrade to 0.11.0, where the same step takes seconds.
 
@@ -147,7 +147,7 @@ See [Primer FASTA Format](Primer-FASTA-Format).
 
 Since 0.12.0 the command line reports a mistake in the primer file (an ID without a role suffix, characters that are not bases, a `size=` that cannot be read, two different sizes for one assay; since 0.15.3 also an ID with a character outside ASCII, and `other=` without `size=`; an ID whose role letter is followed by more letters, such as `stxQ-FAM`, `toxA-Rev` or `toxA-F2`, or written in lower case, `toxA-f`: `Primer ID must follow the <assay>-F / <assay>-R / <assay>-P naming convention: stxQ-FAM (the role letter ends the ID, or comes before an underscore: ...)`; an oligo of fewer than 7 bases: `Primer toxA-F is 6 bases long: BLAST finds no site of an oligo under 7 bases...`; a character that is not a base, named: `Primer sequence of toxA-F holds characters that are not bases (*)`; since 1.0 also a header with no ID, and `+` in any assay ID) as one `Error:` line and exits with code 1, before it makes the output folder (since 1.0 for a mistake in a sequence too, which left an empty output folder behind). A `key=value` word in a header that insilicoPCR does not read (`Tm=60`, a mistyped `sise=420`) is not an error: since 1.0 it is named in a `Warning:` line and ignored. Earlier releases printed a Java stack trace for the same mistakes.
 
-Since 0.12.1 a failing external tool (BLAST+, BBTools) is reported the same way: the tool's own message, then `Error:` with the stage that failed and `Cause:` with the full command line and its exit code. Copy the command line to run the tool by hand.
+Since 0.12.1 a failing external tool (BBTools; BLAST+ up to 2.x) is reported the same way: the tool's own message, then `Error:` with the stage that failed and `Cause:` with the full command line and its exit code. Copy the command line to run the tool by hand.
 
 In the application, releases before 0.12.1 did not notice a failed `blastn` search: the run finished and the sample was shown without any product. Since 0.12.1 the run stops with `Run failed` and names the file that could not be searched.
 
@@ -173,7 +173,7 @@ Typical causes: a library that gave no read (an empty `.fastq.gz` of about 20 by
 
 Releases before 0.13.0 did not say anything: an empty file was skipped silently, so the sample was simply absent from the report, and a damaged one stopped the whole run in the first baiting step (`truncated or corrupt input`).
 
-## Run fails with `BLAST query error` on a gzipped assembly
+## Run fails with `BLAST query error` on a gzipped assembly (releases before 0.12.1)
 
 Releases before 0.12.1 accept a gzipped FASTA file (`.fasta.gz`, `.fna.gz` and so on) as input, then hand it to `blastn`, which does not read gzip and stops. In the application the same input ends with `Unable to read sequence file for sample`. Upgrade to 0.12.1, or decompress the assemblies first (`gunzip *.fasta.gz`). Gzipped FASTQ reads were never affected.
 

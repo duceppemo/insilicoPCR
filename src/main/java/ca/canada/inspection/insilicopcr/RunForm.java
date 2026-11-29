@@ -15,9 +15,8 @@ import java.util.List;
  * from the form to a {@link PipelineConfig}, apart from the window so it can be tested.
  *
  * @param annealTempText the annealing temperature field as typed, °C
- * @param evalueText     the e-value field as typed
  */
-record RunForm(Path input, Path output, Path primers, int threads, String annealTempText, String evalueText,
+record RunForm(Path input, Path output, Path primers, int threads, String annealTempText,
                AmpliconSettings amplicon, FastqSettings fastq) {
 
     /** The run, or what is wrong with the form (a message for the window). */
@@ -47,20 +46,6 @@ record RunForm(Path input, Path output, Path primers, int threads, String anneal
         if (!pathProblem.isBlank()) {
             return new Outcome.Invalid(pathProblem);
         }
-        double evalue;
-        try {
-            evalue = Double.parseDouble(evalueText.trim());
-        } catch (NumberFormatException e) {
-            evalue = Double.NaN;
-        }
-        if (PipelineConfig.tooSmallForANumber(evalueText, evalue)) {
-            // 1e-400 was told it was not above 0.
-            return new Outcome.Invalid("E-value " + PipelineConfig.tooSmallMessage(evalueText) + ".");
-        }
-        if (!PipelineConfig.validEvalue(evalue)) {
-            return new Outcome.Invalid("E-value must be a number greater than 0, e.g. "
-                    + PipelineConfig.DEFAULT_EVALUE_TEXT + ".");
-        }
         double annealTemp;
         try {
             annealTemp = Double.parseDouble(annealTempText.trim());
@@ -76,7 +61,6 @@ record RunForm(Path input, Path output, Path primers, int threads, String anneal
         try {
             return new Outcome.Run(PipelineConfig.builder(input, output, primers)
                     .threads(threads)
-                    .evalue(evalue)
                     .ampliconOptions(amplicon.toOptions(annealTemp))
                     .tadpole(fastq.tadpole())
                     .readMinFraction(fastq.readMinFraction())

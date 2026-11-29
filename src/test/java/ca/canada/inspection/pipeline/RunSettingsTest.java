@@ -21,7 +21,7 @@ class RunSettingsTest {
 
     @Test
     void everySettingThatDecidesTheResultsIsListed() {
-        PipelineConfig config = config().threads(3).evalue(1e-5).ampliconOptions(AmpliconOptions.builder().maxLength(0)
+        PipelineConfig config = config().threads(3).ampliconOptions(AmpliconOptions.builder().maxLength(0)
                 .tmGate(ca.canada.inspection.pcr.TmGate.at(58)).build()).build();
 
         List<String> lines = RunSettings.lines(config, false);
@@ -31,19 +31,10 @@ class RunSettingsTest {
                         + " least 53 °C (58 - 5); 50 mM Na+, 3 mM Mg2+, 0.8 mM dNTP, 250 nM oligo",
                 "  3' window / max penalty (--3p-window / --3p-penalty): 5 / 0",
                 "  Product length (--min-length to --max-length): 0 to no limit",
-                "  Search for primer sites: BLAST, its sites judged as in 2.x (INSILICOPCR_FINDER=blast)",
-                "  BLAST e-value (-e): 0.00001",
+                "  Search for primer sites: the program's own",
                 "  Threads (-t): 3",
                 "  Input check (--input-check): full",
                 "  Memory (--memory): " + RunSettings.bbtoolsMemory(0)), lines);
-
-        // The program's own search, the default of a run (SiteSearch.settings): its sites are the placed ones,
-        // and BLAST's e-value is no setting of it.
-        List<String> own = RunSettings.lines(config.withAmpliconOptions(config.ampliconOptions().withPlacedSites(true)),
-                false);
-        assertEquals("  Search for primer sites: the program's own", own.get(4));
-        assertEquals(lines.size() - 1, own.size());
-        assertTrue(own.stream().noneMatch(line -> line.contains("e-value")), own.toString());
     }
 
     @Test

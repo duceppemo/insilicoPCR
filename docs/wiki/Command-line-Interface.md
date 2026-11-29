@@ -37,16 +37,6 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  temperature instead; default: 60
     --bbtools-memory <GB>        Same as --memory (its name before 1.0)
     --dntp <mM>                  Reaction, for the Tm: dNTP; default: 0.8
- -e,--evalue <value>             blastn e-value, for a run that searches
-                                 with BLAST as 2.x did (the environment
-                                 variable INSILICOPCR_FINDER=blast); it
-                                 changes nothing otherwise: since 3.0 the
-                                 program finds primer sites itself, every
-                                 one that can reach the minimum Tm.
-                                 Deliberately permissive, since primer
-                                 hits are filtered by their Tm and the 3'
-                                 rule instead, and lowering it (e.g. to
-                                 1e-5) drops valid hits; default: 1e5
  -g,--gel                        Also write the synthetic gel image as PNG
                                  (requires a graphical environment)
  -h,--help                       Print help and usage
@@ -68,8 +58,8 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  running at once share in FASTQ mode (each
                                  gets at most 64 GB; fewer samples run at
                                  once rather than any getting under 4 GB),
-                                 and that the BLAST searches running at
-                                 once share, about 2 GB each, for
+                                 and that limits how many samples are
+                                 searched for the primers at once, for
                                  assemblies too. Set it on a computer
                                  shared with others; default: three
                                  quarters of the memory insilicoPCR leaves
@@ -129,7 +119,6 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `-t`, `--threads` | available processors | Number of worker threads |
 | `--anneal-temp` | `60` | Annealing temperature of the reaction, °C. A primer or probe site is accepted when its Tm on the template reaches it less `--tm-margin`, and a primer's 3' end passes the 3' rule: see [Amplicon Calling](Amplicon-Calling#tm-on-the-template---anneal-temp---tm-margin). An assay whose primer header gives [`ta=`](Primer-FASTA-Format#annealing-temperature-optional) is judged at its own |
 | `--tm-margin` | `5` | How far below `--anneal-temp` a site's Tm may be, °C: sites need 55 °C by default |
-| `-e`, `--evalue` | `1e5` | BLASTN e-value, for a run that searches with BLAST as 2.x did; it changes nothing otherwise (since 3.0), see [The search for primer sites](Amplicon-Calling#the-search-for-primer-sites) and [BLAST e-value](Amplicon-Calling#blast-e-value) |
 | `-l`, `--max-length` | `5000` | Maximum amplicon length in bp; `0` disables the limit |
 | `--min-length` | `0` | Minimum amplicon length in bp |
 | `--3p-window` | `5` | Number of bases at the primer 3' end checked with the weighted penalty |
@@ -146,7 +135,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `--tadpole-min-contig` | `60` | FASTQ mode: minimum contig length kept (Tadpole `mincontig`); keep it below the shortest amplicon you expect |
 | `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for a read-level call; see [Read-level calls](Reports#read-level-calls) |
 | `--read-extension` | `unreported` | FASTQ mode: which assays the reads carrying both primers are extended for, to find products longer than a read or merged pair. `unreported`: assays found in no contig and in no read. `target`: those, and assays that declare `size=` and show no product of that size yet. `off`: none. See [Read extension](Reports#read-extension-products-longer-than-a-read) |
-| `--memory <GB>` | automatic | Memory the BBTools programs running at once share in FASTQ mode, and the BLAST searches running at once, about 2 GB each, for assemblies too (since 0.15.3), each at most 64 GB; fewer samples run at once rather than any getting under 4 GB. Set it on a computer shared with others; automatic is three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap (since 0.15.2). Named `--bbtools-memory` before 1.0; that name is still accepted, and giving both is an error |
+| `--memory <GB>` | automatic | Memory the BBTools programs running at once share in FASTQ mode, each at most 64 GB; it also limits how many samples are searched for the primers at once, for assemblies too (since 0.15.3); fewer samples run at once rather than any getting under 4 GB. Set it on a computer shared with others; automatic is three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap (since 0.15.2). Named `--bbtools-memory` before 1.0; that name is still accepted, and giving both is an error |
 | `-v`, `--version` | | Print version |
 | `-h`, `--help` | | Print help |
 
@@ -170,6 +159,15 @@ See [Amplicon Calling](Amplicon-Calling) for exactly how the Tm rule, the 3'-end
 
 ```text
 Error: -m was removed in 2.0: a primer or probe site is accepted when its Tm reaches --anneal-temp (default 60 °C) less --tm-margin (default 5 °C), whatever its mismatches. Leave -m out; lower --anneal-temp or raise --tm-margin to accept weaker sites
+Run insilicoPCR --help for the options.
+```
+
+### Option removed in 3.0
+
+`-e`/`--evalue` was BLAST's e-value. 3.0 finds primer sites itself ([Amplicon Calling](Amplicon-Calling#the-search-for-primer-sites)) and has no such cut-off: a command line that still gives one stops with exit code `2`.
+
+```text
+Error: -e was removed in 3.0: it was BLAST's e-value, and the program now finds primer sites itself, every one that can reach the minimum Tm. Leave it out
 Run insilicoPCR --help for the options.
 ```
 

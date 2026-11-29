@@ -73,9 +73,6 @@ class SiteOligosTest {
         String endOff = "TTTCCTCATGCAATTCAAAACA";
         assertFalse(inner.holds().test(new Site(0, true, 101, 122, 1, 22, endOff, primer, 21, 1, 0, 60)),
                 "a site whose 3' base does not pair");
-        // A site cut by the sequence's end is judged by the run with the sequence at hand: it holds.
-        assertTrue(inner.holds().test(new Site(0, true, 1, 18, 5, 22, primer.substring(4), primer.substring(4), 18, 0,
-                0, 51)));
     }
 
     @Test
@@ -87,108 +84,196 @@ class SiteOligosTest {
     }
 
     @Test
-    void theLowestScoreComesFromTheShortestStretchThatMeltsNearTheMinimum() {
+    void anOligosFloorIsHowFarItIsFromMeltingAtTheMinimumWhereItIsAligned() {
         String primer = "TTTCCTCATGCAATTCAAAACC";
-        double minimum = GATE.minimumTm();
-        int shortest = SiteOligos.shortestStretch(primer, GATE, minimum - SiteOligos.BELOW);
-        assertTrue(shortest > 8 && shortest <= primer.length(), "shortest stretch: " + shortest);
-        // That stretch melts there, and none a base shorter does.
-        boolean some = false;
-        for (int start = 0; start + shortest <= primer.length(); start++) {
-            String stretch = primer.substring(start, start + shortest);
-            some |= GATE.perfectTm(stretch) >= minimum - SiteOligos.BELOW;
-        }
-        assertTrue(some);
-        for (int start = 0; start + shortest - 1 <= primer.length(); start++) {
-            String stretch = primer.substring(start, start + shortest - 1);
-            assertTrue(GATE.perfectTm(stretch) < minimum - SiteOligos.BELOW, stretch);
-        }
-        assertEquals(SiteFinder.STACK * (shortest - 1) - SiteOligos.SLACK, SiteOligos.minScore(primer, GATE, minimum));
-
-        // An oligo that melts too low on its own perfect site: no site of it scores enough.
+        int n = primer.length();
+        double perfect = GATE.perfectTm(primer);
+        // The oligo on its perfect site: every base faces its own, on the one line of an alignment without indel.
+        java.util.function.IntBinaryOperator site = (position, line) -> line == 0 && position >= 1 && position <= n
+                ? SiteFinder.code(primer.charAt(position - 1)) : 4;
+        assertTrue(SiteOligos.floor(primer, GATE, perfect - 1).shortOf(site, 0, 0, 0, 0) <= 0);
+        assertTrue(SiteOligos.floor(primer, GATE, perfect + 5).shortOf(site, 0, 0, 0, 0) > 0);
+        // Only its last 8 bases pair: far from melting at the minimum of a run.
+        java.util.function.IntBinaryOperator end = (position, line) -> line == 0 && position > n - 8 && position <= n
+                ? SiteFinder.code(primer.charAt(position - 1)) : 4;
+        SiteFinder.Floor floor = SiteOligos.floor(primer, GATE, GATE.minimumTm());
+        double ofTheEnd = floor.shortOf(end, 0, 0, 0, Double.POSITIVE_INFINITY);
+        assertTrue(ofTheEnd > 0);
+        // Its last 14 bases: nearer, and still short of it. Asked only whether it is beyond the first, any
+        // value above that one will do.
+        java.util.function.IntBinaryOperator more = (position, line) -> line == 0 && position > n - 14 && position <= n
+                ? SiteFinder.code(primer.charAt(position - 1)) : 4;
+        double ofMore = floor.shortOf(more, 0, 0, 0, Double.POSITIVE_INFINITY);
+        assertTrue(ofMore > 0 && ofMore < ofTheEnd, ofMore + " and " + ofTheEnd);
+        assertTrue(floor.shortOf(end, 0, 0, 0, ofMore) > ofMore);
+        // An oligo that melts too low on its own perfect site: no site of it passes.
         String cold = "ATTATTAATTATATTA";
-        assertEquals(cold.length() + 1, SiteOligos.shortestStretch(cold, GATE, minimum - SiteOligos.BELOW));
-        assertEquals(SiteFinder.STACK * cold.length(), SiteOligos.minScore(cold, GATE, minimum));
+        java.util.function.IntBinaryOperator coldSite = (position, line) -> position >= 1 && position <= cold.length()
+                ? SiteFinder.code(cold.charAt(position - 1)) : 4;
+        assertTrue(GATE.perfectTm(cold) < GATE.minimumTm() - 10);
+        assertTrue(SiteOligos.floor(cold, GATE, GATE.minimumTm()).shortOf(coldSite, 0, 0, 0, 0) > 0);
     }
 
     /**
-     * What the finder's completeness rests on: a site the rules accept (its Tm, and the primer's last bases paired)
-     * scores at least what its oligo's floor asks. Random oligos, their sites changed every way that keeps a duplex:
-     * scattered mismatches, one stretch left whole, a bubble and a frayed 5' end, a mismatch every few bases, an
-     * insertion, a deletion.
+     * What the finder's completeness rests on: of all the places it aligns an oligo at, the floor says no to
+     * none the run accepts. That follows from how a site's Tm is worked out ({@link
+     * ca.canada.inspection.thermo.MeltingBound}); here it is checked through the finder itself, the floor asked
+     * about each place and the run's own test ({@link BlastHitParser#parse}) applied to all of them: random DNA
+     * with the oligos' sites planted in it, changed every way (substitutions, insertions, deletions).
      */
     @Test
-    void everySiteTheRulesAcceptIsProposed() {
-        Random random = new Random(20261128);
-        double minimum = GATE.minimumTm();
-        int accepted = 0;
-        for (int oligos = 0; oligos < 24; oligos++) {
-            String oligo;
-            double perfect;
-            do {
-                oligo = random(random, 18 + random.nextInt(13));
-                perfect = GATE.perfectTm(oligo);
-            } while (perfect < 57 || perfect > 75);
-            int n = oligo.length();
-            int shortest = SiteOligos.shortestStretch(oligo, GATE, minimum - SiteOligos.BELOW);
-            SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("o-F", oligo, true,
-                    SiteOligos.minScore(oligo, GATE, minimum))));
-            for (int sites = 0; sites < 120; sites++) {
-                StringBuilder site = new StringBuilder(oligo);
-                switch (random.nextInt(6)) {
-                    case 0 -> {
-                        for (int changes = 1 + random.nextInt(8); changes > 0; changes--) {
-                            change(random, site, random.nextInt(site.length()));
-                        }
-                    }
-                    case 1 -> {
-                        int kept = Math.min(n, Math.max(6, shortest - 3 + random.nextInt(6)));
-                        int from = n - kept; // the stretch at the 3' end: the anchor must pair
-                        for (int at = 0; at < from; at++) {
-                            change(random, site, at);
-                        }
-                    }
-                    case 2 -> {
-                        int bubble = 1 + random.nextInt(4);
-                        int from = 3 + random.nextInt(Math.max(1, n - 6 - bubble));
-                        for (int at = from; at < from + bubble && at < n; at++) {
-                            change(random, site, at);
-                        }
-                        for (int at = random.nextInt(6) - 1; at >= 0; at--) {
-                            change(random, site, at);
-                        }
-                    }
-                    case 3 -> {
-                        int every = 3 + random.nextInt(4);
-                        for (int at = random.nextInt(every); at < n; at += every) {
-                            change(random, site, at);
-                        }
-                    }
-                    case 4 -> site.deleteCharAt(2 + random.nextInt(n - 4));
-                    default -> site.insert(2 + random.nextInt(n - 4), "ACGT".charAt(random.nextInt(4)));
+    void theFloorSaysNoToNoSiteTheRunAccepts() {
+        // Primers under the default 3' rule, at two annealing temperatures; then a rule that takes any 3' end, the
+        // oligos looked up by all their words.
+        int[] defaults = floorAgainstTheRun(20261130, 12, 150_000, true, 60);
+        assertTrue(defaults[1] > 100, "sites the run accepts: " + defaults[1]);
+        assertTrue(defaults[2] > 15, "accepted sites with an indel: " + defaults[2]);
+        // Few other places pass, and most of those are planted sites changed too much: the sites whose Tm is
+        // worked out for nothing.
+        assertTrue(defaults[3] * 10 < defaults[0], defaults[3] + " of " + defaults[0] + " places pass the floor");
+        assertTrue(floorAgainstTheRun(20261131, 12, 100_000, true, 50)[1] > 60);
+        assertTrue(floorAgainstTheRun(20261132, 6, 40_000, false, 60)[1] > 40);
+    }
+
+    /**
+     * What an oligo's best site in {@code report_no_product.tsv} rests on: of all the places the finder aligns an
+     * oligo at, the highest-melting ones the run rejects are in its table, proposed or kept as the oligo's
+     * nearest, and those kept are put at the degrees their Tm, as the run works it out, is below the minimum.
+     */
+    @Test
+    void thePlacesKeptForAnOligosBestSiteAreTheHighestMeltingOfAllThoseAligned() {
+        int kept = 0;
+        for (boolean defaultEnd : new boolean[]{true, false}) {
+            Random random = new Random(defaultEnd ? 20261133 : 20261134);
+            TmGate gate = TmGate.DEFAULT;
+            AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
+                    .threePrimePenalty(99)).build().withPlacedSites(true);
+            Map<String, String> sequences = new LinkedHashMap<>();
+            while (sequences.size() < (defaultEnd ? 6 : 3)) {
+                String oligo = random(random, 18 + random.nextInt(9));
+                if (gate.perfectTm(oligo) >= 57 && gate.perfectTm(oligo) <= 70) {
+                    sequences.put("p" + sequences.size() + "-F", oligo);
                 }
-                String changed = site.toString();
-                // The oligo lies on the site from end to end: with an indel, its two ends a base apart.
-                TmGate.Placement placed = new TmGate.Placement(Dna.reverseComplement(changed),
-                        Math.min(n, changed.length()) + 1, Math.max(n, changed.length()) + 1);
-                if (!changed.endsWith(oligo.substring(n - SiteFinder.ANCHOR)) || GATE.tm(oligo, placed) < minimum) {
-                    continue;
+            }
+            PrimerPanel panel = PrimerPanel.of(sequences);
+            List<SiteFinder.Oligo> oligos = SiteOligos.of(panel, options);
+            List<SiteFinder.Oligo> all = oligos.stream().map(oligo -> new SiteFinder.Oligo(oligo.id(), oligo.sequence(),
+                    oligo.anchored(), 0, oligo.group(), oligo.inner())).toList();
+            // Sites changed a little too much to be accepted, some with a mismatch at the 3' end, in random DNA.
+            int bases = defaultEnd ? 60_000 : 20_000;
+            StringBuilder dna = new StringBuilder(random(random, bases));
+            for (int planted = 0; planted < 40; planted++) {
+                String oligo = oligos.get(random.nextInt(oligos.size())).sequence();
+                StringBuilder site = new StringBuilder(random.nextBoolean() ? oligo : Dna.reverseComplement(oligo));
+                for (int changes = 3 + random.nextInt(4); changes > 0; changes--) {
+                    change(random, site, random.nextInt(site.length()));
                 }
-                accepted++;
-                String left = random(random, 12);
-                String sequence = left + changed + random(random, 12);
-                byte[] codes = new byte[sequence.length()];
-                for (int i = 0; i < codes.length; i++) {
-                    codes[i] = (byte) SiteFinder.code(sequence.charAt(i));
+                int at = 100 + random.nextInt(bases - 200);
+                dna.replace(at, at + site.length(), site.toString());
+            }
+            byte[] codes = new byte[dna.length()];
+            for (int i = 0; i < codes.length; i++) {
+                codes[i] = (byte) SiteFinder.code(dna.charAt(i));
+            }
+            // Every place aligned, with its Tm as the run works it out.
+            List<Site> aligned = new ArrayList<>();
+            new SiteFinder(all).scan().scan(codes, codes.length, false, 0, 0, codes.length, aligned::add);
+            // What the run's table holds: the sites proposed, and the places kept.
+            List<Site> table = new ArrayList<>();
+            SiteFinder.Scan scan = new SiteFinder(oligos).scan();
+            scan.scan(codes, codes.length, false, 0, 0, codes.length, table::add);
+            for (SiteFinder.NearMiss miss : scan.nearMisses()) {
+                SiteFinder.Oligo oligo = oligos.get(miss.site().oligo());
+                assertEquals(gate.minimumTm() - siteTm(oligo, miss.site(), panel, gate), miss.shortOf(), 1e-9,
+                        () -> oligo.sequence() + " at " + miss.site());
+                assertTrue(miss.shortOf() > 0);
+                table.add(miss.site());
+                kept++;
+            }
+            for (int o = 0; o < oligos.size(); o++) {
+                SiteFinder.Oligo oligo = oligos.get(o);
+                int number = o;
+                List<Site> rejected = aligned.stream().filter(site -> site.oligo() == number).distinct()
+                        .filter(site -> siteTm(oligo, site, panel, gate) < gate.minimumTm())
+                        .sorted(java.util.Comparator.comparingDouble((Site site) -> siteTm(oligo, site, panel, gate))
+                                .reversed()).limit(SiteFinder.NEAR_MISSES).toList();
+                assertEquals(SiteFinder.NEAR_MISSES, rejected.size());
+                for (Site site : rejected) {
+                    assertTrue(table.contains(site), () -> "not in the table: " + oligo.sequence() + " at " + site
+                            + ", Tm " + siteTm(oligo, site, panel, gate));
                 }
-                List<Site> proposed = new ArrayList<>();
-                finder.scan().scan(codes, codes.length, false, 0, 0, codes.length, proposed::add);
-                long end = left.length() + changed.length();
-                assertTrue(proposed.stream().anyMatch(found -> found.plus() && found.end() == end),
-                        "not proposed: " + oligo + " on " + changed + ", among " + proposed);
             }
         }
-        assertTrue(accepted > 500, "sites the rules accept: " + accepted);
+        assertTrue(kept >= 27, "places kept: " + kept);
+    }
+
+    /** A site's Tm as the run works it out from its line of the table. */
+    private static double siteTm(SiteFinder.Oligo oligo, Site site, PrimerPanel panel, TmGate gate) {
+        ca.canada.inspection.model.BlastResult hit = BlastHitParser.hit(SiteOligos.line("dna", oligo, site), panel)
+                .orElseThrow();
+        return gate.siteTm(hit, TmGate.placement(hit, null, true));
+    }
+
+    /** @return places aligned, sites the run accepts, those of them with an indel, places the floor passes */
+    private static int[] floorAgainstTheRun(long seed, int primers, int bases, boolean defaultEnd, double annealTemp) {
+        Random random = new Random(seed);
+        TmGate gate = TmGate.at(annealTemp);
+        AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
+                .threePrimePenalty(99)).build().withTmGate(gate).withPlacedSites(true);
+        Map<String, String> sequences = new LinkedHashMap<>();
+        while (sequences.size() < primers) {
+            String oligo = random(random, 18 + random.nextInt(11));
+            double perfect = gate.perfectTm(oligo);
+            if (perfect >= annealTemp - 3 && perfect <= annealTemp + 14) {
+                sequences.put("p" + sequences.size() + "-F", oligo);
+            }
+        }
+        PrimerPanel panel = PrimerPanel.of(sequences);
+        List<SiteFinder.Oligo> oligos = SiteOligos.of(panel, options);
+        // The same oligos, every place they are aligned at proposed, and what their floor said of it kept.
+        boolean[] said = new boolean[1];
+        List<SiteFinder.Oligo> asked = new ArrayList<>();
+        for (SiteFinder.Oligo oligo : oligos) {
+            asked.add(new SiteFinder.Oligo(oligo.id(), oligo.sequence(), oligo.anchored(),
+                    (facing, low, high, score, beyond) -> {
+                        said[0] = oligo.floor().shortOf(facing, low, high, score, 0) <= 0;
+                        return 0;
+                    }, oligo.group(), oligo.inner()));
+        }
+        StringBuilder dna = new StringBuilder(random(random, bases));
+        for (int planted = 0; planted < bases / 400; planted++) {
+            String oligo = oligos.get(random.nextInt(primers)).sequence();
+            StringBuilder site = new StringBuilder(random.nextBoolean() ? oligo : Dna.reverseComplement(oligo));
+            for (int changes = random.nextInt(5) == 0 ? 0 : 1 + random.nextInt(4); changes > 0; changes--) {
+                int at = random.nextInt(site.length());
+                switch (random.nextInt(6)) {
+                    case 0 -> site.deleteCharAt(at);
+                    case 1 -> site.insert(at, "ACGT".charAt(random.nextInt(4)));
+                    default -> change(random, site, at);
+                }
+            }
+            int at = random.nextInt(bases - 100);
+            dna.replace(at, at + site.length(), site.toString());
+        }
+        byte[] codes = new byte[dna.length()];
+        for (int i = 0; i < codes.length; i++) {
+            codes[i] = (byte) SiteFinder.code(dna.charAt(i));
+        }
+        int[] counts = new int[4];
+        new SiteFinder(asked).scan().scan(codes, codes.length, false, 0, 0, codes.length, site -> {
+            SiteFinder.Oligo oligo = oligos.get(site.oligo());
+            if (site.oligoFrom() > 1 || site.oligoTo() < oligo.sequence().length()) {
+                return; // cut by the sequence's end: proposed on what the bases past the end could be
+            }
+            boolean passes = said[0];
+            boolean accepted = BlastHitParser.parse(SiteOligos.line("dna", oligo, site), panel, options).isPresent();
+            assertTrue(passes || !accepted, () -> "the floor says no to " + oligo.sequence() + " at " + site);
+            counts[0]++;
+            counts[1] += accepted ? 1 : 0;
+            counts[2] += accepted && site.gaps() > 0 ? 1 : 0;
+            counts[3] += passes ? 1 : 0;
+        });
+        return counts;
     }
 
     private static void change(Random random, StringBuilder site, int at) {

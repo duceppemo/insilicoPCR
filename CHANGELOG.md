@@ -59,6 +59,44 @@
     standard tier and every read case are unchanged. The numbers are in
     `docs/wiki/Architecture.md`; which Tm is 3.0's rule is decided when the
     finder becomes the default.
+- With the finder, which places are proposed as sites no longer rests on a
+  threshold fitted to measurements. A place is proposed when the oligo, as
+  aligned there, can melt at the Tm a site needs, and that is told by a
+  lower limit of the free energy, at that temperature, of every duplex the
+  Tm calculation can report there (`thermo.MeltingBound`, from the same
+  Primer3 tables). No site the rules accept can be left out: it follows from
+  how the Tm is worked out, and the tests check it on every build against
+  the Tm calculation and against the run's own acceptance test.
+  - Sharper too: on random DNA, 2 in 100,000 of the places that hold an
+    ordinary primer's last bases have their Tm worked out, where the fitted
+    score let 2.8% through (0.12% instead of 12% for primers melting above
+    66 °C).
+  - An oligo's best site, which `report_no_product.tsv` names when none is
+    accepted, is now the highest-melting of all the places that hold the
+    primer's last bases: the three highest-melting places that do not pass
+    are kept for each oligo, found with the same limit at a lower
+    temperature, and no longer its three best-scoring alignments. For a
+    primer under the default 3' rule, as many are kept of the places where
+    its last bases do not pair.
+  - A sample's table of sites (`detailed_report/<sample>/<sample>.tsv`)
+    holds fewer rejected sites: those that could have melted at the minimum,
+    and those kept for each oligo's best site.
+  - A structure whose enthalpy is not negative is no duplex for the Tm rule
+    (Tm 0), with BLAST as well. None with a Tm above 0 °C was met.
+- With the finder, a site the rules accept is no longer given up for another
+  reading of its place. Of the alignments of an oligo that share half its
+  length, the one with the fewest differences was the site; the fewest
+  differences do not always go with the highest Tm, and where the rules
+  rejected that one, an accepted reading of the same place was lost with it.
+  - The reading the rules accept is now the site, and an alignment gives way
+    only to one that stays. On a 3.3 Mb *Brucella* assembly, for 300 probes
+    melting at 62 to 84 °C looked up along the whole genome (as they are on
+    reads), 2,101 of 47,455 accepted alignments had been left with no
+    accepted site on their place; none is now.
+  - A primer found by its last 5 bases keeps them paired in its alignment,
+    and an alignment whose end base falls outside what it may use, where the
+    sequence does not end, is no longer reported as a site cut by a sequence
+    end.
 
 ### Tests
 

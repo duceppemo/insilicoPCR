@@ -306,6 +306,21 @@ class TmGateTest {
     }
 
     @Test
+    void whatTellsThatAnOligoCannotMeltIsMadeForTheGatesReaction() {
+        String primer = "TTTCCTCATGCAATTCAAAACC";
+        String strand = Dna.reverseComplement(primer);
+        TmGate gate = TmGate.DEFAULT;
+        double perfect = gate.perfectTm(primer);
+        int line = primer.length() + 1;
+        assertTrue(gate.meltingBound(primer, perfect - 0.5).canMelt(strand, line, line));
+        assertFalse(gate.meltingBound(primer, perfect + 5).canMelt(strand, line, line));
+        // With less salt the oligo melts lower, and what it can melt at follows.
+        TmGate lessSalt = new TmGate(60, 5, 10, 0, 0, 250);
+        assertTrue(lessSalt.perfectTm(primer) < perfect - 5);
+        assertFalse(lessSalt.meltingBound(primer, perfect - 0.5).canMelt(strand, line, line));
+    }
+
+    @Test
     void aSiteMustNeedATmAboveZero() {
         // A site without a duplex melts at 0 °C here: a minimum of 0 or below would accept every hit.
         IllegalArgumentException run = assertThrows(IllegalArgumentException.class,

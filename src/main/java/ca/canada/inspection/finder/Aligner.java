@@ -56,14 +56,22 @@ final class Aligner {
     private byte[] ops = new byte[0];
     private boolean[] matched = new boolean[0];
 
+    /** {@link #align(byte[], View, int, int, int)} with none of the oligo's bases known to pair. */
+    Result align(byte[] oligo, View view, int slack, int band) {
+        return align(oligo, view, slack, band, 0);
+    }
+
     /**
      * The best alignment of {@code oligo} (bases 0 to 3, 5' to 3') on {@code view}.
      *
-     * @param slack how far from the expected place the oligo's 3' end may lie, either way: 0 when a seed fixes it
-     * @param band  the largest difference between the oligo's length and the template's under it
+     * @param slack  how far from the expected place the oligo's 3' end may lie, either way: 0 when a seed fixes it
+     * @param band   the largest difference between the oligo's length and the template's under it
+     * @param paired how many of the oligo's last bases are known to pair at the expected place (a seed found
+     *               them there, {@code slack} 0): they stay paired, no indel among them. An alignment of fewer
+     *               differences that leaves them unpaired is another place's
      * @return the alignment; the arrays of the result are this object's, valid until its next call
      */
-    Result align(byte[] oligo, View view, int slack, int band) {
+    Result align(byte[] oligo, View view, int slack, int band, int paired) {
         int n = oligo.length;
         // Column c is the template base at view offset c - slack; row i, the oligo's i bases from its 3' end.
         int columns = n + 2 * slack + band;
@@ -84,6 +92,13 @@ final class Aligner {
             }
             if (to < columns) {
                 row[to + 1] = INFINITE;
+            }
+            if (i <= paired) {
+                for (int c = from; c <= to; c++) {
+                    row[c] = c == i ? 0 : INFINITE;
+                    start[i][c] = 0;
+                }
+                continue;
             }
             for (int c = from; c <= to; c++) {
                 int best = c - (i - 1) <= widest ? above[c] + GAP : INFINITE; // the oligo's base with no template base

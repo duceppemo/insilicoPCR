@@ -4,15 +4,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.function.Consumer;
+import java.util.function.IntBinaryOperator;
 import java.util.function.Predicate;
 
 /**
  * Finds the places of a sequence where the oligos of a panel may anneal, on either strand: short words of each
  * oligo are looked up as the sequence is read once, and at each place a word points at, the oligo is aligned from
- * end to end ({@link Aligner}). A site is proposed when its alignment scores enough for the rules to
- * accept it ({@link Oligo#minScore}); the rules themselves (a site's Tm, a primer's 3' end) are applied by the
- * caller.
+ * end to end ({@link Aligner}). A site is proposed when the rules can accept it as aligned ({@link Floor}); the
+ * rules themselves (a site's Tm, a primer's 3' end) are applied by the caller.
  *
  * <p>Which words are looked up decides which sites can be found:</p>
  * <ul>
@@ -48,7 +49,12 @@ public final class SiteFinder {
      * of one: with these weights the sites the Tm rule accepts stand furthest from chance alignments.
      */
     public static final int STACK = 3;
-    /** Sites below {@link Oligo#minScore} kept for each oligo, the best ones: to say what an oligo's best site is. */
+    /**
+     * Places their oligo's {@link Floor} leaves out that are kept for each oligo, the nearest to a site the rules
+     * could accept: to say what an oligo's best site is. As many again are kept, for an anchored oligo, of the
+     * places where its last bases do not pair: the 3' rule rejects those whatever their Tm, and they are not to
+     * take the place of the others.
+     */
     public static final int NEAR_MISSES = 3;
     /** The fewest bases of an oligo on a sequence for a site cut by the sequence's end to be proposed. */
     static final int MIN_ON_SEQUENCE = 8;
@@ -56,19 +62,52 @@ public final class SiteFinder {
     private static final int EVERY_BASE = -1;
 
     /**
+     * How far an oligo, as it is aligned at a place, is from a site the rules can accept: asked of every place a
+     * word points at, so that only the places that can be accepted are proposed. It must never put above zero a
+     * site the rules accept; the fewer other places it puts at zero or below, the fewer are judged for nothing.
+     */
+    @FunctionalInterface
+    public interface Floor {
+        /**
+         * @param facing for a base of the oligo (from 1, at its 5' end; 0 and one past its last base are the
+         *               places beside it) and a line, the base that pairs with the sequence's base facing it
+         *               there: 0 to 3 for A, C, G, T, the oligo's own base when the two pair; 4 where the site has
+         *               no base, or one that pairs with nothing. On a line, the oligo lies along the sequence
+         *               without an indel; an indel of the alignment moves it to another
+         * @param low    the lowest line a pair of the alignment lies on
+         * @param high   the highest
+         * @param score  the alignment's score ({@link Site#score})
+         * @param beyond from where the answer need not be exact: above it, any value above it will do
+         * @return zero or below when the rules can accept the site; above zero when they cannot, the smaller
+         *         the nearer the place is to a site they could accept
+         */
+        double shortOf(IntBinaryOperator facing, int low, int high, int score, double beyond);
+
+        /** The floor of a score: for an oligo judged by its alignment's score alone. */
+        static Floor atLeast(int score) {
+            return (facing, low, high, reached, beyond) -> score - reached;
+        }
+    }
+
+    /**
      * An oligo to look for.
      *
      * @param id        its name
      * @param sequence  its bases, 5' to 3', {@code ACGT} in upper case
      * @param anchored  whether a site is accepted only when the oligo's last {@link #ANCHOR} bases pair
-     * @param minScore  the lowest score ({@link Site#score}) of a site the rules can accept
+     * @param floor     how far a site as aligned is from one the rules can accept
      * @param group     the oligos it goes with (an assay), by a number from 0; -1 for none
      * @param inner     whether its sites count only between two sites of the other oligos of its group that face
      *                  each other (a probe, inside a product of its assay's primers)
      */
-    public record Oligo(String id, String sequence, boolean anchored, int minScore, int group, boolean inner) {
+    public record Oligo(String id, String sequence, boolean anchored, Floor floor, int group, boolean inner) {
 
-        /** An oligo of no group, looked for along the whole sequence. */
+        /** An oligo whose sites are proposed from a score ({@link Floor#atLeast}). */
+        public Oligo(String id, String sequence, boolean anchored, int minScore, int group, boolean inner) {
+            this(id, sequence, anchored, Floor.atLeast(minScore), group, inner);
+        }
+
+        /** An oligo of no group, looked for along the whole sequence, its sites proposed from a score. */
         public Oligo(String id, String sequence, boolean anchored, int minScore) {
             this(id, sequence, anchored, minScore, -1, false);
         }
@@ -77,9 +116,11 @@ public final class SiteFinder {
     /**
      * How the inner oligos ({@link Oligo#inner}) are looked for.
      *
-     * @param holds      whether a site of another oligo of the group can be one end of what holds an inner oligo:
-     *                   whether the rules accept it. Asked from any thread
-     * @param reach      the most bases from the first base of one such site to the last base of the one facing it;
+     * @param holds      whether the rules accept a site, of any oligo. Such a site of another oligo of the group
+     *                   can be one end of what holds an inner oligo; and of two readings of one place, the one the
+     *                   rules accept is its site ({@link FastaSearch}). Asked from any thread
+     * @param reach      the most bases from the first base of one site that holds an inner oligo (one the rules
+     *                   accept, or one cut by the sequence's end) to the last base of the one facing it;
      *                   0 for any distance
      * @param everywhere whether the inner oligos are also looked up by their words along the whole sequence, as
      *                   the other oligos are: for reads, which can hold a probe without its primers
@@ -174,6 +215,11 @@ public final class SiteFinder {
         return inner != null && oligos.get(oligo).inner() && oligos.get(oligo).group() >= 0;
     }
 
+    /** Whether the rules accept a site, as far as the finder is told ({@link Inner#holds}); true when it is not told. */
+    public boolean holds(Site site) {
+        return inner == null || inner.holds().test(site);
+    }
+
     /** Whether some oligo is looked for between the sites of its group: {@link Scan#between} has work to do. */
     public boolean hasInner() {
         return anyInner;
@@ -260,18 +306,66 @@ public final class SiteFinder {
 
     /** A scan of sequences, one thread's: it holds the working tables. */
     public Scan scan() {
-        return new Scan();
+        return new Scan(nearest());
     }
 
-    /** A site below its oligo's {@link Oligo#minScore}, kept while it is among the best of its oligo. */
-    public record NearMiss(int sequence, Site site) {
+    /** A scan that is one of several of a search, which share {@code nearest}. */
+    public Scan scan(Nearest nearest) {
+        return new Scan(nearest);
+    }
+
+    /** What the scans of one search share ({@link Nearest}). */
+    public Nearest nearest() {
+        return new Nearest(2 * oligos.size());
     }
 
     /**
-     * Near misses, the worst first: a lower score, then a later sequence, then a later place. One order for every
-     * thread, so that the ones kept do not depend on which thread met them first.
+     * What the scans of one search share, so that each need not find out for itself which places are worth
+     * keeping: for each oligo, how far from a site the worst of the places some scan keeps is, once it keeps as
+     * many as are wanted. The search has that many places at least as near, so a place further than that is not
+     * one of its nearest, whichever scan meets it. The places kept in the end are the same whatever the threads.
      */
-    public static final Comparator<NearMiss> WORST_FIRST = Comparator.comparingInt((NearMiss miss) -> miss.site().score())
+    public static final class Nearest {
+        private final AtomicLongArray worst;
+
+        private Nearest(int queues) {
+            worst = new AtomicLongArray(queues);
+            for (int queue = 0; queue < queues; queue++) {
+                worst.set(queue, Double.doubleToRawLongBits(Double.POSITIVE_INFINITY));
+            }
+        }
+
+        private double worst(int queue) {
+            return Double.longBitsToDouble(worst.get(queue));
+        }
+
+        private void lower(int queue, double to) {
+            long seen = worst.get(queue);
+            while (to < Double.longBitsToDouble(seen)) {
+                long now = worst.compareAndExchange(queue, seen, Double.doubleToRawLongBits(to));
+                if (now == seen) {
+                    return;
+                }
+                seen = now;
+            }
+        }
+    }
+
+    /**
+     * A place its oligo's {@link Floor} leaves out, kept while it is among the nearest of its oligo.
+     *
+     * @param sequence the number of the sequence it is on
+     * @param endPairs whether the oligo's last bases pair there, when the oligo is anchored; true for any other
+     * @param shortOf  how far the floor puts it from a site the rules could accept ({@link Floor#shortOf})
+     */
+    public record NearMiss(int sequence, Site site, boolean endPairs, double shortOf) {
+    }
+
+    /**
+     * Near misses, the worst first: further from a site the rules could accept, then a later sequence, then a
+     * later place. One order for every thread, so that the ones kept do not depend on which thread met them first.
+     */
+    public static final Comparator<NearMiss> WORST_FIRST = Comparator.comparingDouble(NearMiss::shortOf).reversed()
             .thenComparing(Comparator.comparingInt(NearMiss::sequence).reversed())
             .thenComparing(NearMiss::site, Comparator.comparing((Site site) -> site, SiteFinder.order()).reversed());
 
@@ -288,20 +382,35 @@ public final class SiteFinder {
         private final Aligner aligner = new Aligner();
         private final StringBuilder templateAligned = new StringBuilder();
         private final StringBuilder oligoAligned = new StringBuilder();
-        /** For each oligo, its best sites below the score an accepted site needs, the worst first. */
+        /**
+         * For each oligo, its best places among those the rules cannot accept, the worst first: at twice the
+         * oligo's number those where its last bases pair (all of them, for an oligo that is not anchored), and
+         * after them the others.
+         */
         private final List<PriorityQueue<NearMiss>> nearMisses = new ArrayList<>();
         private byte[] sequence;
         private int length;
         private boolean circular;
         private int sequenceNumber;
+        // The alignment in hand, as its oligo's floor reads it (facing).
+        private byte[] alignedBases;
+        private boolean alignedPlus;
+        private int alignedThreePrime;
+        private int firstFacing;
+        private int lastFacing;
+        /** Whether the bases past the end of the sequence are taken to pair: for a site cut by the end. */
+        private boolean pastEndPairs;
+        private final IntBinaryOperator facing = this::facing;
+        private final Nearest shared;
 
-        private Scan() {
-            for (int o = 0; o < oligos.size(); o++) {
+        private Scan(Nearest shared) {
+            this.shared = shared;
+            for (int o = 0; o < 2 * oligos.size(); o++) {
                 nearMisses.add(new PriorityQueue<>(WORST_FIRST));
             }
         }
 
-        /** The best sites below the score an accepted site needs, of each oligo, from every sequence scanned. */
+        /** The best sites among those the rules cannot accept, of each oligo, from every sequence scanned. */
         public List<NearMiss> nearMisses() {
             List<NearMiss> all = new ArrayList<>();
             nearMisses.forEach(all::addAll);
@@ -383,7 +492,12 @@ public final class SiteFinder {
             List<long[]> ends = new ArrayList<>();
             for (Site site : found) {
                 int group = oligos.get(site.oligo()).group();
-                if (group < 0 || innerOf[group].length == 0 || isInner(site.oligo()) || !inner.holds().test(site)) {
+                if (group < 0 || innerOf[group].length == 0 || isInner(site.oligo())) {
+                    continue;
+                }
+                // A site cut by the sequence's end holds too: the run judges it with the sequence at hand.
+                boolean cut = site.oligoFrom() > 1 || site.oligoTo() < codes[site.oligo()].length;
+                if (!cut && !inner.holds().test(site)) {
                     continue;
                 }
                 (site.plus() ? starts : ends).add(new long[]{group, site.plus() ? site.start() : site.end()});
@@ -496,7 +610,7 @@ public final class SiteFinder {
 
         /**
          * Aligns an oligo with its 3' end on a base, or within {@code slack} bases of it, and proposes the site
-         * when it scores enough.
+         * when the rules can accept it ({@link Floor}).
          *
          * @param slack how far from {@code threePrime} the oligo's 3' end may lie; {@link #EVERY_BASE} when every
          *              base is tried in turn: the 3' end is then on that base, and an alignment that starts with an
@@ -510,7 +624,9 @@ public final class SiteFinder {
                 return plus || base > 3 ? base : 3 - base;
             };
             boolean everyBase = slack == EVERY_BASE;
-            Aligner.Result alignment = aligner.align(bases, view, everyBase ? 0 : slack, BAND);
+            // Found by its last bases (no slack), an anchored oligo keeps them paired.
+            Aligner.Result alignment = aligner.align(bases, view, everyBase ? 0 : slack, BAND,
+                    slack == 0 ? Math.min(ANCHOR, n) : 0);
             if (everyBase && alignment.ops()[0] != Aligner.PAIR) {
                 return;
             }
@@ -520,7 +636,10 @@ public final class SiteFinder {
             int offset = alignment.offset();
             int clippedThree = 0;
             int clippedFive = 0;
+            boolean pastThree = false;
+            boolean pastFive = false;
             while (firstColumn <= lastColumn && !onSequence(alignment, firstColumn, view, offset)) {
+                pastThree |= alignment.ops()[firstColumn] == Aligner.PAIR;
                 if (alignment.ops()[firstColumn] != Aligner.TEMPLATE_ONLY) {
                     clippedThree++;
                 }
@@ -537,6 +656,7 @@ public final class SiteFinder {
             }
             while (lastColumn >= firstColumn
                     && !onSequence(alignment, lastColumn, view, offset + templateBases - 1)) {
+                pastFive |= alignment.ops()[lastColumn] == Aligner.PAIR;
                 if (alignment.ops()[lastColumn] != Aligner.TEMPLATE_ONLY) {
                     clippedFive++;
                 }
@@ -546,6 +666,12 @@ public final class SiteFinder {
                 lastColumn--;
             }
             if (lastColumn < firstColumn) {
+                return;
+            }
+            // An end base of the oligo left without a template base where the sequence does not end: the
+            // alignment ran into the edge of what it may use. The oligo is not from end to end on this place; where
+            // it is, another word points.
+            if ((clippedThree > 0 && !pastThree) || (clippedFive > 0 && !pastFive)) {
                 return;
             }
             // An anchored oligo's site whose last bases pair is proposed by its anchor: once is enough.
@@ -576,13 +702,44 @@ public final class SiteFinder {
             }
             Oligo wanted = oligos.get(oligo);
             int clipped = clippedThree + clippedFive;
-            // Enough for the rules to accept it; or, cut by the sequence's end, enough were the bases past the end
-            // to pair; or one of the oligo's best sites so far.
-            boolean enough = score >= wanted.minScore();
-            boolean cut = clipped > 0 && score + STACK * clipped >= wanted.minScore()
-                    && n - clipped >= Math.min(MIN_ON_SEQUENCE, n);
-            PriorityQueue<NearMiss> kept = nearMisses.get(oligo);
-            if (!enough && !cut && kept.size() >= NEAR_MISSES && score < kept.peek().site().score()) {
+            // The lines of the alignment's pairs: how far the sequence lies from where the oligo's 3' end puts it,
+            // changed by each indel.
+            int low = Integer.MAX_VALUE;
+            int high = Integer.MIN_VALUE;
+            int shift = offset - clippedThree;
+            for (int column = firstColumn; column <= lastColumn; column++) {
+                byte op = alignment.ops()[column];
+                if (op == Aligner.PAIR) {
+                    low = Math.min(low, shift);
+                    high = Math.max(high, shift);
+                } else {
+                    shift += op == Aligner.TEMPLATE_ONLY ? 1 : -1;
+                }
+            }
+            // The rules can accept it; or, cut by the sequence's end, they could were the bases past the end to
+            // pair; or it is one of the oligo's best sites so far.
+            alignedBases = bases;
+            alignedPlus = plus;
+            alignedThreePrime = threePrime;
+            firstFacing = offset;
+            lastFacing = offset + templateBases - 1;
+            pastEndPairs = false;
+            // An anchored oligo aligned from one of its long words: its last bases do not pair, or are past the end.
+            boolean endPairs = !(slack > 0 && wanted.anchored());
+            int queue = 2 * oligo + (endPairs ? 0 : 1);
+            PriorityQueue<NearMiss> kept = nearMisses.get(queue);
+            // How far it is from a site matters only while it can be among the oligo's nearest: no further than
+            // the worst this scan keeps, or another scan of the search does.
+            double worstKept = Math.min(shared.worst(queue),
+                    kept.size() >= NEAR_MISSES ? kept.peek().shortOf() : Double.POSITIVE_INFINITY);
+            double shortOf = wanted.floor().shortOf(facing, low, high, score, Math.max(0, worstKept));
+            boolean enough = shortOf <= 0;
+            boolean cut = false;
+            if (!enough && clipped > 0 && n - clipped >= Math.min(MIN_ON_SEQUENCE, n)) {
+                pastEndPairs = true;
+                cut = wanted.floor().shortOf(facing, low, high, score + STACK * clipped, 0) <= 0;
+            }
+            if (!enough && !cut && shortOf > worstKept) {
                 return;
             }
             Site site = site(oligo, plus, threePrime, alignment, firstColumn, lastColumn, offset, templateBases,
@@ -591,13 +748,38 @@ public final class SiteFinder {
                 sites.accept(site);
                 return;
             }
-            NearMiss miss = new NearMiss(sequenceNumber, site);
+            NearMiss miss = new NearMiss(sequenceNumber, site, endPairs, shortOf);
             if (!kept.contains(miss)) {
                 kept.add(miss);
                 if (kept.size() > NEAR_MISSES) {
                     kept.poll();
                 }
+                if (kept.size() >= NEAR_MISSES) {
+                    shared.lower(queue, kept.peek().shortOf());
+                }
             }
+        }
+
+        /**
+         * {@link Floor#reached}'s view of the alignment in hand: the base that pairs with the sequence's base
+         * facing base {@code position} of the oligo on {@code line}. Only the bases under the alignment are the
+         * site's; for a site cut by the sequence's end, the bases past the end are the oligo's own.
+         */
+        private int facing(int position, int line) {
+            int fromThreePrime = alignedBases.length - position;
+            int offset = fromThreePrime + line;
+            if (pastEndPairs) {
+                int base = base(alignedPlus ? alignedThreePrime - offset : alignedThreePrime + offset);
+                if (base == Aligner.View.BEYOND) {
+                    return position >= 1 && position <= alignedBases.length ? alignedBases[position - 1] : 4;
+                }
+                return base > 3 ? 4 : alignedPlus ? base : 3 - base;
+            }
+            if (offset < firstFacing || offset > lastFacing) {
+                return 4;
+            }
+            int base = base(alignedPlus ? alignedThreePrime - offset : alignedThreePrime + offset);
+            return base > 3 ? 4 : alignedPlus ? base : 3 - base;
         }
 
         /** Whether the oligo's last {@link #ANCHOR} bases all pair, without an indel. */

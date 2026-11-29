@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -16,6 +17,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
+import java.util.function.Predicate;
 
 /**
  * Searches the sequences of a FASTA file for the oligos of a {@link SiteFinder}: contigs, reads and extended reads
@@ -50,6 +52,8 @@ public final class FastaSearch {
         List<List<Future<List<Site>>>> pending = new ArrayList<>();
         ConcurrentLinkedQueue<SiteFinder.Scan> idle = new ConcurrentLinkedQueue<>();
         List<SiteFinder.Scan> scans = java.util.Collections.synchronizedList(new ArrayList<>());
+        // The scans of this file share which places are worth keeping as their oligo's nearest to a site.
+        SiteFinder.Nearest nearest = finder.nearest();
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, threads), task -> {
             Thread thread = new Thread(task, "site-search");
             thread.setDaemon(true);
@@ -87,7 +91,7 @@ public final class FastaSearch {
                         tasks.add(pool.submit(() -> {
                             SiteFinder.Scan scan = idle.poll();
                             if (scan == null) {
-                                scan = finder.scan();
+                                scan = finder.scan(nearest);
                                 scans.add(scan);
                             }
                             try {
@@ -120,7 +124,7 @@ public final class FastaSearch {
                                 }
                                 scan = idle.poll();
                                 if (scan == null) {
-                                    scan = finder.scan();
+                                    scan = finder.scan(nearest);
                                     scans.add(scan);
                                 }
                                 List<Site> between = new ArrayList<>();
@@ -146,13 +150,15 @@ public final class FastaSearch {
             }
             // Each oligo's best sites below what the rules can accept, from every thread: the same ones, whatever
             // the threads met first.
+            // (For an anchored oligo, the places where its last bases pair and the others are kept apart.)
             List<List<SiteFinder.NearMiss>> nearMisses = new ArrayList<>();
-            for (int o = 0; o < finder.oligos().size(); o++) {
+            for (int o = 0; o < 2 * finder.oligos().size(); o++) {
                 nearMisses.add(new ArrayList<>());
             }
             synchronized (scans) {
                 for (SiteFinder.Scan scan : scans) {
-                    scan.nearMisses().forEach(miss -> nearMisses.get(miss.site().oligo()).add(miss));
+                    scan.nearMisses().forEach(miss -> nearMisses.get(2 * miss.site().oligo()
+                            + (miss.endPairs() ? 0 : 1)).add(miss));
                 }
             }
             for (List<SiteFinder.NearMiss> ofOligo : nearMisses) {
@@ -163,7 +169,7 @@ public final class FastaSearch {
             int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
             for (int number = 0; number < bySequence.size(); number++) {
                 String id = ids.get(number);
-                for (Site site : distinct(bySequence.get(number), lengths, circleLengths.get(number))) {
+                for (Site site : distinct(bySequence.get(number), lengths, circleLengths.get(number), finder::holds)) {
                     found.add(new Found(id, site));
                 }
             }
@@ -199,17 +205,29 @@ public final class FastaSearch {
      *   {@code TATATA}, or its last bases come twice a few bases apart, the oligo shifted along its own site
      *   aligns again, and since the Tm is that of the bases under the alignment, most of them the site's own, it
      *   would be accepted as a second site, and give a second product a few bases longer or shorter.</li>
+     *   <li>An alignment the rules accept is never given up for one they reject: the fewest differences do not
+     *   always go with the highest Tm (a short GC-rich stretch of a long oligo melts above an alignment of the
+     *   whole with more matches spread out), and the reading of a place that the rules accept is its site. So of
+     *   two that end on the same base, or share half the oligo's length, an accepted one stays and a rejected one
+     *   goes; the rules above choose between two accepted ones, and between two rejected ones.</li>
+     *   <li>An alignment gives way only to one that stays: they are gone through from the fewest differences, so
+     *   that every alignment the rules accept either stays or shares half the oligo's length with one that does,
+     *   which the rules accept too.</li>
      * </ul>
      *
      * @param oligoLengths each oligo's length, by its number
      * @param circle       the sequence's length when it is a circle, 0 when it is not
+     * @param accepted     whether the rules accept a site; asked only of sites that have another reading
      */
-    static List<Site> distinct(List<Site> sites, int[] oligoLengths, int circle) {
+    static List<Site> distinct(List<Site> sites, int[] oligoLengths, int circle, Predicate<Site> accepted) {
         List<Site> sorted = new ArrayList<>(sites);
         sorted.sort(Comparator.comparingInt(Site::oligo).thenComparing(Site::plus)
                 .thenComparingLong(FastaSearch::threePrime)
                 .thenComparing(Comparator.comparingInt(Site::matches).reversed()).thenComparingInt(Site::gaps)
                 .thenComparing(SiteFinder.ORDER));
+        // What the rules say of a site, asked once.
+        Map<Site, Boolean> known = new HashMap<>();
+        Predicate<Site> isAccepted = site -> known.computeIfAbsent(site, accepted::test);
         List<Site> once = new ArrayList<>();
         Site last = null;
         for (Site site : sorted) {
@@ -217,32 +235,66 @@ public final class FastaSearch {
                     || threePrime(last) != threePrime(site)) {
                 once.add(site);
                 last = site;
+            } else if (!site.equals(last) && !isAccepted.test(last) && isAccepted.test(site)) {
+                // Another alignment that ends on the same base: the first is kept, unless only this one is accepted.
+                once.set(once.size() - 1, site);
+                last = site;
             }
         }
         // By oligo and strand, then by place: the alignments that share bases are near each other.
         once.sort(Comparator.comparingInt(Site::oligo).thenComparing(Site::plus).thenComparingLong(Site::start));
-        List<Site> kept = new ArrayList<>();
-        for (int i = 0; i < once.size(); i++) {
+        // From the fewest differences: an alignment gives way only to one that stays. One the rules accept, coming
+        // after a rejected one that stayed, takes its place.
+        Integer[] order = new Integer[once.size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, Comparator.comparingInt((Integer i) -> differences(once.get(i), oligoLengths[once.get(i).oligo()]))
+                .thenComparing(once::get, SiteFinder.ORDER));
+        boolean[] stays = new boolean[once.size()];
+        for (int i : order) {
             Site site = once.get(i);
             int length = oligoLengths[site.oligo()];
-            // Its neighbours in the order, as far as they can share bases with it; on a circle, a site near the
-            // origin also shares bases with those at the other end of the order.
+            // Its neighbours in the order of places, as far as they can share bases with it; on a circle, a site
+            // near the origin also shares bases with those at the other end of that order.
             boolean atOrigin = circle > 0 && (site.start() <= 2L * length || site.end() > circle - 2L * length);
+            int first = i;
+            while (first > 0 && sameOligo(once.get(first - 1), site)
+                    && (atOrigin || once.get(first - 1).start() + 2L * length >= site.start())) {
+                first--;
+            }
+            int end = i;
+            while (end + 1 < once.size() && sameOligo(once.get(end + 1), site)
+                    && (atOrigin || once.get(end + 1).start() <= site.end())) {
+                end++;
+            }
             boolean best = true;
-            for (int j = i - 1; j >= 0 && best && sameOligo(once.get(j), site)
-                    && (atOrigin || once.get(j).start() + 2L * length >= site.start()); j--) {
-                best = !better(once.get(j), site, length, circle);
+            for (int j = first; j <= end && best; j++) {
+                best = !(stays[j] && better(once.get(j), site, length, circle, isAccepted));
             }
-            for (int j = i + 1; j < once.size() && best && sameOligo(once.get(j), site)
-                    && (atOrigin || once.get(j).start() <= site.end()); j++) {
-                best = !better(once.get(j), site, length, circle);
+            if (!best) {
+                continue;
             }
-            if (best) {
-                kept.add(site);
+            stays[i] = true;
+            for (int j = first; j <= end; j++) {
+                if (j != i && stays[j] && better(site, once.get(j), length, circle, isAccepted)) {
+                    stays[j] = false;
+                }
+            }
+        }
+        List<Site> kept = new ArrayList<>();
+        for (int i = 0; i < stays.length; i++) {
+            if (stays[i]) {
+                kept.add(once.get(i));
             }
         }
         kept.sort(SiteFinder.ORDER);
         return kept;
+    }
+
+    /** {@link #distinct(List, int[], int, Predicate)} when what the rules say of a site is not known: by the alignments alone. */
+    static List<Site> distinct(List<Site> sites, int[] oligoLengths, int circle) {
+        return distinct(sites, oligoLengths, circle, site -> true);
     }
 
     private static boolean sameOligo(Site a, Site b) {
@@ -250,8 +302,16 @@ public final class FastaSearch {
     }
 
     /** Whether {@code other} is the site that {@code site} is another register of. */
-    private static boolean better(Site other, Site site, int length, int circle) {
-        return differences(other, length) < differences(site, length) && 2 * shared(site, other, circle) >= length;
+    private static boolean better(Site other, Site site, int length, int circle, Predicate<Site> accepted) {
+        if (2 * shared(site, other, circle) < length) {
+            return false;
+        }
+        boolean fewer = differences(other, length) < differences(site, length);
+        // Only when the two differ by what the rules say is that asked: most sites have no other reading at all.
+        if (fewer) {
+            return accepted.test(other) || !accepted.test(site);
+        }
+        return accepted.test(other) && !accepted.test(site);
     }
 
     /** How far an alignment is from the oligo on its perfect site: as the aligner counts, an unaligned base a mismatch. */

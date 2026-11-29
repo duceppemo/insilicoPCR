@@ -188,8 +188,8 @@ class TmGateTest {
     @Test
     void theLogGivesADegenerateOligoOneLine() {
         java.util.Map<String, String> sequences = new java.util.LinkedHashMap<>();
-        sequences.put("d-F_0", PRIMER);
-        sequences.put("d-F_1", PRIMER.substring(0, PRIMER.length() - 3));
+        // Its last base A or G: two sequences.
+        sequences.put("d-F", PRIMER.substring(0, PRIMER.length() - 1) + "R");
         sequences.put("d-R", PRIMER);
         // Written so by the user, not expanded: two lines.
         sequences.put("e-F_1", PRIMER);

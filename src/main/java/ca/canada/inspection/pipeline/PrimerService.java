@@ -1,6 +1,7 @@
 package ca.canada.inspection.pipeline;
 
 import ca.canada.inspection.pcr.HeaderLabels;
+import ca.canada.inspection.util.Iupac;
 import ca.canada.inspection.util.SequenceFileUtils;
 import ca.canada.inspection.pcr.AnnealTemps;
 import ca.canada.inspection.pcr.ExpectedSizes;
@@ -21,22 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/** Loads, validates, expands, and stages primer FASTA data for the search and BBTools. */
+/** Loads and validates the primer FASTA file, and stages the primers for BBTools. */
 public final class PrimerService {
-    private static final Map<Character, char[]> DEGENERATE_BASES = Map.ofEntries(
-            Map.entry('R', new char[]{'A', 'G'}),
-            Map.entry('Y', new char[]{'T', 'C'}),
-            Map.entry('S', new char[]{'G', 'C'}),
-            Map.entry('W', new char[]{'A', 'T'}),
-            Map.entry('K', new char[]{'T', 'G'}),
-            Map.entry('M', new char[]{'A', 'C'}),
-            Map.entry('B', new char[]{'T', 'G', 'C'}),
-            Map.entry('D', new char[]{'A', 'T', 'G'}),
-            Map.entry('H', new char[]{'A', 'T', 'C'}),
-            Map.entry('V', new char[]{'A', 'C', 'G'}),
-            Map.entry('N', new char[]{'A', 'T', 'C', 'G'})
-    );
-
     private static final Pattern VALID_PRIMER_SEQUENCE = Pattern.compile("^[ATCGRYSWKMBDHVN]+$");
 
     /**
@@ -59,17 +46,19 @@ public final class PrimerService {
     }
 
     /**
-     * Reads the run's primer file, expands degenerate bases, and writes the primers as they are searched for.
+     * Reads the run's primer file, and writes the primers as the read bait takes them: each sequence a degenerate
+     * primer stands for ({@link PrimerPanel#expanded}).
      *
-     * @return the validated primers, degenerate ones expanded, with the sizes the file declares
+     * @return the validated primers, a degenerate one as it is written, with the sizes the file declares
      */
     public static PrimerPanel loadAndPrepare(PipelineConfig config, PipelineDirectories directories,
                                              java.util.function.Consumer<String> warning) {
         PrimerFile file = read(config.primers());
         file.warnings().forEach(warning);
-        Map<String, String> preparedPrimers = expandPrimers(file.sequences());
-        writePrimerDatabase(directories.primerDatabase(), preparedPrimers);
-        return PrimerPanel.of(preparedPrimers, file.expectedSizes(), file.mixGroups(), file.annealTemps());
+        PrimerPanel panel = PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(),
+                file.annealTemps());
+        writePrimerDatabase(directories.primerDatabase(), panel.expanded());
+        return panel;
     }
 
     /**
@@ -90,9 +79,23 @@ public final class PrimerService {
         }
     }
 
-    /** Validates the IDs and sequences and expands degenerate bases. */
-    static Map<String, String> expand(Map<String, String> rawPrimers) {
-        return expandPrimers(rawPrimers);
+    /**
+     * The primers of a file as a run takes them: their IDs and sequences validated, the sequences in upper case. A
+     * degenerate primer stays one oligo, as it is written.
+     */
+    static Map<String, String> prepare(Map<String, String> rawPrimers) {
+        Map<String, String> prepared = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : rawPrimers.entrySet()) {
+            String id = entry.getKey();
+            validatePrimerId(id);
+            String sequence = normalizePrimerSequence(id, entry.getValue());
+            if (Iupac.sequences(sequence) > MAX_VARIANTS) {
+                throw new PipelineException("Primer " + id + " is too degenerate: it stands for more than "
+                        + MAX_VARIANTS + " sequences (inosine written as N counts as four bases)");
+            }
+            prepared.put(id, sequence);
+        }
+        return prepared;
     }
 
     /**
@@ -184,32 +187,6 @@ public final class PrimerService {
             throw new PipelineException("Primer " + id + " has no sequence in the primer file " + file);
         }
         fasta.put(id, sequence.toString());
-    }
-
-    private static Map<String, String> expandPrimers(Map<String, String> primers) {
-        Map<String, String> expandedPrimers = new LinkedHashMap<>();
-        for (Map.Entry<String, String> entry : primers.entrySet()) {
-            String id = entry.getKey();
-            validatePrimerId(id);
-            String sequence = normalizePrimerSequence(id, entry.getValue());
-            List<String> expanded = expandDegenerateBases(id, sequence);
-
-            if (expanded.size() == 1 && expanded.getFirst().equals(sequence)) {
-                expandedPrimers.put(id, sequence);
-            } else {
-                for (int i = 0; i < expanded.size(); i++) {
-                    String variant = id + "_" + i;
-                    if (primers.containsKey(variant) || expandedPrimers.containsKey(variant)) {
-                        // One would silently replace the other, and its products be missed.
-                        throw new PipelineException("Primer " + id + " is degenerate: its sequences are named "
-                                + id + "_0 to " + id + "_" + (expanded.size() - 1) + ", and " + variant
-                                + " is also the ID of a primer; give that primer another ID");
-                    }
-                    expandedPrimers.put(variant, expanded.get(i));
-                }
-            }
-        }
-        return expandedPrimers;
     }
 
     /**
@@ -314,44 +291,10 @@ public final class PrimerService {
     static final int MIN_OLIGO_LENGTH = 7;
 
     /**
-     * Most variants one degenerate oligo may expand to: 4^8, eight N. More would make a BLAST
-     * database of millions of oligos (a long run that may run out of memory), not a search.
+     * Most sequences one degenerate oligo may stand for: 4^8, eight N. The read bait takes each of them, and an
+     * oligo's Tm on a perfect match is worked out for each.
      */
     static final long MAX_VARIANTS = 65_536;
-
-    private static List<String> expandDegenerateBases(String id, String sequence) {
-        long variants = 1;
-        for (char base : sequence.toCharArray()) {
-            char[] replacements = DEGENERATE_BASES.get(base);
-            if (replacements != null) {
-                variants *= replacements.length;
-                if (variants > MAX_VARIANTS) {
-                    throw new PipelineException("Primer " + id + " is too degenerate: it stands for more than "
-                            + MAX_VARIANTS + " sequences (inosine written as N counts as four bases)");
-                }
-            }
-        }
-        ArrayList<String> expanded = new ArrayList<>();
-        expandDegenerateBases(sequence.toCharArray(), 0, expanded);
-        return expanded;
-    }
-
-    private static void expandDegenerateBases(char[] sequence, int start, List<String> output) {
-        for (int i = start; i < sequence.length; i++) {
-            char[] replacements = DEGENERATE_BASES.get(sequence[i]);
-            if (replacements == null) {
-                continue;
-            }
-            char original = sequence[i];
-            for (char replacement : replacements) {
-                sequence[i] = replacement;
-                expandDegenerateBases(sequence, i + 1, output);
-            }
-            sequence[i] = original;
-            return;
-        }
-        output.add(new String(sequence));
-    }
 
     private static void writePrimerDatabase(Path output, Map<String, String> primers) {
         try {

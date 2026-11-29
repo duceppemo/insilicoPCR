@@ -44,7 +44,7 @@ The GUI runs the same pipeline: `insilicopcr.PcrPipelineTask` runs `InSilicoPcrP
 | Step | Classes | What happens |
 |---|---|---|
 | Dependencies | `RuntimeDependencies` | Find the bundled tools, or those on `PATH` |
-| Primers | `PrimerService` | Read the primer FASTA (every assay needs `-F` and `-R`), expand degenerate bases, write `primer_tmp.fasta`; first, so that a mistake there is found before the input is read |
+| Primers | `PrimerService` | Read the primer FASTA (every assay needs `-F` and `-R`), write `primer_tmp.fasta` (each sequence a degenerate primer stands for); first, so that a mistake there is found before the input is read |
 | Input check | `util.InputCheck` | Find the samples and check their files |
 | Reads | `FastqProcessor`, `BbtoolsCommands`, `ChildJavaMemory` | FASTQ samples: two rounds of BBDuk baiting, Tadpole mini-assembly, BBMerge of baited pairs. Each BBTools command runs in the folder of the file it writes and names its files relative to it (`BbtoolsCommands.Command`): BBTools reads a comma in a file argument as a list of files |
 | Site search | `SiteSearchRunner`, `SiteSearch`, `SitesFile`, `util.FastaSummary` | each sample's FASTA read once for its sequences' descriptions, lengths and circles; every sample searched for the primers, several samples at a time within the memory budget, by the program's own finder ([below](#the-site-finder-cacanadainspectionfinder)), each sequence whole; each table filtered to the accepted sites as they are attached to their sample, in one pass |
@@ -62,7 +62,7 @@ The pipeline delegates the scientific decisions to one JavaFX-free package:
 | Class | Responsibility |
 |---|---|
 | `PrimerId` | The primer naming rule (`<assay>-F`, `-R`, `-P`): reads an ID into its assay and role, and groups a run's primers by assay |
-| `PrimerPanel` | The primers of a run, read once by `PrimerService`: each oligo's sequence (degenerate ones expanded), the assays they form, which have a probe, and the product sizes the file declares; passed to every step that needs the primers |
+| `PrimerPanel` | The primers of a run, read once by `PrimerService`: each oligo's sequence (a degenerate one as it is written, and the sequences it stands for, which are what is searched: `expanded`, `searched`), the assays they form, which have a probe, and the product sizes the file declares; passed to every step that needs the primers |
 | `AmpliconOptions` | Immutable knobs: the Tm rule (`TmGate`), 3' window/penalty, product size limits |
 | `TmGate` | The Tm rule (`--anneal-temp`, `--tm-margin`, the reaction): a site's Tm on the template under it, by `thermo.Thal`, against the annealing temperature (the run's, or the assay's `ta=`, `AnnealTemps`) less the margin; each oligo's Tm on a perfect match for the log |
 | `NoProduct` | Why an assay made no product in a sample: the oligo without an accepted site, its best site and the rule it fails, or sites that pair into no product; written as `report_no_product.tsv` |

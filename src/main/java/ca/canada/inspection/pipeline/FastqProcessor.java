@@ -280,7 +280,8 @@ public final class FastqProcessor {
      * group, each with its oligos written beside the database ({@code primer_tmp.fasta.k<k>}).
      */
     private static FirstBait firstBait(PipelineContext context) {
-        Map<String, String> oligos = context.primers().sequences();
+        // Each sequence a degenerate oligo stands for: BBDuk matches k-mers letter for letter.
+        Map<String, String> oligos = context.primers().expanded();
         if (oligos.isEmpty()) {
             throw new PipelineException("Primer dictionary is empty");
         }

@@ -78,6 +78,14 @@ class RunSettingsTest {
                         java.util.Map.Entry::getValue, (x, y) -> x, java.util.TreeMap::new)));
         assertEquals("Assays sharing a reaction (mix=): one: a, b; two: c, d", mixed.settings().get(3).label() + ": "
                 + mixed.settings().get(3).value());
+        // The degenerate oligos, each with how many sequences it stands for.
+        java.util.Map<String, Long> folds = new java.util.LinkedHashMap<>();
+        folds.put("toxA-F", 4L);
+        folds.put("toxA-P", 16L);
+        RunDetails degenerate = RunSettings.details("9.9.9", config().build(), false, "-", java.util.Map.of(), folds);
+        assertEquals("Degenerate oligos (each sequence judged as an oligo of its own): toxA-F: 4 sequences;"
+                + " toxA-P: 16 sequences", degenerate.settings().get(3).label() + ": "
+                + degenerate.settings().get(3).value());
     }
 
     @Test

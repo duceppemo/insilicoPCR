@@ -83,16 +83,21 @@ public final class SiteTable {
         return String.join("\t", fields);
     }
 
-    /** A place the finder proposes for {@code oligo} on {@code sequence}, as the site the rules judge. */
+    /**
+     * A place the finder proposes for {@code oligo} on {@code sequence}, as the site the rules judge: a site of
+     * the oligo of the primer file, read as the sequence that was searched ({@link PrimerPanel#searched}).
+     */
     public static Site site(String sequence, SiteFinder.Oligo oligo, Candidate candidate, PrimerPanel primers) {
-        return Site.of(sequence, oligo.id(), primers.sequence(oligo.id()), candidate.plus(),
+        PrimerPanel.Searched searched = primers.searched(oligo.id());
+        return Site.of(sequence, searched.oligoId(), searched.sequence(), candidate.plus(),
                 Math.toIntExact(candidate.start()), candidate.oligoFrom(), candidate.templateAligned(),
                 candidate.oligoAligned());
     }
 
     /**
      * The site of a line of the table; empty for a line that is not one (too few columns, a position that is not
-     * a number).
+     * a number). The line names the sequence that was searched ({@link PrimerPanel#expanded}: of a degenerate
+     * oligo, one of those it stands for); the site is its oligo's, read as that sequence.
      *
      * @throws IllegalStateException when the line names an oligo the primer file does not hold
      */
@@ -102,8 +107,8 @@ public final class SiteTable {
             return Optional.empty();
         }
         String oligoId = Column.SSEQID.of(fields);
-        String oligo = primers.sequence(oligoId);
-        if (oligo == null) {
+        PrimerPanel.Searched searched = primers.searched(oligoId);
+        if (searched == null) {
             // Skipped, every site of the oligo would be lost without a word.
             throw new IllegalStateException("The table of sites names an oligo the primer file does not hold: "
                     + oligoId);
@@ -112,7 +117,8 @@ public final class SiteTable {
             // The oligo's positions run backwards on the minus strand: from its 3' end to its 5' end.
             int first = Column.SSTART.number(fields);
             int last = Column.SEND.number(fields);
-            return Optional.of(Site.of(Column.QSEQID.of(fields), oligoId, oligo, first <= last,
+            return Optional.of(Site.of(Column.QSEQID.of(fields), searched.oligoId(), searched.sequence(),
+                    first <= last,
                     Column.QSTART.number(fields), Math.min(first, last), Column.QSEQ.of(fields),
                     Column.SSEQ.of(fields)));
         } catch (IllegalArgumentException e) { // a number that is not one, or rows of two lengths

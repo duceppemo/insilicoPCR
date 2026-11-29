@@ -1,5 +1,6 @@
 package ca.canada.inspection.pcr;
 
+import ca.canada.inspection.util.Iupac;
 import ca.canada.inspection.util.Numbers;
 
 import ca.canada.inspection.model.Site;
@@ -185,28 +186,54 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /**
-     * The ID the primer file gives {@code id}: {@code X-F} for {@code X-F_3}, a sequence of degenerate {@code X-F}, when
-     * {@code X-F_0} is one of {@code ids} and {@code X-F} is not.
-     */
-    static String writtenId(String id, java.util.Set<String> ids) {
-        int underscore = id.lastIndexOf('_');
-        if (underscore <= 0 || underscore == id.length() - 1
-                || !id.substring(underscore + 1).chars().allMatch(Character::isDigit)) {
-            return id;
-        }
-        String written = id.substring(0, underscore);
-        return !ids.contains(written) && ids.contains(written + "_0") ? written : id;
-    }
-
-    /**
      * The Tm of {@code oligo} (upper case) on its perfect complement, °C, under these conditions: that of a perfect
      * site of it, the two paired end on end. It is the Tm Primer3 gives the oligo, which lets the two slide along
      * each other and finds them best end on end (the same number on 20,000 oligos of 7 to 60 bases, repeats and
      * palindromes among them); and it has no longest oligo, where Primer3 aligns at most 60 bases. Not a ceiling: a
      * site with a mismatched or unpaired end base can melt a little higher, its dangling end stacking on the duplex.
+     * Of a degenerate oligo, the highest of the sequences it stands for ({@link #perfectRange}).
      */
     public double perfectTm(String oligo) {
-        return tm(oligo, Placement.endOnEnd(Dna.reverseComplement(oligo)));
+        return Iupac.isDegenerate(oligo) ? perfectRange(oligo)[1] : onComplement(oligo);
+    }
+
+    /**
+     * The lowest and the highest Tm on a perfect match of the sequences {@code oligo} (upper case) stands for, °C:
+     * the same number twice for an oligo without a degenerate base. Each sequence is an oligo of its own, at the
+     * run's oligo concentration.
+     */
+    public double[] perfectRange(String oligo) {
+        if (!Iupac.isDegenerate(oligo)) {
+            double tm = onComplement(oligo);
+            return new double[]{tm, tm};
+        }
+        RangeKey lowest = new RangeKey(oligo, false, monovalentMm, divalentMm, dntpMm, oligoNm);
+        RangeKey highest = new RangeKey(oligo, true, monovalentMm, divalentMm, dntpMm, oligoNm);
+        Double low = cached(lowest);
+        Double high = cached(highest);
+        if (low == null || high == null) {
+            double least = Double.POSITIVE_INFINITY;
+            double most = Double.NEGATIVE_INFINITY;
+            for (String sequence : Iupac.expand(oligo)) {
+                double tm = onComplement(sequence);
+                least = Math.min(least, tm);
+                most = Math.max(most, tm);
+            }
+            remember(lowest, least);
+            remember(highest, most);
+            return new double[]{least, most};
+        }
+        return new double[]{low, high};
+    }
+
+    /** What the range of a degenerate oligo's perfect-match Tms is kept under. */
+    private record RangeKey(String oligo, boolean highest, double monovalentMm, double divalentMm, double dntpMm,
+                            double oligoNm) {
+    }
+
+    /** The Tm of a sequence of A, C, G and T paired end on end with its complement. */
+    private double onComplement(String sequence) {
+        return tm(sequence, Placement.endOnEnd(Dna.reverseComplement(sequence)));
     }
 
     /**
@@ -219,17 +246,11 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
         lines.add("Oligo Tm on the perfect complement (a site's Tm must reach " + (own
                 ? "its assay's annealing temperature less " + Numbers.plain(margin) + " °C"
                 : Numbers.plain(minimumTm()) + " °C") + "):");
-        Map<String, double[]> ranges = new java.util.LinkedHashMap<>();
-        Map<String, Integer> counts = new java.util.HashMap<>();
-        primers.sequences().forEach((id, sequence) -> {
-            double tm = perfectTm(sequence.toUpperCase(java.util.Locale.ROOT));
-            String oligo = writtenId(id, primers.sequences().keySet());
-            ranges.merge(oligo, new double[]{tm, tm}, (a, b) -> new double[]{Math.min(a[0], b[0]), Math.max(a[1], b[1])});
-            counts.merge(oligo, 1, Integer::sum);
-        });
-        ranges.forEach((oligo, range) -> {
+        primers.sequences().forEach((oligo, sequence) -> {
+            String bases = sequence.toUpperCase(java.util.Locale.ROOT);
+            double[] range = perfectRange(bases);
             double minimum = minimumTm(oligo);
-            int count = counts.get(oligo);
+            long count = Iupac.sequences(bases);
             String tm = count == 1 ? String.format(java.util.Locale.ROOT, "%.1f °C", range[0])
                     : String.format(java.util.Locale.ROOT, "%.1f to %.1f °C (%d sequences)", range[0], range[1], count);
             String verdict = range[1] < minimum ? ": below the minimum, unlikely to anneal anywhere"

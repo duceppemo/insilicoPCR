@@ -63,6 +63,16 @@ public final class RunSettings {
      */
     static RunDetails details(String version, PipelineConfig config, boolean withFastq, String tools,
                               java.util.Map<String, java.util.Set<String>> reactions) {
+        return details(version, config, withFastq, tools, reactions, java.util.Map.of());
+    }
+
+    /**
+     * @param degenerate the degenerate oligos of the primer file, each with how many sequences it stands for
+     *                   ({@link ca.canada.inspection.pcr.PrimerPanel#degenerate}); none for a file without one
+     */
+    static RunDetails details(String version, PipelineConfig config, boolean withFastq, String tools,
+                              java.util.Map<String, java.util.Set<String>> reactions,
+                              java.util.Map<String, Long> degenerate) {
         List<Setting> settings = new ArrayList<>();
         settings.add(new Setting("Input", String.valueOf(config.input())));
         settings.add(new Setting("Primer file", String.valueOf(config.primers())));
@@ -71,9 +81,21 @@ public final class RunSettings {
             settings.add(new Setting("Assays sharing a reaction (mix=)", String.join("; ", reactions.entrySet().stream()
                     .map(group -> group.getKey() + ": " + String.join(", ", group.getValue())).toList())));
         }
+        if (!degenerate.isEmpty()) {
+            settings.add(new Setting(DEGENERATE, degenerate(degenerate)));
+        }
         settings.addAll(of(config, withFastq));
         settings.add(new Setting("Tools", tools));
         return new RunDetails(DATE_FORMAT.format(LocalDateTime.now()), version, settings);
+    }
+
+    /** What the run details call the list of the degenerate oligos. */
+    static final String DEGENERATE = "Degenerate oligos (each sequence judged as an oligo of its own)";
+
+    /** The degenerate oligos as the run details list them: each with how many sequences it stands for. */
+    static String degenerate(java.util.Map<String, Long> folds) {
+        return String.join("; ", folds.entrySet().stream()
+                .map(oligo -> oligo.getKey() + ": " + oligo.getValue() + " sequences").toList());
     }
 
     /** The settings as lines of a log: a heading, then one indented line each. */

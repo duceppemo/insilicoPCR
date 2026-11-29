@@ -108,7 +108,7 @@ What a script can rely on:
 | `AmpliconSize` | Product length in bp: both primers in full and the template between their 3' ends. It can differ from the span of `GenomeLocation`: by the length of an insertion or deletion inside a primer site, where a primer runs off a contig's start (the location then starts at 1), and round a circle's origin, where the location starts after it ends (see [Amplicon Calling](Amplicon-Calling)) |
 | `Contig` | Contig/sequence ID the product sits on |
 | `ContigDescription` | Free text from the contig FASTA header; for a product called from reads, how the reads support it (below) |
-| `ForwardPrimer` / `ReversePrimer` | Primer IDs that formed the pair (degenerate variants keep their `_n` suffix). Since 0.15.3 they can name one role twice (`toxA-F` and `toxA-F`: a product of one primer alone, at an inverted repeat) or two assays (a product of two assays in one reaction); the first is then the primer on the plus strand, and `Pairing` says which it is. The HTML report tags such a product **one primer** or **two assays**, and says why in the cell's hover text. See [Amplicon Calling](Amplicon-Calling#stage-2-amplicon-calling) |
+| `ForwardPrimer` / `ReversePrimer` | Primer IDs that formed the pair, as the primer file gives them (up to 2.x a degenerate primer's ID was followed by `_n`, the number of the sequence found; since 3.0 it is the oligo's own). Since 0.15.3 they can name one role twice (`toxA-F` and `toxA-F`: a product of one primer alone, at an inverted repeat) or two assays (a product of two assays in one reaction); the first is then the primer on the plus strand, and `Pairing` says which it is. The HTML report tags such a product **one primer** or **two assays**, and says why in the cell's hover text. See [Amplicon Calling](Amplicon-Calling#stage-2-amplicon-calling) |
 | `ForwardMismatches` / `ReverseMismatches` | Mismatches + indels for each primer, for information: since 2.0 the site's Tm decides, not this count (see [Tm columns](#tm-columns)). Every base of the primer is compared with the template, to its 3' end; a 3' base beyond the end of a contig or read counts too. Unpaired 5' bases are not included (see [Primer binding columns](#primer-binding-columns)) |
 | `Forward3PrimeMismatches` / `Reverse3PrimeMismatches` | Number of imperfections within the 3'-end window (default last 5 bases) |
 | `Strand` | `+` when the forward primer matched the plus strand; `-` when the assay matched the reverse strand |
@@ -122,7 +122,7 @@ After `Strand`, in every report since 1.0 (before, only when at least one assay 
 | `Probe` | Probe ID. When the probe binds twice inside a product, the row shows the site with the fewest mismatches, then the one nearest the product's start (since 0.15.3) |
 | `ProbeLocation` | 1-based start-end of the probe on the contig (across a circle's origin, as for the product) |
 | `ProbeSize` | Length of the probe match |
-| `ProbeMismatches` | Mismatches + indels in the probe alignment. A degenerate probe is searched as its variants (`_0`, `_1`, ...); a product has one row, with the variants of primers and probe that match best (since 0.15.2 on contigs, as on reads since 0.13.0; before, on a contig, each variant that hit gave its own row) |
+| `ProbeMismatches` | Mismatches + indels in the probe alignment. Each sequence a degenerate probe stands for is searched; a product has one row, with the sequences of primers and probe that match best (since 0.15.2 on contigs, as on reads since 0.13.0; before, on a contig, each sequence that hit gave its own row) |
 
 For an assay that defines a probe, a row is only written when the probe lies entirely within the amplicon. Probe-less assays in the same run keep these columns empty.
 
@@ -216,7 +216,7 @@ Since 2.0, every report has beside it `report_no_product.tsv` (`report(1)_no_pro
 |---|---|
 | `Sample` | Sample name |
 | `Assay` | Assay name |
-| `Oligo` | The primer or probe with no accepted site (of a degenerate oligo, the variant that came closest). One row per such oligo. Empty when every oligo has a site but none pair into a product |
+| `Oligo` | The primer or probe with no accepted site (a degenerate oligo by its ID, with the best site of the sequences it stands for; of several primers of one role, the one that came closest). One row per such oligo. Empty when every oligo has a site but none pair into a product |
 | `Reason` | Why, in words (below) |
 | `BestSite` | The oligo's best site, as `contig:start-end(strand)`; empty when there is none. A site that looks like the oligo's (within 10 °C of `NeededTm`, or failing the 3' rule alone and differing from the oligo by 3 bases at most) comes before a chance match of a few bases; then the site that passes the 3' rule, with the highest Tm |
 | `BestSiteTm` | Its Tm, °C; empty for none, or for a site that fails the 3' rule. One that would round to `NeededTm` is shown 0.1 °C under it (49.98 °C is `49.9` when 50 °C is needed) |
@@ -337,7 +337,7 @@ a branch and stops. For an assay that neither the mini-assembly nor a read repor
 of its primers**, the reads themselves are therefore extended (which assays exactly is a setting, below):
 
 1. Up to 150 reads carrying the forward primer and up to 150 carrying the reverse primer are taken as seeds,
-   spread evenly over the input (all variants of a degenerate primer count as one primer).
+   spread evenly over the input (a degenerate primer is one primer, whichever of its sequences a read holds).
 2. Tadpole extends each seed both ways through the k-mers (k = 31) of all the baited reads, by up to the maximum
    amplicon length (`-l`; 5000 bases with `-l 0`), and at a branch always follows the better-supported path.
    The baited reads run out about a fragment from each primer, so this is done in rounds (since 0.15.3).
@@ -462,7 +462,7 @@ and `_extensionReads.fastq.gz`.
 | `Sample` / `Assay` | Sample and assay (`Assay` was named `Gene` before 1.0) |
 | `Status` | What the reads show; see below |
 | `Assembly` | Why the mini-assembly did not report it; see below |
-| `ReadsWithForward` / `ReadsWithReverse` / `ReadsWithProbe` | Baited reads (or merged pairs) holding the whole oligo with an accepted hit; every oligo a read carries is counted, and a read matching several variants of a degenerate primer counts once |
+| `ReadsWithForward` / `ReadsWithReverse` / `ReadsWithProbe` | Baited reads (or merged pairs) holding the whole oligo with an accepted hit; every oligo a read carries is counted, and a read holding several sequences of a degenerate primer counts once |
 | `CheckableLength` | Longest amplicon a read carrying one of the primers could have held |
 | `ReadDetail` / `AssemblyDetail` | Details for the two classifications. `ReadDetail` lists each product seen in reads with its support and sizes, strongest first, and the reads set aside for carrying a primer elsewhere in the genome |
 

@@ -317,7 +317,7 @@ public final class FastaSearch {
     /** How far an alignment is from the oligo on its perfect site: as the aligner counts, an unaligned base a mismatch. */
     private static int differences(Site site, int oligoLength) {
         int unaligned = oligoLength - (site.oligoTo() - site.oligoFrom() + 1);
-        return Aligner.MISMATCH * (site.mismatches() + unaligned) + Aligner.GAP * site.gaps();
+        return SiteFinder.differences(site.mismatches() + unaligned, site.gaps());
     }
 
     /** The bases of the sequence two sites share; on a circle, a site across the origin shares bases at its start too. */

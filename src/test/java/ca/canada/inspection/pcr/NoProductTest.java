@@ -173,6 +173,18 @@ class NoProductTest {
                 .closerThan(NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55)));
         assertTrue(NearMiss.of(minus("a-R", 1, PRIMER.substring(11)), 9.8, 0, 55)
                 .closerThan(NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 1, "AAAAAAAAAA" + PRIMER.substring(10), PRIMER), 9, 55)));
+        // A place with six mismatches that melts a few degrees short passes the 3' rule, and is not the oligo's
+        // site: the site with one mismatch at its 3' end is the one to name. A search that finds every place
+        // always meets such a one.
+        StringBuilder scattered = new StringBuilder(PRIMER);
+        for (int at : new int[]{1, 3, 5, 7, 9, 11}) {
+            scattered.setCharAt(at, PRIMER.charAt(at) == 'A' ? 'C' : 'A');
+        }
+        NearMiss chance = NearMiss.of(TestHits.minusHit("a-R", "c1", 700, scattered.toString(), PRIMER), 47, 0, 55);
+        NearMiss atTheEnd = NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55);
+        assertTrue(chance.plausible() && atTheEnd.plausible());
+        assertTrue(atTheEnd.closerThan(chance));
+        assertTrue(!chance.closerThan(atTheEnd));
     }
 
     @Test

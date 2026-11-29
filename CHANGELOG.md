@@ -25,8 +25,9 @@
     report, byte for byte.
   - Known limits, in `docs/wiki/Architecture.md`: the site of a primer
     under a 3' rule that takes mismatches, and a probe's on a read without
-    its primers, need 4 of their bases in a row; sites the rules reject are
-    found for the reasons given, not exhaustively.
+    its primers, need 4 of their bases in a row; a site the 3' rule rejects
+    is found for certain within 3 substitutions of its primer, and further
+    from it when it holds 8 of the primer's bases in a row.
 - With the finder, a probe is looked for inside products: on contigs it is
   aligned at every base between two sites of its assay's primers that the
   rules accept and that face each other within the longest product, and
@@ -97,6 +98,34 @@
     and an alignment whose end base falls outside what it may use, where the
     sequence does not end, is no longer reported as a site cut by a sequence
     end.
+
+- `report_no_product.tsv`, with BLAST as with the finder: of two places that
+  both look like an oligo's site, one failing the 3' rule and one melting
+  within 10 °C of the minimum, the one that differs less from the oligo is
+  named as its best site (2 for a mismatch, 3 for each base of an indel); it
+  was always the second. Most oligos have, somewhere in a genome, a place
+  with many mismatches that melts a few degrees short, which then hid the
+  oligo's own site with a mismatch at its 3' end. A site that fails the 3'
+  rule looks like the oligo's when it is within 3 mismatches of it, counted
+  the same way (a mismatch and a 2-base indel no longer do).
+  - On the full tier's site cases without a product, the reason stated is
+    the designed one in 118 of the 120 cases with a 3' mismatch (78 before),
+    and in 421 of the 436 with a Tm too low (427 before). In the six, the
+    chromosome holds by chance a place within 3 differences of the primer,
+    one of them among its last bases, which is now the one named. Before, it
+    was the designed site in three of them (4 substitutions, melting 6 to
+    7 °C short) and in the other three another chance place, further from
+    the primer, that melted nearer the minimum than the designed site. No
+    outcome changes; the baselines carry the new reasons (2 cases of the
+    quick and standard tiers, 47 of the full).
+- With the finder, the places kept to name a primer's best site where its
+  last bases do not pair are found for certain when they are within 3
+  substitutions of the primer, wherever those fall (three words of 4 bases
+  apart from each other, then the primer compared base by base), and those
+  kept are the ones that differ least from it. They were found only when
+  they held 8 of the primer's bases in a row. A place that holds the
+  primer's last bases is read from them only, and no longer also from
+  another word with an indel among its last bases.
 
 ### Tests
 

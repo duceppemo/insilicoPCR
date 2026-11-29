@@ -22,8 +22,11 @@ import java.util.function.Predicate;
  *   none is missed, whatever its mismatches elsewhere.</li>
  *   <li>Any other oligo (a probe, a primer under a 3' rule that tolerates mismatches) is looked up by every word of
  *   {@link #WORD} bases it holds: a site is found when {@link #WORD} bases in a row of it are the oligo's.</li>
- *   <li>An anchored oligo is also looked up by its words of {@link #LONG_WORD} bases. This finds sites the 3' rule
- *   rejects and sites cut by the end of a sequence, which are reported to say why an assay has no product.</li>
+ *   <li>An anchored oligo is also looked up where its last bases are not, to say why an assay has no product:
+ *   sites the 3' rule rejects, and sites cut by the end of a sequence. By three words of {@link #WORD} bases
+ *   apart from each other before its last bases: a place within {@link #NEAR_SUBSTITUTIONS} substitutions of the
+ *   oligo holds one of them, so every such place is found. And by its words of {@link #LONG_WORD} bases, for
+ *   places further from it, and with indels: those are found when they hold one.</li>
  * </ul>
  *
  * <p>An oligo that counts only between the sites of others ({@link Oligo#inner}: a probe, inside the product of its
@@ -41,6 +44,11 @@ public final class SiteFinder {
     public static final int WORD = 4;
     /** The words that find an anchored oligo's sites without its last bases. */
     public static final int LONG_WORD = 8;
+    /**
+     * How many substitutions a place may differ from an anchored oligo by and be found whatever they are: a place
+     * within that many is the oligo's own site, and when its last bases do not pair it is the one to name.
+     */
+    public static final int NEAR_SUBSTITUTIONS = 3;
     /** The largest difference in length between an oligo and the template under it. */
     public static final int BAND = 2;
     /**
@@ -194,6 +202,14 @@ public final class SiteFinder {
                 anchors.add(new int[]{word(forward, n - ANCHOR, ANCHOR), entry(o, true, n - ANCHOR)});
                 anchors.add(new int[]{word(reverse, 0, ANCHOR), entry(o, false, 0)});
                 addWords(longs, o, forward, reverse, LONG_WORD);
+                // Words apart from each other before the last bases, one more than the substitutions a place may
+                // hold: a place within that many of the oligo has one of them whole, wherever they fall.
+                int blocks = Math.min(NEAR_SUBSTITUTIONS, (n - ANCHOR) / WORD);
+                for (int block = 0; block < blocks; block++) {
+                    int at = block * ((n - ANCHOR) / blocks);
+                    words.add(new int[]{word(forward, at, WORD), entry(o, true, at)});
+                    words.add(new int[]{word(reverse, n - at - WORD, WORD), entry(o, false, n - at - WORD)});
+                }
             } else {
                 addWords(words, o, forward, reverse, WORD);
             }
@@ -257,6 +273,11 @@ public final class SiteFinder {
             word = word << 2 | bases[i];
         }
         return word;
+    }
+
+    /** How far an alignment is from the oligo on its perfect site, as the aligner counts. */
+    static int differences(int mismatched, int gaps) {
+        return Aligner.MISMATCH * mismatched + Aligner.GAP * gaps;
     }
 
     /** {@code ACGT} as 0 to 3; any other letter is refused: an oligo's variants are given one by one. */
@@ -356,7 +377,9 @@ public final class SiteFinder {
      *
      * @param sequence the number of the sequence it is on
      * @param endPairs whether the oligo's last bases pair there, when the oligo is anchored; true for any other
-     * @param shortOf  how far the floor puts it from a site the rules could accept ({@link Floor#shortOf})
+     * @param shortOf  how far the floor puts it from a site the rules could accept ({@link Floor#shortOf}); for a
+     *                 place where an anchored oligo's last bases do not pair, the differences of its alignment
+     *                 (2 for a mismatch or a base off the sequence, 3 for each base of an indel)
      */
     public record NearMiss(int sequence, Site site, boolean endPairs, double shortOf) {
     }
@@ -586,6 +609,15 @@ public final class SiteFinder {
                 int at = entry & 0xFF;
                 byte[] bases = codes[oligo];
                 int n = bases.length;
+                if (wordLength == WORD && oligos.get(oligo).anchored()) {
+                    // One of an anchored oligo's words apart: a place worth aligning it at when the oligo lies
+                    // there with few substitutions, and its last bases are not there (its anchor finds those).
+                    int end = plus ? wordStart + (n - 1 - at) : wordStart - at;
+                    if (near(bases, plus, end) && !anchorNear(bases, plus, end)) {
+                        candidate(oligo, plus, end, BAND, sites);
+                    }
+                    continue;
+                }
                 // One candidate for each run of matching bases: only the run's first word makes one.
                 if (at > 0) {
                     int before = base(wordStart - 1);
@@ -596,8 +628,46 @@ public final class SiteFinder {
                 }
                 // The oligo's 3' base, when no indel lies between it and the word.
                 int threePrime = plus ? wordStart + (n - 1 - at) : wordStart - at;
+                // An anchored oligo whose last bases are there, or as far off as an alignment may shift them, is
+                // read from them: aligned from this word, the same place could be read with an indel among its
+                // last bases, as a site that fails the 3' rule.
+                if (oligos.get(oligo).anchored() && anchorNear(bases, plus, threePrime)) {
+                    continue;
+                }
                 candidate(oligo, plus, threePrime, BAND, sites);
             }
+        }
+
+        /** Whether the oligo lies with its 3' end on a base with {@link #NEAR_SUBSTITUTIONS} substitutions at most. */
+        private boolean near(byte[] bases, boolean plus, int threePrime) {
+            int n = bases.length;
+            int other = 0;
+            for (int back = 0; back < n && other <= NEAR_SUBSTITUTIONS; back++) {
+                int base = base(plus ? threePrime - back : threePrime + back);
+                if (base != (plus ? bases[n - 1 - back] : 3 - bases[n - 1 - back])) {
+                    other++;
+                }
+            }
+            return other <= NEAR_SUBSTITUTIONS;
+        }
+
+        /** Whether the oligo's last {@link #ANCHOR} bases are on the sequence, its 3' end within {@link #BAND} of a base. */
+        private boolean anchorNear(byte[] bases, boolean plus, int threePrime) {
+            int n = bases.length;
+            if (n < ANCHOR) {
+                return false;
+            }
+            for (int shift = -BAND; shift <= BAND; shift++) {
+                boolean there = true;
+                for (int back = 0; back < ANCHOR && there; back++) {
+                    int base = base(plus ? threePrime + shift - back : threePrime + shift + back);
+                    there = base == (plus ? bases[n - 1 - back] : 3 - bases[n - 1 - back]);
+                }
+                if (there) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** The sequence's base at {@code position}, or a value no base equals. */
@@ -732,7 +802,15 @@ public final class SiteFinder {
             // the worst this scan keeps, or another scan of the search does.
             double worstKept = Math.min(shared.worst(queue),
                     kept.size() >= NEAR_MISSES ? kept.peek().shortOf() : Double.POSITIVE_INFINITY);
-            double shortOf = wanted.floor().shortOf(facing, low, high, score, Math.max(0, worstKept));
+            double shortOf;
+            if (endPairs) {
+                shortOf = wanted.floor().shortOf(facing, low, high, score, Math.max(0, worstKept));
+            } else {
+                // The 3' rule rejects it whatever its Tm: how near it is to the oligo's site is told by its
+                // differences, which is how the place to name is chosen among such.
+                shortOf = wanted.floor().shortOf(facing, low, high, score, 0) <= 0 ? 0
+                        : Math.max(1, differences(mismatches + clipped, gaps));
+            }
             boolean enough = shortOf <= 0;
             boolean cut = false;
             if (!enough && clipped > 0 && n - clipped >= Math.min(MIN_ON_SEQUENCE, n)) {

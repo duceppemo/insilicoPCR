@@ -957,13 +957,13 @@ sites/eighth_57	FOUND	yes
 sites/eighth_58	FOUND	yes	
 sites/eighth_59	ABSENT	yes	site Tm too low
 sites/eighth_60	ABSENT	yes	site Tm too low
-sites/end_01	ABSENT	yes	site Tm too low
+sites/end_01	ABSENT	yes	3' rule
 sites/end_02	ABSENT	yes	3' rule
 sites/end_03	ABSENT	yes	3' rule
-sites/end_04	ABSENT	yes	site Tm too low
+sites/end_04	ABSENT	yes	3' rule
 sites/end_05	ABSENT	yes	3' rule
-sites/end_06	ABSENT	yes	site Tm too low
-sites/end_07	ABSENT	yes	site Tm too low
+sites/end_06	ABSENT	yes	3' rule
+sites/end_07	ABSENT	yes	3' rule
 sites/end_08	ABSENT	yes	3' rule
 sites/end_09	ABSENT	yes	3' rule
 sites/end_10	ABSENT	yes	3' rule
@@ -971,18 +971,18 @@ sites/end_11	ABSENT	yes	3' rule
 sites/end_12	ABSENT	yes	3' rule
 sites/end_13	ABSENT	yes	3' rule
 sites/end_14	ABSENT	yes	3' rule
-sites/end_15	ABSENT	yes	site Tm too low
-sites/end_16	ABSENT	yes	site Tm too low
-sites/end_17	ABSENT	yes	site Tm too low
+sites/end_15	ABSENT	yes	3' rule
+sites/end_16	ABSENT	yes	3' rule
+sites/end_17	ABSENT	yes	3' rule
 sites/end_18	ABSENT	yes	3' rule
-sites/end_19	ABSENT	yes	site Tm too low
-sites/end_20	ABSENT	yes	site Tm too low
-sites/end_21	ABSENT	yes	site Tm too low
-sites/end_22	ABSENT	yes	site Tm too low
-sites/end_23	ABSENT	yes	site Tm too low
-sites/end_24	ABSENT	yes	site Tm too low
+sites/end_19	ABSENT	yes	3' rule
+sites/end_20	ABSENT	yes	3' rule
+sites/end_21	ABSENT	yes	3' rule
+sites/end_22	ABSENT	yes	3' rule
+sites/end_23	ABSENT	yes	3' rule
+sites/end_24	ABSENT	yes	3' rule
 sites/end_25	ABSENT	yes	3' rule
-sites/end_26	ABSENT	yes	site Tm too low
+sites/end_26	ABSENT	yes	3' rule
 sites/end_27	ABSENT	yes	3' rule
 sites/end_28	ABSENT	yes	3' rule
 sites/end_29	ABSENT	yes	3' rule
@@ -990,16 +990,16 @@ sites/end_30	ABSENT	yes	3' rule
 sites/end_31	ABSENT	yes	3' rule
 sites/end_32	ABSENT	yes	3' rule
 sites/end_33	ABSENT	yes	3' rule
-sites/end_34	ABSENT	yes	site Tm too low
+sites/end_34	ABSENT	yes	3' rule
 sites/end_35	ABSENT	yes	3' rule
 sites/end_36	ABSENT	yes	3' rule
-sites/end_37	ABSENT	yes	site Tm too low
+sites/end_37	ABSENT	yes	3' rule
 sites/end_38	ABSENT	yes	3' rule
 sites/end_39	ABSENT	yes	3' rule
-sites/end_40	ABSENT	yes	site Tm too low
-sites/end_41	ABSENT	yes	site Tm too low
+sites/end_40	ABSENT	yes	3' rule
+sites/end_41	ABSENT	yes	3' rule
 sites/end_42	ABSENT	yes	3' rule
-sites/end_43	ABSENT	yes	site Tm too low
+sites/end_43	ABSENT	yes	3' rule
 sites/end_44	ABSENT	yes	3' rule
 sites/end_45	ABSENT	yes	3' rule
 sites/end_46	ABSENT	yes	3' rule
@@ -1008,10 +1008,10 @@ sites/end_48	ABSENT	yes	3' rule
 sites/end_49	ABSENT	yes	3' rule
 sites/end_50	ABSENT	yes	3' rule
 sites/end_51	ABSENT	yes	3' rule
-sites/end_52	ABSENT	yes	site Tm too low
+sites/end_52	ABSENT	yes	3' rule
 sites/end_53	ABSENT	yes	3' rule
 sites/end_54	ABSENT	yes	3' rule
-sites/end_55	ABSENT	yes	site Tm too low
+sites/end_55	ABSENT	yes	3' rule
 sites/end_56	ABSENT	yes	3' rule
 sites/end_57	ABSENT	yes	3' rule
 sites/end_58	ABSENT	yes	3' rule
@@ -1144,7 +1144,7 @@ sites/five4_04	ABSENT	yes	site Tm too low
 sites/five4_05	FOUND	no	
 sites/five4_06	MISSED	no	site Tm too low
 sites/five4_07	FOUND	no	
-sites/five4_08	MISSED	no	site Tm too low
+sites/five4_08	MISSED	no	3' rule
 sites/five4_09	ABSENT	yes	site Tm too low
 sites/five4_10	MISSED	no	site Tm too low
 sites/five4_11	ABSENT	yes	site Tm too low
@@ -1169,7 +1169,7 @@ sites/five4_29	MISSED	no	site Tm too low
 sites/five4_30	ABSENT	yes	site Tm too low
 sites/five4_31	FOUND	yes	
 sites/five4_32	FOUND	yes	
-sites/five4_33	ABSENT	yes	site Tm too low
+sites/five4_33	ABSENT	yes	3' rule
 sites/five4_34	FOUND	yes	
 sites/five4_35	ABSENT	yes	site Tm too low
 sites/five4_36	FOUND	no	
@@ -1872,7 +1872,7 @@ sites/sub3_12	ABSENT	yes	site Tm too low
 sites/sub3_13	ABSENT	yes	site Tm too low
 sites/sub3_14	ABSENT	yes	site Tm too low
 sites/sub3_15	ABSENT	yes	site Tm too low
-sites/sub3_16	ABSENT	yes	site Tm too low
+sites/sub3_16	ABSENT	yes	3' rule
 sites/sub3_17	ABSENT	yes	site Tm too low
 sites/sub3_18	ABSENT	yes	site Tm too low
 sites/sub3_19	ABSENT	yes	site Tm too low
@@ -1912,7 +1912,7 @@ sites/sub3_52	ABSENT	yes	site Tm too low
 sites/sub3_53	ABSENT	yes	site Tm too low
 sites/sub3_54	ABSENT	yes	site Tm too low
 sites/sub3_55	ABSENT	yes	site Tm too low
-sites/sub3_56	ABSENT	yes	site Tm too low
+sites/sub3_56	ABSENT	yes	3' rule
 sites/sub3_57	ABSENT	yes	site Tm too low
 sites/sub3_58	ABSENT	yes	site Tm too low
 sites/sub3_59	ABSENT	yes	site Tm too low
@@ -1958,7 +1958,7 @@ sites/sub4_38	ABSENT	yes	site Tm too low
 sites/sub4_39	ABSENT	yes	site Tm too low
 sites/sub4_40	ABSENT	yes	site Tm too low
 sites/sub4_41	ABSENT	yes	site Tm too low
-sites/sub4_42	ABSENT	yes	site Tm too low
+sites/sub4_42	ABSENT	yes	3' rule
 sites/sub4_43	ABSENT	yes	site Tm too low
 sites/sub4_44	ABSENT	yes	site Tm too low
 sites/sub4_45	ABSENT	yes	site Tm too low
@@ -1973,7 +1973,7 @@ sites/sub4_53	ABSENT	yes	site Tm too low
 sites/sub4_54	ABSENT	yes	site Tm too low
 sites/sub4_55	ABSENT	yes	site Tm too low
 sites/sub4_56	ABSENT	yes	site Tm too low
-sites/sub4_57	ABSENT	yes	site Tm too low
+sites/sub4_57	ABSENT	yes	3' rule
 sites/sub4_58	ABSENT	yes	site Tm too low
 sites/sub4_59	ABSENT	yes	site Tm too low
 sites/sub4_60	ABSENT	yes	site Tm too low
@@ -2025,7 +2025,7 @@ sites/sub5_45	ABSENT	yes	site Tm too low
 sites/sub5_46	ABSENT	yes	site Tm too low
 sites/sub5_47	ABSENT	yes	site Tm too low
 sites/sub5_48	ABSENT	yes	site Tm too low
-sites/sub5_49	ABSENT	yes	site Tm too low
+sites/sub5_49	ABSENT	yes	3' rule
 sites/sub5_50	ABSENT	yes	site Tm too low
 sites/sub5_51	ABSENT	yes	site Tm too low
 sites/sub5_52	ABSENT	yes	site Tm too low
@@ -2038,34 +2038,34 @@ sites/sub5_58	ABSENT	yes	site Tm too low
 sites/sub5_59	ABSENT	yes	site Tm too low
 sites/sub5_60	ABSENT	yes	site Tm too low
 sites/window_01	ABSENT	yes	3' rule
-sites/window_02	ABSENT	yes	site Tm too low
+sites/window_02	ABSENT	yes	3' rule
 sites/window_03	ABSENT	yes	sites do not pair
 sites/window_04	ABSENT	yes	3' rule
-sites/window_05	ABSENT	yes	site Tm too low
+sites/window_05	ABSENT	yes	3' rule
 sites/window_06	ABSENT	yes	3' rule
-sites/window_07	ABSENT	yes	site Tm too low
+sites/window_07	ABSENT	yes	3' rule
 sites/window_08	ABSENT	yes	3' rule
-sites/window_09	ABSENT	yes	site Tm too low
+sites/window_09	ABSENT	yes	3' rule
 sites/window_10	ABSENT	yes	3' rule
-sites/window_11	ABSENT	yes	site Tm too low
-sites/window_12	ABSENT	yes	site Tm too low
+sites/window_11	ABSENT	yes	3' rule
+sites/window_12	ABSENT	yes	3' rule
 sites/window_13	ABSENT	yes	3' rule
 sites/window_14	ABSENT	yes	3' rule
-sites/window_15	ABSENT	yes	site Tm too low
-sites/window_16	ABSENT	yes	site Tm too low
+sites/window_15	ABSENT	yes	3' rule
+sites/window_16	ABSENT	yes	3' rule
 sites/window_17	ABSENT	yes	sites do not pair
 sites/window_18	ABSENT	yes	3' rule
 sites/window_19	ABSENT	yes	3' rule
 sites/window_20	ABSENT	yes	3' rule
 sites/window_21	ABSENT	yes	3' rule
-sites/window_22	ABSENT	yes	site Tm too low
+sites/window_22	ABSENT	yes	3' rule
 sites/window_23	ABSENT	yes	3' rule
 sites/window_24	ABSENT	yes	3' rule
-sites/window_25	ABSENT	yes	site Tm too low
-sites/window_26	ABSENT	yes	site Tm too low
+sites/window_25	ABSENT	yes	3' rule
+sites/window_26	ABSENT	yes	3' rule
 sites/window_27	ABSENT	yes	3' rule
 sites/window_28	ABSENT	yes	3' rule
-sites/window_29	ABSENT	yes	site Tm too low
+sites/window_29	ABSENT	yes	3' rule
 sites/window_30	ABSENT	yes	3' rule
 sites/window_31	ABSENT	yes	3' rule
 sites/window_32	ABSENT	yes	3' rule
@@ -2076,24 +2076,24 @@ sites/window_36	ABSENT	yes	3' rule
 sites/window_37	ABSENT	yes	3' rule
 sites/window_38	ABSENT	yes	3' rule
 sites/window_39	ABSENT	yes	3' rule
-sites/window_40	ABSENT	yes	site Tm too low
+sites/window_40	ABSENT	yes	3' rule
 sites/window_41	ABSENT	yes	3' rule
 sites/window_42	ABSENT	yes	3' rule
 sites/window_43	ABSENT	yes	3' rule
 sites/window_44	ABSENT	yes	3' rule
 sites/window_45	ABSENT	yes	3' rule
-sites/window_46	ABSENT	yes	site Tm too low
+sites/window_46	ABSENT	yes	3' rule
 sites/window_47	ABSENT	yes	3' rule
-sites/window_48	ABSENT	yes	site Tm too low
-sites/window_49	ABSENT	yes	site Tm too low
+sites/window_48	ABSENT	yes	3' rule
+sites/window_49	ABSENT	yes	3' rule
 sites/window_50	ABSENT	yes	3' rule
 sites/window_51	ABSENT	yes	3' rule
 sites/window_52	ABSENT	yes	3' rule
 sites/window_53	ABSENT	yes	3' rule
 sites/window_54	ABSENT	yes	3' rule
-sites/window_55	ABSENT	yes	site Tm too low
+sites/window_55	ABSENT	yes	3' rule
 sites/window_56	ABSENT	yes	3' rule
 sites/window_57	ABSENT	yes	3' rule
-sites/window_58	ABSENT	yes	site Tm too low
+sites/window_58	ABSENT	yes	3' rule
 sites/window_59	ABSENT	yes	3' rule
-sites/window_60	ABSENT	yes	site Tm too low
+sites/window_60	ABSENT	yes	3' rule

@@ -29,6 +29,15 @@ public record GelBand(
         pairing = pairing == null ? ReportRow.Pairing.DESIGNED : pairing;
     }
 
+    /**
+     * Whether the product is detected ({@link ReportRow#detected}): not, for a product of an assay with a probe
+     * whose probe has no accepted site in it. Such a product is a band all the same, since the primers make it,
+     * and is drawn in a colour of its own. A band without its report row is detected.
+     */
+    public boolean detected() {
+        return row == null || row.detected();
+    }
+
     /** The band of a report's row, its size checked as {@code sizeCheck} says. */
     public static GelBand of(ReportRow row, ExpectedSizes.Label sizeCheck) {
         return new GelBand(row.sample(), row.assay(), row.size(), sizeCheck, row.pairing(), row);

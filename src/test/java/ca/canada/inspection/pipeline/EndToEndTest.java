@@ -567,6 +567,46 @@ class EndToEndTest {
     }
 
     @Test
+    void aProductWhoseProbeDoesNotBindIsReportedAsNotDetected() throws IOException {
+        // Two genomes with the same product of a probe assay: in one the probe's site is whole, in the other five
+        // of its bases differ and it melts too low. Up to 2.x the second had no row.
+        java.util.Random random = new java.util.Random(47);
+        String forward = "GATCGGAAGAGCACACGTCT";
+        String reverse = "CTTGCCAGTAGCGTCATACG";
+        String probe = "TGGCAATCCGATTACGGACTTGCA";
+        String changed = "TGGCTATCGGATAACGCACTAGCA";
+        Path input = Files.createDirectory(directory.resolve("probe-in"));
+        for (String[] genomeOf : new String[][]{{"whole", probe}, {"changed", changed}}) {
+            StringBuilder genome = new StringBuilder();
+            while (genome.length() < 1_000) {
+                genome.append("ACGT".charAt(random.nextInt(4)));
+            }
+            genome.replace(100, 120, forward);
+            genome.replace(200, 224, genomeOf[1]);
+            genome.replace(380, 400, reverseComplement(reverse));
+            Files.writeString(input.resolve(genomeOf[0] + ".fasta"), ">c1\n" + genome + "\n");
+        }
+        Path primers = Files.writeString(directory.resolve("probe-primers.fasta"), ">q-F\n" + forward + "\n>q-R\n"
+                + reverse + "\n>q-P\n" + probe + "\n");
+        Path output = directory.resolve("probe-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build()).run();
+
+        // Both products, the second with the probe's best site in it, which the rules reject.
+        assertEquals(List.of("changed q 101-400 300 q-P 201-224 5 no", "whole q 101-400 300 q-P 201-224 0 yes"),
+                cells(report(output), "Sample", "Assay", "GenomeLocation", "AmpliconSize", "Probe", "ProbeLocation",
+                        "ProbeMismatches", "ProbeDetected"));
+        List<String> probeTm = cells(report(output), "Sample", "ProbeTm");
+        assertTrue(Double.parseDouble(probeTm.getFirst().split(" ")[1]) < 55, probeTm.toString());
+        // The assay is not detected there: it is among the assays without a product, with the probe's reason.
+        assertEquals(List.of("changed q q-P"), cells(output.resolve("consolidated_report")
+                .resolve("report_no_product.tsv"), "Sample", "Assay", "Oligo"));
+        String html = Files.readString(output.resolve("consolidated_report").resolve("report.html"));
+        assertTrue(html.contains("Not detected: a product was found, but its probe has no accepted site in it."));
+        assertTrue(html.contains("q-P (not detected)"));
+    }
+
+    @Test
     void aProductAcrossTheOriginOfACircularSequenceIsReported() throws IOException {
         // A 3,000-bp plasmid marked circular=true: forward at 2,901-2,920, reverse at 81-100, a probe across the
         // origin (2,991-3,000 then 1-10). Written from its origin, the product was in two pieces and not reported;

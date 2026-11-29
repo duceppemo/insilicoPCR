@@ -178,10 +178,14 @@ public final class ReportTsv {
         int[] probeLocation = fields.span(ReportColumn.PROBE_LOCATION);
         String probeId = fields.text(ReportColumn.PROBE);
         // Its size as written: a site across a circle's origin ends before it starts.
-        ReportRow.Probe probe = probeId.isEmpty() ? null : new ReportRow.Probe(probeId,
+        // Detected unless the report says no: one from before 3.0 has no such column, and only detected products.
+        boolean located = !fields.text(ReportColumn.PROBE_LOCATION).isEmpty();
+        ReportRow.Probe probe = probeId.isEmpty() ? null : !located ? ReportRow.Probe.notDetected(probeId)
+                : new ReportRow.Probe(probeId,
                 probeLocation[0], probeLocation[1], fields.numberOrZero(ReportColumn.PROBE_MISMATCHES),
                 probeLocation[1] >= probeLocation[0] ? probeLocation[1] - probeLocation[0] + 1
-                        : fields.numberOrZero(ReportColumn.PROBE_SIZE), fields.tm(ReportColumn.PROBE_TM));
+                        : fields.numberOrZero(ReportColumn.PROBE_SIZE), fields.tm(ReportColumn.PROBE_TM),
+                !"no".equals(fields.text(ReportColumn.PROBE_DETECTED)));
         String strand = fields.text(ReportColumn.STRAND);
         String description = fields.text(ReportColumn.CONTIG_DESCRIPTION);
         return new ReportRow(fields.text(ReportColumn.SAMPLE), fields.text(ReportColumn.ASSAY),

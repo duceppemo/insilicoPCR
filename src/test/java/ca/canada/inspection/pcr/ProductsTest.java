@@ -128,8 +128,9 @@ class ProductsTest {
     }
 
     @Test
-    void aOnePrimerProductOfAnAssayWithAProbeNeedsTheProbeInsideIt() {
-        // As for its designed product: in a qPCR tube, a product the probe does not bind gives no signal.
+    void aOnePrimerProductOfAnAssayWithAProbeIsDetectedOnlyWithTheProbeInsideIt() {
+        // As for its designed product: in a qPCR tube, a product the probe does not bind gives no signal. It is
+        // reported all the same (since 3.0), not detected.
         Map<String, String> sequences = Map.of("q-F", PRIMER_20, "q-R", PRIMER_20, "q-P", PRIMER_20);
         AmpliconOptions options = AmpliconOptions.defaults();
         java.util.function.IntFunction<List<String>> withProbeAt = at -> {
@@ -138,11 +139,12 @@ class ProductsTest {
             sample.hits().add("q-F", minusHit("q-F", "c1", 581));
             sample.hits().add("q-P", plusHit("q-P", "c1", at));
             return Products.of(sample, PrimerPanel.of(sequences), options).stream()
-                    .map(row -> row.assay() + " " + row.size() + " " + row.pairing()).toList();
+                    .map(row -> row.assay() + " " + row.size() + " " + row.pairing()
+                            + (row.detected() ? "" : " not detected")).toList();
         };
 
         assertEquals(List.of("q 500 ONE_PRIMER"), withProbeAt.apply(301));
-        assertEquals(List.of(), withProbeAt.apply(2_001));
+        assertEquals(List.of("q 500 ONE_PRIMER not detected"), withProbeAt.apply(2_001));
     }
 
     @Test

@@ -178,7 +178,7 @@ The gel viewer (`InteractiveGelViewer`, one gel of up to 100 samples at a time, 
 | `GelText` | Text about the amplicons of a band: tooltips, details, selection and search |
 | `GelPages` | Splitting the lanes of a large run into pages of samples (the window's gels and the `--gel` files) |
 | `GelSelection` | The window's selected bands: what a click, a dragged box and Ctrl+A select |
-| `GelColorMode` | How the bands are coloured (black, by assay, by size check, read from the report's `SizeCheck` column) and so which bands of one size are drawn apart; `GelColors` gives the colours and legends |
+| `GelColorMode` | How the bands are coloured (black, by assay, by size check, read from the report's `SizeCheck` column) and so which bands of one size are drawn apart; `GelColors` gives the colours and legends, with a colour of its own for a product its probe does not detect |
 | `GelScene` | What a gel picture is made of (gel, lanes, ladder, bands, labels, the legend of its colours), whatever draws it; the window draws its bands in their colours too, and restyles them when hovered, selected or searched |
 | `GelNodes` | A `GelScene` as JavaFX nodes, for the viewer |
 | `GelSvg` | A `GelScene` as an SVG document |

@@ -52,7 +52,9 @@ final class GelText {
                 .append(primer(designed ? "Reverse" : "Minus-strand primer", row.reverse(), lineStart));
         if (row.probe() != null) {
             text.append(lineStart).append("Probe ").append(row.probe().id()).append(": ")
-                    .append(differences(row.probe().mismatches(), 0, 0)).append(tm(row.probe().tm(), ", Tm "));
+                    .append(row.probe().located() ? differences(row.probe().mismatches(), 0, 0)
+                            + tm(row.probe().tm(), ", Tm ") : "no site in the product")
+                    .append(row.detected() ? "" : " (not detected)");
         }
         Weakest weakest = weakest(row);
         if (weakest != null) {

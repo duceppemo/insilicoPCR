@@ -1,5 +1,6 @@
 package ca.canada.inspection.gel;
 
+import ca.canada.inspection.pcr.ExpectedSizes;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
@@ -67,5 +68,48 @@ class GelColorsTest {
             assertTrue(css1.find(), name);
             assertEquals(Color.web(css1.group(1)), color, name);
         });
+    }
+
+    @Test
+    void aProductItsProbeDoesNotDetectHasAColourOfItsOwnAndTheLegendSaysSoWhenThereIsOne() {
+        ca.canada.inspection.pcr.ReportRow row = ca.canada.inspection.pcr.TestRows.row("S", "q", 11, 210, "c1", "");
+        GelBand detected = GelBand.of(row.withProbe(new ca.canada.inspection.pcr.ReportRow.Probe("q-P", 50, 69, 0)),
+                ExpectedSizes.Label.TARGET);
+        GelBand not = GelBand.of(row.withProbe(ca.canada.inspection.pcr.ReportRow.Probe.notDetected("q-P")),
+                ExpectedSizes.Label.TARGET);
+        GelBand other = new GelBand("S", "its", 300, ExpectedSizes.Label.UNEXPECTED);
+        Map<String, Color> genes = GelColors.assignGeneColors(Map.of("S", List.of(detected, not, other)));
+        assertTrue(detected.detected() && other.detected() && !not.detected());
+
+        // Its own colour by assay and by size check, which is neither an assay's nor a size check's; black on a
+        // black gel, as every band.
+        assertEquals(GelColors.NOT_DETECTED, GelColors.of(GelColorMode.GENE, not, genes));
+        assertEquals(GelColors.NOT_DETECTED, GelColors.of(GelColorMode.SIZE_CHECK, not, genes));
+        assertEquals(null, GelColors.of(GelColorMode.BLACK, not, genes));
+        assertEquals(genes.get("q"), GelColors.of(GelColorMode.GENE, detected, genes));
+        assertEquals(Color.web("#008300"), GelColors.of(GelColorMode.SIZE_CHECK, detected, genes));
+        assertTrue(!genes.containsValue(GelColors.NOT_DETECTED));
+        for (int assay = 0; assay < 40; assay++) {
+            assertTrue(!GelColors.color(assay).equals(GelColors.NOT_DETECTED), "assay " + assay);
+        }
+
+        // The legend names it last, and only when the gel has such a product.
+        assertEquals(List.of("q", "its", GelColors.NOT_DETECTED_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(detected, not, other), genes).keySet()));
+        assertEquals(GelColors.NOT_DETECTED, GelColors.legend(GelColorMode.SIZE_CHECK, List.of(detected, not, other),
+                genes).get(GelColors.NOT_DETECTED_NAME));
+        assertTrue(!GelColors.legend(GelColorMode.GENE, List.of(detected, other), genes)
+                .containsKey(GelColors.NOT_DETECTED_NAME));
+        assertTrue(GelColors.legend(GelColorMode.BLACK, List.of(not), genes).isEmpty());
+        // An assay, or a size check, with no other product on the gel is not in the legend.
+        assertEquals(List.of("its", GelColors.NOT_DETECTED_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(not, other), genes).keySet()));
+        assertEquals(List.of(GelColors.NOT_DETECTED_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.SIZE_CHECK, List.of(not), genes).keySet()));
+
+        // Drawn apart from a detected product of the same size, in either colouring; one band on a black gel.
+        assertTrue(!GelColorMode.GENE.group(not).equals(GelColorMode.GENE.group(detected)));
+        assertTrue(!GelColorMode.SIZE_CHECK.group(not).equals(GelColorMode.SIZE_CHECK.group(detected)));
+        assertEquals(GelColorMode.BLACK.group(not), GelColorMode.BLACK.group(detected));
     }
 }

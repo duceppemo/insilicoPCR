@@ -25,6 +25,8 @@ public final class Hits {
     private final HashMap<String, Integer> lengths = new HashMap<>();
     /** The best site each oligo has that the Tm rule rejected, by oligo: why an assay made no product. */
     private final HashMap<String, NearMiss> nearMisses = new HashMap<>();
+    /** The sites of each probe the rules rejected, by oligo: a contig's, for the products without their probe. */
+    private final HashMap<String, ArrayList<Site>> rejectedProbes = new HashMap<>();
     /** Results worked out from the hits and descriptions (the products), until either changes. */
     private final HashMap<Key<?>, Object> derived = new HashMap<>();
 
@@ -47,6 +49,22 @@ public final class Hits {
     /** The best rejected site of each oligo ({@link #nearMiss}), by oligo ID; a copy. */
     public synchronized Map<String, NearMiss> nearMisses() {
         return Map.copyOf(nearMisses);
+    }
+
+    /**
+     * Keeps a site of probe {@code oligoId} the rules rejected: for a product without an accepted site of its
+     * probe, whose best rejected site in it the report gives.
+     */
+    public synchronized void addRejectedProbe(String oligoId, Site site) {
+        rejectedProbes.computeIfAbsent(oligoId, ignored -> new ArrayList<>()).add(site);
+        derived.clear();
+    }
+
+    /** The rejected sites kept of each probe ({@link #addRejectedProbe}), by oligo ID; a copy. */
+    public synchronized Map<String, List<Site>> rejectedProbes() {
+        HashMap<String, List<Site>> copy = new HashMap<>();
+        rejectedProbes.forEach((key, value) -> copy.put(key, List.copyOf(value)));
+        return Map.copyOf(copy);
     }
 
     /** Records the description of sequence {@code id} (the FASTA header after the ID). */
@@ -126,6 +144,7 @@ public final class Hits {
         kept.lengths.putAll(lengths);
         kept.circles.putAll(circles);
         kept.nearMisses.putAll(nearMisses);
+        rejectedProbes.forEach((oligo, sites) -> kept.rejectedProbes.put(oligo, new ArrayList<>(sites)));
         byOligo.forEach((oligo, hits) -> hits.stream().filter(keep).forEach(hit -> kept.add(oligo, hit)));
         return kept;
     }

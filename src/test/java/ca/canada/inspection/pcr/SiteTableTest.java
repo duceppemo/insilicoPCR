@@ -152,6 +152,29 @@ class SiteTableTest {
     }
 
     @Test
+    void theRejectedSitesOfAProbeAreKeptForAnAssemblysProducts() throws IOException {
+        // A probe's site with four mismatches melts too low: rejected. An assembly keeps it, for a product without
+        // an accepted site of its probe; reads do not.
+        PrimerPanel panel = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-P", PRIMER_20));
+        String low = "ACGTTCGTAGGTACCTACTT";
+        String table = line("contig1", low).replace("assay-F", "assay-P") + "\n" + line("contig1", low) + "\n";
+        Hits contigs = new Hits();
+        SiteTable.read(new BufferedReader(new StringReader(table)), contigs, panel, OPTIONS, line -> {
+        }, true);
+        assertTrue(contigs.byOligo().isEmpty());
+        // The probe's, with its Tm; not a primer's.
+        assertEquals(java.util.Set.of("assay-P"), contigs.rejectedProbes().keySet());
+        Site kept = contigs.rejectedProbes().get("assay-P").getFirst();
+        assertEquals(contigs.nearMisses().get("assay-P").tm(), kept.tm(), 0);
+        assertTrue(kept.tm() < OPTIONS.tmGate().minimumTm("assay-P"), String.valueOf(kept.tm()));
+        assertEquals(contigs.rejectedProbes(), contigs.filtered(site -> true).rejectedProbes());
+        Hits reads = new Hits();
+        SiteTable.read(new BufferedReader(new StringReader(table)), reads, panel, OPTIONS, line -> {
+        }, false);
+        assertTrue(reads.rejectedProbes().isEmpty());
+    }
+
+    @Test
     void aTableIsReadFromItsFile() throws IOException {
         Path file = Files.writeString(directory.resolve("sampleA.tsv"), SiteTable.HEADER + "\n"
                 + line("contig1", PRIMER_20) + "\n");

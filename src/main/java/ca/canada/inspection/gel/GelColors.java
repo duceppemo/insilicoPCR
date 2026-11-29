@@ -47,6 +47,15 @@ public final class GelColors {
     private static final Color NO_SIZE_DECLARED = Color.web("#2a78d6");
 
     /**
+     * The colour of a product its probe does not detect ({@link GelBand#detected}), whichever way the bands are
+     * coloured: a dark grey, which is no assay's colour and no size check's. The band is there, since the primers
+     * make the product; the colour says the assay is not detected.
+     */
+    static final Color NOT_DETECTED = Color.web("#4d4d4d");
+    /** What the legend calls such products; listed only when the gel has one. */
+    static final String NOT_DETECTED_NAME = "Probe not detected";
+
+    /**
      * The name of a size check in the legend, as the HTML report names its outcome: "Amplified"
      * for an assay that declares no size.
      */
@@ -63,12 +72,13 @@ public final class GelColors {
     /** The size checks of {@code bands} by name, with their colours: the legend, in a fixed order. */
     static Map<String, Color> sizeCheckLegend(Collection<GelBand> bands) {
         Map<String, Color> legend = new LinkedHashMap<>();
+        // Of the detected products: one its probe does not detect has its own colour, whatever its size.
         for (ExpectedSizes.Label label : ExpectedSizes.Label.values()) {
-            if (bands.stream().anyMatch(band -> band.sizeCheck() == label)) {
+            if (bands.stream().anyMatch(band -> band.detected() && band.sizeCheck() == label)) {
                 legend.put(sizeCheckName(label), sizeCheck(label));
             }
         }
-        if (bands.stream().anyMatch(band -> band.sizeCheck() == null)) {
+        if (bands.stream().anyMatch(band -> band.detected() && band.sizeCheck() == null)) {
             legend.put(sizeCheckName(null), NO_SIZE_DECLARED);
         }
         return legend;
@@ -83,8 +93,8 @@ public final class GelColors {
     static Color of(GelColorMode mode, GelBand band, Map<String, Color> geneColors) {
         return switch (mode) {
             case BLACK -> null;
-            case GENE -> geneColors.getOrDefault(band.geneName(), Color.BLACK);
-            case SIZE_CHECK -> sizeCheck(band.sizeCheck());
+            case GENE -> band.detected() ? geneColors.getOrDefault(band.geneName(), Color.BLACK) : NOT_DETECTED;
+            case SIZE_CHECK -> band.detected() ? sizeCheck(band.sizeCheck()) : NOT_DETECTED;
         };
     }
 
@@ -96,18 +106,24 @@ public final class GelColors {
         };
     }
 
-    /** The legend of {@code bands} drawn in {@code mode}; empty for black bands. */
+    /**
+     * The legend of {@code bands} drawn in {@code mode}; empty for black bands. Last, when some product is not
+     * detected by its probe, the colour of such products.
+     */
     static Map<String, Color> legend(GelColorMode mode, Collection<GelBand> bands, Map<String, Color> geneColors) {
         Map<String, Color> legend = new LinkedHashMap<>();
         switch (mode) {
             case BLACK -> {
             }
             case GENE -> geneColors.forEach((gene, color) -> {
-                if (bands.stream().anyMatch(band -> band.geneName().equals(gene))) {
+                if (bands.stream().anyMatch(band -> band.detected() && band.geneName().equals(gene))) {
                     legend.put(gene, color);
                 }
             });
             case SIZE_CHECK -> legend.putAll(sizeCheckLegend(bands));
+        }
+        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> !band.detected())) {
+            legend.put(NOT_DETECTED_NAME, NOT_DETECTED);
         }
         return legend;
     }

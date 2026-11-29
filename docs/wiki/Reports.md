@@ -76,7 +76,7 @@ The consolidated report is the primary summary table: one row per predicted ampl
 Since 1.0, every report has every column, in one order, whatever the primer file holds; a column that does not apply to a row is empty. The header line is the format:
 
 ```text
-Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm
+Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm	ProbeDetected
 ```
 
 Before 1.0, the probe columns were there only when an assay of the primer file had a probe, and `SizeCheck` only when an assay declared a size, so the columns after them moved from one primer file to the next. Columns renamed in 1.0:
@@ -124,7 +124,21 @@ After `Strand`, in every report since 1.0 (before, only when at least one assay 
 | `ProbeSize` | Length of the probe match |
 | `ProbeMismatches` | Mismatches + indels in the probe alignment. Each sequence a degenerate probe stands for is searched; a product has one row, with the sequences of primers and probe that match best (since 0.15.2 on contigs, as on reads since 0.13.0; before, on a contig, each sequence that hit gave its own row) |
 
-For an assay that defines a probe, a row is only written when the probe lies entirely within the amplicon. Probe-less assays in the same run keep these columns empty.
+Probe-less assays in the same run keep these columns empty.
+
+### Probe detection column
+
+Since 3.0, last in the file (the columns before it keep their places):
+
+| Column | Meaning |
+|---|---|
+| `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
+
+**A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell says `Not detected: a product was found, but its probe has no accepted site in it`, and the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
+
+- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection.
+- On a `no` row, `Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches` and `ProbeTm` give the probe's best rejected site within the product, the one that melts highest. The search keeps the best few rejected sites of each probe in a sample; when none of them lies in this product, `Probe` names the probe and the other four are empty.
+- For now this applies to products found on contigs (an assembly, or the mini-assembly of a read set). A product called straight from reads, or by read extension, is still reported only with its probe.
 
 ### Primer binding columns
 

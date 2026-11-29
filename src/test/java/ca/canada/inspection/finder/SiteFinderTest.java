@@ -380,13 +380,11 @@ class SiteFinderTest {
         assertEquals(primer, paired.oligoAligned());
         assertEquals(LEFT.length() + 1, paired.start());
         assertEquals(LEFT.length() + primer.length() - 1, paired.end());
-        // The same place read with the primer's start on the template's, its last base on the base after the
-        // run: one mismatch, fewer differences than an indel. By the alignments alone it would be the site; the
-        // 3' rule rejects it and accepts the other, which is the site.
-        Site hanging = only(proposed.stream().filter(site -> site.gaps() == 0 && site.mismatches() == 1).distinct()
-                .toList());
-        assertEquals(List.of(hanging), FastaSearch.distinct(proposed, new int[]{primer.length()}, 0));
-        assertEquals(List.of(paired), FastaSearch.distinct(proposed, new int[]{primer.length()}, 0, paired::equals));
+        // The same place could be read with the primer's start on the template's and its last base on the base
+        // after the run: one mismatch, fewer differences than an indel, and a site that fails the 3' rule. Where
+        // the primer's last bases are, within the bases an alignment may shift them, the place is read from them
+        // and from no other word.
+        assertEquals(List.of(paired), proposed.stream().distinct().toList());
         assertTrue(proposed.stream().allMatch(site -> site.oligoTo() == primer.length()), proposed.toString());
     }
 
@@ -406,6 +404,39 @@ class SiteFinderTest {
         }
         // At the sequence's end it is one.
         assertEquals(7, only(sites(anchored(PRIMER), PRIMER.substring(6) + RIGHT, false)).oligoFrom());
+    }
+
+    @Test
+    void aPlaceWithinThreeSubstitutionsOfAPrimerIsFoundWhereverTheyFall() {
+        // One substitution among the primer's last bases, so that its anchor does not find the place, and two
+        // more that leave no 8 bases in a row: one of three words apart before the last bases is whole.
+        SiteFinder.Oligo primer = new SiteFinder.Oligo("p-F", PRIMER, true, 1000);
+        int n = PRIMER.length();
+        int found = 0;
+        for (int first = 0; first < n - 5; first++) {
+            for (int second = first + 1; second < n - 5; second++) {
+                for (int last = n - 5; last < n; last++) {
+                    String site = change(PRIMER, first, second, last);
+                    for (String strand : List.of(site, reverseComplement(site))) {
+                        SiteFinder.Scan scan = new SiteFinder(List.of(primer)).scan();
+                        byte[] codes = codes(LEFT + strand + RIGHT);
+                        scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed -> { });
+                        assertTrue(scan.nearMisses().stream().anyMatch(miss -> !miss.endPairs()
+                                && miss.site().templateAligned().equals(strand) && miss.shortOf() == 6),
+                                () -> strand + ": " + scan.nearMisses());
+                        found++;
+                    }
+                }
+            }
+        }
+        assertEquals(2 * 5 * (17 * 16 / 2), found);
+        // With its last bases paired, the place is its anchor's, and is read once.
+        String paired = change(PRIMER, 3, 9, 14);
+        SiteFinder.Scan scan = new SiteFinder(List.of(primer)).scan();
+        byte[] codes = codes(LEFT + paired + RIGHT);
+        scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed -> { });
+        assertEquals(List.of(true), scan.nearMisses().stream().filter(miss -> miss.site().templateAligned()
+                .equals(paired)).map(SiteFinder.NearMiss::endPairs).toList());
     }
 
     /** The places a floor was asked about: what faces each base of the oligo on each line, and the lines. */

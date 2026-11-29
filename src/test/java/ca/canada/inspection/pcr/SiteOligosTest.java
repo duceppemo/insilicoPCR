@@ -182,18 +182,31 @@ class SiteOligosTest {
             List<Site> table = new ArrayList<>();
             SiteFinder.Scan scan = new SiteFinder(oligos).scan();
             scan.scan(codes, codes.length, false, 0, 0, codes.length, table::add);
+            int fewest = Integer.MAX_VALUE;
             for (SiteFinder.NearMiss miss : scan.nearMisses()) {
                 SiteFinder.Oligo oligo = oligos.get(miss.site().oligo());
-                assertEquals(gate.minimumTm() - siteTm(oligo, miss.site(), panel, gate), miss.shortOf(), 1e-9,
-                        () -> oligo.sequence() + " at " + miss.site());
+                if (miss.endPairs()) {
+                    assertEquals(gate.minimumTm() - siteTm(oligo, miss.site(), panel, gate), miss.shortOf(), 1e-9,
+                            () -> oligo.sequence() + " at " + miss.site());
+                    kept++;
+                } else {
+                    // Where a primer's last bases do not pair, the 3' rule rejects the place whatever its Tm:
+                    // those kept are the ones that differ least from the primer.
+                    assertEquals(differences(miss.site()), miss.shortOf());
+                    fewest = Math.min(fewest, differences(miss.site()));
+                }
                 assertTrue(miss.shortOf() > 0);
                 table.add(miss.site());
-                kept++;
+            }
+            if (defaultEnd) {
+                assertEquals(aligned.stream().filter(site -> !lastBasesPair(site)).mapToInt(SiteOligosTest::differences)
+                        .min().orElseThrow(), fewest);
             }
             for (int o = 0; o < oligos.size(); o++) {
                 SiteFinder.Oligo oligo = oligos.get(o);
                 int number = o;
                 List<Site> rejected = aligned.stream().filter(site -> site.oligo() == number).distinct()
+                        .filter(site -> !defaultEnd || lastBasesPair(site))
                         .filter(site -> siteTm(oligo, site, panel, gate) < gate.minimumTm())
                         .sorted(java.util.Comparator.comparingDouble((Site site) -> siteTm(oligo, site, panel, gate))
                                 .reversed()).limit(SiteFinder.NEAR_MISSES).toList();
@@ -205,6 +218,19 @@ class SiteOligosTest {
             }
         }
         assertTrue(kept >= 27, "places kept: " + kept);
+    }
+
+    /** Whether the last 5 bases of a whole oligo pair in its alignment, without an indel. */
+    private static boolean lastBasesPair(Site site) {
+        int columns = site.templateAligned().length();
+        String template = site.plus() ? site.templateAligned().substring(columns - 5) : site.templateAligned().substring(0, 5);
+        String oligo = site.plus() ? site.oligoAligned().substring(columns - 5) : site.oligoAligned().substring(0, 5);
+        return template.equals(oligo) && !template.contains("-");
+    }
+
+    /** As the finder counts them: 2 for a mismatch, 3 for each base of an indel. */
+    private static int differences(Site site) {
+        return 2 * site.mismatches() + 3 * site.gaps();
     }
 
     /** A site's Tm as the run works it out from its line of the table. */

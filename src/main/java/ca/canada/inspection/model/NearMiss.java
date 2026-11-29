@@ -16,9 +16,12 @@ public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, 
 
     /**
      * How many bases a site failing the 3' rule may differ from its oligo by and still look like the oligo's site
-     * ({@link #plausible}).
+     * ({@link #plausible}): as many mismatches, or fewer differences with an indel among them
+     * ({@link #differences}).
      */
     public static final int PLAUSIBLE_DIFFERENCES = 3;
+    /** What a mismatched or unpaired base counts in {@link #differences}; each base of an indel one more. */
+    private static final int MISMATCH = 2;
 
     /** A site that passes the 3' rule and melts at {@code tm} °C, below the {@code neededTm} it needs. */
     public static NearMiss of(BlastResult hit, double tm, int threePrimePenalty, double neededTm) {
@@ -52,23 +55,38 @@ public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, 
      */
     public boolean plausible() {
         if (failsThreePrimeRule()) {
-            return hit.alignedMismatchesPastFivePrimeFree() + hit.fivePrimeUnpairedBases() + hit.threePrimeUncovered()
-                    <= PLAUSIBLE_DIFFERENCES;
+            return differences() <= MISMATCH * PLAUSIBLE_DIFFERENCES;
         }
         return Double.isNaN(neededTm) || tm() >= neededTm - PLAUSIBLE_TM_RANGE;
     }
 
     /**
+     * How far the site is from its oligo: 2 for each mismatch and each base left unpaired, 3 for each base of an
+     * indel, as an alignment of the two is costed. A stretch of the oligo found by chance and the rest made to
+     * fit with indels is then further from the oligo than its own site with as many substitutions.
+     */
+    private int differences() {
+        return MISMATCH * (hit.alignedMismatchesPastFivePrimeFree() + hit.fivePrimeUnpairedBases()
+                + hit.threePrimeUncovered()) + hit.gaps();
+    }
+
+    /**
      * Whether this site is closer to being accepted than {@code other}: a {@link #plausible} site before one that is
-     * not (a real site with a 3' mismatch before a chance match melting at 10 °C); then a site that passes the 3'
-     * rule before one that does not; then the higher Tm; between two that fail the 3' rule, the lower penalty, then
-     * the longer alignment.
+     * not (a real site with a 3' mismatch before a chance match melting at 10 °C). Of two plausible sites of
+     * which one fails the 3' rule, the one that differs less from the oligo: the oligo's own site with a mismatch
+     * at its 3' end, before a place with many mismatches that happens to melt a few degrees short (most oligos
+     * have one in a genome, and a search that finds every such place always meets it). Then a site that passes
+     * the 3' rule before one that does not; then the higher Tm; between two that fail the 3' rule, the lower
+     * penalty, then the longer alignment.
      */
     public boolean closerThan(NearMiss other) {
         if (plausible() != other.plausible()) {
             return plausible();
         }
         if (failsThreePrimeRule() != other.failsThreePrimeRule()) {
+            if (plausible() && differences() != other.differences()) {
+                return differences() < other.differences();
+            }
             return !failsThreePrimeRule();
         }
         if (!failsThreePrimeRule()) {

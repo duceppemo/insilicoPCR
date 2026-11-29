@@ -426,22 +426,72 @@ class ReadExtensionCallerTest {
     }
 
     @Test
-    void probeAssayNeedsItsProbeInsideTheProduct() {
+    void aProductTheExtendedReadsHoldWithoutItsProbeIsClosedAndNotDetected() {
         PrimerPanel primers = PrimerPanel.of(Map.of("long-F", PRIMER_20, "long-R", PRIMER_20, "long-P", PRIMER_20));
         List<Seed> seeds = seeds(2, 2);
         Sample withoutProbe = extended();
         Sample withProbe = extended();
+        Sample oneWithProbe = extended();
         for (Seed seed : seeds) {
             product(withoutProbe, seed.id(), 1074);
             product(withProbe, seed.id(), 1074);
+            product(oneWithProbe, seed.id(), 1074);
             withProbe.hits().add("long-P", TestHits.plusHit("long-P", seed.id(), 500));
         }
+        oneWithProbe.hits().add("long-P", TestHits.plusHit("long-P", seeds.getFirst().id(), 500));
 
-        assertTrue(ReadExtensionCaller.evaluate(withoutProbe.getName(), withoutProbe.hits(), lengths(seeds), seeds, primers, DEFAULTS, REACH)
-                .get("long").products().isEmpty());
-        Product product = ReadExtensionCaller.evaluate(withProbe.getName(), withProbe.hits(), lengths(seeds), seeds, primers, DEFAULTS, REACH)
-                .get("long").closed().getFirst();
-        assertEquals("long-P", product.row().probeId());
+        // No extended read holds the probe: up to 2.x, no product. The reads close it all the same: it is the
+        // product, which the probe does not detect, and it goes through the read pairs and to the report as any.
+        Outcome without = ReadExtensionCaller.evaluate(withoutProbe.getName(), withoutProbe.hits(), lengths(seeds),
+                seeds, primers, DEFAULTS, REACH).get("long");
+        Product product = without.closed().getFirst();
+        assertEquals(1, without.products().size());
+        assertTrue(!product.detected() && "long-P".equals(product.row().probeId()));
+        assertEquals("2 of 2 forward-seeded and 2 of 2 reverse-seeded reads", product.supportSummary());
+        Outcome checked = without.withSupport(any -> SUPPORTED);
+        assertEquals(1, checked.addedWithoutProbe().size());
+        assertTrue(checked.addedDetected().isEmpty(), "no call of the assay");
+        assertTrue(!ReadExtensionCaller.reportRow(checked.added().getFirst(), "").detected());
+
+        // Every extended read holds the probe: detected, as before, and no second product.
+        Outcome with = ReadExtensionCaller.evaluate(withProbe.getName(), withProbe.hits(), lengths(seeds), seeds,
+                primers, DEFAULTS, REACH).get("long");
+        assertEquals(1, with.products().size());
+        assertTrue(with.closed().getFirst().detected());
+        assertEquals("long-P", with.closed().getFirst().row().probeId());
+
+        // One of four holds it: too few to close the product with its probe (2 seeded from one primer are needed);
+        // the four close it, not detected, and the row is that of a read without the probe.
+        Outcome one = ReadExtensionCaller.evaluate(oneWithProbe.getName(), oneWithProbe.hits(), lengths(seeds), seeds,
+                primers, DEFAULTS, REACH).get("long");
+        assertEquals(List.of(false), one.closed().stream().map(Product::detected).toList());
+        assertTrue(!one.closed().getFirst().row().contig().equals(seeds.getFirst().id()));
+
+        // Reported already without its probe, by the mini-assembly or the reads: not added again; a product the
+        // probe detects at that size still is.
+        Map<String, Outcome> known = ReadExtensionCaller.evaluate(withoutProbe.getName(), withoutProbe.hits(),
+                lengths(seeds), seeds, primers, DEFAULTS, REACH, Map.of(), Map.of("long", Set.of(1074)));
+        assertTrue(known.get("long").withSupport(any -> SUPPORTED).added().isEmpty());
+        Map<String, Outcome> other = ReadExtensionCaller.evaluate(withProbe.getName(), withProbe.hits(),
+                lengths(seeds), seeds, primers, DEFAULTS, REACH, Map.of(), Map.of("long", Set.of(1074)));
+        assertEquals(1, other.get("long").withSupport(any -> SUPPORTED).addedDetected().size());
+    }
+
+    @Test
+    void whatTheSampleReportsWithoutItsProbeIsKnownByAssayAndSize() {
+        PrimerPanel primers = PrimerPanel.of(Map.of("long-F", PRIMER_20, "long-R", PRIMER_20, "long-P", PRIMER_20));
+        // The mini-assembly holds a product of 70 bp without the probe, and the reads one of 131 bp.
+        Sample sample = new Sample("S");
+        sample.hits().add("long-F", TestHits.plusHit("long-F", "contig1", 111));
+        sample.hits().add("long-R", TestHits.minusHit("long-R", "contig1", 161));
+        ReportRow withoutProbe = TestRows.any().withProbe(ReportRow.Probe.notDetected("long-P"));
+        ReadEvidence reads = new ReadEvidence(Map.of(), Map.of(), Map.of(), Map.of("long",
+                List.of(new ReadLevelCaller.ReadCall("long", 5, 5, 0, withoutProbe, Set.of(131, 132), 0.3))));
+
+        assertEquals(Map.of("long", Set.of(70, 131, 132)),
+                ReadExtensionCaller.knownWithoutProbe(sample, primers, DEFAULTS, reads));
+        // None of them is a size the sample shows for the assay: it has no product its probe detects.
+        assertTrue(ReadExtensionCaller.knownSizes(sample, primers, DEFAULTS, reads).isEmpty());
     }
 
     // --- the report row ---

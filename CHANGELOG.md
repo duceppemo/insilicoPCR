@@ -4,6 +4,20 @@
 
 ### Towards 3.0
 
+- **Read extension reports a product without its probe too**, which
+  completes the two entries below.
+  - A product found by extending reads is detected when the extended
+    reads that hold it with an accepted probe site are enough to close it,
+    as before. When they are not, but those that hold it are, with the
+    probe or without, it is closed all the same, checked against the read
+    pairs, and reported with `ProbeDetected` `no`; not a second time when
+    the mini-assembly or the reads report it without its probe already.
+  - New status in `report_fastq_diagnostics.tsv`, `PRODUCT_NOT_DETECTED`:
+    the sample holds the product (in the mini-assembly, in reads or in
+    extended reads) but its probe does not detect it. Such an assay read
+    as `NOT_IN_READS` or `NOT_CLOSED_BY_EXTENSION`, "no complete
+    amplicon", which was no longer true of a product the report lists.
+
 - **Read-level calls report a product without its probe too.** What 3.0
   does for contigs (below), for the products called straight from reads.
   - A product is detected when the reads that hold it with an accepted
@@ -14,7 +28,6 @@
     on the support of all of them. The assay stays not detected, and its
     diagnostics are unchanged.
   - Nothing is added when the mini-assembly reports the product already.
-  - Products found by read extension still need their probe.
 
 - **A product without its probe is reported, as not detected.** For an
   assay with a probe, a product in which the probe has no accepted site had

@@ -147,6 +147,15 @@ public final class ReadExtensionCaller {
                     PairSupport.Verdict.NOT_CHECKED);
         }
 
+        /**
+         * Whether the product is detected: always for an assay without a probe; for one with a probe, when the
+         * extended reads that hold it with an accepted probe site are enough to close it. A product enough extended
+         * reads hold without the probe is a product too, reported as not detected (since 3.0).
+         */
+        public boolean detected() {
+            return row.detected();
+        }
+
         /** Whether enough reads seeded from one primer, either one, hold the product. */
         public boolean isClosed() {
             return forwardClosing >= MIN_CLOSING_READS_PER_SIDE || reverseClosing >= MIN_CLOSING_READS_PER_SIDE;
@@ -187,12 +196,21 @@ public final class ReadExtensionCaller {
      * @param products     products found on the extended reads, reportable or not, by increasing size
      * @param reported     sizes the sample already shows for the assay, on contigs or in reads
      *                     ({@link #knownSizes})
+     * @param reportedWithoutProbe sizes of the products of the assay the sample already reports that their probe
+     *                     does not detect ({@link #knownWithoutProbe}): such a product found again by extension is
+     *                     not added a second time
      */
     public record Outcome(String assay, int forwardSeeds, int reverseSeeds, int reach, List<Product> products,
-                          Set<Integer> reported, String tandemRepeat) {
+                          Set<Integer> reported, String tandemRepeat, Set<Integer> reportedWithoutProbe) {
         public Outcome {
             products = List.copyOf(products);
             reported = Set.copyOf(reported);
+            reportedWithoutProbe = Set.copyOf(reportedWithoutProbe);
+        }
+
+        public Outcome(String assay, int forwardSeeds, int reverseSeeds, int reach, List<Product> products,
+                       Set<Integer> reported, String tandemRepeat) {
+            this(assay, forwardSeeds, reverseSeeds, reach, products, reported, tandemRepeat, Set.of());
         }
 
         public Outcome(String assay, int forwardSeeds, int reverseSeeds, int reach, List<Product> products,
@@ -210,7 +228,8 @@ public final class ReadExtensionCaller {
          * described, or {@code null}.
          */
         public Outcome withTandemRepeat(String description) {
-            return new Outcome(assay, forwardSeeds, reverseSeeds, reach, products, reported, description);
+            return new Outcome(assay, forwardSeeds, reverseSeeds, reach, products, reported, description,
+                    reportedWithoutProbe);
         }
 
         /** The products that enough reads extended from one primer, either one, hold. */
@@ -232,7 +251,7 @@ public final class ReadExtensionCaller {
         public Outcome withSupport(java.util.function.Function<Product, PairSupport.Verdict> check) {
             return new Outcome(assay, forwardSeeds, reverseSeeds, reach, products.stream()
                     .map(product -> product.isClosed() ? product.withSupport(check.apply(product)) : product)
-                    .toList(), reported, tandemRepeat);
+                    .toList(), reported, tandemRepeat, reportedWithoutProbe);
         }
 
         /**
@@ -243,9 +262,27 @@ public final class ReadExtensionCaller {
             return called().stream().filter(product -> !isReported(product)).toList();
         }
 
-        /** Whether the sample already shows the product, give or take a length variant. */
+        /**
+         * Whether the sample already shows the product, give or take a length variant. A product its probe does not
+         * detect is shown already by one reported without its probe too.
+         */
         public boolean isReported(Product product) {
-            return reported.stream().anyMatch(known -> ProductSizes.sameProduct(product.sizes(), known));
+            return reported.stream().anyMatch(known -> ProductSizes.sameProduct(product.sizes(), known))
+                    || !product.detected() && reportedWithoutProbe.stream()
+                    .anyMatch(known -> ProductSizes.sameProduct(product.sizes(), known));
+        }
+
+        /**
+         * The products to add to the report that make the assay positive: those of {@link #added} their probe
+         * detects (all of them, for an assay without a probe).
+         */
+        public List<Product> addedDetected() {
+            return added().stream().filter(Product::detected).toList();
+        }
+
+        /** The products to add to the report that their probe does not detect: reported, the assay not detected. */
+        public List<Product> addedWithoutProbe() {
+            return added().stream().filter(product -> !product.detected()).toList();
         }
     }
 
@@ -357,6 +394,21 @@ public final class ReadExtensionCaller {
     }
 
     /**
+     * Per assay, the sizes of the products the sample already reports that their probe does not detect: on the
+     * contigs of the mini-assembly, and in reads ({@link ReadEvidence#undetected}). A product without its probe
+     * that extension finds at one of these sizes is not added again.
+     */
+    public static Map<String, Set<Integer>> knownWithoutProbe(Sample sample, PrimerPanel primers,
+                                                             AmpliconOptions options, ReadEvidence reads) {
+        Map<String, Set<Integer>> known = new TreeMap<>();
+        Products.undetected(sample, primers, options).forEach((assay, rows) -> rows.forEach(row ->
+                known.computeIfAbsent(assay, ignored -> new TreeSet<>()).add(row.size())));
+        reads.undetected().forEach((assay, products) -> products.forEach(product ->
+                known.computeIfAbsent(assay, ignored -> new TreeSet<>()).addAll(product.sizes())));
+        return known;
+    }
+
+    /**
      * Picks the seeds: for each assay and each of its two primers, up to
      * {@link #MAX_SEEDS_PER_PRIMER} of the reads carrying it, spread evenly over the
      * reads in their order in the input rather than taken from its start.
@@ -440,6 +492,25 @@ public final class ReadExtensionCaller {
     public static Map<String, Outcome> evaluate(String sampleName, Hits extended, Map<String, Integer> lengths,
                                                 List<Seed> seeds, PrimerPanel primers, AmpliconOptions options,
                                                 int reach, Map<String, Set<Integer>> reported) {
+        return evaluate(sampleName, extended, lengths, seeds, primers, options, reach, reported, Map.of());
+    }
+
+    /**
+     * As {@link #evaluate(String, Hits, Map, List, PrimerPanel, AmpliconOptions, int, Map)}, knowing also the
+     * products the sample already reports without their probe.
+     *
+     * <p>A product of an assay with a probe is detected when the extended reads that hold it with an accepted
+     * probe site are enough to close it, as before. When they are not, but those that hold it, with the probe or
+     * without, are, it is a product all the same, not detected: closed, checked against the read pairs and
+     * reported as any other, with a row of an extended read without the probe.</p>
+     *
+     * @param reportedWithoutProbe per assay, the sizes of the products it reports that their probe does not
+     *                             detect ({@link #knownWithoutProbe})
+     */
+    public static Map<String, Outcome> evaluate(String sampleName, Hits extended, Map<String, Integer> lengths,
+                                                List<Seed> seeds, PrimerPanel primers, AmpliconOptions options,
+                                                int reach, Map<String, Set<Integer>> reported,
+                                                Map<String, Set<Integer>> reportedWithoutProbe) {
         Map<String, Seed> seedById = new HashMap<>();
         Map<String, int[]> seedCounts = new TreeMap<>();
         for (Seed seed : seeds) {
@@ -461,14 +532,48 @@ public final class ReadExtensionCaller {
             }
         }
 
+        // The products the extended reads hold without an accepted site of their probe, likewise.
+        Map<String, List<ReportRow>> withoutProbe = new HashMap<>();
+        for (ReportRow row : Products.undetected(sampleName, contained, primers, options).values().stream()
+                .flatMap(List::stream).toList()) {
+            Seed seed = seedById.get(row.contig());
+            if (seed != null && seed.assay().equals(row.assay())) {
+                withoutProbe.computeIfAbsent(row.assay(), ignored -> new ArrayList<>()).add(row);
+            }
+        }
+
         Map<String, Outcome> outcomes = new LinkedHashMap<>();
         seedCounts.forEach((assay, counts) -> {
             List<Product> products = new ArrayList<>();
             for (List<ReportRow> rows : ProductSizes.splitBySize(rowsByAssay.getOrDefault(assay, List.of()))) {
                 products.add(product(assay, rows, seedById, counts[0], counts[1]));
             }
+            // Of a size no product above closes: closed by the reads that hold it whatever the probe, it is the
+            // product, not detected.
+            List<ReportRow> all = new ArrayList<>(rowsByAssay.getOrDefault(assay, List.of()));
+            all.addAll(withoutProbe.getOrDefault(assay, List.of()));
+            List<Product> undetected = new ArrayList<>();
+            for (List<ReportRow> rows : withoutProbe.containsKey(assay) ? ProductSizes.splitBySize(all)
+                    : List.<List<ReportRow>>of()) {
+                List<ReportRow> without = rows.stream().filter(row -> !row.detected()).toList();
+                Set<Integer> sizes = new TreeSet<>();
+                rows.forEach(row -> sizes.add(row.size()));
+                if (without.isEmpty() || products.stream().anyMatch(product -> product.isClosed()
+                        && sizes.stream().anyMatch(size -> ProductSizes.sameProduct(product.sizes(), size)))) {
+                    continue;
+                }
+                Product whatever = product(assay, rows, seedById, counts[0], counts[1]);
+                if (whatever.isClosed()) {
+                    Product shown = product(assay, without, seedById, counts[0], counts[1]);
+                    undetected.add(new Product(assay, whatever.size(), whatever.sizes(), whatever.forwardClosing(),
+                            counts[0], whatever.reverseClosing(), counts[1], shown.row()));
+                }
+            }
+            products.addAll(undetected);
+            products.sort(Comparator.comparingInt(Product::size));
             outcomes.put(assay, new Outcome(assay, counts[0], counts[1], reach, products,
-                    reported.getOrDefault(assay, Set.of())));
+                    reported.getOrDefault(assay, Set.of()), null,
+                    reportedWithoutProbe.getOrDefault(assay, Set.of())));
         });
         return outcomes;
     }

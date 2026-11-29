@@ -74,7 +74,13 @@ public final class FastqDiagnostics {
         EXTENSION_THROUGH_UNRESOLVED_REPEAT("extended reads join the primers through a repeat longer than the"
                 + " read pairs can bridge; not reported"),
         /** Only some of the assay's primers are in the reads. */
-        PARTIAL_BAIT("only some of the assay's primers have a site in the reads that the rules accept");
+        PARTIAL_BAIT("only some of the assay's primers have a site in the reads that the rules accept"),
+        /**
+         * The sample holds the product, in the mini-assembly, in reads or in extended reads, but the probe has no
+         * accepted site in it (since 3.0): the product is reported, marked, and the assay is not detected.
+         */
+        PRODUCT_NOT_DETECTED("a complete amplicon is found, but its probe has no accepted site in it; reported as"
+                + " not detected");
 
         private final String description;
 
@@ -176,6 +182,7 @@ public final class FastqDiagnostics {
         Map<String, List<ReportRow>> assembledRows = Products.designed(sample, primers, options);
         Map<String, Set<Integer>> assembled = Products.sizes(sample, primers, options);
         Map<String, Set<String>> otherProducts = otherProducts(Products.of(sample, primers, options));
+        Map<String, List<ReportRow>> withoutProbeAssembled = Products.undetected(sample, primers, options);
         List<Finding> findings = new ArrayList<>();
         Set<String> likely = null; // the oligos with a plausible rejected site: once, for the first assay that asks
 
@@ -191,7 +198,8 @@ public final class FastqDiagnostics {
             // products they add, and those the read pairs do not confirm. The status is decided from
             // these; the text only describes them.
             ReadExtensionCaller.Outcome outcome = extension.get(assay);
-            List<ReadExtensionCaller.Product> added = outcome == null ? List.of() : outcome.added();
+            // Those that make the assay positive: a product its probe does not detect is reported, not a call.
+            List<ReadExtensionCaller.Product> added = outcome == null ? List.of() : outcome.addedDetected();
             List<ReadExtensionCaller.Product> unconfirmed = outcome == null ? List.of() : outcome.withheld().stream()
                     .filter(product -> !outcome.isReported(product)).toList();
             String extended = extended(added, unconfirmed);
@@ -248,6 +256,16 @@ public final class FastqDiagnostics {
                 readDetail = "no complete amplicon in the reads, which could hold amplicons up to " + checkable
                         + " bp; " + describe(outcome) + (status == Status.EXTENSION_IN_TANDEM_REPEAT
                         ? "; " + outcome.tandemRepeat() : "");
+            }
+            // The sample holds the product without its probe: said, in place of "no complete amplicon".
+            String withoutProbe = withoutProbe(withoutProbeAssembled.getOrDefault(assay, List.of()),
+                    reads.undetected().getOrDefault(assay, List.of()),
+                    outcome == null ? List.of() : outcome.addedWithoutProbe());
+            if (!withoutProbe.isEmpty()) {
+                boolean negative = status == Status.NOT_IN_READS || status == Status.NOT_CLOSED_BY_EXTENSION
+                        || status == Status.EXTENSION_IN_TANDEM_REPEAT || status == Status.PARTIAL_BAIT;
+                readDetail = negative ? withoutProbe : readDetail + "; " + withoutProbe;
+                status = negative ? Status.PRODUCT_NOT_DETECTED : status;
             }
             AssemblyFinding assembly = classifyAssembly(group, sample, contigLengths);
             // The report may still show the assay's primers in a product that is not its designed pair's: the
@@ -405,6 +423,29 @@ public final class FastqDiagnostics {
     }
 
     /** E.g. {@code reads extended through the reads baited in rounds hold a product of 1074 bp (…)}. */
+    /**
+     * Where the sample holds a product of the assay that its probe does not detect, e.g. {@code reads hold a product
+     * of 131 bp (5 of 5 informative read(s) (100%)), without an accepted site of its probe: reported as not
+     * detected}; empty when it holds none.
+     */
+    private static String withoutProbe(List<ReportRow> assembled, List<ReadCall> inReads,
+                                       List<ReadExtensionCaller.Product> extended) {
+        List<String> clauses = new ArrayList<>();
+        if (!assembled.isEmpty()) {
+            Set<Integer> sizes = new java.util.TreeSet<>();
+            assembled.forEach(row -> sizes.add(row.size()));
+            clauses.add("the mini-assembly holds a product of " + join(sizes) + " bp");
+        }
+        for (ReadCall product : inReads) {
+            clauses.add("reads hold a product of " + product.sizeSummary() + " bp (" + product.supportSummary() + ")");
+        }
+        if (!extended.isEmpty()) {
+            clauses.add(calledByExtension(extended));
+        }
+        return clauses.isEmpty() ? "" : String.join("; ", clauses)
+                + ", without an accepted site of its probe: reported as not detected";
+    }
+
     private static String calledByExtension(List<ReadExtensionCaller.Product> products) {
         List<String> parts = new ArrayList<>();
         for (ReadExtensionCaller.Product product : products) {

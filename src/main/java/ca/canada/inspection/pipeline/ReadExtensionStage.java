@@ -154,7 +154,8 @@ public final class ReadExtensionStage {
         Map<String, String> seedBases = new HashMap<>();
         seeds.forEach(seed -> seedBases.put(seed.id(), seedReads.get(seed.read()).sequence()));
         Map<String, Outcome> sampleOutcomes = new ExtensionRounds(settings, files, sample, primers, options, seeds,
-                seedBases, known, reach, notes).run();
+                seedBases, known, ReadExtensionCaller.knownWithoutProbe(sample, primers, options, reads), reach,
+                notes).run();
         outcomes.put(name, sampleOutcomes);
 
         Map<String, String> readOfSeed = new HashMap<>();

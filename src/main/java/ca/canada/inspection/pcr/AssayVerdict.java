@@ -119,6 +119,8 @@ public record AssayVerdict(Kind kind, String note) {
             case NOT_IN_READS -> notInReads(assay, sizes, finding);
             // A called assay has a product row, decided above; only some primers in the reads is no product.
             case CALLED_FROM_READS, CALLED_BY_EXTENSION, PARTIAL_BAIT -> new AssayVerdict(Kind.NONE, "");
+            // The product is in the report, marked: the cell says it is not detected (HtmlReport.NOT_DETECTED).
+            case PRODUCT_NOT_DETECTED -> new AssayVerdict(Kind.NONE, "");
         };
     }
 

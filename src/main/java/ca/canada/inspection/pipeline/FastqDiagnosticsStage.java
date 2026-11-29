@@ -40,6 +40,7 @@ public final class FastqDiagnosticsStage {
     private static final List<LogEntry> LOG = List.of(
             new LogEntry(Status.CALLED_FROM_READS, "Note", null),
             new LogEntry(Status.CALLED_BY_EXTENSION, "Note", null),
+            new LogEntry(Status.PRODUCT_NOT_DETECTED, "Note", null),
             new LogEntry(Status.WEAK_READ_SUPPORT, "Warning", null),
             new LogEntry(Status.EXTENSION_NOT_SUPPORTED_BY_PAIRS, "Warning", null),
             new LogEntry(Status.EXTENSION_THROUGH_UNRESOLVED_REPEAT, "Warning", null),
@@ -65,6 +66,9 @@ public final class FastqDiagnosticsStage {
                     + " no contig and in no read, called by extending reads (rows marked '"
                     + ReadExtensionCaller.ROW_PREFIX + "' in the report; the extended read is the best-supported"
                     + " path, not an assembled consensus):", true),
+            new QaGroup(List.of(Status.PRODUCT_NOT_DETECTED), n -> "FASTQ mode: " + n + " assay(s) have a product"
+                    + " that their probe does not detect (rows with ProbeDetected 'no' in the report); the assay is"
+                    + " not detected:", true),
             new QaGroup(List.of(Status.WEAK_READ_SUPPORT), n -> "FASTQ mode WARNING: " + n + " assay(s) have a"
                     + " complete amplicon in too few of the informative reads and are NOT reported (contamination or"
                     + " mixed sample?):", true),

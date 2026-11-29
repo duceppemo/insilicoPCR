@@ -46,6 +46,8 @@ final class ExtensionRounds {
     private final List<Seed> seeds;
     private final Map<String, String> seedBases;
     private final Map<String, Set<Integer>> known;
+    /** The sizes of the products the sample already reports without their probe, by assay. */
+    private final Map<String, Set<Integer>> knownWithoutProbe;
     private final int reach;
     private final List<String> notes;
     private final Path baitedReads;
@@ -83,7 +85,8 @@ final class ExtensionRounds {
 
     ExtensionRounds(ReadExtensionStage.Settings settings, SampleFiles files, Sample sample, PrimerPanel primers,
                     AmpliconOptions options, List<Seed> seeds, Map<String, String> seedBases,
-                    Map<String, Set<Integer>> known, int reach, List<String> notes) {
+                    Map<String, Set<Integer>> known, Map<String, Set<Integer>> knownWithoutProbe, int reach,
+                    List<String> notes) {
         this.settings = settings;
         this.files = files;
         this.sample = sample;
@@ -93,6 +96,7 @@ final class ExtensionRounds {
         this.seeds = seeds;
         this.seedBases = seedBases;
         this.known = known;
+        this.knownWithoutProbe = knownWithoutProbe;
         this.reach = reach;
         this.notes = notes;
         this.baitedReads = files.doubleTargetMatches();
@@ -179,7 +183,7 @@ final class ExtensionRounds {
         ReadLevelStage.searchReads(settings.search(), settings.search().threads(), extendedFile, files.extendedReadsHits());
         roundHits = ReadExtensionStage.extendedHits(files.extendedReadsHits(), lengths, primers, options);
         return new Round(lengths, ReadExtensionCaller.evaluate(name, roundHits, lengths, open, primers, options, reach,
-                known));
+                known, knownWithoutProbe));
     }
 
     /**

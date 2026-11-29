@@ -165,6 +165,77 @@ class ReadLevelCallerTest {
         assertTrue(TestEvidence.evaluate(reads, Map.of("read_1", 101), PRIMERS, DEFAULTS).calls().isEmpty());
     }
 
+    /** Reads read_1 to read_n, each holding the product, the first {@code withProbe} of them with the probe. */
+    private static ReadEvidence productInReads(int n, int withProbe) {
+        Sample reads = FastqDiagnosticsTest.readsSample();
+        Map<String, Integer> lengths = new java.util.HashMap<>();
+        for (int i = 1; i <= n; i++) {
+            String read = "read_" + i;
+            reads.hits().describe(read, "ERR1." + i);
+            reads.hits().add("assay-F", TestHits.plusHit("assay-F", read, 11));
+            reads.hits().add("assay-R", TestHits.minusHit("assay-R", read, 61));
+            if (i <= withProbe) {
+                reads.hits().add("assay-P", TestHits.plusHit("assay-P", read, 35));
+            }
+            lengths.put(read, 101);
+        }
+        return TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS);
+    }
+
+    @Test
+    void aProductEnoughReadsHoldWithoutItsProbeIsReportedAsNotDetected() {
+        // Three reads hold the product, none with an accepted probe site: no call of the assay, as before; the
+        // product is reported, not detected, on the support of the three.
+        ReadEvidence evidence = productInReads(3, 0);
+        assertTrue(evidence.calls().isEmpty());
+        ReadCall product = evidence.undetected().get("assay").getFirst();
+        assertEquals(3, product.supportingReads());
+        assertEquals(3, product.informativeReads());
+        assertTrue(product.isReportable());
+        ReportRow row = ReadLevelCaller.reportRow(product);
+        assertEquals(70, row.size());
+        assertTrue(!row.detected() && "assay-P".equals(row.probeId()) && !row.probe().located());
+        assertTrue(row.source() instanceof ReportRow.Source.Reads);
+        assertEquals(List.of(row), ReadLevelCaller.reportRows(FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS,
+                evidence));
+
+        // One read alone is no product, with a probe or without.
+        assertTrue(productInReads(1, 0).undetected().isEmpty());
+        // An assay without a probe has no such product.
+        assertTrue(TestEvidence.evaluate(FastqDiagnosticsTest.readsSample(), Map.of(), PCR_PRIMERS, DEFAULTS)
+                .undetected().isEmpty());
+    }
+
+    @Test
+    void aProductTheReadsWithItsProbeAreEnoughToCallIsDetected() {
+        // Three of four reads hold it with the probe: the call is the assay's, on those three of four; the fourth
+        // read (a sequencing error in the probe's site, say) makes no second product of it.
+        ReadEvidence evidence = productInReads(4, 3);
+        ReadCall call = evidence.products("assay").getFirst();
+        assertTrue(call.isReportable() && call.row().detected());
+        assertEquals("3 of 4", call.supportingReads() + " of " + call.informativeReads());
+        assertTrue(evidence.undetected().isEmpty());
+    }
+
+    @Test
+    void aProductTooFewReadsHoldWithItsProbeIsReportedAsNotDetectedOnAllItsReads() {
+        // One of five reads holds it with the probe: too few for a call of the assay (20%); the five are enough
+        // for the product, which is reported as not detected, with a read that lacks the probe.
+        ReadEvidence evidence = productInReads(5, 1);
+        ReadCall weak = evidence.products("assay").getFirst();
+        assertTrue(!weak.isReportable());
+        assertEquals("1 of 5", weak.supportingReads() + " of " + weak.informativeReads());
+        ReadCall product = evidence.undetected().get("assay").getFirst();
+        assertEquals("5 of 5", product.supportingReads() + " of " + product.informativeReads());
+        assertTrue(!product.row().detected() && !product.row().contig().equals("read_1"));
+        // The mini-assembly reports the product already, with its probe or without: the reads add no row.
+        Sample assembled = FastqDiagnosticsTest.readsSample();
+        assembled.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
+        assembled.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 161));
+        assertEquals(1, Products.undetected(assembled, PRIMERS, DEFAULTS).get("assay").size());
+        assertTrue(ReadLevelCaller.reportRows(assembled, PRIMERS, DEFAULTS, evidence).isEmpty());
+    }
+
     @Test
     void checkableLengthRunsFromPrimerFivePrimeEndToReadEnd() {
         Sample reads = reads();

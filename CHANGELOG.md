@@ -4,6 +4,18 @@
 
 ### Towards 3.0
 
+- **Read-level calls report a product without its probe too.** What 3.0
+  does for contigs (below), for the products called straight from reads.
+  - A product is detected when the reads that hold it with an accepted
+    probe site are enough for a call on their own, as before (at least 2
+    reads or pairs, and `--read-min-fraction` of the informative reads).
+  - When they are not, but the reads that hold the product are, with the
+    probe or without, the product is reported with `ProbeDetected` `no`,
+    on the support of all of them. The assay stays not detected, and its
+    diagnostics are unchanged.
+  - Nothing is added when the mini-assembly reports the product already.
+  - Products found by read extension still need their probe.
+
 - **A product without its probe is reported, as not detected.** For an
   assay with a probe, a product in which the probe has no accepted site had
   no row at all: the report could not tell "no product" from "a product the
@@ -24,8 +36,7 @@
     the legend lists "Probe not detected" when the gel has one; its
     tooltip says so too.
   - For products found on contigs (an assembly, or the mini-assembly of a
-    read set). Products called straight from reads or by read extension
-    still need their probe; they follow.
+    read set); the entry above adds the calls made straight from reads.
 
 - **A degenerate oligo is one oligo.** A primer or probe with IUPAC codes
   was expanded when the primer file was read, and from there on each of its

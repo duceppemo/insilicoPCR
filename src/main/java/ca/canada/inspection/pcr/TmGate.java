@@ -10,8 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Accepts a primer or probe site by its melting temperature (since 2.0): the Tm of the oligo on the template under
- * it, computed as Primer3's {@code ntthal} does ({@link Thal}, any alignment), must reach the annealing temperature
- * less a margin. One rule for every oligo of every assay: it replaces the mismatch counts of 1.x ({@code -m},
+ * it, computed as Primer3's {@code ntthal} does ({@link Thal}), must reach the annealing temperature less a
+ * margin. One rule for every oligo of every assay: it replaces the mismatch counts of 1.x ({@code -m},
  * {@code --probe-mismatches}, {@code --5p-truncation}). A primer must also pass the 3' rule ({@code --3p-window},
  * {@code --3p-penalty}): a stable duplex with a mismatched 3' end extends poorly, and Tm does not model that.
  *
@@ -19,6 +19,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * (as far as the sequence goes): {@code thal} finds its own alignment there, mismatches, bulges and dangling ends
  * included. Oligo bases past the end of a contig or read have no template: they lower the Tm, instead of counting
  * as free bases.</p>
+ *
+ * <p>Towards 3.0, a site of the program's own finder is aligned from end to end, and its Tm is that of the oligo
+ * where that alignment puts it ({@link Placement}, {@link Thal#placed}; {@link AmpliconOptions#placedSites}):
+ * mismatches, bulges and open ends as they are most stable there, but not the oligo slid along the template to a
+ * place the alignment does not give it, which is another site.</p>
  *
  * <p>An assay whose primer header gives {@code ta=} has its sites judged at that annealing temperature; the others at
  * {@code annealTemp}. The margin and the reaction are the run's.</p>
@@ -65,8 +70,40 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /** What a site's Tm depends on: hashed as numbers, not formatted as text, on every lookup. */
-    private record CacheKey(String oligo, String strand, double monovalentMm, double divalentMm, double dntpMm,
+    private record CacheKey(String oligo, Placement placement, double monovalentMm, double divalentMm, double dntpMm,
                             double oligoNm) {
+    }
+
+    /**
+     * The template strand under a site, and where the site's alignment puts the oligo on it: what a site's Tm is
+     * worked out from.
+     *
+     * <p>The place is a sum, as {@link Thal#placed} takes it. With the bases of the oligo and of the strand numbered
+     * from 1 at their 5' ends, the number of an oligo base plus that of the strand base under it is the same along
+     * an alignment without an indel, and an indel changes it by its length: {@code low} and {@code high} are the
+     * smallest and the largest sum of the alignment's columns, the same number when it has no indel.</p>
+     *
+     * <p>A site that is not placed has no sums ({@link #anywhere}): {@code thal} looks for its own alignment of the
+     * oligo on the strand, as in 2.x.</p>
+     *
+     * @param strand the strand the oligo anneals to, 5' to 3': the complement of the site
+     */
+    public record Placement(String strand, int low, int high) {
+
+        /** {@code strand} without a place for the oligo: any alignment of the two. */
+        static Placement anywhere(String strand) {
+            return new Placement(strand, 0, 0);
+        }
+
+        /** Whether the oligo has no place on the strand ({@link #anywhere}): a sum is 2 or more. */
+        boolean anywhere() {
+            return high < 2;
+        }
+
+        /** An oligo paired from its 5' end with the 3' end of {@code strand}: the whole of both, when one length. */
+        static Placement endOnEnd(String strand) {
+            return new Placement(strand, strand.length() + 1, strand.length() + 1);
+        }
     }
 
     private static volatile Generations cache = new Generations(new ConcurrentHashMap<>(), Map.of());
@@ -176,7 +213,7 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
      * site with a mismatched or unpaired end base can melt a little higher, its dangling end stacking on the duplex.
      */
     public double perfectTm(String oligo) {
-        return tm(oligo, Dna.reverseComplement(oligo));
+        return tm(oligo, Placement.anywhere(Dna.reverseComplement(oligo)));
     }
 
     /**
@@ -210,45 +247,54 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /**
-     * The Tm of the oligo of {@code hit} on the template under it, °C: 0 when they form no duplex, and
-     * {@link Double#NEGATIVE_INFINITY} when the oligo is unknown.
+     * The Tm of the oligo of {@code hit} on the template under it, °C, as a run that searches with BLAST works it
+     * out ({@link #placement}, not placed): 0 when they form no duplex, and {@link Double#NEGATIVE_INFINITY} when
+     * the oligo is unknown.
      *
      * @param template the sequence the hit lies on, or {@code null}: then only the bases BLAST aligned are known
      */
     public double siteTm(BlastResult hit, TrimmedEnds.Template template) {
-        return siteTm(hit, strandUnder(hit, template));
+        return siteTm(hit, placement(hit, template, false));
     }
 
     /**
-     * The Tm of the oligo of {@code hit} on {@code strand} ({@link #strandUnder}), °C: the one place a site's Tm is
-     * worked out. {@link Double#NEGATIVE_INFINITY} when the oligo is unknown, or the strand is ({@code null}).
+     * The Tm of the oligo of {@code hit} on the strand of {@code placement} ({@link #placement}), °C: the one place
+     * a site's Tm is worked out. {@link Double#NEGATIVE_INFINITY} when the oligo is unknown, or the placement is
+     * ({@code null}).
      */
-    public double siteTm(BlastResult hit, String strand) {
+    public double siteTm(BlastResult hit, Placement placement) {
         String oligo = hit.primerSeq();
-        if (oligo == null || oligo.isEmpty() || strand == null) {
+        if (oligo == null || oligo.isEmpty() || placement == null) {
             return Double.NEGATIVE_INFINITY;
         }
-        return tm(oligo.toUpperCase(java.util.Locale.ROOT), strand);
+        return tm(oligo.toUpperCase(java.util.Locale.ROOT), placement);
     }
 
     /**
-     * The Tm of {@code oligo} on {@code strand}, both 5' to 3', under these conditions. Of an oligo longer than
-     * {@link Thal#MAX_ALIGN} (60) bases, its 3'-most 60 on the whole strand: {@code thal} aligns no longer pair, and
-     * the 3' end is what primes; 60 bases melt far above any annealing temperature. The strand is kept whole, as
-     * {@code thal} takes 60 bases against a longer one: cutting it by as many bases would cut the wrong ones when the
-     * oligo runs past a sequence end, and leave the bases under its 3' end unpaired.
+     * The Tm of {@code oligo} (5' to 3') on the strand of {@code placement}, under these conditions; 0 when they
+     * form no duplex.
+     *
+     * <p>Placed, the whole oligo where the placement puts it, whatever its length. Not placed
+     * ({@link Placement#anywhere}), {@code thal} looks for its own alignment, and of an oligo longer than
+     * {@link Thal#MAX_ALIGN} (60) bases takes the 3'-most 60 on the whole strand: it aligns no longer pair, and the
+     * 3' end is what primes; 60 bases melt far above any annealing temperature. The strand is kept whole, as
+     * {@code thal} takes 60 bases against a longer one: cutting it by as many bases would cut the wrong ones when
+     * the oligo runs past a sequence end, and leave the bases under its 3' end unpaired.</p>
      */
-    double tm(String oligo, String strand) {
-        if (oligo.length() > Thal.MAX_ALIGN && strand.length() > Thal.MAX_ALIGN) {
+    double tm(String oligo, Placement placement) {
+        boolean anywhere = placement.anywhere();
+        if (anywhere && oligo.length() > Thal.MAX_ALIGN && placement.strand().length() > Thal.MAX_ALIGN) {
             oligo = oligo.substring(oligo.length() - Thal.MAX_ALIGN);
         }
-        CacheKey key = new CacheKey(oligo, strand, monovalentMm, divalentMm, dntpMm, oligoNm);
+        CacheKey key = new CacheKey(oligo, placement, monovalentMm, divalentMm, dntpMm, oligoNm);
         Double cached = cached(key);
         if (cached != null) {
             return cached;
         }
-        Thal.Result result = Thal.thal(oligo, strand, new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, monovalentMm,
-                divalentMm, dntpMm, oligoNm, Thal.TEMP_KELVIN));
+        Thal.Args reaction = new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, monovalentMm, divalentMm, dntpMm, oligoNm,
+                Thal.TEMP_KELVIN);
+        Thal.Result result = anywhere ? Thal.thal(oligo, placement.strand(), reaction)
+                : Thal.placed(oligo, placement.strand(), placement.low(), placement.high(), reaction);
         double tm = result.found() ? result.tm() : Math.min(0, result.tm());
         remember(key, tm);
         return tm;
@@ -287,10 +333,13 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /**
-     * The template strand the oligo of {@code hit} anneals to, 5' to 3': the complement of its site, the bases BLAST
-     * aligned and those it left out on either side that the sequence has.
+     * The template strand the oligo of {@code hit} anneals to, 5' to 3': the complement of its site, the bases of
+     * the alignment and those it left out on either side that the sequence has.
+     *
+     * @param placed whether the hit's alignment places the oligo on the strand ({@link AmpliconOptions#placedSites}).
+     *               The bases the alignment left out then lie as its end does: no indel is put in them
      */
-    static String strandUnder(BlastResult hit, TrimmedEnds.Template template) {
+    static Placement placement(BlastResult hit, TrimmedEnds.Template template, boolean placed) {
         boolean plus = hit.isPlusStrand();
         int leftOut = plus ? hit.fivePrimeUncovered() : hit.threePrimeUncovered();
         int rightOut = plus ? hit.threePrimeUncovered() : hit.fivePrimeUncovered();
@@ -304,17 +353,39 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
                 site.append(template.base(position));
             }
         }
+        int before = site.length();
+        // How many more oligo bases than template bases the alignment has gone through: 0 at its start, and
+        // changed by each indel. Its lowest and highest value, over the columns that hold a base of each.
+        int lowest = 0;
+        int highest = 0;
         if (hit.qseq() != null) {
+            String oligoAligned = hit.sseq();
+            int ahead = 0;
             for (int i = 0; i < hit.qseq().length(); i++) {
                 char base = Character.toUpperCase(hit.qseq().charAt(i));
+                boolean onOligo = oligoAligned == null || i >= oligoAligned.length() || oligoAligned.charAt(i) != '-';
                 if (base != '-') {
                     site.append(base == 'U' ? 'T' : base);
+                    if (onOligo) {
+                        lowest = Math.min(lowest, ahead);
+                        highest = Math.max(highest, ahead);
+                    } else {
+                        ahead--;
+                    }
+                } else if (onOligo) {
+                    ahead++;
                 }
             }
         } else if (template != null) {
             for (int position = hit.qstart(); position <= hit.qend() && template.has(position); position++) {
                 site.append(template.base(position));
             }
+            // The alignment's columns are not known, only its ends and how many indel bases it has: from one end's
+            // place to the other's, and as far beyond as indels that cancel each other could go.
+            int atEnd = (Math.abs(hit.send() - hit.sstart()) + 1) - (hit.qend() - hit.qstart() + 1);
+            int beyond = Math.max(0, (hit.gaps() - Math.abs(atEnd)) / 2);
+            lowest = Math.min(0, atEnd) - beyond;
+            highest = Math.max(0, atEnd) + beyond;
         }
         if (template != null) {
             for (int position = hit.qend() + 1; position <= hit.qend() + rightOut && template.has(position);
@@ -324,7 +395,19 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
         }
         // On the plus strand the oligo reads as the site: it anneals to the minus strand, the site's reverse
         // complement. On the minus strand it anneals to the plus strand, the site as read.
-        return plus ? Dna.reverseComplement(site.toString()) : site.toString();
+        if (!placed) {
+            return Placement.anywhere(plus ? Dna.reverseComplement(site.toString()) : site.toString());
+        }
+        // On the minus strand of the sequence, the oligo's first aligned base (sstart) lies on the base numbered
+        // the site's length less the bases before the alignment. On the plus strand, the alignment starts at the
+        // oligo's last aligned base (sstart, the larger number), on the base after those before it. An oligo base
+        // more than template bases moves the sum up on the first, down on the second.
+        if (plus) {
+            int sum = hit.sstart() + site.length() - before;
+            return new Placement(Dna.reverseComplement(site.toString()), sum + lowest, sum + highest);
+        }
+        int sum = hit.sstart() + before + 1;
+        return new Placement(site.toString(), sum - highest, sum - lowest);
     }
 
     /** As the run's settings list it. */

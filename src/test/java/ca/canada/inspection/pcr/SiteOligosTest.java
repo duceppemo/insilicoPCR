@@ -46,12 +46,12 @@ class SiteOligosTest {
         boolean some = false;
         for (int start = 0; start + shortest <= primer.length(); start++) {
             String stretch = primer.substring(start, start + shortest);
-            some |= GATE.tm(stretch, Dna.reverseComplement(stretch)) >= minimum - SiteOligos.BELOW;
+            some |= GATE.perfectTm(stretch) >= minimum - SiteOligos.BELOW;
         }
         assertTrue(some);
         for (int start = 0; start + shortest - 1 <= primer.length(); start++) {
             String stretch = primer.substring(start, start + shortest - 1);
-            assertTrue(GATE.tm(stretch, Dna.reverseComplement(stretch)) < minimum - SiteOligos.BELOW, stretch);
+            assertTrue(GATE.perfectTm(stretch) < minimum - SiteOligos.BELOW, stretch);
         }
         assertEquals(SiteFinder.STACK * (shortest - 1) - SiteOligos.SLACK, SiteOligos.minScore(primer, GATE, minimum));
 
@@ -118,8 +118,10 @@ class SiteOligosTest {
                     default -> site.insert(2 + random.nextInt(n - 4), "ACGT".charAt(random.nextInt(4)));
                 }
                 String changed = site.toString();
-                if (!changed.endsWith(oligo.substring(n - SiteFinder.ANCHOR))
-                        || GATE.tm(oligo, Dna.reverseComplement(changed)) < minimum) {
+                // The oligo lies on the site from end to end: with an indel, its two ends a base apart.
+                TmGate.Placement placed = new TmGate.Placement(Dna.reverseComplement(changed),
+                        Math.min(n, changed.length()) + 1, Math.max(n, changed.length()) + 1);
+                if (!changed.endsWith(oligo.substring(n - SiteFinder.ANCHOR)) || GATE.tm(oligo, placed) < minimum) {
                     continue;
                 }
                 accepted++;

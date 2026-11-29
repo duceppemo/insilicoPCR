@@ -50,18 +50,20 @@ public final class BlastHitParser {
      * A hit with the template strand its oligo anneals to ({@link #parseSite}): the Tm, the costly part (a
      * thermodynamic alignment), can then be computed apart, in parallel.
      *
-     * @param strand            the template strand under the site; {@code null} for a site that fails the 3' rule,
-     *                          which needs no Tm
+     * @param placement         the template strand under the site, and where the oligo lies on it when the
+     *                          site's alignment says ({@link AmpliconOptions#placedSites}); {@code null} for a
+     *                          site that fails the 3' rule, which needs no Tm
      * @param threePrimePenalty the 3' penalty of a primer's site ({@code --3p-penalty}); 0 for a probe
      * @param primes            whether it passes the 3' rule (a probe always does: it does not extend)
      */
-    public record Pending(BlastResult hit, String strand, int threePrimePenalty, boolean primes) {
+    public record Pending(BlastResult hit, TmGate.Placement placement, int threePrimePenalty, boolean primes) {
         /**
-         * The Tm of the site, °C ({@link TmGate#siteTm(BlastResult, String)}); {@link Double#NEGATIVE_INFINITY} for
-         * an oligo without a sequence, and for a site that fails the 3' rule, which has no strand: it needs no Tm.
+         * The Tm of the site, °C ({@link TmGate#siteTm(BlastResult, TmGate.Placement)});
+         * {@link Double#NEGATIVE_INFINITY} for an oligo without a sequence, and for a site that fails the 3' rule,
+         * which has no placement: it needs no Tm.
          */
         public double tm(TmGate gate) {
-            return gate.siteTm(hit, strand);
+            return gate.siteTm(hit, placement);
         }
 
         /** Whether the rules accept the site, its Tm being {@code tm}: the one acceptance test. */
@@ -113,12 +115,13 @@ public final class BlastHitParser {
      */
     private static Pending judged(BlastResult hit, AmpliconOptions options, TrimmedEnds.Template template) {
         if (PrimerId.isProbe(hit.subjectID())) {
-            return new Pending(hit, TmGate.strandUnder(hit, template), 0, true);
+            return new Pending(hit, TmGate.placement(hit, template, options.placedSites()), 0, true);
         }
         hit = hit.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         int penalty = hit.threePrimePenalty(options.threePrimeWindow());
         boolean primes = penalty <= options.maxThreePrimePenalty();
-        return new Pending(hit, primes ? TmGate.strandUnder(hit, template) : null, penalty, primes);
+        return new Pending(hit, primes ? TmGate.placement(hit, template, options.placedSites()) : null, penalty,
+                primes);
     }
 
     /**

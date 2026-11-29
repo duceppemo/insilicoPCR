@@ -71,7 +71,7 @@ public final class SiteOligos {
         for (int length = Math.min(SHORTEST, n); length <= n; length++) {
             for (int start = 0; start + length <= n; start++) {
                 String stretch = oligo.substring(start, start + length);
-                if (gate.tm(stretch, Dna.reverseComplement(stretch)) >= tm) {
+                if (gate.perfectTm(stretch) >= tm) {
                     return length;
                 }
             }

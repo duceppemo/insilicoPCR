@@ -73,8 +73,8 @@ class SiteSearchRunnerTest {
         SiteSearchRunner.run(context);
 
         for (String name : List.of("a", "b")) {
-            List<String> table = Files.readAllLines(context.directories().sample(name).blastReport());
-            assertEquals(BlastTsv.HEADER, table.getFirst());
+            List<String> table = Files.readAllLines(context.directories().sample(name).sitesTable());
+            assertEquals(SitesFile.HEADER, table.getFirst());
             assertEquals(2, table.size() - 1, "the two primers' sites: " + table);
             assertEquals(java.util.Set.of("toxA-F", "toxA-R"), context.samples().get(name).hits().byOligo().keySet());
         }
@@ -90,7 +90,7 @@ class SiteSearchRunnerTest {
 
         assertEquals(List.of("Search for primer sites: 1 sample at a time, each with 2 threads (within 1 GB)"),
                 messages);
-        assertTrue(Files.exists(context.directories().sample("b").blastReport()));
+        assertTrue(Files.exists(context.directories().sample("b").sitesTable()));
     }
 
     @Test
@@ -113,7 +113,7 @@ class SiteSearchRunnerTest {
             throw new IOException("no room");
         });
         java.io.UncheckedIOException error = assertThrows(java.io.UncheckedIOException.class,
-                () -> BlastTsv.search(dir.resolve("q.fasta"), 1, dir.resolve("q.tsv")));
+                () -> SitesFile.search(dir.resolve("q.fasta"), 1, dir.resolve("q.tsv")));
         assertEquals("no room", error.getCause().getMessage());
     }
 
@@ -122,8 +122,8 @@ class SiteSearchRunnerTest {
         // Its folder is a file: nothing can be written beside the table.
         Path file = Files.writeString(dir.resolve("not-a-folder"), "x");
         Path table = file.resolve("s.tsv");
-        PipelineException error = assertThrows(PipelineException.class, () -> BlastTsv.keepAccepted(table,
-                List.of(), PrimerPanel.of(Map.of()), ca.canada.inspection.pcr.AmpliconOptions.defaults(),
+        PipelineException error = assertThrows(PipelineException.class, () -> SitesFile.keepAccepted(table,
+                PrimerPanel.of(Map.of()), ca.canada.inspection.pcr.AmpliconOptions.defaults(),
                 new ca.canada.inspection.model.Hits()));
         assertEquals("Could not write the primer sites of " + table, error.getMessage());
     }

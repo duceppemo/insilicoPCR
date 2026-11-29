@@ -9,8 +9,8 @@ import java.util.Objects;
 
 /**
  * One sample of a run and what the run learns about it. Its name is fixed when it is made; the
- * steps fill in the rest as they go: the input check its files and type, the BLAST step its
- * contigs and its accepted hits ({@link Hits}). Where its files are in the output folder (the
+ * steps fill in the rest as they go: the input check its files and type, the search for primer sites its
+ * contigs and its accepted sites ({@link Hits}). Where its files are in the output folder (the
  * mini-assembly of reads among them) is the pipeline's {@code SampleFiles}. Its accessors
  * return copies; it changes only through its own methods.
  */

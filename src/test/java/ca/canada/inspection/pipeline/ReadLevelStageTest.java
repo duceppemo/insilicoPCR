@@ -89,11 +89,11 @@ class ReadLevelStageTest {
         }
         Path reads = Files.writeString(dir.resolve("s.fq"), fastq.toString());
         Path fasta = dir.resolve("s.fasta");
-        Path hitsFile = Files.writeString(dir.resolve("s.blast.txt"), BlastTsv.HEADER + "\n" + hits);
+        Path hitsFile = Files.writeString(dir.resolve("s.blast.txt"), SitesFile.HEADER + "\n" + hits);
         BaitedReads.ReadSet set = BaitedReads.write(List.of(reads), false, fasta);
 
         ReadCall call = ReadLevelStage.callFromHits("S", hitsFile, fasta, set,
-                PrimerPanel.of(Map.of("assay-F", primer, "assay-R", primer)), AmpliconOptions.defaults(), 0.3, warning -> {})
+                PrimerPanel.of(Map.of("assay-F", primer, "assay-R", primer)), AmpliconOptions.defaults(), 0.3)
                 .products("assay").getFirst();
 
         assertEquals(2, call.supportingReads());

@@ -3,13 +3,13 @@ package ca.canada.inspection.model;
 /**
  * The best site an oligo has that the Tm rule rejected (since 2.0): what the run says of an assay without a product.
  *
- * @param hit                 the site, with its Tm ({@link BlastResult#tm}); {@code NaN} for a site that fails the 3'
+ * @param site                the site, with its Tm ({@link Site#tm}); {@code NaN} for a site that fails the 3'
  *                            rule, whose Tm is not worked out
  * @param threePrimePenalty   its 3' penalty ({@code --3p-penalty}); 0 for a probe
  * @param neededTm            the Tm a site of the oligo needs, °C; {@code NaN} when unknown
  * @param failsThreePrimeRule whether the site fails the 3' rule
  */
-public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, boolean failsThreePrimeRule) {
+public record NearMiss(Site site, int threePrimePenalty, double neededTm, boolean failsThreePrimeRule) {
 
     /** How far below the Tm it needs a site may melt and still look like the oligo's site ({@link #plausible}), °C. */
     public static final double PLAUSIBLE_TM_RANGE = 10;
@@ -24,32 +24,32 @@ public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, 
     private static final int MISMATCH = 2;
 
     /** A site that passes the 3' rule and melts at {@code tm} °C, below the {@code neededTm} it needs. */
-    public static NearMiss of(BlastResult hit, double tm, int threePrimePenalty, double neededTm) {
-        return new NearMiss(hit.withTm(tm), threePrimePenalty, neededTm, false);
+    public static NearMiss of(Site site, double tm, int threePrimePenalty, double neededTm) {
+        return new NearMiss(site.withTm(tm), threePrimePenalty, neededTm, false);
     }
 
-    /** {@link #of(BlastResult, double, int, double)} of a site whose needed Tm is unknown. */
-    public static NearMiss of(BlastResult hit, double tm, int threePrimePenalty) {
-        return of(hit, tm, threePrimePenalty, Double.NaN);
+    /** {@link #of(Site, double, int, double)} of a site whose needed Tm is unknown. */
+    public static NearMiss of(Site site, double tm, int threePrimePenalty) {
+        return of(site, tm, threePrimePenalty, Double.NaN);
     }
 
     /** A site that fails the 3' rule, with a 3' penalty of {@code threePrimePenalty}: its Tm is not worked out. */
-    public static NearMiss failingThreePrimeRule(BlastResult hit, int threePrimePenalty, double neededTm) {
-        return new NearMiss(hit.withTm(Double.NaN), threePrimePenalty, neededTm, true);
+    public static NearMiss failingThreePrimeRule(Site site, int threePrimePenalty, double neededTm) {
+        return new NearMiss(site.withTm(Double.NaN), threePrimePenalty, neededTm, true);
     }
 
-    /** {@link #failingThreePrimeRule(BlastResult, int, double)} of a site whose needed Tm is unknown. */
-    public static NearMiss failingThreePrimeRule(BlastResult hit, int threePrimePenalty) {
-        return failingThreePrimeRule(hit, threePrimePenalty, Double.NaN);
+    /** {@link #failingThreePrimeRule(Site, int, double)} of a site whose needed Tm is unknown. */
+    public static NearMiss failingThreePrimeRule(Site site, int threePrimePenalty) {
+        return failingThreePrimeRule(site, threePrimePenalty, Double.NaN);
     }
 
     /** The site's Tm, °C; {@code NaN} when it was not worked out (it fails the 3' rule). */
     public double tm() {
-        return hit.tm();
+        return site.tm();
     }
 
     /**
-     * Whether the site looks like a site of the oligo, not a chance BLAST match of a few bases: it melts within
+     * Whether the site looks like a site of the oligo, not a chance match of a few bases: it melts within
      * {@link #PLAUSIBLE_TM_RANGE} of the Tm it needs (any Tm when that is unknown), or it fails the 3' rule only,
      * differing from the oligo by at most {@link #PLAUSIBLE_DIFFERENCES} bases.
      */
@@ -66,8 +66,8 @@ public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, 
      * fit with indels is then further from the oligo than its own site with as many substitutions.
      */
     private int differences() {
-        return MISMATCH * (hit.alignedMismatchesPastFivePrimeFree() + hit.fivePrimeUnpairedBases()
-                + hit.threePrimeUncovered()) + hit.gaps();
+        return MISMATCH * (site.alignedMismatchesPastFivePrimeFree() + site.fivePrimeUnpairedBases()
+                + site.threePrimeUncovered()) + site.gaps();
     }
 
     /**
@@ -95,6 +95,11 @@ public record NearMiss(BlastResult hit, int threePrimePenalty, double neededTm, 
         if (threePrimePenalty != other.threePrimePenalty) {
             return threePrimePenalty < other.threePrimePenalty;
         }
-        return hit.length() - hit.mismatch() > other.hit.length() - other.hit.mismatch();
+        return matched() > other.matched();
+    }
+
+    /** The columns of the site's alignment, less those of two different bases. */
+    private int matched() {
+        return site.templateAligned().length() - site.mismatches();
     }
 }

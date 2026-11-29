@@ -8,7 +8,7 @@ import ca.canada.inspection.util.Numbers;
  *
  * @param threePrimeWindow      number of bases at the primer 3' end checked separately
  * @param maxThreePrimePenalty  maximum weighted 3' penalty tolerated inside the window
- *                              (see {@link ca.canada.inspection.model.BlastResult#threePrimePenalty(int)})
+ *                              (see {@link ca.canada.inspection.model.Site#threePrimePenalty(int)})
  * @param minAmpliconLength     minimum reported amplicon length in bp (0 = no limit)
  * @param maxAmpliconLength     maximum reported amplicon length in bp (0 = no limit)
  * @param tmGate                the Tm rule a primer or probe site must pass ({@code --anneal-temp}, since 2.0):

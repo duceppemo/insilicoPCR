@@ -70,7 +70,7 @@ public interface RunMonitor {
     default void stepDone(Step step) {
     }
 
-    /** Called as the BLAST searches of the samples finish. */
+    /** Called as the searches of the samples finish. */
     default void sampleProgress(int done, int total) {
     }
 }

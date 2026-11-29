@@ -70,7 +70,7 @@ class WindowsPathLimitTest {
         PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
                 dir.resolve("consolidated_report"));
         Sample assembly = sample("a", Sample.FileType.FASTA);
-        String table = directories.sample("a").blastReport().toAbsolutePath().toString();
+        String table = directories.sample("a").sitesTable().toAbsolutePath().toString();
 
         assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(assembly), table.length() + 1));
         assertThrows(PipelineException.class,

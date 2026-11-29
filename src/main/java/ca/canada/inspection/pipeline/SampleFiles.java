@@ -17,8 +17,8 @@ public record SampleFiles(Path directory, String name) {
         return new SampleFiles(detailedDir.resolve(name), name);
     }
 
-    /** The BLAST hits of the primers on the sample's sequences (an assembly or the mini-assembly). */
-    public Path blastReport() {
+    /** The sites of the primers on the sample's sequences (an assembly or the mini-assembly) that the rules accept. */
+    public Path sitesTable() {
         return directory.resolve(name + ".tsv");
     }
 
@@ -53,7 +53,7 @@ public record SampleFiles(Path directory, String name) {
         return directory.resolve(name + "_baitAnchors.query.fasta");
     }
 
-    /** The primer hits on {@link #baitAnchorsQuery} (removed after). */
+    /** The primer sites on {@link #baitAnchorsQuery} (removed after). */
     Path baitAnchorsHits() {
         return directory.resolve(name + "_baitAnchors.blast.txt");
     }
@@ -82,8 +82,8 @@ public record SampleFiles(Path directory, String name) {
     }
 
     /**
-     * BLAST hits of the primers on the baited reads (unpaired, those of {@link BaitAnchors}' search of the same
-     * reads, kept). Not {@code .tsv}, so that it is not taken for {@link #blastReport}, the contig hits, when
+     * The sites of the primers on the baited reads (unpaired, those of {@link BaitAnchors}' search of the same
+     * reads, kept). Not {@code .tsv}, so that it is not taken for {@link #sitesTable}, the contigs' sites, when
      * someone looks through the folder.
      */
     Path baitedReadsHits() {
@@ -163,20 +163,20 @@ public record SampleFiles(Path directory, String name) {
         return directory.resolve(name + "_extensionLocalReads.fastq.gz");
     }
 
-    /** BLAST hits of the primers on the extended reads; not {@code .tsv}, as for {@link #baitedReadsHits}. */
+    /** The sites of the primers on the extended reads; not {@code .tsv}, as for {@link #baitedReadsHits}. */
     Path extendedReadsHits() {
         return directory.resolve(name + "_extendedReads.blast.txt");
     }
 
     /**
-     * Every file a run writes here: an assembly gets its {@link #blastReport} only, a read set all of
+     * Every file a run writes here: an assembly gets its {@link #sitesTable} only, a read set all of
      * them. Windows' path limit is checked on the longest ({@link WindowsPathLimit}).
      */
     List<Path> written(boolean fastq) {
         if (!fastq) {
-            return List.of(blastReport());
+            return List.of(sitesTable());
         }
-        return List.of(blastReport(), targetMatches(), moreMatches(), baitAnchors(), baitAnchorsTrimmed(), baitAnchorsQuery(),
+        return List.of(sitesTable(), targetMatches(), moreMatches(), baitAnchors(), baitAnchorsTrimmed(), baitAnchorsQuery(),
                 baitAnchorsHits(),
                 doubleTargetMatches(), assembly(), mergedReads(),
                 unmergedReads(), baitedReadsFasta(), baitedReadsHits(), extensionSeeds(), extendedReads(),

@@ -3,30 +3,26 @@ package ca.canada.inspection.pipeline;
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.AmpliconOptions;
-import ca.canada.inspection.pcr.BlastHits;
 import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.ReadLevelCaller;
 import ca.canada.inspection.pcr.ReadLevelCaller.ReadEvidence;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * FASTQ mode: searches the first-pass baited reads directly for amplicons, so a
  * target the mini-assembly omitted or split (#7) can still be called when single
- * reads or merged pairs hold it. A step of {@link InSilicoPcrPipeline}, run after the
- * primer BLAST database exists.
+ * reads or merged pairs hold it. A step of {@link InSilicoPcrPipeline}, run while the
+ * run's search for primer sites goes on ({@link SiteSearch}).
  */
 public final class ReadLevelStage {
 
     /**
-     * @param blastn             blastn executable
      * @param threads            total threads; split between samples searched in parallel
      * @param minSupportFraction share of informative reads required for a read-level call
      * @param monitor            where program output goes, and whether the run was cancelled
@@ -58,19 +54,19 @@ public final class ReadLevelStage {
         if (fastq.isEmpty()) {
             return Map.of();
         }
-        // Samples run in parallel, as many as the memory holds blastn searches (SiteSearchRunner); give each
-        // blastn its share of the threads.
+        // Samples run in parallel, as many as the memory holds searches (SiteSearchRunner); give each
+        // search its share of the threads.
         int atOnce = ChildJavaMemory.searchesAtOnce(settings.memoryBudgetGiB(), settings.threads(), fastq.size());
-        int blastThreads = ChildJavaMemory.searchThreads(settings.threads(), atOnce);
+        int threadsEach = ChildJavaMemory.searchThreads(settings.threads(), atOnce);
         Map<String, ReadEvidence> evidence = new ConcurrentHashMap<>();
         ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(),
-                sample -> evidence.put(sample.getName(), searchSample(settings, blastThreads,
+                sample -> evidence.put(sample.getName(), searchSample(settings, threadsEach,
                         directories.sample(sample.getName()), sample, primers, options)),
                 ParallelStageRunner.Progress.NONE);
         return Map.copyOf(evidence);
     }
 
-    private static ReadEvidence searchSample(Settings settings, int blastThreads, SampleFiles files, Sample sample,
+    private static ReadEvidence searchSample(Settings settings, int threadsEach, SampleFiles files, Sample sample,
                                              PrimerPanel primers, AmpliconOptions options) {
         String name = sample.getName();
         Path fasta = files.baitedReadsFasta();
@@ -85,37 +81,32 @@ public final class ReadLevelStage {
             return new ReadEvidence(Map.of(), Map.of(), Map.of());
         }
         if (!searched) {
-            runBlast(settings, blastThreads, fasta, hitsFile);
+            searchReads(settings, threadsEach, fasta, hitsFile);
         }
-        return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction(),
-                settings.monitor()::warning);
+        return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
     }
 
     /**
-     * Calls amplicons from the primer hits on a sample's baited reads, the hits file rewritten as the
-     * hits the rules accept ({@link BlastTsv#keepAccepted}).
+     * Calls amplicons from the primer sites on a sample's baited reads, their file rewritten as the
+     * sites the rules accept ({@link SitesFile#keepAccepted}).
      *
-     * @param hitsFile BLAST hits of the primers on the reads of {@code fasta}
+     * @param hitsFile the sites of the primers on the reads of {@code fasta}, as the search wrote them
      * @param fasta    the reads searched, as written by {@link BaitedReads#write}
      */
     static ReadEvidence callFromHits(String name, Path hitsFile, Path fasta, BaitedReads.ReadSet reads,
                                      PrimerPanel primers, AmpliconOptions options,
-                                     double minSupportFraction, Consumer<String> warning) {
+                                     double minSupportFraction) {
         // The reads' hits, not a sample: the sample is the one of its own name, with its files.
         Hits readHits = new Hits();
         reads.descriptions().forEach(readHits::describe);
-        String missing = BlastHits.missingWarning(
-                BlastTsv.keepAccepted(hitsFile, List.of(fasta), primers, options, readHits), List.of(fasta));
-        if (!missing.isEmpty()) {
-            warning.accept(missing);
-        }
+        SitesFile.keepAccepted(hitsFile, primers, options, readHits);
         return ReadLevelCaller.evaluate(name, readHits, reads.lengths(), reads.fragments(), primers, options,
                 minSupportFraction, readIds -> BaitedReads.sequences(fasta, readIds));
     }
 
     /** Searches the reads of {@code fasta} for the primers, as contigs are searched. */
-    static void runBlast(Settings settings, int blastThreads, Path fasta, Path hitsFile) {
-        BlastTsv.search(fasta, blastThreads, hitsFile);
+    static void searchReads(Settings settings, int threadsEach, Path fasta, Path hitsFile) {
+        SitesFile.search(fasta, threadsEach, hitsFile);
     }
 
     /**

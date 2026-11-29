@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SampleTest {
 
-    private static BlastResult hit(String primerId) {
-        return new BlastResult("contig", primerId, 0, 0, 1, 20, 1, 20, 20, 20, "ACGT", "ACGT", "ACGT");
+    private static Site hit(String primerId) {
+        return Site.of("contig", primerId, "ACGT", true, 1, 1, "ACGT", "ACGT");
     }
 
     @Test

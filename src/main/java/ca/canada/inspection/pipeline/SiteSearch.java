@@ -1,12 +1,11 @@
 package ca.canada.inspection.pipeline;
 
 import ca.canada.inspection.finder.FastaSearch;
-import ca.canada.inspection.finder.Site;
 import ca.canada.inspection.finder.SiteFinder;
 import ca.canada.inspection.pcr.AmpliconOptions;
-import ca.canada.inspection.pcr.BlastField;
 import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.SiteOligos;
+import ca.canada.inspection.pcr.SiteTable;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -18,8 +17,8 @@ import java.util.Map;
 
 /**
  * The search of a run for primer and probe sites (since 3.0, in place of {@code blastn}): the program's own finder
- * ({@link SiteFinder}), wherever a run searches a FASTA file (contigs, reads, extended reads). It writes the table
- * {@code blastn} wrote ({@link BlastField}), each site aligned from end to end, and the steps after it judge each
+ * ({@link SiteFinder}), wherever a run searches a FASTA file (contigs, reads, extended reads). It writes the places
+ * it proposes as a table ({@link SiteTable}), each oligo aligned from end to end, and the steps after it judge each
  * site by that alignment: its Tm is that of the oligo where the alignment puts it
  * ({@link ca.canada.inspection.pcr.TmGate.Placement}).
  */
@@ -97,7 +96,7 @@ final class SiteSearch {
     }
 
     /**
-     * Searches {@code fasta} and writes its sites to {@code out}, as {@code blastn} wrote its hits.
+     * Searches {@code fasta} and writes its sites to {@code out} ({@link SiteTable}), in the file's order.
      *
      * @param circles the sequences searched as circles, by ID, each with its length as a circle
      * @param ofReads whether the sequences are reads (baited, merged or extended), not contigs: a read can hold a
@@ -120,7 +119,7 @@ final class SiteSearch {
             Path temp = ca.canada.inspection.util.OutputFiles.partOf(out);
             try (BufferedWriter writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
                 for (FastaSearch.Found one : found) {
-                    writer.write(line(one.sequence(), oligos.get(one.site().oligo()), one.site()));
+                    writer.write(SiteTable.line(one.sequence(), oligos.get(one.site().oligo()), one.site()));
                     writer.write('\n');
                 }
             } catch (IOException | RuntimeException e) {
@@ -132,10 +131,5 @@ final class SiteSearch {
             throw new PipelineException("Could not search " + fasta + " for the primers, or write their sites to "
                     + out + ": " + OpenElsewhere.describe(e), e);
         }
-    }
-
-    /** A site as a line of blastn's table ({@link SiteOligos#line}). */
-    static String line(String sequence, SiteFinder.Oligo oligo, Site site) {
-        return SiteOligos.line(sequence, oligo, site);
     }
 }

@@ -2,7 +2,7 @@ package ca.canada.inspection.pcr;
 
 import ca.canada.inspection.util.Numbers;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.thermo.MeltingBound;
 import ca.canada.inspection.thermo.Thal;
 
@@ -240,26 +240,23 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /**
-     * The Tm of the oligo of {@code hit} where its alignment puts it on the template ({@link #placement}), °C: 0
-     * when they form no duplex, and {@link Double#NEGATIVE_INFINITY} when the oligo is unknown.
-     *
-     * @param template the sequence the hit lies on, or {@code null}: then only the bases of the alignment are known
+     * The Tm of the oligo of {@code site} where its alignment puts it on the template ({@link #placement}), °C: 0
+     * when they form no duplex.
      */
-    public double siteTm(BlastResult hit, TrimmedEnds.Template template) {
-        return siteTm(hit, placement(hit, template));
+    public double siteTm(Site site) {
+        return siteTm(site, placement(site));
     }
 
     /**
-     * The Tm of the oligo of {@code hit} on the strand of {@code placement} ({@link #placement}), °C: the one place
-     * a site's Tm is worked out. {@link Double#NEGATIVE_INFINITY} when the oligo is unknown, or the placement is
-     * ({@code null}).
+     * The Tm of the oligo of {@code site} on the strand of {@code placement} ({@link #placement}), °C: the one place
+     * a site's Tm is worked out. {@link Double#NEGATIVE_INFINITY} when there is no placement ({@code null}: a site
+     * that needs no Tm).
      */
-    public double siteTm(BlastResult hit, Placement placement) {
-        String oligo = hit.primerSeq();
-        if (oligo == null || oligo.isEmpty() || placement == null) {
+    public double siteTm(Site site, Placement placement) {
+        if (placement == null) {
             return Double.NEGATIVE_INFINITY;
         }
-        return tm(oligo.toUpperCase(java.util.Locale.ROOT), placement);
+        return tm(site.oligo().toUpperCase(java.util.Locale.ROOT), placement);
     }
 
     /**
@@ -331,76 +328,45 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
     }
 
     /**
-     * The template strand the oligo of {@code hit} anneals to, 5' to 3', and where the hit's alignment puts the
-     * oligo on it: the complement of its site, the bases of the alignment and those it left out on either side that
-     * the sequence has. The bases the alignment left out lie as its end does: no indel is put in them.
+     * The template strand the oligo of {@code site} anneals to, 5' to 3', and where the site's alignment puts the
+     * oligo on it: the complement of the sequence's bases in the alignment. The oligo's bases beyond the end of the
+     * sequence face nothing.
      */
-    static Placement placement(BlastResult hit, TrimmedEnds.Template template) {
-        boolean plus = hit.isPlusStrand();
-        int leftOut = plus ? hit.fivePrimeUncovered() : hit.threePrimeUncovered();
-        int rightOut = plus ? hit.threePrimeUncovered() : hit.fivePrimeUncovered();
-        StringBuilder site = new StringBuilder();
-        if (template != null) {
-            int first = hit.qstart();
-            while (first > hit.qstart() - leftOut && template.has(first - 1)) {
-                first--;
-            }
-            for (int position = first; position < hit.qstart(); position++) {
-                site.append(template.base(position));
-            }
-        }
-        int before = site.length();
+    static Placement placement(Site site) {
+        String template = site.templateAligned();
+        String oligo = site.oligoAligned();
+        StringBuilder under = new StringBuilder(template.length());
         // How many more oligo bases than template bases the alignment has gone through: 0 at its start, and
         // changed by each indel. Its lowest and highest value, over the columns that hold a base of each.
         int lowest = 0;
         int highest = 0;
-        if (hit.qseq() != null) {
-            String oligoAligned = hit.sseq();
-            int ahead = 0;
-            for (int i = 0; i < hit.qseq().length(); i++) {
-                char base = Character.toUpperCase(hit.qseq().charAt(i));
-                boolean onOligo = oligoAligned == null || i >= oligoAligned.length() || oligoAligned.charAt(i) != '-';
-                if (base != '-') {
-                    site.append(base == 'U' ? 'T' : base);
-                    if (onOligo) {
-                        lowest = Math.min(lowest, ahead);
-                        highest = Math.max(highest, ahead);
-                    } else {
-                        ahead--;
-                    }
-                } else if (onOligo) {
-                    ahead++;
+        int ahead = 0;
+        for (int i = 0; i < template.length(); i++) {
+            char base = template.charAt(i);
+            boolean onOligo = oligo.charAt(i) != '-';
+            if (base != '-') {
+                under.append(base);
+                if (onOligo) {
+                    lowest = Math.min(lowest, ahead);
+                    highest = Math.max(highest, ahead);
+                } else {
+                    ahead--;
                 }
-            }
-        } else if (template != null) {
-            for (int position = hit.qstart(); position <= hit.qend() && template.has(position); position++) {
-                site.append(template.base(position));
-            }
-            // The alignment's columns are not known, only its ends and how many indel bases it has: from one end's
-            // place to the other's, and as far beyond as indels that cancel each other could go.
-            int atEnd = (Math.abs(hit.send() - hit.sstart()) + 1) - (hit.qend() - hit.qstart() + 1);
-            int beyond = Math.max(0, (hit.gaps() - Math.abs(atEnd)) / 2);
-            lowest = Math.min(0, atEnd) - beyond;
-            highest = Math.max(0, atEnd) + beyond;
-        }
-        if (template != null) {
-            for (int position = hit.qend() + 1; position <= hit.qend() + rightOut && template.has(position);
-                 position++) {
-                site.append(template.base(position));
+            } else if (onOligo) {
+                ahead++;
             }
         }
         // On the plus strand the oligo reads as the site: it anneals to the minus strand, the site's reverse
-        // complement. On the minus strand it anneals to the plus strand, the site as read.
-        // On the minus strand of the sequence, the oligo's first aligned base (sstart) lies on the base numbered
-        // the site's length less the bases before the alignment. On the plus strand, the alignment starts at the
-        // oligo's last aligned base (sstart, the larger number), on the base after those before it. An oligo base
-        // more than template bases moves the sum up on the first, down on the second.
-        if (plus) {
-            int sum = hit.sstart() + site.length() - before;
-            return new Placement(Dna.reverseComplement(site.toString()), sum + lowest, sum + highest);
+        // complement, and the alignment starts at the oligo's first aligned base, which lies on that strand's
+        // base numbered the site's length. On the minus strand it anneals to the plus strand, the site as read,
+        // and the alignment starts at the oligo's last aligned base, on that strand's first. An oligo base more
+        // than template bases moves the sum up on the first, down on the second.
+        if (site.plus()) {
+            int sum = site.oligoFrom() + under.length();
+            return new Placement(Dna.reverseComplement(under.toString()), sum + lowest, sum + highest);
         }
-        int sum = hit.sstart() + before + 1;
-        return new Placement(site.toString(), sum - highest, sum - lowest);
+        int sum = site.oligoTo() + 1;
+        return new Placement(under.toString(), sum - highest, sum - lowest);
     }
 
     /** As the run's settings list it. */

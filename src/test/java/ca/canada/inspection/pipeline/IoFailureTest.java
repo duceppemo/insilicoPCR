@@ -68,15 +68,15 @@ class IoFailureTest {
     }
 
     @Test
-    void aMissingBlastReportIsAMessage() {
+    void aMissingTableOfSitesIsAMessage() {
         Sample sample = new Sample("s");
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> ca.canada.inspection.pcr.BlastHits.read(
-                SampleFiles.of(dir, "s").blastReport(), sample.files(), sample.hits(), PrimerPanel.of(Map.of()),
+        RuntimeException error = assertThrows(RuntimeException.class, () -> ca.canada.inspection.pcr.SiteTable.read(
+                SampleFiles.of(dir, "s").sitesTable(), sample.hits(), PrimerPanel.of(Map.of()),
                 AmpliconOptions.defaults()));
 
         assertTrue(RunFailure.isForTheUser(error), error.toString());
-        assertEquals("Error: Unable to read BLAST report: " + dir.resolve("s").resolve("s.tsv"),
+        assertEquals("Error: Unable to read the table of sites: " + dir.resolve("s").resolve("s.tsv"),
                 RunFailure.lines(error).getFirst());
     }
 }

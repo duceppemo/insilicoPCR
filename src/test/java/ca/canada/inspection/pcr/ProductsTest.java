@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Sample;
 import org.junit.jupiter.api.Test;
 
@@ -321,13 +321,13 @@ class ProductsTest {
         // exactly the longest length included. Hits spread over two contigs, some 1,999 to 2,001 bp apart.
         java.util.Random random = new java.util.Random(11);
         Sample sample = new Sample("S");
-        List<BlastResult> forward = new java.util.ArrayList<>();
-        List<BlastResult> reverse = new java.util.ArrayList<>();
+        List<Site> forward = new java.util.ArrayList<>();
+        List<Site> reverse = new java.util.ArrayList<>();
         for (int i = 0; i < 400; i++) {
             String contig = random.nextBoolean() ? "c1" : "c2";
             int at = 1 + random.nextInt(200_000);
-            BlastResult f = random.nextBoolean() ? plusHit("a-F", contig, at) : minusHit("a-F", contig, at);
-            BlastResult r = random.nextBoolean() ? minusHit("a-R", contig, at + 1_980 + random.nextInt(3))
+            Site f = random.nextBoolean() ? plusHit("a-F", contig, at) : minusHit("a-F", contig, at);
+            Site r = random.nextBoolean() ? minusHit("a-R", contig, at + 1_980 + random.nextInt(3))
                     : minusHit("a-R", contig, 1 + random.nextInt(200_000));
             forward.add(f);
             reverse.add(r);
@@ -336,8 +336,8 @@ class ProductsTest {
         reverse.forEach(hit -> sample.hits().add("a-R", hit));
         AmpliconOptions options = AmpliconOptions.builder().maxLength(2_000).build();
         List<String> everyPair = new java.util.ArrayList<>();
-        for (BlastResult f : forward) {
-            for (BlastResult r : reverse) {
+        for (Site f : forward) {
+            for (Site r : reverse) {
                 AmpliconCaller.call(f, r, options).ifPresent(product ->
                         everyPair.add(product.contig() + " " + product.start() + "-" + product.end()));
             }

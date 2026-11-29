@@ -6,7 +6,6 @@ import ca.canada.inspection.pcr.ReadExtensionCaller;
 import ca.canada.inspection.pcr.ReadLevelCaller.ReadEvidence;
 import ca.canada.inspection.pipeline.RunMonitor.Step;
 import ca.canada.inspection.util.InputCheck;
-import ca.canada.inspection.util.SequenceFileUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -73,7 +72,7 @@ public final class InSilicoPcrPipeline {
         // The Tm rule judges the sites of an assay that declares ta= at its own annealing temperature.
         PipelineConfig settings = PrimerService.withAnnealTemps(config, primers);
         // Site Tms on the run's threads (-t), not every core.
-        ca.canada.inspection.pcr.BlastHits.tmThreads(config.threads());
+        ca.canada.inspection.pcr.SiteTable.tmThreads(config.threads());
         done(Step.PRIMERS);
 
         monitor.info("Checking the input files (" + (config.inputCheck() == InputCheck.Depth.FULL
@@ -100,7 +99,7 @@ public final class InSilicoPcrPipeline {
                     + " is faulty (each is named in a warning above)");
         }
         PipelineContext context = new PipelineContext(settings, dependencies, directories, sampleMap, primers,
-                // The BLAST step adds an assembly blastn refuses (SiteSearchRunner).
+                // The search for primer sites adds an assembly it cannot read (SiteSearchRunner).
                 ChildJavaMemory.budgetGiB(config.bbtoolsMemoryGiB()), issues, monitor);
         logRuntime(context);
         // The run's search for primer sites.

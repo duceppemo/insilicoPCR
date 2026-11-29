@@ -2,7 +2,7 @@ package ca.canada.inspection.pcr;
 
 import ca.canada.inspection.util.Numbers;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.NearMiss;
 import ca.canada.inspection.model.Sample;
 
@@ -69,7 +69,7 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         TmGate gate = options.tmGate();
         List<NoProduct> found = new ArrayList<>();
         for (Sample sample : new TreeMap<>(samples).values()) {
-            Map<String, List<BlastResult>> accepted = sample.hits().byOligo();
+            Map<String, List<Site>> accepted = sample.hits().byOligo();
             Map<String, NearMiss> misses = sample.hits().nearMisses();
             String where = sample.isFastq() ? " in the mini-assembly (the FASTQ diagnostics say what the reads show)" : "";
             Map<String, String> reportedUnder = Products.reportedUnder(sample, primers, options);
@@ -165,12 +165,12 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                             + " at this temperature (lower the annealing temperature, --anneal-temp or the assay's"
                             + " ta=, or raise --tm-margin)%s", Numbers.plain(minimum), where, below(perfect, minimum),
                     alone),
-                    best == null ? "" : site(best.hit()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
+                    best == null ? "" : site(best.site()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
         }
         if (best == null) {
             return new NoProduct(sample, assay, closest, "no site: none was found" + where + alone, "", Double.NaN, gate.minimumTm(closest));
         }
-        BlastResult hit = best.hit();
+        Site hit = best.site();
         String binding = binding(hit);
         double needed = gate.minimumTm(closest);
         String reason = best.failsThreePrimeRule()
@@ -182,9 +182,9 @@ public record NoProduct(String sample, String assay, String oligo, String reason
     }
 
     /** {@code  (2 mismatches, 5 unpaired 5' bases)}: how the site differs from the oligo; empty for none. */
-    private static String binding(BlastResult hit) {
+    private static String binding(Site hit) {
         // Each difference once: a mismatch kept aligned within the 5' end is one of its unpaired 5' bases.
-        boolean probe = PrimerId.isProbe(hit.subjectID());
+        boolean probe = PrimerId.isProbe(hit.oligoId());
         List<String> parts = new ArrayList<>(ReportRow.differences(
                 probe ? hit.alignedMismatches() : hit.alignedMismatchesPastFivePrimeFree(),
                 probe ? 0 : hit.fivePrimeUnpairedBases()));
@@ -196,8 +196,8 @@ public record NoProduct(String sample, String assay, String oligo, String reason
     }
 
     /** {@code contig_7:101-122(+)}. */
-    static String site(BlastResult hit) {
-        return hit.queryID() + ":" + hit.qstart() + "-" + hit.qend() + "(" + (hit.isPlusStrand() ? "+" : "-") + ")";
+    static String site(Site hit) {
+        return hit.sequenceId() + ":" + hit.start() + "-" + hit.end() + "(" + (hit.plus() ? "+" : "-") + ")";
     }
 
     /**

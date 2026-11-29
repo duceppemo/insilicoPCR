@@ -1,8 +1,8 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 
-/** Builders for BLAST hits used across the amplicon tests. */
+/** Builders for the sites used across the amplicon tests. */
 public final class TestHits {
 
     public static final String PRIMER_20 = "ACGTACGTACGTACGTACGT"; // 20-mer ending in T
@@ -11,62 +11,40 @@ public final class TestHits {
     private TestHits() {
     }
 
-    /** Perfect full-length hit on the plus strand: primer occupies [qstart, qstart+19]. */
-    public static BlastResult plusHit(String primerId, String contig, int qstart) {
-        return plusHit(primerId, contig, qstart, PRIMER_20, PRIMER_20);
+    /** Perfect site of the whole primer on the plus strand: the primer occupies [start, start+19]. */
+    public static Site plusHit(String primerId, String contig, int start) {
+        return plusHit(primerId, contig, start, PRIMER_20, PRIMER_20);
     }
 
-    /** Full-length plus-strand hit with explicit aligned sequences. */
-    public static BlastResult plusHit(String primerId, String contig, int qstart, String qseq, String sseq) {
-        int slen = sseq.replace("-", "").length();
-        return new BlastResult(contig, primerId,
-                countMismatches(qseq, sseq), countGaps(qseq, sseq),
-                qstart, qstart + qseq.replace("-", "").length() - 1,
-                1, slen, slen, sseq.length(), qseq, sseq, sseq.replace("-", ""));
+    /** Site of the whole primer on the plus strand, with its alignment: the sequence's row, then the primer's. */
+    public static Site plusHit(String primerId, String contig, int start, String templateAligned,
+                               String oligoAligned) {
+        return Site.of(contig, primerId, oligoAligned.replace("-", ""), true, start, 1, templateAligned,
+                oligoAligned);
     }
 
-    /** Perfect full-length hit on the minus strand: primer occupies [qstart, qstart+19]. */
-    public static BlastResult minusHit(String primerId, String contig, int qstart) {
-        return minusHit(primerId, contig, qstart, PRIMER_20, PRIMER_20);
+    /** Perfect site of the whole primer on the minus strand: the primer occupies [start, start+19]. */
+    public static Site minusHit(String primerId, String contig, int start) {
+        return minusHit(primerId, contig, start, PRIMER_20, PRIMER_20);
     }
 
-    /** Full-length minus-strand hit (sstart > send) with explicit aligned sequences. */
-    public static BlastResult minusHit(String primerId, String contig, int qstart, String qseq, String sseq) {
-        int slen = sseq.replace("-", "").length();
-        return new BlastResult(contig, primerId,
-                countMismatches(qseq, sseq), countGaps(qseq, sseq),
-                qstart, qstart + qseq.replace("-", "").length() - 1,
-                slen, 1, slen, sseq.length(), qseq, sseq, sseq.replace("-", ""));
+    /**
+     * Site of the whole primer on the minus strand, with its alignment as the sequence reads: the primer's row is
+     * its reverse complement, and stands for the primer here.
+     */
+    public static Site minusHit(String primerId, String contig, int start, String templateAligned,
+                                String oligoAligned) {
+        return Site.of(contig, primerId, oligoAligned.replace("-", ""), false, start, 1, templateAligned,
+                oligoAligned);
     }
 
-    /** Hit whose alignment covers primer positions [sstart, send] only (plus strand). */
-    public static BlastResult truncatedPlusHit(String primerId, String contig, int qstart,
-                                        int sstart, int send, String primerSeq) {
-        String aligned = primerSeq.substring(sstart - 1, send);
-        return new BlastResult(contig, primerId,
-                0, 0, qstart, qstart + aligned.length() - 1,
-                sstart, send, primerSeq.length(), aligned.length(), aligned, aligned, primerSeq);
-    }
-
-    private static int countMismatches(String qseq, String sseq) {
-        int mismatches = 0;
-        for (int i = 0; i < qseq.length(); i++) {
-            char q = qseq.charAt(i);
-            char s = sseq.charAt(i);
-            if (q != '-' && s != '-' && q != s) {
-                mismatches++;
-            }
-        }
-        return mismatches;
-    }
-
-    private static int countGaps(String qseq, String sseq) {
-        int gaps = 0;
-        for (int i = 0; i < qseq.length(); i++) {
-            if (qseq.charAt(i) == '-' || sseq.charAt(i) == '-') {
-                gaps++;
-            }
-        }
-        return gaps;
+    /**
+     * Site on the plus strand of a primer whose bases [from, to] only are on the sequence: the others lie beyond
+     * its ends.
+     */
+    public static Site truncatedPlusHit(String primerId, String contig, int start, int from, int to,
+                                        String primer) {
+        String aligned = primer.substring(from - 1, to);
+        return Site.of(contig, primerId, primer, true, start, from, aligned, aligned);
     }
 }

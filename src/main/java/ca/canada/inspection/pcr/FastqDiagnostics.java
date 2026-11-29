@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.ReadLevelCaller.ReadCall;
 import ca.canada.inspection.pcr.ReadLevelCaller.ReadEvidence;
@@ -287,7 +287,7 @@ public final class FastqDiagnostics {
     }
 
     /**
-     * The oligos whose best rejected site ({@code misses}) looks like a site of theirs, not a chance BLAST match of a few
+     * The oligos whose best rejected site ({@code misses}) looks like a site of theirs, not a chance match of a few
      * bases ({@link ca.canada.inspection.model.NearMiss#plausible}).
      */
     static Set<String> likelySites(Map<String, ca.canada.inspection.model.NearMiss> misses) {
@@ -445,8 +445,8 @@ public final class FastqDiagnostics {
 
     private static AssemblyFinding classifyAssembly(PrimerId.Assay group, Sample sample,
                                                     Map<String, Integer> contigLengths) {
-        List<BlastResult> forwardHits = sample.hits().of(group.forward());
-        List<BlastResult> reverseHits = sample.hits().of(group.reverse());
+        List<Site> forwardHits = sample.hits().of(group.forward());
+        List<Site> reverseHits = sample.hits().of(group.reverse());
 
         if (forwardHits.isEmpty() || reverseHits.isEmpty()) {
             List<String> absent = new ArrayList<>();
@@ -478,19 +478,19 @@ public final class FastqDiagnostics {
      * {@code primer contig:start-end(strand), on a circle of N bp}, at its positions on the circle (a hit across
      * the origin read "-13 bp to contig end").
      */
-    private static String describe(List<BlastResult> hits, Map<String, Integer> contigLengths,
+    private static String describe(List<Site> hits, Map<String, Integer> contigLengths,
                                    Map<String, Integer> circles) {
         List<String> parts = new ArrayList<>();
-        for (BlastResult hit : hits.subList(0, Math.min(MAX_LISTED_HITS, hits.size()))) {
-            Integer circle = circles.get(hit.queryID());
+        for (Site hit : hits.subList(0, Math.min(MAX_LISTED_HITS, hits.size()))) {
+            Integer circle = circles.get(hit.sequenceId());
             StringBuilder part = new StringBuilder()
-                    .append(hit.subjectID()).append(' ')
-                    .append(shortName(hit.queryID())).append(':')
-                    .append(ca.canada.inspection.util.Circles.onCircle(hit.qstart(), circle == null ? 0 : circle))
+                    .append(hit.oligoId()).append(' ')
+                    .append(shortName(hit.sequenceId())).append(':')
+                    .append(ca.canada.inspection.util.Circles.onCircle(hit.start(), circle == null ? 0 : circle))
                     .append('-')
-                    .append(ca.canada.inspection.util.Circles.onCircle(hit.qend(), circle == null ? 0 : circle))
-                    .append('(').append(hit.isPlusStrand() ? '+' : '-').append(')');
-            Integer length = contigLengths.get(hit.queryID());
+                    .append(ca.canada.inspection.util.Circles.onCircle(hit.end(), circle == null ? 0 : circle))
+                    .append('(').append(hit.plus() ? '+' : '-').append(')');
+            Integer length = contigLengths.get(hit.sequenceId());
             if (circle != null) {
                 part.append(", on a circle of ").append(circle).append(" bp");
             } else if (length != null) {
@@ -514,10 +514,10 @@ public final class FastqDiagnostics {
         return comma > 0 ? contigId.substring(0, comma) : contigId;
     }
 
-    private static Set<String> contigsOf(List<BlastResult> hits) {
+    private static Set<String> contigsOf(List<Site> hits) {
         Set<String> contigs = new HashSet<>();
-        for (BlastResult hit : hits) {
-            contigs.add(hit.queryID());
+        for (Site hit : hits) {
+            contigs.add(hit.sequenceId());
         }
         return contigs;
     }

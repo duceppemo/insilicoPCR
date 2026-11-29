@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.finder.Site;
+import ca.canada.inspection.finder.Candidate;
 import ca.canada.inspection.finder.SiteFinder;
 import org.junit.jupiter.api.Test;
 
@@ -63,24 +63,16 @@ class SiteOligosTest {
 
         // A primer's site holds its probe when the run would accept it: its Tm, and its 3' end.
         String primer = "TTTCCTCATGCAATTCAAAACC";
-        assertTrue(inner.holds().test(new Site(0, true, 101, 122, 1, 22, primer, primer, 22, 0, 0, 63)));
+        assertTrue(inner.holds().test(new Candidate(0, true, 101, 122, 1, 22, primer, primer, 22, 0, 0, 63)));
         String oneOff = "GTTCCTCATGCAATTCAAAACC";
-        assertTrue(inner.holds().test(new Site(0, true, 101, 122, 1, 22, oneOff, primer, 21, 1, 0, 60)),
+        assertTrue(inner.holds().test(new Candidate(0, true, 101, 122, 1, 22, oneOff, primer, 21, 1, 0, 60)),
                 "a mismatch on the 5' base");
         String manyOff = "TTAGCTGATGGAAATCAAAACC";
-        assertFalse(inner.holds().test(new Site(0, true, 101, 122, 1, 22, manyOff, primer, 16, 6, 0, 18)),
+        assertFalse(inner.holds().test(new Candidate(0, true, 101, 122, 1, 22, manyOff, primer, 16, 6, 0, 18)),
                 "a site that melts far below the minimum");
         String endOff = "TTTCCTCATGCAATTCAAAACA";
-        assertFalse(inner.holds().test(new Site(0, true, 101, 122, 1, 22, endOff, primer, 21, 1, 0, 60)),
+        assertFalse(inner.holds().test(new Candidate(0, true, 101, 122, 1, 22, endOff, primer, 21, 1, 0, 60)),
                 "a site whose 3' base does not pair");
-    }
-
-    @Test
-    void aSiteIsWrittenAsALineOfBlastnsTable() {
-        SiteFinder.Oligo oligo = new SiteFinder.Oligo("toxA-F", "TTTCCTCATGCAATTCAAAACC", true, 1);
-        String reverse = "GGTTTTGAATTGCATGAGGAAA";
-        assertEquals("contig_1\ttoxA-F\t22\t0\t0\t0\t63\t22\t22\t101\t122\t" + reverse + "\t22\t1\t" + reverse,
-                SiteOligos.line("contig_1", oligo, new Site(0, false, 101, 122, 1, 22, reverse, reverse, 22, 0, 0, 63)));
     }
 
     @Test
@@ -176,10 +168,10 @@ class SiteOligosTest {
                 codes[i] = (byte) SiteFinder.code(dna.charAt(i));
             }
             // Every place aligned, with its Tm as the run works it out.
-            List<Site> aligned = new ArrayList<>();
+            List<Candidate> aligned = new ArrayList<>();
             new SiteFinder(all).scan().scan(codes, codes.length, false, 0, 0, codes.length, aligned::add);
             // What the run's table holds: the sites proposed, and the places kept.
-            List<Site> table = new ArrayList<>();
+            List<Candidate> table = new ArrayList<>();
             SiteFinder.Scan scan = new SiteFinder(oligos).scan();
             scan.scan(codes, codes.length, false, 0, 0, codes.length, table::add);
             int fewest = Integer.MAX_VALUE;
@@ -205,13 +197,13 @@ class SiteOligosTest {
             for (int o = 0; o < oligos.size(); o++) {
                 SiteFinder.Oligo oligo = oligos.get(o);
                 int number = o;
-                List<Site> rejected = aligned.stream().filter(site -> site.oligo() == number).distinct()
+                List<Candidate> rejected = aligned.stream().filter(site -> site.oligo() == number).distinct()
                         .filter(site -> !defaultEnd || lastBasesPair(site))
                         .filter(site -> siteTm(oligo, site, panel, gate) < gate.minimumTm())
-                        .sorted(java.util.Comparator.comparingDouble((Site site) -> siteTm(oligo, site, panel, gate))
+                        .sorted(java.util.Comparator.comparingDouble((Candidate site) -> siteTm(oligo, site, panel, gate))
                                 .reversed()).limit(SiteFinder.NEAR_MISSES).toList();
                 assertEquals(SiteFinder.NEAR_MISSES, rejected.size());
-                for (Site site : rejected) {
+                for (Candidate site : rejected) {
                     assertTrue(table.contains(site), () -> "not in the table: " + oligo.sequence() + " at " + site
                             + ", Tm " + siteTm(oligo, site, panel, gate));
                 }
@@ -221,7 +213,7 @@ class SiteOligosTest {
     }
 
     /** Whether the last 5 bases of a whole oligo pair in its alignment, without an indel. */
-    private static boolean lastBasesPair(Site site) {
+    private static boolean lastBasesPair(Candidate site) {
         int columns = site.templateAligned().length();
         String template = site.plus() ? site.templateAligned().substring(columns - 5) : site.templateAligned().substring(0, 5);
         String oligo = site.plus() ? site.oligoAligned().substring(columns - 5) : site.oligoAligned().substring(0, 5);
@@ -229,15 +221,13 @@ class SiteOligosTest {
     }
 
     /** As the finder counts them: 2 for a mismatch, 3 for each base of an indel. */
-    private static int differences(Site site) {
+    private static int differences(Candidate site) {
         return 2 * site.mismatches() + 3 * site.gaps();
     }
 
-    /** A site's Tm as the run works it out from its line of the table. */
-    private static double siteTm(SiteFinder.Oligo oligo, Site site, PrimerPanel panel, TmGate gate) {
-        ca.canada.inspection.model.BlastResult hit = BlastHitParser.hit(SiteOligos.line("dna", oligo, site), panel)
-                .orElseThrow();
-        return gate.siteTm(hit, TmGate.placement(hit, null));
+    /** A place's Tm as the run works it out for the site it makes of it. */
+    private static double siteTm(SiteFinder.Oligo oligo, Candidate site, PrimerPanel panel, TmGate gate) {
+        return gate.siteTm(SiteTable.site("dna", oligo, site, panel));
     }
 
     /** @return places aligned, sites the run accepts, those of them with an indel, places the floor passes */
@@ -292,7 +282,7 @@ class SiteOligosTest {
                 return; // cut by the sequence's end: proposed on what the bases past the end could be
             }
             boolean passes = said[0];
-            boolean accepted = BlastHitParser.parse(SiteOligos.line("dna", oligo, site), panel, options).isPresent();
+            boolean accepted = SiteRules.accepts(SiteTable.site("dna", oligo, site, panel), options);
             assertTrue(passes || !accepted, () -> "the floor says no to " + oligo.sequence() + " at " + site);
             counts[0]++;
             counts[1] += accepted ? 1 : 0;

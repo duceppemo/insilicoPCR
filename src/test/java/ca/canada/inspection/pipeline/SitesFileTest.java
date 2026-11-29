@@ -11,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BlastTsvTest {
+class SitesFileTest {
 
     @TempDir
     Path dir;
@@ -36,7 +36,7 @@ class BlastTsvTest {
     /** Keeps the accepted hits of {@code tsv}, and gives them as taken: one pass for the table and the hits. */
     private static ca.canada.inspection.model.Hits keep(Path tsv) {
         ca.canada.inspection.model.Hits hits = new ca.canada.inspection.model.Hits();
-        BlastTsv.keepAccepted(tsv, List.of(), PRIMERS, ca.canada.inspection.pcr.AmpliconOptions.defaults(), hits);
+        SitesFile.keepAccepted(tsv, PRIMERS, ca.canada.inspection.pcr.AmpliconOptions.defaults(), hits);
         return hits;
     }
 
@@ -49,9 +49,9 @@ class BlastTsvTest {
         ca.canada.inspection.model.Hits hits = keep(tsv);
 
         // The same hits taken, the table not read again for them.
-        assertEquals(List.of("c1", "c3"), hits.byOligo().get("a-F").stream().map(hit -> hit.queryID()).toList());
+        assertEquals(List.of("c1", "c3"), hits.byOligo().get("a-F").stream().map(hit -> hit.sequenceId()).toList());
 
-        assertEquals(List.of(BlastTsv.HEADER, hit("c1", 0), hit("c3", 1)), Files.readAllLines(tsv));
+        assertEquals(List.of(SitesFile.HEADER, hit("c1", 0), hit("c3", 1)), Files.readAllLines(tsv));
     }
 
     @Test
@@ -62,14 +62,14 @@ class BlastTsvTest {
 
         keep(tsv);
 
-        assertEquals(List.of(BlastTsv.HEADER, hit("Qu\uFFFDbec_c1", 0)), Files.readAllLines(tsv));
+        assertEquals(List.of(SitesFile.HEADER, hit("Qu\uFFFDbec_c1", 0)), Files.readAllLines(tsv));
     }
 
     @Test
     void missingFileBecomesHeaderOnly() throws IOException {
         Path tsv = dir.resolve("absent.tsv");
         keep(tsv);
-        assertEquals(List.of(BlastTsv.HEADER), Files.readAllLines(tsv));
+        assertEquals(List.of(SitesFile.HEADER), Files.readAllLines(tsv));
     }
 
     @Test

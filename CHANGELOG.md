@@ -4,6 +4,25 @@
 
 ### Towards 3.0
 
+- **A site in place of a BLAST hit.** Inside the program a primer or probe
+  site was still a BLAST hit (`BlastResult`: query and subject positions,
+  the subject numbered backwards on the minus strand), and the code that
+  repaired BLAST's alignments was still there. It is now a `Site`: the oligo
+  aligned from end to end on a sequence, as the search finds it.
+  - Nothing changes in what a run writes: reports, per-sample tables of
+    sites and the files kept in a sample's folder are the same, byte for
+    byte, on the five-isolate example and on two *Brucella* samples, as
+    assemblies and as reads. The table of sites keeps its columns.
+  - Gone with the BLAST hit: `TrimmedEnds` and `QueryTemplates`, which read
+    back from the FASTA file the bases BLAST left out of an alignment (a
+    sample's FASTA is no longer read a second time for its sites, and the
+    warning about sequences "with a trimmed primer or probe hit" that could
+    not be found there is gone with it); a hit whose aligned bases were not
+    known; a count of mismatches given apart from the alignment it counts.
+  - `SiteRules` judges a site (the 3' rule, then the Tm) and `SiteTable` is
+    the one class that knows the table's columns, in place of
+    `BlastHitParser`, `BlastHits`, `BlastField` and `BlastTsv`. The finder's
+    own record of a place it proposes is `finder.Candidate`.
 - **One way to work out a Tm.** The 2.x calculation, which let Primer3's
   search find its own alignment of an oligo on the bases under a site, is
   removed: only a run with BLAST used it. A site's Tm is that of the oligo

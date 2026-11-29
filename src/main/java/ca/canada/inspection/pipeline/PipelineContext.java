@@ -19,7 +19,7 @@ public record PipelineContext(
         RunMonitor monitor
 ) {
     /**
-     * The FASTA files BLAST searches for {@code sample}: its own file, or for reads the
+     * The FASTA files searched for the primer sites of {@code sample}: its own file, or for reads the
      * mini-assembly the read step wrote ({@link SampleFiles#assembly}), the one place its path is.
      *
      * @throws PipelineException for reads not assembled (yet)

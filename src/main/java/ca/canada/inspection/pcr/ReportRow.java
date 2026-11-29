@@ -44,7 +44,7 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     /**
      * How one primer binds.
      *
-     * @param mismatches mismatches and indels, as the report gives them ({@link ca.canada.inspection.model.BlastResult#primerMismatches})
+     * @param mismatches mismatches and indels, as the report gives them ({@link ca.canada.inspection.model.Site#primerMismatches})
      * @param threePrime mismatches in the primer's 3' window
      * @param unpaired   bases at the primer's 5' end that do not pair with the template
      * @param tm         the Tm of the primer on its site, °C, as the Tm gate worked it out (since 2.0); {@code NaN}
@@ -121,8 +121,8 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
      * mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end.
      * A degenerate oligo is searched as several variants, and more than one can hit the same
      * place with a site the rules accept; the variant that matches best is the one to show. A
-     * mismatch at a primer's first bases is left out of BLAST's alignment, so it counts as an
-     * unpaired base, not a mismatch: without the last rule, such a variant tied with one that
+     * mismatch at a primer's first bases counts as an unpaired base, not a mismatch
+     * ({@code AmpliconOptions.FIVE_PRIME_FREE}): without the last rule, such a variant tied with one that
      * pairs over its whole length. Rows that compare equal still differ (another read, another
      * variant): callers add their own order after this one, and end it with {@link #VARIANT_ORDER}.
      */
@@ -143,7 +143,7 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     /**
      * Among rows of one product, the one whose probe site comes first from the product's start (on a circle,
      * past its origin after the sites before it): two sites of the probe in one product, equally bound, showed
-     * the one BLAST listed first.
+     * the one the search listed first.
      */
     public static final Comparator<ReportRow> PROBE_FIRST = Comparator.comparingLong(row -> row.probe() == null ? 0
             : row.probe().start() >= row.start() ? row.probe().start() - (long) row.start()

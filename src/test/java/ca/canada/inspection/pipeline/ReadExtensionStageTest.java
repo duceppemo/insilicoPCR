@@ -62,7 +62,7 @@ class ReadExtensionStageTest {
         // Four extended reads of 1300 bases; each holds the forward primer at 101-120 and the
         // reverse primer at 1155-1174: a 1074 bp product, from two seeds of each primer.
         StringBuilder fasta = new StringBuilder();
-        StringBuilder hits = new StringBuilder(BlastTsv.HEADER + "\n");
+        StringBuilder hits = new StringBuilder(SitesFile.HEADER + "\n");
         for (int i = 0; i < 4; i++) {
             // Tadpole wraps its output: lengths must be read over several lines.
             fasta.append(">extended_read_").append(i).append('\n')
@@ -79,7 +79,7 @@ class ReadExtensionStageTest {
         AmpliconOptions options = AmpliconOptions.defaults();
 
         Map<String, Integer> lengths = SequenceFileUtils.sequenceLengths(extended);
-        var extendedHits = ReadExtensionStage.extendedHits("S", hitsFile, extended, lengths, PRIMERS, options, warning -> {});
+        var extendedHits = ReadExtensionStage.extendedHits(hitsFile, lengths, PRIMERS, options);
         Outcome outcome = ReadExtensionCaller.evaluate("S", extendedHits, lengths, seeds, PRIMERS, options, 5000).get("long");
 
         assertEquals(1300, lengths.get("extended_read_0"));

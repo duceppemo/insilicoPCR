@@ -3,7 +3,6 @@ package ca.canada.inspection.pipeline;
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.AmpliconOptions;
-import ca.canada.inspection.pcr.BlastHits;
 import ca.canada.inspection.pcr.PairSupport;
 import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.ReadExtensionCaller.Outcome;
@@ -12,7 +11,6 @@ import ca.canada.inspection.pcr.ReadExtensionCaller.Seed;
 import ca.canada.inspection.pcr.ReadExtensionCaller;
 import ca.canada.inspection.pcr.ReadLevelCaller.ReadEvidence;
 import ca.canada.inspection.pcr.ReportRow;
-import ca.canada.inspection.pcr.TrimmedEnds;
 import ca.canada.inspection.util.FastaScanner;
 import ca.canada.inspection.util.FastqRecords;
 import ca.canada.inspection.util.SequenceFileUtils;
@@ -30,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.Consumer;
 import java.util.concurrent.CancellationException;
 
 /**
@@ -40,12 +37,12 @@ import java.util.concurrent.CancellationException;
  * reads and calls products on the extended reads ({@link ReadExtensionCaller}). This
  * is what finds a product longer than a read or merged pair. A step of
  * {@link InSilicoPcrPipeline}, run after the read-level search, with the contig
- * hits of each sample attached and while the primer BLAST database still exists.
+ * sites of each sample attached and while the run's search for primer sites goes on.
  */
 public final class ReadExtensionStage {
 
     /**
-     * @param search           blastn settings, logging and cancellation, as for the read-level search
+     * @param search           threads, logging and cancellation, as for the read-level search
      * @param bbtools          builds the Tadpole and BBDuk commands
      * @param mode             which assays reads are extended for
      */
@@ -203,9 +200,9 @@ public final class ReadExtensionStage {
                     : group.reverse();
             Boolean towardsEnd = null;
             for (String oligo : oligos) {
-                for (ca.canada.inspection.model.BlastResult hit : hits.byOligo().getOrDefault(oligo, List.of())) {
-                    if (hit.queryID().equals(seed.id())) {
-                        towardsEnd = hit.isPlusStrand();
+                for (ca.canada.inspection.model.Site hit : hits.byOligo().getOrDefault(oligo, List.of())) {
+                    if (hit.sequenceId().equals(seed.id())) {
+                        towardsEnd = hit.plus();
                     }
                 }
             }
@@ -303,7 +300,7 @@ public final class ReadExtensionStage {
             throw new PipelineException("Could not write the extended reads: " + extendedFile, e);
         }
         try (BufferedWriter writer = Files.newBufferedWriter(hitsFile, StandardCharsets.UTF_8)) {
-            writer.write(BlastTsv.HEADER + "\n");
+            writer.write(SitesFile.HEADER + "\n");
             for (String line : hits) {
                 writer.write(line + "\n");
             }
@@ -478,20 +475,14 @@ public final class ReadExtensionStage {
     }
 
     /**
-     * The accepted primer hits on the extended reads of sample {@code name}.
-     *
-     * @param extendedFile the FASTA of extended reads BLAST searched: trimmed hit ends are
-     *                     compared with it (see TrimmedEnds), as for contigs and reads
+     * The accepted primer sites on a sample's extended reads, whose lengths are {@code lengths}: {@code hitsFile},
+     * as the search wrote it, is rewritten as those sites.
      */
-    static Hits extendedHits(String name, Path hitsFile, Path extendedFile, Map<String, Integer> lengths,
-                             PrimerPanel primers, AmpliconOptions options, Consumer<String> warning) {
+    static Hits extendedHits(Path hitsFile, Map<String, Integer> lengths, PrimerPanel primers,
+                             AmpliconOptions options) {
         Hits extended = new Hits();
         lengths.keySet().forEach(id -> extended.describe(id, ""));
-        String missing = BlastHits.missingWarning(
-                BlastTsv.keepAccepted(hitsFile, List.of(extendedFile), primers, options, extended), List.of(extendedFile));
-        if (!missing.isEmpty()) {
-            warning.accept(missing);
-        }
+        SitesFile.keepAccepted(hitsFile, primers, options, extended);
         return extended;
     }
 

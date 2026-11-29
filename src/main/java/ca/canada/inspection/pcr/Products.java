@@ -1,6 +1,6 @@
 package ca.canada.inspection.pcr;
 
-import ca.canada.inspection.model.BlastResult;
+import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.AmpliconCaller.Amplicon;
@@ -146,15 +146,15 @@ public final class Products {
     private static void find(Consumer<ReportRow> rows, String sampleName, Hits sample, AmpliconOptions options,
                              PrimerPanel primers, Map<String, String> mergedInto,
                              Map<String, List<ReportRow>> designed) {
-        Map<String, List<BlastResult>> blastResults = sample.byOligo();
-        if (blastResults.isEmpty()) {
+        Map<String, List<Site>> byOligo = sample.byOligo();
+        if (byOligo.isEmpty()) {
             return;
         }
 
         // Fetched once: both accessors copy, and a FASTQ sample searched at read level
         // has one "contig" per read.
         Map<String, String> contigs = sample.descriptions();
-        HitIndex hits = new HitIndex(blastResults, sample.circles());
+        HitIndex hits = new HitIndex(byOligo, sample.circles());
         // The panel's assays (by name) and their oligos (in primer-file order, the variants of a
         // degenerate oligo as expanded): the report lists products in this order on every run,
         // whatever order the hits are held in.
@@ -331,11 +331,11 @@ public final class Products {
      * the sample (millions of reads each carry a hit or two in a read-level search).
      */
     private static final class HitIndex {
-        private final Map<String, List<BlastResult>> byOligo;
+        private final Map<String, List<Site>> byOligo;
         private final Map<String, Map<String, OnContig>> byOligoAndContig = new HashMap<>();
         private final Map<String, Integer> circles;
 
-        HitIndex(Map<String, List<BlastResult>> byOligo, Map<String, Integer> circles) {
+        HitIndex(Map<String, List<Site>> byOligo, Map<String, Integer> circles) {
             this.byOligo = byOligo;
             this.circles = circles;
         }
@@ -345,7 +345,7 @@ public final class Products {
             return circles.getOrDefault(contig, 0);
         }
 
-        List<BlastResult> of(String oligoId) {
+        List<Site> of(String oligoId) {
             return byOligo.getOrDefault(oligoId, List.of());
         }
 
@@ -354,27 +354,27 @@ public final class Products {
             return !of(oligoId).isEmpty();
         }
 
-        /** Hits of {@code oligoId} on {@code contig}, in the order BLAST reported them. */
-        List<BlastResult> on(String oligoId, String contig) {
+        /** Sites of {@code oligoId} on {@code contig}, in the order the search found them. */
+        List<Site> on(String oligoId, String contig) {
             OnContig hits = onContig(oligoId, contig);
             return hits == null ? List.of() : hits.inOrder();
         }
 
         /**
-         * Hits of {@code oligoId} on {@code contig} starting from {@code from} to {@code to}, in the order
-         * BLAST reported them: a primer pairs only with hits within a product's length of it, and on a
-         * chromosome with tens of thousands of hits, comparing each with every other took seconds a sample.
+         * Sites of {@code oligoId} on {@code contig} starting from {@code from} to {@code to}, in the order
+         * the search found them: a primer pairs only with sites within a product's length of it, and on a
+         * chromosome with tens of thousands of sites, comparing each with every other took seconds a sample.
          */
-        List<BlastResult> near(String oligoId, String contig, long from, long to) {
+        List<Site> near(String oligoId, String contig, long from, long to) {
             OnContig hits = onContig(oligoId, contig);
             return hits == null ? List.of() : hits.between(from, to);
         }
 
         private OnContig onContig(String oligoId, String contig) {
             return byOligoAndContig.computeIfAbsent(oligoId, id -> {
-                Map<String, List<BlastResult>> byContig = new HashMap<>();
-                for (BlastResult hit : of(id)) {
-                    byContig.computeIfAbsent(hit.queryID(), ignored -> new ArrayList<>()).add(hit);
+                Map<String, List<Site>> byContig = new HashMap<>();
+                for (Site hit : of(id)) {
+                    byContig.computeIfAbsent(hit.sequenceId(), ignored -> new ArrayList<>()).add(hit);
                 }
                 Map<String, OnContig> indexed = new HashMap<>();
                 byContig.forEach((name, list) -> indexed.put(name, new OnContig(list)));
@@ -383,46 +383,46 @@ public final class Products {
         }
     }
 
-    /** One oligo's hits on one contig: in BLAST's order, and by start for the hits near a place. */
+    /** One oligo's sites on one contig: in the search's order, and by start for the sites near a place. */
     private static final class OnContig {
-        private final List<BlastResult> inOrder;
+        private final List<Site> inOrder;
         /** Indices into {@link #inOrder}, by start. */
         private final int[] byStart;
 
-        OnContig(List<BlastResult> inOrder) {
+        OnContig(List<Site> inOrder) {
             this.inOrder = List.copyOf(inOrder);
             this.byStart = java.util.stream.IntStream.range(0, inOrder.size()).boxed()
-                    .sorted(java.util.Comparator.comparingInt(i -> inOrder.get(i).qstart()))
+                    .sorted(java.util.Comparator.comparingInt(i -> inOrder.get(i).start()))
                     .mapToInt(Integer::intValue).toArray();
         }
 
-        List<BlastResult> inOrder() {
+        List<Site> inOrder() {
             return inOrder;
         }
 
-        List<BlastResult> between(long from, long to) {
+        List<Site> between(long from, long to) {
             int low = 0;
             int high = byStart.length;
             while (low < high) { // the first hit starting at from or after
                 int middle = (low + high) >>> 1;
-                if (inOrder.get(byStart[middle]).qstart() < from) {
+                if (inOrder.get(byStart[middle]).start() < from) {
                     low = middle + 1;
                 } else {
                     high = middle;
                 }
             }
             List<Integer> found = new ArrayList<>();
-            for (int i = low; i < byStart.length && inOrder.get(byStart[i]).qstart() <= to; i++) {
+            for (int i = low; i < byStart.length && inOrder.get(byStart[i]).start() <= to; i++) {
                 found.add(byStart[i]);
             }
-            found.sort(null); // back in BLAST's order: the report lists products in it
-            List<BlastResult> near = new ArrayList<>(found.size());
+            found.sort(null); // back in the search's order: the report lists products in it
+            List<Site> near = new ArrayList<>(found.size());
             found.forEach(index -> near.add(inOrder.get(index)));
             return near;
         }
     }
 
-    /** How far beyond the longest product a partner's start may lie: its length and 5' bases left unaligned. */
+    /** How far beyond the longest product a partner's start may lie: its length, and bases beyond a contig's end. */
     private static final int PARTNER_SLACK = 1_000;
 
     private static void pairs(Consumer<ReportRow> rows, String sampleName, Map<String, String> contigs,
@@ -430,20 +430,20 @@ public final class Products {
                                                String assayName, PrimerId.Assay group, String forwardPrimer,
                                                String reversePrimer, AmpliconOptions options, boolean probeRequired,
                                                boolean plusStrandFirst) {
-        for (BlastResult forwardHit : hits.of(forwardPrimer)) {
+        for (Site forwardHit : hits.of(forwardPrimer)) {
             // Two primers of one role, or of two assays: each product is found once, from the primer on
             // its plus strand, not again with the two swapped.
-            if (plusStrandFirst && !forwardHit.isPlusStrand()) {
+            if (plusStrandFirst && !forwardHit.plus()) {
                 continue;
             }
             int longest = options.maxAmpliconLength();
-            int circle = hits.circle(forwardHit.queryID());
+            int circle = hits.circle(forwardHit.sequenceId());
             // On a circle, a partner may be at the other end, across the origin.
-            List<BlastResult> partners = longest > 0 && circle == 0
-                    ? hits.near(reversePrimer, forwardHit.queryID(), (long) forwardHit.qstart() - longest - PARTNER_SLACK,
-                    (long) forwardHit.qstart() + longest + PARTNER_SLACK)
-                    : hits.on(reversePrimer, forwardHit.queryID());
-            for (BlastResult reverseHit : partners) {
+            List<Site> partners = longest > 0 && circle == 0
+                    ? hits.near(reversePrimer, forwardHit.sequenceId(), (long) forwardHit.start() - longest - PARTNER_SLACK,
+                    (long) forwardHit.start() + longest + PARTNER_SLACK)
+                    : hits.on(reversePrimer, forwardHit.sequenceId());
+            for (Site reverseHit : partners) {
                 Amplicon amplicon = AmpliconCaller.call(forwardHit, reverseHit, options, circle).orElse(null);
                 if (amplicon == null) {
                     continue;
@@ -462,7 +462,7 @@ public final class Products {
         }
     }
 
-    private static ReportRow.Binding binding(String primer, BlastResult hit, AmpliconOptions options, HitIndex hits) {
+    private static ReportRow.Binding binding(String primer, Site hit, AmpliconOptions options, HitIndex hits) {
         return new ReportRow.Binding(primer, hit.primerMismatches(), hit.threePrimeMismatches(options.threePrimeWindow()),
                 hit.fivePrimeUnpairedBases(), hit.tm());
     }
@@ -471,15 +471,15 @@ public final class Products {
     private static void probeRows(Consumer<ReportRow> rows, HitIndex hits, PrimerId.Assay group, Amplicon amplicon,
                                        ReportRow pair) {
         for (String probeId : group.probe()) {
-            for (BlastResult probeHit : hits.on(probeId, amplicon.contig())) {
-                int probeStart = Math.min(probeHit.qstart(), probeHit.qend());
-                int probeEnd = Math.max(probeHit.qstart(), probeHit.qend());
+            for (Site probeHit : hits.on(probeId, amplicon.contig())) {
+                int probeStart = Math.min(probeHit.start(), probeHit.end());
+                int probeEnd = Math.max(probeHit.start(), probeHit.end());
                 // The probe must anneal within the amplified product.
                 if (!amplicon.contains(probeStart, probeEnd)) {
                     continue;
                 }
-                // A probe across a circle's origin ends on the circle's start, as the product does; one whose 5'
-                // bases BLAST left unaligned lie before the origin starts at the circle's end (it read -2).
+                // A probe across a circle's origin ends on the circle's start, as the product does, and one that
+                // starts before the origin starts at the circle's end (it read -2).
                 int circle = amplicon.circle();
                 int shownStart = ca.canada.inspection.util.Circles.onCircle(probeStart, circle);
                 int shownEnd = ca.canada.inspection.util.Circles.onCircle(probeEnd, circle);

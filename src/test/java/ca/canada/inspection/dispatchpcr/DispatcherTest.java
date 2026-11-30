@@ -102,6 +102,38 @@ class DispatcherTest {
     }
 
     @Test
+    @Tag("end-to-end")
+    void aRunThatLeavesSamplesOutExitsThreeWithItsReportsWritten() throws IOException {
+        try {
+            AppPaths.discover();
+        } catch (RuntimeException e) {
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
+            return;
+        }
+        Path example = Path.of("docs", "examples", "five-isolates").toAbsolutePath();
+        Path input = Files.createDirectories(directory.resolve("input"));
+        Files.copy(example.resolve("genomes").resolve("isolate_01.fasta"), input.resolve("isolate_01.fasta"));
+        Files.writeString(input.resolve("empty.fasta"), "");
+        Path output = directory.resolve("partial");
+
+        // The reports are written, for the sample analysed; the run is not a complete one, and says so by its
+        // exit code (it was 0: a script took such a run for a complete one).
+        assertEquals(3, run("-i", input.toString(), "-o", output.toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2"), err());
+        assertTrue(err().contains("1 sample was not analysed (empty): the reports hold the 1 analysed. Exit code 3;"
+                + " give --allow-partial for 0."), err());
+        assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report_samples.tsv"))
+                .contains("empty\tnot-analysed"));
+        assertTrue(Files.readAllLines(output.resolve("consolidated_report").resolve("report.tsv")).size() > 1);
+
+        // Asked for, a run with samples left out is a run done.
+        err.reset();
+        assertEquals(0, run("-i", input.toString(), "-o", directory.resolve("allowed").toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2", "--allow-partial"), err());
+        assertTrue(!err().contains("Exit code 3"), err());
+    }
+
+    @Test
     void aRunThatFailsForAReasonTheUserCanFixIsItsMessage() throws IOException {
         // A primer ID without -F/-R/-P; when the tools are missing, that is the message instead.
         Files.writeString(directory.resolve("isolate.fasta"), ">contig\nACGTACGTACGTACGTACGTACGT\n");

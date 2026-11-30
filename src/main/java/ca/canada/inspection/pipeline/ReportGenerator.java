@@ -159,7 +159,8 @@ public final class ReportGenerator {
         // write it, and the folder's log still names the last finished run's report.
         stopIfCancelled(monitor);
         QaLogWriter.write(context, Version.VERSION, report, qaLines);
-        return new RunResult(report, html, List.copyOf(context.samples().keySet()));
+        return new RunResult(report, html, List.copyOf(context.samples().keySet()),
+                context.inputIssues().stream().map(ca.canada.inspection.util.InputCheck.Issue::sample).distinct().toList());
     }
 
     /**

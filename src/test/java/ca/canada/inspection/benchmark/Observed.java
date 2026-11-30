@@ -116,7 +116,8 @@ final class Observed {
         if (text.contains("fails the 3' rule")) {
             return "3' rule";
         }
-        if (text.startsWith("no site reaches")) {
+        // A probe's reason says where it was looked for (since 3.0): "no site between its primers' sites reaches".
+        if (text.startsWith("no site reaches") || text.startsWith("no site between its primers' sites reaches")) {
             return text.contains("on a perfect match") ? "oligo Tm too low" : "site Tm too low";
         }
         if (text.startsWith("every oligo has a site")) {

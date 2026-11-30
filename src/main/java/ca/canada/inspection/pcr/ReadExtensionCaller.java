@@ -565,7 +565,8 @@ public final class ReadExtensionCaller {
                 Product whatever = product(assay, rows, seedById, counts[0], counts[1]);
                 if (whatever.isClosed()) {
                     Product shown = product(assay, without, seedById, counts[0], counts[1]);
-                    undetected.add(new Product(assay, whatever.size(), whatever.sizes(), whatever.forwardClosing(),
+                    // The size is that of its row: the most frequent among the reads without the probe.
+                    undetected.add(new Product(assay, shown.size(), whatever.sizes(), whatever.forwardClosing(),
                             counts[0], whatever.reverseClosing(), counts[1], shown.row()));
                 }
             }

@@ -121,6 +121,17 @@ class GelTextTest {
         String nowhere = GelText.tooltip(List.of(GelBand.of(GAMEL.withProbe(
                 ReportRow.Probe.notDetected("GamelRos-P")), null)));
         assertTrue(nowhere.contains("Probe GamelRos-P: no site in the product (not detected)"), nowhere);
+
+        // Run together with the same product where the probe detects it (one band, in black): each is told
+        // apart, in the tooltip, in the rows of the details, and by the search.
+        GelBand detected = GelBand.of(GAMEL, null);
+        GelBand not = GelBand.of(GAMEL.withProbe(rejected), null);
+        String both = GelText.tooltip(List.of(detected, not));
+        assertEquals(1, both.split("probe not detected", -1).length - 1, both);
+        assertTrue(GelText.details("tip", List.of(detected, not)).endsWith("bp\tprobe not detected"),
+                GelText.details("tip", List.of(detected, not)));
+        assertTrue(GelText.searchText(List.of(not)).contains("probe not detected"));
+        assertTrue(!GelText.searchText(List.of(detected)).contains("not detected"));
     }
 
     @Test

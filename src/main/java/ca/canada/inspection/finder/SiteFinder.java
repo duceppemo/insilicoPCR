@@ -49,8 +49,23 @@ public final class SiteFinder {
      * within that many is the oligo's own site, and when its last bases do not pair it is the one to name.
      */
     public static final int NEAR_SUBSTITUTIONS = 3;
-    /** The largest difference in length between an oligo and the template under it. */
+    /**
+     * The least the template under an oligo may be longer or shorter than it ({@link #band}), and how far from the
+     * place a word points at an oligo's 3' end is looked for.
+     */
     public static final int BAND = 2;
+
+    /**
+     * The largest difference in length between an oligo of {@code length} bases and the template under it: 2
+     * bases, or a tenth of the oligo when that is more (3 for 30 bases, 4 for 43). One limit, whichever way the
+     * place was found: a place that needs more bases inserted or deleted than that is not a site of the oligo.
+     * (Up to this rule an oligo found by its last bases was allowed 2, and one found by a word up to 6: a long
+     * primer's site with three single-base deletions was accepted under a 3' rule that tolerates mismatches, and
+     * missed under the default one.)
+     */
+    public static int band(int length) {
+        return Math.max(BAND, length / 10);
+    }
     /**
      * What a pair of neighbouring matched columns adds to an alignment's score; a column that does not match takes 1
      * off. A duplex is held by its stacked pairs, and a mismatch or a base without a partner undoes about a third
@@ -212,6 +227,14 @@ public final class SiteFinder {
                 }
             } else {
                 addWords(words, o, forward, reverse, WORD);
+                if (!oligos.get(o).inner() && n >= ANCHOR) {
+                    // A primer under a 3' rule that tolerates mismatches is also read from its last bases, kept
+                    // paired, where they are on the sequence. Found by a word alone, a place with an indel next
+                    // to the 3' window was aligned with its 3' end a base or two off, a reading that fails even
+                    // the lenient rule, and the site the default rule accepts was missed.
+                    anchors.add(new int[]{word(forward, n - ANCHOR, ANCHOR), entry(o, true, n - ANCHOR)});
+                    anchors.add(new int[]{word(reverse, 0, ANCHOR), entry(o, false, 0)});
+                }
             }
         }
         anchorHeads = new int[(1 << 2 * ANCHOR) + 1];
@@ -695,8 +718,18 @@ public final class SiteFinder {
             };
             boolean everyBase = slack == EVERY_BASE;
             // Found by its last bases (no slack), an anchored oligo keeps them paired.
-            Aligner.Result alignment = aligner.align(bases, view, everyBase ? 0 : slack, BAND,
+            int band = band(n);
+            Aligner.Result alignment = aligner.align(bases, view, everyBase ? 0 : slack, band,
                     slack == 0 ? Math.min(ANCHOR, n) : 0);
+            if (slack > 0 && Math.abs(lengthDifference(alignment)) > band) {
+                // Aligned with its 3' end free to lie a few bases off, the template under the oligo can come out
+                // longer or shorter than any site's may be: aligned again from where its 3' end was put, within
+                // the limit.
+                int shift = alignment.offset();
+                Aligner.Result within = aligner.align(bases, offset -> view.base(offset + shift), 0, band, 0);
+                alignment = new Aligner.Result(shift + within.offset(), within.ops(), within.matched(),
+                        within.columns());
+            }
             if (everyBase && alignment.ops()[0] != Aligner.PAIR) {
                 return;
             }
@@ -736,6 +769,16 @@ public final class SiteFinder {
                 lastColumn--;
             }
             if (lastColumn < firstColumn) {
+                return;
+            }
+            // The limit holds for what is left on the sequence too: a column past the end counted as a template
+            // base, and the site kept could have one more base deleted than any site may.
+            int leftLonger = 0;
+            for (int column = firstColumn; column <= lastColumn; column++) {
+                byte op = alignment.ops()[column];
+                leftLonger += op == Aligner.TEMPLATE_ONLY ? 1 : op == Aligner.OLIGO_ONLY ? -1 : 0;
+            }
+            if (Math.abs(leftLonger) > band) {
                 return;
             }
             // An end base of the oligo left without a template base where the sequence does not end: the
@@ -871,6 +914,16 @@ public final class SiteFinder {
                 }
             }
             return true;
+        }
+
+        /** How many more bases the template has than the oligo in an alignment: below zero for fewer. */
+        private static int lengthDifference(Aligner.Result alignment) {
+            int difference = 0;
+            for (int column = 0; column < alignment.columns(); column++) {
+                byte op = alignment.ops()[column];
+                difference += op == Aligner.TEMPLATE_ONLY ? 1 : op == Aligner.OLIGO_ONLY ? -1 : 0;
+            }
+            return difference;
         }
 
         /** Whether a column holds a base of the sequence paired with a base of the oligo. */

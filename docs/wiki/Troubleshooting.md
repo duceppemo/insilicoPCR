@@ -189,7 +189,7 @@ See [Amplicon Calling](Amplicon-Calling) for the rules.
 
 ## Missing positive results in mixed primer files
 
-Since version 0.8.0, standard PCR and qPCR/probe assays can be mixed in one primer FASTA file. If an assay that defines a `-P` probe is missing from the report even though its primers hit, the probe did not produce an accepted hit inside the amplicon — that assay is intentionally kept negative. In versions before 0.8.0, any `-P` primer switched the whole report to qPCR mode and silently dropped all probe-less assays; upgrade if you see that behavior.
+Since version 0.8.0, standard PCR and qPCR/probe assays can be mixed in one primer FASTA file. If an assay that defines a `-P` probe has only rows with `ProbeDetected` `no` (since 3.0; up to 2.x it was missing from the report), the probe has no accepted site inside the amplicon: the assay is not detected, and `report_no_product.tsv` gives the probe's reason. In versions before 0.8.0, any `-P` primer switched the whole report to qPCR mode and silently dropped all probe-less assays; upgrade if you see that behavior.
 
 ## CLI help
 

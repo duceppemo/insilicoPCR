@@ -57,12 +57,13 @@ The outcome of a sample for an assay uses the [product sizes declared in the pri
 | Dashed outline, `⇄` | Not confirmed by read pairs | FASTQ input: extended reads hold a product, but the read pairs do not confirm it; not reported (`EXTENSION_NOT_SUPPORTED_BY_PAIRS`, `EXTENSION_THROUGH_UNRESOLVED_REPEAT`) |
 | `◇` | Primers at contig ends | FASTA input: no contig holds a product, but the primers point off the ends of two contigs, or both ends of one, and joined they would give one within `--max-length`. Neither positive nor negative: the assembly may break inside the product, or the sequence may be circular. Check with a more complete assembly, or with the reads |
 | `○` | Not checkable from reads | FASTQ input: both primers are in the reads and no product was found, but the reads could not have shown one: with `--read-extension off`, a product of the declared size is longer than a read or merged pair could hold; or the reads extended from the primers loop in a tandem repeat on the way to the product (`EXTENSION_IN_TANDEM_REPEAT`, since 0.15.3). Not a reliable negative; rerun with the [read extension](#read-extension-products-longer-than-a-read) on, or confirm on an assembly (of long reads, for a repeat) or by PCR |
+| `⊘` | Probe not detected | A product was found, but its probe has no accepted site in it (since 3.0): the assay does not detect it. Negative for the assay; the cell shows the product's size beside the mark, and the product is in the amplicon table. See [Probe detection column](#probe-detection-column) |
 | `·` | No product | |
 | `◐` beside the size | A primer binds only partly | Added to any of the outcomes above when every product that decides it has a primer with unaligned 5' bases. The product is reported as usual; whether such a primer anneals in a reaction is for you to judge from the [primer binding columns](#primer-binding-columns) |
 
 A positive PCR is not always a positive test: only a product of the target size is counted as positive for
 an assay that declares one. Products of other sizes are never hidden. They are marked, they show as `+1` on a
-cell whose main product is the target, and they are all in the amplicon table. Outcomes are told apart by
+cell whose main product is the target (and, since 3.0, beside a FASTQ outcome such as `?` when the sample also holds a product its probe does not detect), and they are all in the amplicon table. Outcomes are told apart by
 shape and symbol as well as colour. A small dot on a mark means the product was called from reads rather
 than from the mini-assembly.
 
@@ -134,13 +135,13 @@ Since 3.0, last in the file (the columns before it keep their places):
 |---|---|
 | `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
 
-**A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell says `Not detected: a product was found, but its probe has no accepted site in it`, and the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
+**A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
-- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection.
+- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection. The `Products` count of [`report_samples.tsv`](#samples-file) includes these products too.
 - On a `no` row, `Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches` and `ProbeTm` give the probe's best rejected site within the product, the one that melts highest. The search keeps the best few rejected sites of each probe in a sample; when none of them lies in this product, `Probe` names the probe and the other four are empty.
-- **From reads.** A product called straight from the reads of a read set ([read-level calls](#read-level-calls)) is `detected` when the reads that hold it with an accepted probe site are enough for a call on their own: at least 2 reads or read pairs and `--read-min-fraction` of the informative reads. When they are not, but the reads that hold the product are, with the probe or without, the product is reported with `no`, on the support of all of them; its row is that of a read without the probe, and gives no probe site. The mini-assembly's row is kept when it reports the product already.
-- **By read extension.** A product found by [read extension](#read-extension-products-longer-than-a-read) is `detected` when the extended reads that hold it with an accepted probe site are enough to close it (2 seeded from one primer). When they are not, but those that hold it are, with the probe or without, it is the product all the same: closed, checked against the read pairs, and reported with `no`. It is not added when the mini-assembly or the reads report the product without its probe already.
-- **In the FASTQ diagnostics** such an assay has the status `PRODUCT_NOT_DETECTED`, which says where the product is held, in place of a status that says no complete amplicon was found.
+- **From reads.** A product called straight from the reads of a read set ([read-level calls](#read-level-calls)) is detected (`yes`) when the reads that hold it with an accepted probe site are enough for a call on their own: at least 2 reads or read pairs and `--read-min-fraction` of the informative reads. When they are not, but the reads that hold the product are, with the probe or without, the product is reported with `no`, on the support of all of them; its row is that of a read without the probe, and gives no probe site. The mini-assembly's row is kept when it reports the product already.
+- **By read extension.** A product found by [read extension](#read-extension-products-longer-than-a-read) is detected (`yes`) when the extended reads that hold it with an accepted probe site are enough to close it (2 seeded from one primer). When they are not, but those that hold it are, with the probe or without, it is the product all the same: closed, checked against the read pairs, and reported with `no`; its row, that of an extended read, gives no probe site either. It is not added when the mini-assembly or the reads report the product without its probe already.
+- **In the FASTQ diagnostics** such an assay has the status `PRODUCT_NOT_DETECTED`, which says where the product is held, in place of a status that says no complete amplicon was found, or that a primer is missing from the reads (`PARTIAL_BAIT`). A status that says something else of the reads (a product called, withheld, or one of another size than the product without its probe, which the reads could not have shown) stays, and its `ReadDetail` adds where the product without its probe is held. Beside `WEAK_READ_SUPPORT` (the product with its probe in 3 of 12 reads, say, and the same product without it in all 12), `ReadDetail` starts with `with its probe,`: what too few reads hold is the product with its probe, and the report has the product with `no`. In a reaction of several assays (`mix=`), the product may be in the report under another assay, whose probe detects it.
 
 ### Primer binding columns
 
@@ -219,7 +220,7 @@ Since 1.0, every report has beside it `report_samples.tsv` (`report(1)_samples.t
 | `Status` | `analysed`, or `not-analysed`: a sample left out for a faulty input file (see [Input check](Running-Analyses#input-check)) |
 | `Input` | `assembly` or `reads` |
 | `Files` | The sample's file names (not their folders), joined with `; ` |
-| `Products` | The number of products the sample has in `report.tsv` (rows of one assay at one place count once): `0` for an analysed sample with no product. Empty for a sample not analysed, which is neither positive nor negative |
+| `Products` | The number of products the sample has in `report.tsv` (rows of one assay at one place count once), those their probe does not detect included (`ProbeDetected` `no`, since 3.0): `0` for an analysed sample with no product. Empty for a sample not analysed, which is neither positive nor negative |
 | `Reason` | For a sample not analysed, what is wrong with its files, as in the warning (several joined with `; `); empty otherwise |
 
 The lines are sorted by sample name, in the order of `report.tsv`. The file is written as `report.tsv` is: UTF-8 without a byte-order mark, LF line ends, tabs between cells, and its cells written the same way ([File format](#file-format)).
@@ -234,7 +235,7 @@ Since 2.0, every report has beside it `report_no_product.tsv` (`report(1)_no_pro
 | `Assay` | Assay name |
 | `Oligo` | The primer or probe with no accepted site (a degenerate oligo by its ID, with the best site of the sequences it stands for; of several primers of one role, the one that came closest). One row per such oligo. Empty when every oligo has a site but none pair into a product |
 | `Reason` | Why, in words (below) |
-| `BestSite` | The oligo's best site, as `contig:start-end(strand)`; empty when there is none. A site that looks like the oligo's (within 10 °C of `NeededTm`, or failing the 3' rule alone and differing from the oligo by 3 bases at most) comes before a chance match of a few bases; then the site that passes the 3' rule, with the highest Tm |
+| `BestSite` | The oligo's best site, as `contig:start-end(strand)`; empty when there is none. A site that looks like the oligo's (within 10 °C of `NeededTm`, or failing the 3' rule alone and differing from the oligo by 3 bases at most) comes before a chance match of a few bases; of two such sites, the one that differs less from the oligo (2 for a mismatch or an unpaired base, 3 for each base of an indel); then the site that passes the 3' rule, with the highest Tm |
 | `BestSiteTm` | Its Tm, °C; empty for none, or for a site that fails the 3' rule. One that would round to `NeededTm` is shown 0.1 °C under it (49.98 °C is `49.9` when 50 °C is needed) |
 | `NeededTm` | The Tm a site of the assay needs: `--anneal-temp`, or the assay's `ta=`, less `--tm-margin` |
 
@@ -243,9 +244,13 @@ The reasons:
 - `no site reaches 55 °C; the best melts at 51.5 °C (2 mismatches and indels, 5 unpaired 5' bases)`: the oligo has sites, all too weak.
 - `no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty) (1 mismatch or indel)`: a primer whose site has a mismatched 3' end. Its other sites, if any, are chance matches.
 - `no site: none was found` (up to 2.x: `no site: BLAST found no match`).
+- for a probe, the first and the third read `no site between its primers' sites reaches 55 °C; ...` and `no site: none was found between its primers' sites` (since 3.0): a probe is looked for only between two sites of its primers that face each other, so the reason says nothing of a site it may have elsewhere in the sequence.
 - `no site reaches 55 °C, and its Tm on a perfect match is 53.3 °C: it is unlikely to anneal at this temperature (lower the annealing temperature, --anneal-temp or the assay's ta=, or raise --tm-margin)`: the oligo itself is too short or too A/T-rich for the run's temperature, and its assay is unlikely to give a product in any sample. For a degenerate oligo, this is said only when every one of its sequences is below.
-- with an empty `Oligo`: `every oligo has a site, but no forward and reverse site face each other on one sequence within 5000 bp (--max-length)`, with `with a probe site between them` for a probe assay.
-- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). `QAlog.txt` counts these apart from the assays without a product.
+- with an empty `Oligo`: `every oligo has a site, but no forward and reverse site face each other on one sequence within 5000 bp (--max-length)`, with `with a probe site between them` for a probe assay. The distance reads `150 to 5000 bp apart (--min-length, --max-length)` or `at least 150 bp apart (--min-length)` when the run sets a shortest product.
+- with an empty `Oligo`, for a probe assay whose probe was not looked for (since 3.0): `each primer has a site, but no forward and reverse site face each other on one sequence within 5000 bp (--max-length) (the probe is looked for between two such sites)`.
+- for a probe, since 3.0: `the primers make a product, but the probe has no accepted site in it: its accepted sites lie elsewhere` (`the primers make a product in the reads, ...` for a product called from reads). The product is in `report.tsv` with `ProbeDetected` `no`.
+- for a probe, since 3.0, FASTQ input: `no accepted site in the product the reads hold (ProbeDetected no in the report)`. The product is one called from the reads or by read extension, not on a contig of the mini-assembly; its primers are not listed, whatever the mini-assembly holds of them. No best site is named when the mini-assembly holds no rejected site of the probe: the search keeps the best few rejected sites of a probe in a sample, not one for each read. When the mini-assembly does hold one, the reason is the first of this list, about the mini-assembly's best site, which need not lie in the product the reads hold.
+- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). For a product called from reads: `its product is reported under a: the two assays share a reaction (mix=), and their primers of the same sequences make it in the reads at the same size`. `QAlog.txt` counts these apart from the assays without a product.
 
 A reason ends with `; the report has a product of one of its primers alone` when `report.tsv` has a product of one of the assay's primers by itself (`Pairing` `one-primer`): a product of the tube, not the one the assay was designed for.
 
@@ -255,10 +260,11 @@ From the five-isolate example (`isolate_03` lacks the `stxQ` target; columns `Be
 
 ```text
 Sample      Assay  Oligo   Reason
-isolate_03  stxQ   stxQ-F  no site reaches 55 °C; the best melts at 18.3 °C (5 mismatches and indels, 3 unpaired 5' bases)
-isolate_03  stxQ   stxQ-R  no site reaches 55 °C; the best melts at 10.7 °C (5 mismatches and indels, 4 unpaired 5' bases)
-isolate_03  stxQ   stxQ-P  no site reaches 55 °C; the best melts at 29.5 °C (12 mismatches and indels)
+isolate_03  stxQ   stxQ-F  no site reaches 55 °C; the best melts at 26.8 °C (6 mismatches and indels)
+isolate_03  stxQ   stxQ-R  no site reaches 55 °C; the best melts at 10.7 °C (5 mismatches and indels, 3 unpaired 5' bases)
 ```
+
+The probe has no row: it is looked for only between primer sites that face each other, and `isolate_03` has none.
 
 The file is written as `report.tsv` is ([File format](#file-format)). To accept weaker sites, lower `--anneal-temp` (or the assay's `ta=`) or raise `--tm-margin`.
 
@@ -293,7 +299,8 @@ whose Tm is too low, and says so.
 
 To catch what the mini-assembly misses, the first-pass reads are also searched directly. Overlapping pairs are
 merged with BBMerge, and each read or merged pair is treated as a tiny contig: it is searched for the primers
-and the same hit filters, amplicon rules and probe requirement apply. A read only counts when it holds the
+and the same hit filters, amplicon rules and probe check apply (a product its probe does not detect is reported with
+`ProbeDetected` `no`: [Probe detection column](#probe-detection-column)). A read only counts when it holds the
 **whole** product, both primers included.
 
 A product the assembly did not report is reported from reads when at least **2 reads** (the two reads of one pair count once) hold a complete amplicon
@@ -368,7 +375,8 @@ of its primers**, the reads themselves are therefore extended (which assays exac
    never closed, however deep the sample. Kept: `_extensionEnds.fasta` (the ends of the last round),
    `_extensionLocalReads.fastq.gz` (the baited reads round 1 reached) and `_extensionReads.fastq.gz` (the reads
    the rounds baited).
-3. The extended reads are searched like contigs: same hit filters, amplicon rules and probe requirement.
+3. The extended reads are searched like contigs: same hit filters, amplicon rules and probe check (a product
+   its probe does not detect is reported with `ProbeDetected` `no`: [Probe detection column](#probe-detection-column)).
 4. A product must be held by at least **2 extended reads seeded from one primer**, either one. Before 0.15.3 it
    needed 2 from each: at a locus of two products (two alleles, a mixture of strains, paralogs) the reads of one
    primer follow one branch and those of the other the other, and neither product was called. Sizes within 10 bp
@@ -477,7 +485,7 @@ and `_extensionReads.fastq.gz`.
 |---|---|
 | `Sample` / `Assay` | Sample and assay (`Assay` was named `Gene` before 1.0) |
 | `Status` | What the reads show; see below |
-| `Assembly` | Why the mini-assembly did not report it; see below |
+| `Assembly` | Why the mini-assembly did not report it; see below. `PRODUCT_WITHOUT_PROBE` when it does hold the product, without its probe |
 | `ReadsWithForward` / `ReadsWithReverse` / `ReadsWithProbe` | Baited reads (or merged pairs) holding the whole oligo with an accepted hit; every oligo a read carries is counted, and a read holding several sequences of a degenerate primer counts once |
 | `CheckableLength` | Longest amplicon a read carrying one of the primers could have held |
 | `ReadDetail` / `AssemblyDetail` | Details for the two classifications. `ReadDetail` lists each product seen in reads with its support and sizes, strongest first, and the reads set aside for carrying a primer elsewhere in the genome |
@@ -492,14 +500,15 @@ and `_extensionReads.fastq.gz`.
 | `NOT_IN_READS` | Both primers are in the reads, but no read holds a complete amplicon, and the reads were not extended (`--read-extension off`). Conclusive only for amplicons up to `CheckableLength`; a longer amplicon cannot be ruled out |
 | `NOT_CLOSED_BY_EXTENSION` | Both primers are in the reads, no read holds a complete amplicon, and extending the reads did not join the primers (at least 2 extended reads of one primer holding a product). `ReadDetail` gives the number of reads extended and anything seen too few times. A negative, weaker than one on an assembly, especially when few reads carry the primers |
 | `EXTENSION_IN_TANDEM_REPEAT` | As `NOT_CLOSED_BY_EXTENSION`, but most of the extended reads end in a tandem repeat ((AT)n, (CAG)n, a VNTR), which they loop in: the extension follows the better-supported branch, and in a repeat longer than a k-mer the repeat's own k-mers outnumber the way out. **Inconclusive**, since 0.15.3 (before, a plain negative): a product through the repeat is neither shown nor ruled out; confirm it on an assembly of long reads, or by PCR. `ReadDetail` names the repeat's unit |
-| `PRODUCT_NOT_DETECTED` | The sample holds the assay's product, in the mini-assembly, in reads or in extended reads, but the probe has no accepted site in it (since 3.0). The product is in the report with `ProbeDetected` `no`; the assay is not detected. `ReadDetail` says where the product is held and on what support. Before 3.0 such an assay read as `NOT_IN_READS` or `NOT_CLOSED_BY_EXTENSION` |
+| `PRODUCT_NOT_DETECTED` | The sample holds the assay's product, in the mini-assembly, in reads or in extended reads, but the probe has no accepted site in it (since 3.0). The product is in the report with `ProbeDetected` `no`, or, in a `mix=` reaction, under another assay of the reaction whose probe detects it (`yes`); the assay is not detected. `ReadDetail` says where the product is held and on what support. It takes the place of `NOT_IN_READS`, `NOT_CLOSED_BY_EXTENSION`, `EXTENSION_IN_TANDEM_REPEAT` or `PARTIAL_BAIT`, which such an assay read as before 3.0, when the product without its probe is of the size the assay declares, or the reads say nothing more of the assay; a status that says something else of the reads stays, its `ReadDetail` saying where the product without its probe is held |
 | `PARTIAL_BAIT` | Only some of the assay's primers have a site in the reads that the rules accept. Either the reads carry the primer at a site whose Tm is too low (`ReadDetail` then says the mini-assembly holds a site the rules reject, and `the no-product report gives it and why`, for a site within 10 °C of the Tm it needs or failing the 3' rule alone), or one primer site diverged beyond what the bait matches (1 edit in a k-mer, or 2 substitutions in an 18-mer of an oligo of 18 to 21 bases): usually a true negative, sometimes a site an assembly would accept (a [known gap](Limitations#known-gaps)) |
 
 | Assembly | Meaning |
 |---|---|
 | `NOT_ASSEMBLED` | The forward or reverse primer has no accepted hit on any contig (for `PARTIAL_BAIT` rows, typically the primer missing from the reads too) |
 | `SPLIT_ACROSS_CONTIGS` | Both primers hit contigs, never the same one. `AssemblyDetail` lists up to 3 hits per primer (then `+N more`) and each one's distance to the contig end in the primer's extension direction; short distances on both sides mean the assembly broke inside the amplicon |
-| `NO_VALID_PAIR` | Both primers share a contig but form no reportable amplicon (orientation, `--min-length`/`--max-length`, or missing probe) |
+| `NO_VALID_PAIR` | Both primers share a contig but form no product (orientation, `--min-length`/`--max-length`) |
+| `PRODUCT_WITHOUT_PROBE` | The mini-assembly holds the product, but the probe has no accepted site in it (since 3.0): the product is in the report with `ProbeDetected` `no`, or, in a `mix=` reaction, under another assay of the reaction whose probe detects it. `AssemblyDetail` names the contig |
 | `OTHER_PRODUCT_ONLY` | The assembly reports the assay, but only at another size (listed in `AssemblyDetail`); the product in `ReadDetail` was added from reads |
 | `LESS_PAIRED_SITES` | The assembly reports the product, but with more primer bases unpaired than the reads show (mismatches, or 5' bases past a contig end); the product in `ReadDetail` was added from reads too. Since 2.0: before, the contig's product hid the reads' |
 
@@ -511,7 +520,7 @@ mincontig=500`), which drops contigs spanning short amplicons.
 
 ## Mode behavior
 
-The probe requirement is decided per assay (since version 0.8.0): assays with a `-P` probe require probe support inside the amplicon, while probe-less assays are reported on their primer pair alone — both can live in the same primer FASTA file. See [Standard PCR vs qPCR](Standard-PCR-vs-qPCR).
+The probe requirement is decided per assay (since version 0.8.0): assays with a `-P` probe are detected only with probe support inside the amplicon (since 3.0 a product without it is still reported, with `ProbeDetected` `no`), while probe-less assays are reported on their primer pair alone — both can live in the same primer FASTA file. See [Standard PCR vs qPCR](Standard-PCR-vs-qPCR).
 
 ## Synthetic gel
 

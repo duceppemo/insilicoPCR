@@ -82,6 +82,74 @@ class SiteFinderTest {
     }
 
     @Test
+    void theTemplateUnderAnOligoDiffersInLengthByAtMostTwoBasesOrATenthOfIt() {
+        assertEquals(2, SiteFinder.band(7));
+        assertEquals(2, SiteFinder.band(29));
+        assertEquals(3, SiteFinder.band(30));
+        assertEquals(4, SiteFinder.band(43));
+        assertEquals(10, SiteFinder.band(100));
+
+        // Thirty bases, three of them missing from the template: a site, with its three gaps (it was missed when
+        // found by its last bases, which allowed two, and found when found by a word, which allowed up to six).
+        String thirty = PRIMER + "GGATACTG";
+        String lacking = thirty.substring(0, 6) + thirty.substring(7, 13) + thirty.substring(14, 20)
+                + thirty.substring(21);
+        List<Candidate> found = sites(anchored(thirty), LEFT + lacking + RIGHT, false);
+        assertTrue(found.stream().anyMatch(one -> one.plus() && one.gaps() == 3 && one.mismatches() == 0
+                && one.templateAligned().replace("-", "").equals(lacking)), found.toString());
+
+        // Twenty-two bases, three missing: more than its limit of two, whichever way the place is found. No site
+        // proposed has a template more than two bases shorter or longer than the oligo.
+        String short22 = PRIMER.substring(0, 5) + PRIMER.substring(6, 11) + PRIMER.substring(12, 16)
+                + PRIMER.substring(17);
+        for (SiteFinder.Oligo oligo : List.of(anchored(PRIMER), new SiteFinder.Oligo("p-P", PRIMER, false, 1))) {
+            for (Candidate one : sites(oligo, LEFT + short22 + RIGHT, false)) {
+                int template = one.templateAligned().replace("-", "").length();
+                int bases = one.oligoAligned().replace("-", "").length();
+                assertTrue(Math.abs(template - bases) <= 2, one.toString());
+            }
+        }
+    }
+
+    @Test
+    void aPrimerUnderALenientThreePrimeRuleIsAlsoReadFromItsLastBases() {
+        // Three bases (GGC) more in the template, 9 bases from the primer's 3' end, and one substitution at its
+        // 5' end: a site the default 3' rule accepts. Under a rule that tolerates 3' mismatches the primer was
+        // found by a word alone, and aligned with its 3' end off: the site was missed.
+        String primer = "GGCTGGCCCTCGGGTGGCACCGGCCGCGGG";
+        String sequence = "GCATCTTGCACTGCCAACTTTACTATAACTATACTCGTTGATAGCTCGATAGAAGCTCTTGCGAGTTCGTCATTCTCTTTTTCTGTTAGA"
+                + "AAAGACTTAAGGAGGGAACTATGGAAAATGGTGCACTCGGCGCTACTTTCCATGCAAAGAACTGTTTGCGAACTTTGGGTACCCGAATGT"
+                + "AAGTAGGCTGGGGGCACCTCCGTCGCTATCCCTTGGATTGATGGATTCGCTGGCCTTTCGGTATTGGAAATCCGTTAATTGGATGATCAC"
+                + "CATCACCGTTGGGGGGGTCCAGAGCCAAAGTTCGCTCAGAGGGATTAATAATCACGGTGTGACAAAAAGGGCGGCTAAAACAGTGAGTCG"
+                + "AAACGAAATTAGTCACGACTGGCCCTCGGGTGGCACCGGCGGCCGCGGGG";
+        assertEquals("GACTGGCCCTCGGGTGGCACCGGCGGCCGCGGG", sequence.substring(376, 409));
+        // As the scan proposes them: of two readings of one place, the rules then keep the one they accept.
+        List<Candidate> found = new ArrayList<>();
+        byte[] codes = codes(sequence);
+        new SiteFinder(List.of(new SiteFinder.Oligo("p-F", primer, false, SiteFinder.STACK * 6))).scan()
+                .scan(codes, codes.length, false, 0, 0, codes.length, found::add);
+        assertTrue(found.stream().anyMatch(one -> one.plus() && one.start() == 377 && one.end() == 409
+                && one.gaps() == 3 && one.templateAligned().endsWith("GCGGG")), found.toString());
+    }
+
+    @Test
+    void aSiteCutByALinearSequencesEndKeepsToTheLengthLimitToo() {
+        // The sequence ends within the place: a column past the end counted as a template base, and what was
+        // left on the sequence had three bases deleted, one more than a 29-mer's site may.
+        String primer = "TCGCCTGGTAGCGCCTTGGAGCAGCATAC";
+        String sequence = "GATTCCAGATTAGTGTAGTCCATCTGGCAGGGTATCGGGAAATCGACTTCCTCGCAACATACTTTTGGTTATGTACTCCGCATCATAGAT"
+                + "ACCTCGCGACGCGTAACAACGCCCCCCGATAGGCAATACATCTCTACTGCCATCGTGCGAGGCCCTGGTAACCAGCAAGGTCACGCCCTA"
+                + "ATAAATTATAAGAATTCCGGGACTAGAATTATGCTCGGGGTCTACTGCGGCTATCCGAAGCGTTTTTAGCATGACGTAAGCAATTTAGTC"
+                + "CGATTCACGGAGTTAAAATTATATGTGTCTCCCTTCCATAGCGTAGCGTATGGTAGTATACATCGTTTGAGCGGCAAGATGGAAGTACGT"
+                + "CGGTATCCTCAAGTAATATGTAACTTGGATACGCGTCGCCTGGGCTCCTTGAGGAGCATAC";
+        for (Candidate one : sites(new SiteFinder.Oligo("p-F", primer, false, SiteFinder.STACK * 6), sequence, false)) {
+            int template = one.templateAligned().replace("-", "").length();
+            int bases = one.oligoAligned().replace("-", "").length();
+            assertTrue(Math.abs(template - bases) <= SiteFinder.band(primer.length()), one.toString());
+        }
+    }
+
+    @Test
     void anAnchoredOligoIsFoundByItsLastBasesWhateverItsOtherMismatches() {
         // No five bases in a row left but the last five: nothing a word search of 7 bases, as BLAST's, can find.
         StringBuilder site = new StringBuilder(PRIMER);

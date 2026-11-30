@@ -33,6 +33,11 @@ public record AssayVerdict(Kind kind, String note) {
         ACROSS_ENDS,
         /** No product, and the reads could not have shown one of the declared size (FASTQ input). */
         UNCHECKED,
+        /**
+         * Products, none of which its probe detects (since 3.0): the primers make a product, the assay does not
+         * detect it. Decided where the products are known ({@code HtmlReport.cell}), not in {@link #of}.
+         */
+        NOT_DETECTED,
         /** No product. */
         NONE;
 
@@ -53,7 +58,7 @@ public record AssayVerdict(Kind kind, String note) {
                 case TARGET, AMPLIFIED -> Group.POSITIVE;
                 case OTHER, UNEXPECTED -> Group.OTHER_SIZE;
                 case INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
-                case ACROSS_ENDS, UNCHECKED, NONE -> Group.NEGATIVE;
+                case ACROSS_ENDS, UNCHECKED, NOT_DETECTED, NONE -> Group.NEGATIVE;
             };
         }
 

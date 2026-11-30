@@ -337,7 +337,7 @@ public final class InteractiveGelViewer {
                 GelScene.LADDER_FONT_SIZE, null, Map.of());
         Pane pane = GelNodes.pane(scene, laneHighlights.stream().map(LaneHighlight::rectangle).toList(), band -> {
             Color color = GelColors.of(mode, band.lane().bands().getFirst(), geneColors);
-            BandNode node = bandNode(band, laneHighlights.get(band.lane().lane() - 1), color);
+            BandNode node = bandNode(band, laneHighlights.get(band.lane().lane() - 1), color, laneBands);
             node.colored = color != null;
             node.updateVisual();
             bandNodes.add(node);
@@ -347,14 +347,29 @@ public final class InteractiveGelViewer {
         return new GelView(pane, bandNodes);
     }
 
-    private static BandNode bandNode(GelScene.Band sceneBand, LaneHighlight laneHighlight, Color bandColor) {
+    private static BandNode bandNode(GelScene.Band sceneBand, LaneHighlight laneHighlight, Color bandColor,
+                                     List<LaneBand> laneBands) {
         GelNodes.BandShape shape = GelNodes.band(sceneBand);
         BandRect rect = sceneBand.rect();
         double centerY = sceneBand.lane().centerY();
         String popupText = sceneBand.title();
 
-        Rectangle hitBox = new Rectangle(rect.x() - 5.0, centerY - (BAND_HOVER_TARGET_HEIGHT / 2.0), rect.width() + 10.0,
-                BAND_HOVER_TARGET_HEIGHT);
+        // Taller than the band, to be pointed at easily; no further than half-way to the next band of the lane.
+        // Bands of one size are drawn 3 px apart (a product its probe detects and one it does not, say): with
+        // the full height each, the later one covered the other, whose tooltip could not be reached.
+        double above = BAND_HOVER_TARGET_HEIGHT / 2.0;
+        double below = BAND_HOVER_TARGET_HEIGHT / 2.0;
+        for (LaneBand other : laneBands) {
+            if (other != sceneBand.lane() && other.lane() == sceneBand.lane().lane()) {
+                double distance = other.centerY() - centerY;
+                if (distance < 0) {
+                    above = Math.min(above, -distance / 2.0);
+                } else {
+                    below = Math.min(below, distance / 2.0);
+                }
+            }
+        }
+        Rectangle hitBox = new Rectangle(rect.x() - 5.0, centerY - above, rect.width() + 10.0, above + below);
         hitBox.setFill(BandPaint.HIT_BOX);
         hitBox.setStroke(Color.TRANSPARENT);
         hitBox.setCursor(Cursor.HAND);

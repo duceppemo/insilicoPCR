@@ -284,8 +284,22 @@ public final class PrimerService {
                     ? " base" : " bases") + " long: an oligo must be at least " + MIN_OLIGO_LENGTH
                     + " bases long to be searched for");
         }
+        if (normalized.length() > MAX_OLIGO_LENGTH) {
+            throw new PipelineException("Primer " + id + " is " + normalized.length() + " bases long: an oligo of"
+                    + " more than " + MAX_OLIGO_LENGTH + " bases is refused, because its melting temperature"
+                    + " cannot be worked out reliably (the calculation, Primer3's, holds for duplexes of up to"
+                    + " about 110 base pairs)");
+        }
         return normalized;
     }
+
+    /**
+     * The longest oligo taken (since 3.0). Primer3's calculation of a duplex's Tm, which a site's Tm is, resets a
+     * duplex whose entropy passes a cut-off, about 113 stacked pairs: past that length the Tm stops growing, and a
+     * site with mismatches can come out above the perfect one. An oligo that long is refused, not given a Tm that
+     * is wrong.
+     */
+    static final int MAX_OLIGO_LENGTH = 100;
 
     /** The shortest oligo searched: blastn-short's word size; a shorter one never has a hit. */
     static final int MIN_OLIGO_LENGTH = 7;

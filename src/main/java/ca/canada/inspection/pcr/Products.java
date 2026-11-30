@@ -60,20 +60,27 @@ public final class Products {
             List<ReportRow> rows = new ArrayList<>();
             Map<String, String> mergedInto = new HashMap<>();
             Map<String, List<ReportRow>> designed = new TreeMap<>();
+            Map<String, List<ReportRow>> undetected = new TreeMap<>();
             // Probe requirement is decided per assay from the primer FILE, so standard PCR and qPCR
             // assays can be mixed in one run: an assay whose probe is defined but never hits stays
             // negative, while a probe-less assay is reported on its primer pair alone.
             find(contigs == ReportRow.Source.ASSEMBLY ? rows::add : row -> rows.add(row.withSource(contigs)),
-                    sampleName, hits, options, primers, mergedInto, designed);
+                    sampleName, hits, options, primers, mergedInto, designed, undetected);
             if (contigs != ReportRow.Source.ASSEMBLY) {
                 designed.replaceAll((assay, assayRows) ->
                         assayRows.stream().map(row -> row.withSource(contigs)).toList());
+                undetected.replaceAll((assay, assayRows) ->
+                        assayRows.stream().map(row -> row.withSource(contigs)).toList());
             }
-            rows.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED)
+            rows.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && row.detected())
                     .forEach(row -> mergedInto.remove(row.assay()));
             Map<String, List<ReportRow>> designedCopy = new TreeMap<>();
             designed.forEach((assay, assayRows) -> designedCopy.put(assay, List.copyOf(assayRows)));
-            return new Found(List.copyOf(rows), Map.copyOf(mergedInto), java.util.Collections.unmodifiableMap(designedCopy));
+            Map<String, List<ReportRow>> undetectedCopy = new TreeMap<>();
+            undetected.forEach((assay, assayRows) -> undetectedCopy.put(assay, List.copyOf(assayRows)));
+            return new Found(List.copyOf(rows), Map.copyOf(mergedInto),
+                    java.util.Collections.unmodifiableMap(designedCopy),
+                    java.util.Collections.unmodifiableMap(undetectedCopy));
         });
     }
 
@@ -92,7 +99,7 @@ public final class Products {
      * designed products before that merge.
      */
     private record Found(List<ReportRow> rows, Map<String, String> mergedInto,
-                         Map<String, List<ReportRow>> designed) {
+                         Map<String, List<ReportRow>> designed, Map<String, List<ReportRow>> undetected) {
     }
 
     /** What a sample's products depend on besides its hits; the panel by identity, one per run. */
@@ -134,23 +141,13 @@ public final class Products {
      */
     public static Map<String, List<ReportRow>> undetected(Sample sample, PrimerPanel primers,
                                                           AmpliconOptions options) {
-        return undetected(found(sample, primers, options).rows());
+        return found(sample, primers, options).undetected();
     }
 
     /** As {@link #undetected(Sample, PrimerPanel, AmpliconOptions)}, for the reads or extended reads {@code hits}. */
     public static Map<String, List<ReportRow>> undetected(String sampleName, Hits hits, PrimerPanel primers,
                                                           AmpliconOptions options) {
-        return undetected(found(sampleName, hits, primers, options).rows());
-    }
-
-    private static Map<String, List<ReportRow>> undetected(List<ReportRow> rows) {
-        Map<String, List<ReportRow>> byAssay = new TreeMap<>();
-        for (ReportRow row : rows) {
-            if (row.pairing() == ReportRow.Pairing.DESIGNED && !row.detected()) {
-                byAssay.computeIfAbsent(row.assay(), ignored -> new ArrayList<>()).add(row);
-            }
-        }
-        return byAssay;
+        return found(sampleName, hits, primers, options).undetected();
     }
 
     /**
@@ -170,7 +167,7 @@ public final class Products {
 
     private static void find(Consumer<ReportRow> rows, String sampleName, Hits sample, AmpliconOptions options,
                              PrimerPanel primers, Map<String, String> mergedInto,
-                             Map<String, List<ReportRow>> designed) {
+                             Map<String, List<ReportRow>> designed, Map<String, List<ReportRow>> undetected) {
         Map<String, List<Site>> byOligo = sample.byOligo();
         if (byOligo.isEmpty()) {
             return;
@@ -214,8 +211,11 @@ public final class Products {
                 // A product without its probe is reported, but is not the assay's product: the assay is not
                 // detected, and the steps that ask whether it has one (the read steps, the split check, the report
                 // of the assays without a product) are told it has none.
-                if (row.pairing() == ReportRow.Pairing.DESIGNED && row.detected()) {
-                    designed.computeIfAbsent(assayName, ignored -> new ArrayList<>()).add(row);
+                if (row.pairing() == ReportRow.Pairing.DESIGNED) {
+                    // Each assay's own, before a reaction's products are reported once: the steps that ask what
+                    // the sample already shows for an assay ask of these.
+                    (row.detected() ? designed : undetected).computeIfAbsent(assayName, ignored -> new ArrayList<>())
+                            .add(row);
                 }
             }
         }
@@ -246,17 +246,33 @@ public final class Products {
      */
     public static List<ReportRow> readRowsOncePerReaction(List<ReportRow> rows, PrimerPanel primers,
                                                          Map<String, String> mergedInto) {
+        return readRowsOncePerReaction(rows, primers, mergedInto, new java.util.HashSet<>());
+    }
+
+    /**
+     * As {@link #readRowsOncePerReaction(List, PrimerPanel, Map)}; the assays whose product the reads hold
+     * without its probe, and that have no row of their own for it (it is reported once, under another assay of
+     * the reaction), are put in {@code withoutProbe}: their probe was looked for, and has no site in the product.
+     */
+    public static List<ReportRow> readRowsOncePerReaction(List<ReportRow> rows, PrimerPanel primers,
+                                                         Map<String, String> mergedInto, Set<String> withoutProbe) {
         MixGroups mix = primers.mixGroups();
         Map<String, String> merged = new HashMap<>();
         List<ReportRow> once = oncePerReaction(rows, mix, merged, row -> {
             PrimerId primer = PrimerId.parse(row.forwardPrimer());
             String reaction = primer == null ? null : mix.groupOf(primer.assay());
-            return reaction == null ? null : List.of(reaction, row.size(), sequenceOf(primers, row.forwardPrimer()),
-                    sequenceOf(primers, row.reversePrimer()));
+            return reaction == null ? null : List.of(reaction, row.size(), sequenceOf(primers, row.forward()),
+                    sequenceOf(primers, row.reverse()));
         });
-        once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED)
+        once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && row.detected())
                 .forEach(row -> merged.remove(row.assay()));
         mergedInto.putAll(merged);
+        Set<String> dropped = new java.util.HashSet<>();
+        rows.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && !row.detected())
+                .forEach(row -> dropped.add(row.assay()));
+        once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED)
+                .forEach(row -> dropped.remove(row.assay()));
+        withoutProbe.addAll(dropped);
         return once;
     }
 
@@ -265,8 +281,11 @@ public final class Products {
         if (mix.isEmpty()) {
             return rows;
         }
+        // An assay's designed product first, as before; of two assays' designed products at one place, the one
+        // its probe detects before the one its probe does not: the molecule is one, and it is detected. (A product
+        // of two assays is asked no probe, so it is not what says the molecule is detected.)
         java.util.Comparator<ReportRow> preference = java.util.Comparator.comparing(ReportRow::pairing)
-                .thenComparing(ReportRow::assay);
+                .thenComparing((ReportRow row) -> !row.detected()).thenComparing(ReportRow::assay);
         Map<List<Object>, ReportRow> kept = new HashMap<>();
         for (ReportRow row : rows) {
             List<Object> place = placeOf.apply(row);
@@ -279,17 +298,27 @@ public final class Products {
             List<Object> place = placeOf.apply(row);
             if (place == null || kept.get(place) == row) {
                 once.add(row);
-            } else if (row.pairing() == ReportRow.Pairing.DESIGNED && !kept.get(place).assay().equals(row.assay())) {
+            } else if (row.pairing() == ReportRow.Pairing.DESIGNED && row.detected() && kept.get(place).detected()
+                    && !kept.get(place).assay().equals(row.assay())) {
+                // The assay made its product, reported under the other's. Not one whose probe does not detect
+                // it: that assay has no product of its own, under any name.
                 mergedInto.putIfAbsent(row.assay(), kept.get(place).assay());
             }
         }
         return once;
     }
 
-    /** The sequence of the oligo {@code id}, or the ID for one the panel does not hold. */
-    private static String sequenceOf(PrimerPanel primers, String id) {
-        String sequence = primers.sequence(id);
-        return sequence == null ? id : sequence;
+    /**
+     * The sequence of a product's primer: the one found on its site ({@link ReportRow.Binding#sequence}), so that
+     * a degenerate primer of one assay and the same sequence written plainly in another are one primer; when the
+     * row does not hold it, the primer as the panel writes it, or its ID for one the panel does not hold.
+     */
+    private static String sequenceOf(PrimerPanel primers, ReportRow.Binding binding) {
+        if (!binding.sequence().isEmpty()) {
+            return binding.sequence();
+        }
+        String sequence = primers.sequence(binding.primer());
+        return sequence == null ? binding.primer() : sequence.toUpperCase(java.util.Locale.ROOT);
     }
 
     /** Where {@code row}'s product is in its reaction, or {@code null} for an assay run on its own. */
@@ -503,7 +532,7 @@ public final class Products {
 
     private static ReportRow.Binding binding(String primer, Site hit, AmpliconOptions options, HitIndex hits) {
         return new ReportRow.Binding(primer, hit.primerMismatches(), hit.threePrimeMismatches(options.threePrimeWindow()),
-                hit.fivePrimeUnpairedBases(), hit.tm());
+                hit.fivePrimeUnpairedBases(), hit.tm(), hit.oligo().toUpperCase(java.util.Locale.ROOT));
     }
 
     /**

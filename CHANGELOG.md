@@ -4,6 +4,102 @@
 
 ### Towards 3.0
 
+- **An oligo of more than 100 bases is refused** when the primer file is
+  read, with a message that names it: its melting temperature cannot be
+  worked out reliably (the calculation, Primer3's, holds for duplexes of up
+  to about 110 base pairs). Such an oligo was accepted and judged.
+
+- **One limit to how much longer or shorter the template under an oligo
+  may be, whichever way a site is found.** The template under an oligo may be longer or shorter than the
+  oligo by 2 bases at most, or by a tenth of the oligo's length when that
+  is more (3 for 30 bases, 4 for 43). The limit was 2 for a site found by
+  the oligo's last bases and up to 6 for one found by a word of it: a long
+  primer's site with three single-base deletions was accepted under a 3'
+  rule that tolerates mismatches and missed under the default one. The
+  benchmark tiers and the Brucella concordance give the same results as
+  before.
+
+- **In a reaction of several assays (`mix=`), a degenerate primer's read
+  product is matched by the sequence it was found as.** The read products
+  of two assays are one molecule when their primers have the same
+  sequences and make the same size. A degenerate primer was compared as
+  written, so its product and that of an assay whose primer is one of its
+  sequences were reported twice. Each product now carries, internally,
+  the sequence each primer was found as (`report.tsv` is unchanged).
+
+- **Fixes from two reviews of the 3.0 code** (three reviewers each time:
+  the code by part, then the fixes, the probe cases on simulated genomes
+  and reads, and the documentation against a run; none of these is in a
+  release).
+  - HTML report: a cell whose products all lack their probe has a state of
+    its own, **Probe not detected** (`⊘`), with a tile and a legend entry.
+    It read "No product" beside "a product was found". Negative as before.
+    A product its probe does not detect is marked in a cell's hover text.
+  - `report_no_product.tsv`: for a product called from reads, or by read
+    extension, without its probe, the probe is said to have no accepted
+    site in the product the reads hold (it said "none was found in the
+    mini-assembly"), and the primers of such a product are no longer
+    listed as without a site.
+  - `report_no_product.tsv`: a probe's reason says where it was looked
+    for, "no site between its primers' sites reaches 55 °C": it read "no
+    site reaches 55 °C" for a probe with a perfect site elsewhere in the
+    sequence, where a probe is not looked for.
+  - `report_no_product.tsv`: a probe with accepted sites, none of them in
+    the product, is named with that reason (the row had no oligo). In a
+    `mix=` reaction, an assay whose read product without its probe is
+    reported under another assay gets the probe's reason too.
+  - FASTQ diagnostics: new `Assembly` value `PRODUCT_WITHOUT_PROBE`, for a
+    mini-assembly that holds the product without its probe (it read
+    `NO_VALID_PAIR`). "Seen in too few reads" beside a product reported
+    without its probe says that what it counts is the product with its
+    probe. Neither the detail nor the log says "reported as not detected"
+    any more, which was untrue of a product that a `mix=` reaction reports
+    under another assay. A product closed by extension without its probe
+    is described as what it is: reported, or, when the read pairs do not
+    confirm it, not reported and why.
+  - Search: a primer under a 3' rule that tolerates mismatches
+    (`--3p-penalty` above 0) is also read from its last bases. Found by a
+    word alone, a site with an indel next to the 3' window could be
+    aligned with its 3' end a base or two off and missed, where the
+    default rule accepts it. And a site cut by the end of a linear
+    sequence keeps to the length limit too (it could have one base more
+    deleted than a site may).
+  - `QAlog.txt` counted an assay whose product is in the report, not
+    detected, among those with "no product": it is counted apart, as "a
+    product its probe does not detect". The "Why no product" section of
+    the HTML report says it lists those assays too.
+  - Gel viewer: in a band of several products (in black, or two assays of
+    one size), the tooltip and the copied details say which one its probe
+    does not detect; the search finds such bands by `probe not detected`;
+    and of two bands drawn 3 px apart, each can be pointed at (the later
+    one covered the other, whose tooltip could not be reached).
+  - `--help` no longer shows `[-e value]` in its usage line; the diagrams
+    of the documentation no longer show BLAST, and say Java 25, which is
+    what a release bundles (they said 26).
+  - In a reaction of several assays (`mix=`), a product that one assay's
+    probe detects could be reported under another assay whose probe does
+    not, by its name: the positive assay then had no row. The detected
+    product is now the one kept; an assay whose probe does not detect the
+    product is no longer said to have made it "under" the other.
+  - FASTQ diagnostics: a product without its probe at another size than
+    the assay declares no longer turns "not checkable from the reads" into
+    a plain negative (one of the declared size does: it is found), and
+    one the read pairs do not confirm no longer marks its assay "not
+    confirmed by read pairs".
+  - Read extension goes on for an assay whose only closed product lacks
+    its probe while some extended read holds the product with the probe:
+    later rounds may close it with the probe.
+  - `report_no_product.tsv`: an oligo's best rejected site no longer
+    depends on the order the sites are met in (three sites could each be
+    "closer" than the next). Of two sites that look like the oligo's, the
+    one that differs less from it is named, whichever rule each fails; the
+    higher Tm decides between sites that differ alike. An assay whose product is reported without
+    its probe gets the probe's reason, not "no two primer sites face each
+    other"; and a primer too weak to anneal is quoted its own Tm on a
+    perfect match, not that of another primer of its role.
+  - HTML report: the sizes a cell shows leave out a product its probe does
+    not detect.
+
 - **Read extension reports a product without its probe too**, which
   completes the two entries below.
   - A product found by extending reads is detected when the extended
@@ -16,7 +112,9 @@
     the sample holds the product (in the mini-assembly, in reads or in
     extended reads) but its probe does not detect it. Such an assay read
     as `NOT_IN_READS` or `NOT_CLOSED_BY_EXTENSION`, "no complete
-    amplicon", which was no longer true of a product the report lists.
+    amplicon", or as `PARTIAL_BAIT`, which was no longer true of a product
+    the report lists. A status that says something else of the reads stays,
+    and its `ReadDetail` says where the product without its probe is held.
 
 - **Read-level calls report a product without its probe too.** What 3.0
   does for contigs (below), for the products called straight from reads.
@@ -25,8 +123,8 @@
     reads or pairs, and `--read-min-fraction` of the informative reads).
   - When they are not, but the reads that hold the product are, with the
     probe or without, the product is reported with `ProbeDetected` `no`,
-    on the support of all of them. The assay stays not detected, and its
-    diagnostics are unchanged.
+    on the support of all of them. The assay stays not detected (its
+    diagnostics status, `PRODUCT_NOT_DETECTED`, is in the entry above).
   - Nothing is added when the mini-assembly reports the product already.
 
 - **A product without its probe is reported, as not detected.** For an
@@ -122,7 +220,8 @@
   2.x's, run a 2.x release beside it (the benchmark does, with `--app`).
   - **Breaking:** `-e`/`--evalue` is refused, as the options removed in 2.0
     are: `-e was removed in 3.0: it was BLAST's e-value, and the program
-    now finds primer sites itself ... Leave it out`, exit code 2. The
+    now finds primer sites itself ... Leave it out`, exit code 2, and the
+    usage line of `--help` no longer shows `[-e value]`. The
     window has no e-value field, and its FASTQ settings name
     `Memory for BBTools`.
   - The portable ZIPs no longer hold NCBI BLAST+ (`runtime/linux/blast`,
@@ -147,7 +246,8 @@
     (the decompressed copy and the 1 Mb pieces), `BlastDatabaseBuilder`;
     the Windows test harness's cases that killed a run during blastn and
     held its database open; BLAST from the packaging scripts, the smoke
-    test and the monthly check of newer versions.
+    test and the monthly check of newer versions; the run of the quick
+    tier's assembly cases with BLAST in `BenchmarkTest`.
 - **The program's own search for primer sites is now the search of a run**,
   in place of BLAST: nothing has to be set (the entries below describe it,
   from when a run had to ask for it). For one more change BLAST was still

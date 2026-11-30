@@ -26,7 +26,7 @@
 
   <rect width="1180" height="470" rx="28" fill="#F8FAFC"/>
   <text x="590" y="54" text-anchor="middle" class="title">Release pipeline</text>
-  <text x="590" y="85" text-anchor="middle" class="sub">One version tag builds both portable ZIPs. Nothing is downloaded from tool mirrors during the build.</text>
+  <text x="590" y="85" text-anchor="middle" class="sub">One version tag builds the two portable ZIPs and a Linux ZIP without a runtime. BBTools comes from the repository, not from a mirror.</text>
 
   <g text-anchor="middle">
     <g filter="url(#shadow)">
@@ -42,15 +42,15 @@
       <circle cx="365" cy="130" r="17" fill="#64748B"/>
       <text x="365" y="137" class="num">2</text>
       <text x="365" y="172" class="label">Validate</text>
-      <text x="365" y="196" class="small">bundled BBTools and</text>
-      <text x="365" y="215" class="small">BLAST+ are in the repo</text>
+      <text x="365" y="196" class="small">the bundled BBTools</text>
+      <text x="365" y="215" class="small">is in the repo</text>
     </g>
     <g filter="url(#shadow)">
       <rect x="500" y="130" width="180" height="100" rx="20" class="green"/>
       <circle cx="590" cy="130" r="17" fill="#22C55E"/>
       <text x="590" y="137" class="num">3</text>
       <text x="590" y="172" class="label">Build</text>
-      <text x="590" y="196" class="small">Maven on JDK 26</text>
+      <text x="590" y="196" class="small">Maven on JDK 25</text>
       <text x="590" y="215" class="small">unit tests, coverage</text>
     </g>
     <g filter="url(#shadow)">
@@ -73,9 +73,9 @@
       <rect x="50" y="310" width="1080" height="110" rx="20" class="card"/>
       <circle cx="590" cy="310" r="17" fill="#64748B"/>
       <text x="590" y="317" class="num">6</text>
-      <text x="590" y="352" class="label">Inside each ZIP</text>
-      <text x="590" y="376" class="small">application JAR and libraries  •  OpenJDK 26 with JavaFX  •  BBTools  •  NCBI BLAST+  •  launcher script</text>
-      <text x="590" y="395" class="small">extract and run: no Java, BBTools or BLAST+ installation needed</text>
+      <text x="590" y="352" class="label">Inside each portable ZIP</text>
+      <text x="590" y="376" class="small">application JAR and libraries (JavaFX among them)  •  OpenJDK 25  •  BBTools  •  launcher script</text>
+      <text x="590" y="395" class="small">extract and run: no Java or BBTools installation needed</text>
     </g>
     <!-- edges: straight, grid-aligned -->
     <line x1="230" y1="180" x2="269" y2="180" class="ink" marker-end="url(#arrow)"/>

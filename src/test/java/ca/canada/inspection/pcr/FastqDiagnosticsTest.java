@@ -189,6 +189,18 @@ class FastqDiagnosticsTest {
                 + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads;"
                 + " 554 more read(s) carry a primer elsewhere in the genome", finding.readDetail());
 
+        // The same product in most reads without its probe: it is in the report, not detected. What too few reads
+        // hold is the product with its probe, and the detail says which is which.
+        ReadCall withoutProbe = new ReadCall("assay", 63, 63, 554,
+                TestRows.any().withProbe(ReportRow.Probe.notDetected("assay-P")), Set.of(100), 0.3);
+        Finding both = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(), evidence.calls(),
+                evidence.checkableLength(), Map.of("assay", List.of(withoutProbe))), Map.of()).getFirst();
+        assertEquals(Status.WEAK_READ_SUPPORT, both.status());
+        assertTrue(both.readDetail().startsWith("with its probe, complete amplicon in 16 of 63 informative read(s)"),
+                both.readDetail());
+        assertTrue(both.readDetail().endsWith("; reads hold a product of 100 bp (63 of 63 informative read(s) (100%)),"
+                + " without an accepted site of its probe: not detected"), both.readDetail());
+
         // A reportable product comes first; a weak one is listed after it.
         ReadCall strong = new ReadCall("assay", 1553, 1799, 0, TestRows.any(), Set.of(258, 266, 267), 0.3);
         ReadCall offTarget = new ReadCall("assay", 3, 3924, 0, TestRows.any(), Set.of(119), 0.3);
@@ -256,7 +268,7 @@ class FastqDiagnosticsTest {
         assertTrue(!byExtension.status().isCalled() && !byExtension.status().isWithheld());
         assertEquals("reads extended through the reads baited in rounds hold a product of 1074 bp (142 of 150"
                 + " forward-seeded and 145 of 150 reverse-seeded reads), without an accepted site of its probe:"
-                + " reported as not detected", byExtension.readDetail());
+                + " not detected", byExtension.readDetail());
 
         // The reads hold it: up to 2.x "no read holds a complete amplicon".
         ReadEvidence reads = new ReadEvidence(noReadCall(ALL_IN_READS).readsWithOligo(), Map.of(),
@@ -265,7 +277,7 @@ class FastqDiagnosticsTest {
         Finding inReads = FastqDiagnostics.assess(fastqSample(), PRIMERS, DEFAULTS, reads, Map.of()).getFirst();
         assertEquals(Status.PRODUCT_NOT_DETECTED, inReads.status());
         assertEquals("reads hold a product of 131 bp (5 of 5 informative read(s) (100%)), without an accepted site of"
-                + " its probe: reported as not detected", inReads.readDetail());
+                + " its probe: not detected", inReads.readDetail());
 
         // The mini-assembly holds it.
         Sample assembled = fastqSample();
@@ -274,12 +286,65 @@ class FastqDiagnosticsTest {
         Finding inAssembly = FastqDiagnostics.assess(assembled, PRIMERS, DEFAULTS, noReadCall(ALL_IN_READS),
                 Map.of("contig1", 400)).getFirst();
         assertEquals(Status.PRODUCT_NOT_DETECTED, inAssembly.status());
-        assertEquals("the mini-assembly holds a product of 70 bp, without an accepted site of its probe: reported as"
-                + " not detected", inAssembly.readDetail());
+        assertEquals("the mini-assembly holds a product of 70 bp, without an accepted site of its probe: not detected", inAssembly.readDetail());
 
         // The HTML report's cell is "no product" for the assay; its note says a product was found.
         assertEquals(AssayVerdict.Kind.NONE, AssayVerdict.of("assay", 0, Set.of(),
                 ca.canada.inspection.pcr.ExpectedSizes.NONE, byExtension, null).kind());
+    }
+
+    @Test
+    void aProductWithoutItsProbeNeitherWithholdsACallNorAnswersWhatTheReadsCouldNotShow() {
+        ReportRow withoutProbe = TestRows.any().withProbe(ReportRow.Probe.notDetected("assay-P"));
+
+        // Closed by the extended reads without the probe, and not confirmed by the read pairs: no call of the
+        // assay was withheld (it read "not confirmed by read pairs", an inconclusive cell).
+        ReadExtensionCaller.Outcome unconfirmed = new ReadExtensionCaller.Outcome("assay", 150, 150, 2000,
+                List.of(new ReadExtensionCaller.Product("assay", 1074, Set.of(1074), 142, 150, 145, 150, withoutProbe,
+                        new PairSupport.Verdict(PairSupport.Kind.UNSUPPORTED_WINDOW, true, 300, 1, 191, 14, 0, 0, 0,
+                                0, 30))));
+        Finding finding = FastqDiagnostics.assess(fastqSample(), PRIMERS, DEFAULTS, noReadCall(ALL_IN_READS),
+                Map.of(), Map.of("assay", unconfirmed)).getFirst();
+        assertTrue(!finding.status().isWithheld(), finding.status().toString());
+        assertEquals(Status.NOT_CLOSED_BY_EXTENSION, finding.status());
+        // It has no row, and its detail says so and why: not the words of a product reported without its probe.
+        assertTrue(finding.readDetail().contains("extended reads hold a product of 1074 bp (142 of 150 forward-seeded"
+                + " and 145 of 150 reverse-seeded reads), without an accepted site of its probe, not reported: "),
+                finding.readDetail());
+        assertTrue(!finding.readDetail().contains("reads extended through the reads baited in rounds hold"),
+                finding.readDetail());
+
+        // The assay declares a product of 1,500 bp, longer than a read can hold: not checkable from the reads. The
+        // mini-assembly holds another product, of 70 bp, without the probe: that does not make the 1,500 bp one
+        // absent. The status stands, and says of the other product too.
+        PrimerPanel sized = PrimerPanel.of(PRIMERS.sequences(), ExpectedSizes.fromHeaders(Map.of("assay-F",
+                "size=1500")));
+        Sample assembled = fastqSample();
+        assembled.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
+        assembled.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 161));
+        Finding unchecked = FastqDiagnostics.assess(assembled, sized, DEFAULTS, noReadCall(ALL_IN_READS),
+                Map.of("contig1", 400)).getFirst();
+        assertEquals(Status.NOT_IN_READS, unchecked.status());
+        assertTrue(unchecked.readDetail().endsWith("the mini-assembly holds a product of 70 bp, without an accepted"
+                + " site of its probe: not detected"), unchecked.readDetail());
+        assertEquals(AssayVerdict.Kind.UNCHECKED, AssayVerdict.of("assay", 0, Set.of(), sized.expectedSizes(),
+                unchecked, null).kind());
+        // The product without its probe is the declared one (70 bp): it is found, and the status says so, not that
+        // the reads could not have shown it.
+        Sample whole = fastqSample();
+        whole.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
+        whole.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 1591));
+        Finding found = FastqDiagnostics.assess(whole, sized, DEFAULTS, noReadCall(ALL_IN_READS),
+                Map.of("contig1", 2000)).getFirst();
+        assertEquals(Status.PRODUCT_NOT_DETECTED, found.status());
+        assertEquals("the mini-assembly holds a product of 1500 bp, without an accepted site of its probe: not"
+                + " detected", found.readDetail());
+        // The mini-assembly reports it: its column says so, not that no two primer sites pair.
+        assertEquals(FastqDiagnostics.Assembly.PRODUCT_WITHOUT_PROBE, found.assembly());
+        assertEquals("contig(s): contig1", found.assemblyDetail());
+        // Without a declared size the same sample is a plain negative, and the status says the product is there.
+        assertEquals(Status.PRODUCT_NOT_DETECTED, FastqDiagnostics.assess(assembled, PRIMERS, DEFAULTS,
+                noReadCall(ALL_IN_READS), Map.of("contig1", 400)).getFirst().status());
     }
 
     @Test

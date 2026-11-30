@@ -42,14 +42,16 @@ public final class ReportGenerator {
         RunMonitor monitor = context.monitor();
         // The run's rows, made once: the report file, the HTML report and the gel all show these.
         Map<String, Map<String, String>> readsReportedUnder = new HashMap<>();
+        Map<String, java.util.Set<String>> readsWithoutProbe = new HashMap<>();
         List<ReportRow> rows = Products.ofRun(context.samples(), context.primers(), context.config().ampliconOptions(),
-                extraRows(context, readEvidence, extension, readsReportedUnder));
+                extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe));
         // What this step writes: removed when the run is stopped meanwhile, or a file cannot be written (a full
         // disk), so that the run leaves no report, as the window says (a report without its QAlog would be no
         // run's, and the next run would number its report after it).
         List<Path> written = new ArrayList<>();
         try {
-            return write(context, readEvidence, extension, oligoTms, rows, readsReportedUnder, written);
+            return write(context, readEvidence, extension, oligoTms, rows, readsReportedUnder, readsWithoutProbe,
+                    written);
         } catch (RuntimeException e) {
             for (Path file : written) {
                 try {
@@ -70,7 +72,8 @@ public final class ReportGenerator {
 
     private static RunResult write(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                    ReadExtensionStage.Result extension, List<String> oligoTms, List<ReportRow> rows,
-                                   Map<String, Map<String, String>> readsReportedUnder, List<Path> written) {
+                                   Map<String, Map<String, String>> readsReportedUnder,
+                                   Map<String, java.util.Set<String>> readsWithoutProbe, List<Path> written) {
         RunMonitor monitor = context.monitor();
         Path report = ConsolidatedReport.write(context.directories().consolidated(), rows, context.primers());
         written.add(report);
@@ -79,7 +82,7 @@ public final class ReportGenerator {
         written.add(ca.canada.inspection.report.SamplesReport.write(report, context.samples().values(),
                 context.inputIssues(), rows));
         List<ca.canada.inspection.pcr.NoProduct> noProducts = ca.canada.inspection.pcr.NoProduct.of(context.samples(),
-                context.primers(), context.config().ampliconOptions(), rows, readsReportedUnder);
+                context.primers(), context.config().ampliconOptions(), rows, readsReportedUnder, readsWithoutProbe);
         written.add(ca.canada.inspection.report.NoProductReport.write(report, noProducts));
         if (context.config().gel()) {
             // From the rows: the run has them, and need not read its report back.
@@ -109,7 +112,7 @@ public final class ReportGenerator {
         qaLines.addAll(oligoTms);
         qaLines.addAll(diagnostics.qaLogLines());
         if (!noProducts.isEmpty()) {
-            qaLines.add(noProductLine(noProducts, ca.canada.inspection.report.ConsolidatedReport.baseName(report)
+            qaLines.add(noProductLine(noProducts, rows, ca.canada.inspection.report.ConsolidatedReport.baseName(report)
                     + ca.canada.inspection.report.NoProductReport.SUFFIX));
         }
         splits.forEach(split -> qaLines.add("Primers at contig ends: " + split.message()));
@@ -127,17 +130,19 @@ public final class ReportGenerator {
      */
     static Map<String, List<ReportRow>> extraRows(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                                   ReadExtensionStage.Result extension) {
-        return extraRows(context, readEvidence, extension, new HashMap<>());
+        return extraRows(context, readEvidence, extension, new HashMap<>(), new HashMap<>());
     }
 
     /**
      * As {@link #extraRows(PipelineContext, Map, ReadExtensionStage.Result)}, each product of a multiplex
      * ({@code mix=}) once ({@link Products#readRowsOncePerReaction}); per sample, the assays whose read products
-     * are reported under another assay are put in {@code reportedUnder}, with that assay.
+     * are reported under another assay are put in {@code reportedUnder}, with that assay; those whose product
+     * the reads hold without its probe, with no row of their own for it, in {@code withoutProbe}.
      */
     static Map<String, List<ReportRow>> extraRows(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                                   ReadExtensionStage.Result extension,
-                                                  Map<String, Map<String, String>> reportedUnder) {
+                                                  Map<String, Map<String, String>> reportedUnder,
+                                                  Map<String, java.util.Set<String>> withoutProbe) {
         Map<String, List<ReportRow>> rows = new HashMap<>();
         readEvidence.forEach((sampleName, reads) -> {
             Sample sample = context.samples().get(sampleName);
@@ -153,9 +158,14 @@ public final class ReportGenerator {
                 rows.computeIfAbsent(sample, ignored -> new ArrayList<>()).addAll(list));
         rows.replaceAll((sample, list) -> {
             Map<String, String> merged = new HashMap<>();
-            List<ReportRow> once = Products.readRowsOncePerReaction(list, context.primers(), merged);
+            java.util.Set<String> dropped = new java.util.HashSet<>();
+            List<ReportRow> once = Products.readRowsOncePerReaction(list, context.primers(), merged, dropped);
             if (!merged.isEmpty()) {
                 reportedUnder.put(sample, Map.copyOf(merged));
+            }
+            if (!dropped.isEmpty()) {
+                // Their product is in the reads without their probe, in the report under another assay's row.
+                withoutProbe.put(sample, java.util.Set.copyOf(dropped));
             }
             return new ArrayList<>(once);
         });
@@ -163,22 +173,35 @@ public final class ReportGenerator {
     }
 
     /**
-     * The QA log's line on {@code noProducts}: the assays of a sample without a product, and apart, those whose
-     * product is reported under another assay of their reaction ({@code mix=}), which made one.
+     * The QA log's line on {@code noProducts}: the assays of a sample without a product, and apart, those with a
+     * product in {@code rows} that their probe does not detect (the report lists it: "no product" was untrue of
+     * them), and those whose product is reported under another assay of their reaction ({@code mix=}), which
+     * made one.
      */
-    static String noProductLine(List<ca.canada.inspection.pcr.NoProduct> noProducts, String file) {
+    static String noProductLine(List<ca.canada.inspection.pcr.NoProduct> noProducts, List<ReportRow> rows,
+                                String file) {
+        java.util.Set<List<String>> notDetected = new java.util.HashSet<>();
+        rows.stream().filter(row -> !row.detected()).forEach(row -> notDetected.add(List.of(row.sample(), row.assay())));
+        List<ca.canada.inspection.pcr.NoProduct> without = noProducts.stream()
+                .filter(row -> !notDetected.contains(List.of(row.sample(), row.assay()))).toList();
+        List<ca.canada.inspection.pcr.NoProduct> undetected = noProducts.stream()
+                .filter(row -> notDetected.contains(List.of(row.sample(), row.assay()))).toList();
         List<String> parts = new ArrayList<>();
-        String none = counted(noProducts, false);
+        String none = counted(without, false);
         String merged = counted(noProducts, true);
+        String withoutProbe = counted(undetected, false);
         if (!none.isEmpty()) {
             parts.add("no product for " + none);
+        }
+        if (!withoutProbe.isEmpty()) {
+            parts.add("a product its probe does not detect for " + withoutProbe);
         }
         if (!merged.isEmpty()) {
             parts.add("a product reported under another assay of the reaction (mix=) for " + merged);
         }
         String line = String.join("; ", parts);
         return Character.toUpperCase(line.charAt(0)) + line.substring(1) + ": " + file
-                + (none.isEmpty() ? " says which" : " says why");
+                + (none.isEmpty() && withoutProbe.isEmpty() ? " says which" : " says why");
     }
 
     /** {@code 51 assay-sample pair(s) (3 assays)}: the rows of {@code noProducts} merged or not; empty for none. */

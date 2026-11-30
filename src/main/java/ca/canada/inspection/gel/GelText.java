@@ -144,7 +144,9 @@ final class GelText {
         int mismatches = row.forwardMismatches() + row.reverseMismatches() + row.probeMismatches();
         int threePrime = row.forwardThreePrime() + row.reverseThreePrime();
         int unpaired = row.forwardUnpaired() + row.reverseUnpaired();
-        return (weakest == null ? "" : tm(weakest.tm(), ", weakest site "))
+        // Said of each amplicon of a band of several: one its probe does not detect can run with one it does.
+        return (row.detected() ? "" : ", probe not detected")
+                + (weakest == null ? "" : tm(weakest.tm(), ", weakest site "))
                 + (mismatches + threePrime + unpaired == 0 ? "" : ", " + differences(mismatches, threePrime, unpaired));
     }
 
@@ -200,13 +202,15 @@ final class GelText {
         return tooltip + sites + "\n\nRows:\n" + bands.stream()
                 .map(gelBand -> gelBand.sampleName() + '\t' + gelBand.geneName() + '\t' + gelBand.ampliconSize() + " bp"
                         + (gelBand.sizeCheck() == null ? "" : "\t" + gelBand.sizeCheck().text())
-                        + (gelBand.pairingTag().isEmpty() ? "" : "\t" + gelBand.pairingTag()))
+                        + (gelBand.pairingTag().isEmpty() ? "" : "\t" + gelBand.pairingTag())
+                        + (gelBand.detected() ? "" : "\tprobe not detected"))
                 .collect(Collectors.joining("\n"));
     }
 
     /**
      * Lower-case text a search query is matched against: sample, gene, size and size check
-     * ({@code target}, {@code other}, {@code unexpected}) of each amplicon, and the primers and probe that made it.
+     * ({@code target}, {@code other}, {@code unexpected}) of each amplicon, the primers and probe that made it,
+     * and {@code probe not detected} for one its probe does not detect.
      */
     static String searchText(List<GelBand> bands) {
         return bands.stream()
@@ -214,7 +218,9 @@ final class GelText {
                         + (gelBand.sizeCheck() == null ? "" : " " + gelBand.sizeCheck().text())
                         + (gelBand.row() == null ? "" : " " + gelBand.row().forwardPrimer() + " "
                         + gelBand.row().reversePrimer() + (gelBand.row().probe() == null ? ""
-                        : " " + gelBand.row().probeId())))
+                        : " " + gelBand.row().probeId()))
+                        // Found by what the legend calls it; "detected" alone finds these too, as it reads.
+                        + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME))
                 .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
     }

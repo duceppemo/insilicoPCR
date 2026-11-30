@@ -62,8 +62,36 @@ public record NoProduct(String sample, String assay, String oligo, String reason
      */
     public static List<NoProduct> of(Map<String, Sample> samples, PrimerPanel primers, AmpliconOptions options,
                                      List<ReportRow> rows, Map<String, Map<String, String>> readsReportedUnder) {
+        return of(samples, primers, options, rows, readsReportedUnder, Map.of());
+    }
+
+    /**
+     * As {@link #of(Map, PrimerPanel, AmpliconOptions, List, Map)}, with the assays whose product a FASTQ sample's
+     * reads hold without its probe, reported under another assay of their reaction: by sample
+     * ({@link Products#readRowsOncePerReaction(List, PrimerPanel, Map, Set)}). Their probe was looked for.
+     */
+    public static List<NoProduct> of(Map<String, Sample> samples, PrimerPanel primers, AmpliconOptions options,
+                                     List<ReportRow> rows, Map<String, Map<String, String>> readsReportedUnder,
+                                     Map<String, Set<String>> readsWithoutProbe) {
         Set<List<String>> made = new HashSet<>();
         Set<List<String>> onePrimer = new HashSet<>();
+        // The assays whose designed product is in the report without its probe.
+        Set<List<String>> withoutProbe = new HashSet<>();
+        // Those of them the reads hold (whole, or extended): the mini-assembly has no site of the probe to name.
+        Set<List<String>> heldByReads = new HashSet<>();
+        rows.stream().filter(row -> !row.detected() && row.pairing() == ReportRow.Pairing.DESIGNED)
+                .forEach(row -> {
+                    List<String> key = List.of(row.sample(), row.assay());
+                    withoutProbe.add(key);
+                    if (!(row.source() instanceof ReportRow.Source.Assembly)) {
+                        heldByReads.add(key);
+                    }
+                });
+        // And those whose product the reads hold without the probe, under another assay's row.
+        readsWithoutProbe.forEach((sample, assays) -> assays.forEach(assay -> {
+            withoutProbe.add(List.of(sample, assay));
+            heldByReads.add(List.of(sample, assay));
+        }));
         // A product without its probe is no product of its assay: the assay is listed here, with the probe's reason.
         rows.stream().filter(ReportRow::detected)
                 .forEach(row -> (row.pairing() == ReportRow.Pairing.DESIGNED ? made : onePrimer)
@@ -75,6 +103,9 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             Map<String, NearMiss> misses = sample.hits().nearMisses();
             String where = sample.isFastq() ? " in the mini-assembly (the FASTQ diagnostics say what the reads show)" : "";
             Map<String, String> reportedUnder = Products.reportedUnder(sample, primers, options);
+            // Each assay's own product on the contigs that its probe does not detect, whichever assay of its
+            // reaction the report gives the product under.
+            Map<String, List<ReportRow>> withoutProbeOnContigs = Products.undetected(sample, primers, options);
             Map<String, String> fromReads = readsReportedUnder.getOrDefault(sample.getName(), Map.of());
             primers.assays().forEach((assay, group) -> {
                 List<String> key = List.of(sample.getName(), assay);
@@ -98,21 +129,42 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 }
                 boolean everyOligoHasASite = true;
                 boolean probeNotLookedFor = false;
+                // The reads hold the assay's product, without its probe: its primers made it, whatever the
+                // mini-assembly holds of them.
+                boolean inReads = heldByReads.contains(key);
                 for (List<String> role : roles) {
-                    if (role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of()).isEmpty())) {
+                    if (role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of()).isEmpty())
+                            || inReads && !(group.hasProbe() && role == group.probe())) {
                         continue;
                     }
                     // A probe is looked for between its primers' sites: where no two of them face each other it was
                     // not looked for, and has no best site to speak of.
-                    if (group.hasProbe() && role == group.probe()
+                    // Unless the report holds the product without its probe: it was looked for there, and has no
+                    // site in it.
+                    if (group.hasProbe() && role == group.probe() && !withoutProbe.contains(key)
+                            && !withoutProbeOnContigs.containsKey(assay)
                             && role.stream().noneMatch(misses::containsKey)) {
                         probeNotLookedFor = true;
                         continue;
                     }
                     everyOligoHasASite = false;
+                    if (inReads && role.stream().noneMatch(misses::containsKey)) {
+                        // The product is one the reads hold, not the mini-assembly: what the mini-assembly
+                        // holds of the probe is not what decides.
+                        found.add(inProductOfReads(sample.getName(), assay, role.getFirst(), gate, alone));
+                        continue;
+                    }
                     found.add(withoutSite(sample.getName(), assay, role, misses, primers, gate, options, where, alone));
                 }
-                if (everyOligoHasASite) {
+                if (everyOligoHasASite && group.hasProbe()
+                        && (withoutProbe.contains(key) || withoutProbeOnContigs.containsKey(assay))) {
+                    // The primers make a product and the probe has accepted sites, none of them in it.
+                    String probe = group.probe().getFirst();
+                    found.add(new NoProduct(sample.getName(), assay, probe, "the primers make a product"
+                            + (inReads ? " in the reads" : where)
+                            + ", but the probe has no accepted site in it: its accepted sites lie elsewhere" + alone,
+                            "", Double.NaN, gate.minimumTm(probe)));
+                } else if (everyOligoHasASite) {
                     found.add(new NoProduct(sample.getName(), assay, "", (probeNotLookedFor ? "each primer has a site"
                             : "every oligo has a site") + where
                             + ", but no forward and reverse site face each other on one sequence" + lengths(options)
@@ -123,6 +175,16 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             });
         }
         return found;
+    }
+
+    /**
+     * Why the probe does not detect a product the reads hold (called from reads, or by extending them): it has no
+     * accepted site in it. No best site is named: the search keeps the best few rejected sites of a probe in a
+     * sample, not one for each read.
+     */
+    private static NoProduct inProductOfReads(String sample, String assay, String probe, TmGate gate, String alone) {
+        return new NoProduct(sample, assay, probe, "no accepted site in the product the reads hold (ProbeDetected no"
+                + " in the report)" + alone, "", Double.NaN, gate.minimumTm(probe));
     }
 
     /** {@code  within 5000 bp (--max-length)}: the product sizes the run allows; empty for any. */
@@ -162,16 +224,25 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             }
         }
         double minimum = gate.minimumTm(highest);
+        // A probe is looked for between two sites of its primers that face each other, nowhere else: its reason
+        // says so, and does not deny a site it may have elsewhere in the sequence.
+        String noSite = PrimerId.isProbe(closest) ? "no site between its primers' sites" : "no site";
         if (perfect < minimum) {
-            return new NoProduct(sample, assay, best == null ? highest : closest, String.format(Locale.ROOT,
-                    "no site reaches %s °C%s, and its Tm on a perfect match is %.1f °C: it is unlikely to anneal"
+            // The oligo named, and its own Tm on a perfect match: of several primers of a role, the one with the
+            // best site is named, which need not be the one that melts highest.
+            String named = best == null ? highest : closest;
+            double own = gate.perfectTm(primers.sequence(named).toUpperCase(Locale.ROOT));
+            return new NoProduct(sample, assay, named, String.format(Locale.ROOT,
+                    noSite + " reaches %s °C%s, and its Tm on a perfect match is %.1f °C: it is unlikely to anneal"
                             + " at this temperature (lower the annealing temperature, --anneal-temp or the assay's"
-                            + " ta=, or raise --tm-margin)%s", Numbers.plain(minimum), where, below(perfect, minimum),
+                            + " ta=, or raise --tm-margin)%s", Numbers.plain(minimum), where, below(own, minimum),
                     alone),
                     best == null ? "" : site(best.site()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
         }
         if (best == null) {
-            return new NoProduct(sample, assay, closest, "no site: none was found" + where + alone, "", Double.NaN, gate.minimumTm(closest));
+            return new NoProduct(sample, assay, closest, "no site: none was found"
+                    + (PrimerId.isProbe(closest) ? " between its primers' sites" : "") + where + alone, "", Double.NaN,
+                    gate.minimumTm(closest));
         }
         Site hit = best.site();
         String binding = binding(hit);
@@ -179,7 +250,7 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         String reason = best.failsThreePrimeRule()
                 ? "no site is accepted" + where + "; the best fails the 3' rule, with a 3' penalty of "
                 + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)" + binding
-                : String.format(Locale.ROOT, "no site reaches %s °C%s; the best melts at %.1f °C%s",
+                : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %.1f °C%s",
                 Numbers.plain(needed), where, below(best.tm(), needed), binding);
         return new NoProduct(sample, assay, closest, reason + alone, site(hit), below(best.tm(), needed), needed);
     }

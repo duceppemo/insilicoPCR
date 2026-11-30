@@ -73,6 +73,7 @@ button.chip { cursor: pointer; } button.chip:hover, button.chip:focus-visible { 
 .chip.unconfirmed { border: 2px dashed var(--ink-3); color: var(--ink-2); }
 .chip.unchecked { color: var(--ink-3); min-width: 0; padding: 0; font-weight: 400; }
 .chip.across_ends { color: var(--ink-2); min-width: 0; padding: 0; font-weight: 400; }
+.chip.not_detected { color: var(--ink-2); min-width: 0; padding: 0; font-weight: 400; }
 .chip.none { color: var(--line-2); min-width: 0; padding: 0; font-weight: 400; }
 .chip sup { font-size: 10px; line-height: 1; margin-left: 1px; }
 .part { font-size: 12px; line-height: 1; } .key .part, .rows td .part, li .part { color: var(--ink-2); }
@@ -108,7 +109,7 @@ details .names { margin-top: 6px; }
 <main>
 <header>
 <h1>insilicoPCR report</h1>
-<p class="sub">2026-11-27 00:00 · version 2.1.0 · report.tsv</p>
+<p class="sub">2026-11-29 22:12 · version 3.0.0 · report.tsv</p>
 </header>
 <section class="tiles" aria-label="Summary">
 <div class="tile"><span class="n">4</span><span class="l">samples</span></div>
@@ -167,41 +168,39 @@ details .names { margin-top: 6px; }
 </section>
 <section id="no-product">
 <h2>Why no product</h2>
-<p class="hint">Each assay without a product in a sample, and the rule that decided it: an oligo with no site whose Tm reaches the annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise --tm-margin to accept weaker sites. report_no_product.tsv has every row.</p>
+<p class="hint">Each assay without a product in a sample, or with a product its probe does not detect, and the rule that decided it: an oligo with no site whose Tm reaches the annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise --tm-margin to accept weaker sites. report_no_product.tsv has every row.</p>
 <div class="scroll"><table class="rows">
 <thead><tr><th>Sample</th><th>Assay</th><th>Oligo</th><th>Reason</th><th>Best site</th><th class="num">Tm (°C)</th><th class="num">Needed (°C)</th></tr></thead>
 <tbody>
-<tr><td>ERR6501878</td><td>hly702</td><td>hly702-F</td><td class="wrap">no site: BLAST found no match in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">50.0</td></tr>
-<tr><td>ERR6501878</td><td>hly702</td><td>hly702-R</td><td class="wrap">no site: BLAST found no match in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">50.0</td></tr>
-<tr><td>ERR6501878</td><td>hlyQ</td><td>hlyQ-F</td><td class="wrap">no site: BLAST found no match in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">55.0</td></tr>
-<tr><td>ERR6501878</td><td>hlyQ</td><td>hlyQ-R</td><td class="wrap">no site: BLAST found no match in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">55.0</td></tr>
-<tr><td>ERR6501878</td><td>hlyQ</td><td>hlyQ-P</td><td class="wrap">no site: BLAST found no match in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">55.0</td></tr>
-<tr><td>linnocua_CLIP11262</td><td>hly702</td><td>hly702-F</td><td class="wrap">no site reaches 50 °C; the best melts at 49.9 °C (1 mismatch or indel, 3 unpaired 5&#39; bases)</td><td title="NC_003212.1:506723-506735(+)">NC_003212.1:506723-506735(+)</td><td class="num">49.9</td><td class="num">50.0</td></tr>
-<tr><td>linnocua_CLIP11262</td><td>hly702</td><td>hly702-R</td><td class="wrap">no site reaches 50 °C; the best melts at 43.9 °C (2 mismatches and indels, 2 unpaired 5&#39; bases)</td><td title="NC_003212.1:646146-646158(+)">NC_003212.1:646146-646158(+)</td><td class="num">43.9</td><td class="num">50.0</td></tr>
-<tr><td>linnocua_CLIP11262</td><td>hlyQ</td><td>hlyQ-F</td><td class="wrap">no site reaches 55 °C; the best melts at 51.6 °C (1 mismatch or indel, 1 unpaired 5&#39; base)</td><td title="NC_003212.1:2907708-2907724(+)">NC_003212.1:2907708-2907724(+)</td><td class="num">51.6</td><td class="num">55.0</td></tr>
-<tr><td>linnocua_CLIP11262</td><td>hlyQ</td><td>hlyQ-R</td><td class="wrap">no site reaches 55 °C; the best melts at 38.2 °C (5 mismatches and indels, 4 unpaired 5&#39; bases)</td><td title="NC_003212.1:1393668-1393686(+)">NC_003212.1:1393668-1393686(+)</td><td class="num">38.2</td><td class="num">55.0</td></tr>
-<tr><td>linnocua_CLIP11262</td><td>hlyQ</td><td>hlyQ-P</td><td class="wrap">no site reaches 55 °C; the best melts at 54.9 °C (10 mismatches and indels)</td><td title="NC_003212.1:2678592-2678617(-)">NC_003212.1:2678592-2678617(-)</td><td class="num">54.9</td><td class="num">55.0</td></tr>
+<tr><td>ERR6501878</td><td>hly702</td><td>hly702-F</td><td class="wrap">no site: none was found in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">50.0</td></tr>
+<tr><td>ERR6501878</td><td>hly702</td><td>hly702-R</td><td class="wrap">no site: none was found in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">50.0</td></tr>
+<tr><td>ERR6501878</td><td>hlyQ</td><td>hlyQ-F</td><td class="wrap">no site: none was found in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">55.0</td></tr>
+<tr><td>ERR6501878</td><td>hlyQ</td><td>hlyQ-R</td><td class="wrap">no site: none was found in the mini-assembly (the FASTQ diagnostics say what the reads show)</td><td title=""></td><td class="num"></td><td class="num">55.0</td></tr>
+<tr><td>linnocua_CLIP11262</td><td>hly702</td><td>hly702-F</td><td class="wrap">no site is accepted; the best fails the 3&#39; rule, with a 3&#39; penalty of 3, more than 0 (--3p-penalty) (2 mismatches and indels)</td><td title="NC_003212.1:2151887-2151904(-)">NC_003212.1:2151887-2151904(-)</td><td class="num"></td><td class="num">50.0</td></tr>
+<tr><td>linnocua_CLIP11262</td><td>hly702</td><td>hly702-R</td><td class="wrap">no site reaches 50 °C; the best melts at 43.8 °C (3 mismatches and indels)</td><td title="NC_003212.1:567894-567911(-)">NC_003212.1:567894-567911(-)</td><td class="num">43.8</td><td class="num">50.0</td></tr>
+<tr><td>linnocua_CLIP11262</td><td>hlyQ</td><td>hlyQ-F</td><td class="wrap">no site reaches 55 °C; the best melts at 49.5 °C (1 mismatch or indel, 1 unpaired 5&#39; base)</td><td title="NC_003383.1:45625-45643(-)">NC_003383.1:45625-45643(-)</td><td class="num">49.5</td><td class="num">55.0</td></tr>
+<tr><td>linnocua_CLIP11262</td><td>hlyQ</td><td>hlyQ-R</td><td class="wrap">no site reaches 55 °C; the best melts at 38.2 °C (5 mismatches and indels, 3 unpaired 5&#39; bases)</td><td title="NC_003212.1:1393664-1393686(+)">NC_003212.1:1393664-1393686(+)</td><td class="num">38.2</td><td class="num">55.0</td></tr>
 </tbody></table></div>
 </section>
 <section>
 <h2>Run details</h2>
 <dl class="details">
-<dt>Date</dt><dd>2026-11-27 00:00</dd>
-<dt>insilicoPCR version</dt><dd>2.1.0</dd>
+<dt>Date</dt><dd>2026-11-29 22:12</dd>
+<dt>insilicoPCR version</dt><dd>3.0.0</dd>
 <dt>Input</dt><dd>/data/tutorial/tutorial_input</dd>
 <dt>Primer file</dt><dd>/data/tutorial/listeria_assays.fasta</dd>
 <dt>Output folder</dt><dd>/data/tutorial/tutorial_results</dd>
 <dt>Primer and probe sites (--anneal-temp, --tm-margin, --na, --mg, --dntp, --oligo-conc)</dt><dd>site Tm at least 55 °C (60 - 5); 50 mM Na+, 3 mM Mg2+, 0.8 mM dNTP, 250 nM oligo; assays at their own annealing temperature (ta=): hly702 55, hlyQ 60 °C</dd>
 <dt>3&#39; window / max penalty (--3p-window / --3p-penalty)</dt><dd>5 / 0</dd>
 <dt>Product length (--min-length to --max-length)</dt><dd>0 to 5000 bp</dd>
-<dt>BLAST e-value (-e)</dt><dd>100000</dd>
+<dt>Search for primer sites</dt><dd>the program&#39;s own</dd>
 <dt>Threads (-t)</dt><dd>8</dd>
 <dt>Input check (--input-check)</dt><dd>full</dd>
 <dt>Tadpole assembly (FASTQ, --tadpole-...)</dt><dd>k=31 mincountseed=2 mincov=1 mincontig=60</dd>
 <dt>Read-level calls (FASTQ, --read-min-fraction)</dt><dd>at least 2 reads or read pairs and 30% of informative reads</dd>
 <dt>Read extension (FASTQ, --read-extension)</dt><dd>unreported: for assays in no contig and in no read, when reads carry both primers, up to 150 reads per primer are extended through the reads baited in rounds (Tadpole mode=extend k=31 branchmult1=1 branchmult2=1 mincountextend=2); a product needs at least 2 extended reads seeded from one primer, and read pairs holding each of its windows (the largest window of 100, 150, ... bases whose median is held by 10 pairs; none held by fewer than 2 or 10% of the median), and no repeat that long with another copy in the sample</dd>
 <dt>Memory (--memory)</dt><dd>automatic: three quarters of the memory insilicoPCR leaves free on the computer (a job&#39;s limit on a cluster), at least half of its own heap</dd>
-<dt>Tools</dt><dd>BLAST+ 2.17.0, BBTools 40.05, Java 26.0.2.1+1 (Eclipse Adoptium)</dd>
+<dt>Tools</dt><dd>BBTools 40.05, Java 25.0.5.1+2-LTS (Eclipse Adoptium)</dd>
 </dl>
 <p class="hint">This page shows the rows of <code>report.tsv</code>, in the same folder. insilicoPCR reports every product a PCR would amplify, whatever its size; the size check compares each product with the sizes declared in the primer file and removes nothing.</p>
 </section>

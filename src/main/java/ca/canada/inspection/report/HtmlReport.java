@@ -69,6 +69,9 @@ public final class HtmlReport {
         UNCHECKED("Not checkable from reads", "No product, but the reads could not have shown it: one of the"
                 + " declared size is longer than they could hold, or the extended reads loop in a tandem repeat on"
                 + " the way to it; its absence proves nothing", "\u25cb"),
+        /** Products, none of which its probe detects: the primers make a product, the assay does not detect it. */
+        NOT_DETECTED("Probe not detected", "A product was found, but its probe has no accepted site in it: the"
+                + " assay does not detect it", "\u2298"),
         /** No product. */
         NONE("No product", "No product", "·");
 
@@ -182,7 +185,7 @@ public final class HtmlReport {
         /** Sizes of the products that decide the state, smallest first. */
         List<Integer> sizes() {
             return new ArrayList<>(products.stream()
-                    .filter(product -> state.kind().decidedBy(product.label()))
+                    .filter(product -> product.row().detected() && state.kind().decidedBy(product.label()))
                     .map(Product::size)
                     .collect(Collectors.toCollection(TreeSet::new)));
         }
@@ -194,7 +197,7 @@ public final class HtmlReport {
         boolean partlyBound() {
             List<Integer> deciding = sizes();
             return !deciding.isEmpty() && products.stream()
-                    .filter(product -> deciding.contains(product.size()))
+                    .filter(product -> product.row().detected() && deciding.contains(product.size()))
                     .allMatch(Product::partlyBound);
         }
     }
@@ -314,7 +317,9 @@ public final class HtmlReport {
         AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
         if (detected.isEmpty() && !products.isEmpty()) {
             String note = NOT_DETECTED + (verdict.note().isEmpty() ? "" : " " + verdict.note());
-            return new Cell(State.of(verdict.kind()), products, note);
+            // A state of its own, not "No product" beside a product; one the reads say more of keeps its own.
+            return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.NOT_DETECTED : State.of(verdict.kind()),
+                    products, note);
         }
         return new Cell(State.of(verdict.kind()), products, verdict.note());
     }
@@ -410,6 +415,9 @@ public final class HtmlReport {
         if (totals.getOrDefault(State.UNCHECKED, 0) > 0) {
             tile(html, totals.get(State.UNCHECKED), "no product, not checkable from reads", "inconclusive");
         }
+        if (totals.getOrDefault(State.NOT_DETECTED, 0) > 0) {
+            tile(html, totals.get(State.NOT_DETECTED), "product found, probe not detected", "inconclusive");
+        }
         tile(html, products, products == 1 ? "amplicon in the report" : "amplicons in the report", "");
         html.append("</section>\n");
     }
@@ -499,9 +507,12 @@ public final class HtmlReport {
     }
 
     /** The coloured mark for one sample and assay: glyph and size, with the detail as tooltip. */
-    private static String chip(String sample, String assay, Cell cell) {
+    static String chip(String sample, String assay, Cell cell) {
         State state = cell.state();
-        List<Integer> sizes = cell.sizes();
+        // The sizes that decide the state; for a cell whose products all lack their probe, those products' sizes
+        // (it read "+1" with no size shown, on the cell and to a screen reader).
+        List<Integer> sizes = state == State.NOT_DETECTED
+                ? cell.products().stream().map(Product::size).distinct().sorted().toList() : cell.sizes();
         StringBuilder text = new StringBuilder(state.glyph);
         if (!sizes.isEmpty()) {
             text.append(text.isEmpty() ? "" : " ").append(sizes.getFirst());
@@ -523,6 +534,9 @@ public final class HtmlReport {
                     ? ", from the mini-assembly" : "");
             if (product.row().pairing() != ReportRow.Pairing.DESIGNED) {
                 tip.append("; ").append(pairingText(product.row()));
+            }
+            if (!product.row().detected()) {
+                tip.append("; probe not detected");
             }
             if (product.partlyBound()) {
                 tip.append("; ").append(product.binding());
@@ -828,7 +842,8 @@ public final class HtmlReport {
             return;
         }
         html.append("<section id=\"no-product\">\n<h2>Why no product</h2>\n<p class=\"hint\">Each assay without a")
-                .append(" product in a sample, and the rule that decided it: an oligo with no site whose Tm reaches the")
+                .append(" product in a sample, or with a product its probe does not detect, and the rule that decided")
+                .append(" it: an oligo with no site whose Tm reaches the")
                 .append(" annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no")
                 .append(" product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise")
                 .append(" --tm-margin to accept weaker sites. ")

@@ -71,22 +71,33 @@ public record NearMiss(Site site, int threePrimePenalty, double neededTm, boolea
     }
 
     /**
-     * Whether this site is closer to being accepted than {@code other}: a {@link #plausible} site before one that is
-     * not (a real site with a 3' mismatch before a chance match melting at 10 °C). Of two plausible sites of
-     * which one fails the 3' rule, the one that differs less from the oligo: the oligo's own site with a mismatch
-     * at its 3' end, before a place with many mismatches that happens to melt a few degrees short (most oligos
-     * have one in a genome, and a search that finds every such place always meets it). Then a site that passes
-     * the 3' rule before one that does not; then the higher Tm; between two that fail the 3' rule, the lower
-     * penalty, then the longer alignment.
+     * Whether this site is closer to being accepted than {@code other}. An order: of any three sites, if the first
+     * is closer than the second and the second than the third, the first is closer than the third, so the site
+     * kept of many does not depend on the order they are met in.
+     *
+     * <ol>
+     *   <li>A {@link #plausible} site before one that is not (a real site with a 3' mismatch before a chance match
+     *   melting at 10 °C).</li>
+     *   <li>Of two plausible sites, the one that differs less from the oligo: the oligo's own site, with a
+     *   mismatch at its 3' end or one that lowers its Tm, before a place with many mismatches that happens to
+     *   melt a few degrees short (most oligos have one in a genome, and a search that finds every such place
+     *   always meets it).</li>
+     *   <li>Then a site that passes the 3' rule before one that does not.</li>
+     *   <li>Then the higher Tm; between two that fail the 3' rule, the lower penalty, then the longer
+     *   alignment.</li>
+     * </ol>
+     *
+     * <p>(Up to this order, the differences were compared only between a site that fails the 3' rule and one that
+     * does not, and two that pass it by their Tm alone: three sites could each be closer than the next.)</p>
      */
     public boolean closerThan(NearMiss other) {
         if (plausible() != other.plausible()) {
             return plausible();
         }
+        if (plausible() && differences() != other.differences()) {
+            return differences() < other.differences();
+        }
         if (failsThreePrimeRule() != other.failsThreePrimeRule()) {
-            if (plausible() && differences() != other.differences()) {
-                return differences() < other.differences();
-            }
             return !failsThreePrimeRule();
         }
         if (!failsThreePrimeRule()) {

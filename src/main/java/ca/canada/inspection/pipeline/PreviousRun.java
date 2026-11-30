@@ -1,23 +1,19 @@
 package ca.canada.inspection.pipeline;
 
-import ca.canada.inspection.report.ConsolidatedReport;
+import ca.canada.inspection.report.RunFiles;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * A finished run, reopened from its output folder: the report it wrote and the samples it
- * analysed, as its {@code QAlog.txt} records them.
+ * analysed, as the record in its {@code log.txt} names them ({@link QaLogWriter#SAMPLE_PREFIX}).
  *
- * <p>The log names both ({@link QaLogWriter#REPORT_PREFIX}, {@link QaLogWriter#SAMPLE_PREFIX}),
- * since 0.15.1. An older log names neither, and its run is not reopened: 1.0 left out the code
- * that worked them out from its input list.</p>
+ * <p>A folder of 3.0 or later, which holds one run under fixed names. A folder of 2.x or earlier
+ * ({@code QAlog.txt}, {@code consolidated_report/}) is not reopened: its report has other columns.</p>
  *
  * @param report  the run's consolidated report
  * @param samples the samples it analysed: one gel lane each, with or without a band
@@ -27,72 +23,57 @@ public record PreviousRun(Path report, List<String> samples) {
         samples = List.copyOf(samples);
     }
 
-    /**
-     * The latest finished run of {@code runDirectory} whose report is still there: the one whose log
-     * has the highest number ({@code QAlog(2).txt} after {@code QAlog(1).txt} after {@code QAlog.txt}),
-     * as its report has, or the one before it when that report was deleted.
-     */
+    /** The finished run of {@code runDirectory}. */
     public static PreviousRun open(Path runDirectory) {
-        List<Path> logs = logsLatestFirst(runDirectory);
-        if (logs.isEmpty()) {
-            throw new PipelineException("QAlog.txt not found in " + runDirectory
-                    + ": not the output folder of a finished run");
+        Path log = runDirectory.resolve(RunFiles.LOG);
+        Path report = runDirectory.resolve(RunFiles.REPORT);
+        if (Files.exists(runDirectory.resolve("QAlog.txt")) || Files.isDirectory(runDirectory.resolve("consolidated_report"))) {
+            throw new PipelineException(runDirectory + " holds a run of insilicoPCR 2.x or earlier, which this"
+                    + " version does not reopen: open its report (consolidated_report/report.html) in a browser, or"
+                    + " run it again");
         }
-        PipelineException latestMissing = null;
-        for (Path qaLog : logs) {
-            try {
-                return open(runDirectory, qaLog);
-            } catch (ReportMissing e) {
-                latestMissing = latestMissing == null ? e : latestMissing;
-            }
+        List<String> record = Files.isRegularFile(log) ? record(log) : List.of();
+        if (record.stream().noneMatch(line -> line.startsWith(QaLogWriter.REPORT_PREFIX))) {
+            // No log, or the log of a run that did not finish: its messages, and no record.
+            throw new PipelineException(RunFiles.LOG + " with the record of a run not found in " + runDirectory
+                    + ": not the output folder of a finished run" + runsInside(runDirectory));
         }
-        throw latestMissing;
-    }
-
-    /** A log whose report is no longer in the folder. */
-    private static final class ReportMissing extends PipelineException {
-        ReportMissing(Path runDirectory, Path report) {
-            super("The report of the run in " + runDirectory + " is missing: " + report);
-        }
-    }
-
-    private static PreviousRun open(Path runDirectory, Path qaLog) {
-        List<String> lines;
-        try {
-            lines = Files.readAllLines(qaLog, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new PipelineException("Unable to read " + qaLog, e);
-        }
-        Optional<String> reportLine = valueOf(lines, QaLogWriter.REPORT_PREFIX).stream().findFirst();
-        if (reportLine.isEmpty()) {
-            throw new PipelineException(qaLog + " was written by a version before 0.15.1, whose runs this version"
-                    + " does not reopen: open its report (consolidated_report/report.html) in a browser, or run it again");
-        }
-        Path report = runDirectory.resolve(reportLine.get());
         if (!Files.isRegularFile(report)) {
-            throw new ReportMissing(runDirectory, report);
+            throw new PipelineException("The report of the run in " + runDirectory + " is missing: " + report);
         }
-        return new PreviousRun(report, valueOf(lines, QaLogWriter.SAMPLE_PREFIX));
+        return new PreviousRun(report, valueOf(record, QaLogWriter.SAMPLE_PREFIX));
     }
 
-    /** The logs in {@code runDirectory}, the highest number first. */
-    static List<Path> logsLatestFirst(Path runDirectory) {
-        java.util.TreeMap<Integer, Path> logs = new java.util.TreeMap<>(Comparator.reverseOrder());
-        if (Files.isDirectory(runDirectory)) {
-            try (Stream<Path> files = Files.list(runDirectory)) {
-                for (Path file : files.toList()) {
-                    java.util.regex.Matcher name = QaLogWriter.FILE_PATTERN.matcher(file.getFileName().toString());
-                    int number = !name.matches() ? -1 : name.group(1) == null ? 0
-                            : ConsolidatedReport.number("(" + name.group(1) + ")");
-                    if (number >= 0 && Files.isRegularFile(file)) {
-                        logs.put(number, file);
-                    }
-                }
-            } catch (IOException | NumberFormatException e) {
-                throw new PipelineException("Unable to list the logs in " + runDirectory, e);
-            }
+    /**
+     * What to open instead, when {@code folder} is the one chosen in the application, which holds each of its
+     * runs in a folder of its own ({@code insilicoPCR_2026-11-30_141502}); nothing otherwise.
+     */
+    private static String runsInside(Path folder) {
+        if (!Files.isDirectory(folder)) {
+            return "";
         }
-        return List.copyOf(logs.values());
+        try (java.util.stream.Stream<Path> entries = Files.list(folder)) {
+            List<String> runs = entries.filter(entry -> Files.isRegularFile(entry.resolve(RunFiles.REPORT))
+                    && Files.isRegularFile(entry.resolve(RunFiles.LOG))).map(entry -> entry.getFileName().toString())
+                    .sorted(java.util.Comparator.reverseOrder()).toList();
+            return runs.isEmpty() ? "" : ". It holds " + runs.size() + " run" + (runs.size() == 1 ? "" : "s")
+                    + ", each in a folder of its own: open one of them, such as " + runs.getFirst();
+        } catch (IOException | java.io.UncheckedIOException e) {
+            return "";
+        }
+    }
+
+    /** The lines of the record at the head of {@code log}: those before the run's messages. */
+    private static List<String> record(Path log) {
+        List<String> lines = new ArrayList<>();
+        try (java.io.BufferedReader reader = Files.newBufferedReader(log, StandardCharsets.UTF_8)) {
+            for (String line; (line = reader.readLine()) != null && !line.equals(RunLog.MESSAGES); ) {
+                lines.add(line);
+            }
+        } catch (IOException | java.io.UncheckedIOException e) {
+            throw new PipelineException("Unable to read " + log, e);
+        }
+        return lines;
     }
 
     private static List<String> valueOf(List<String> lines, String prefix) {

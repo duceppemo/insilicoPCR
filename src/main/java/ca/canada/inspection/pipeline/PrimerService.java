@@ -53,12 +53,24 @@ public final class PrimerService {
      */
     public static PrimerPanel loadAndPrepare(PipelineConfig config, PipelineDirectories directories,
                                              java.util.function.Consumer<String> warning) {
+        PrimerPanel panel = load(config, warning);
+        writeDatabase(directories, panel);
+        return panel;
+    }
+
+    /**
+     * The validated primers of the run's primer file, with nothing written: a run reads them, and its input,
+     * before it writes in its output folder ({@link #writeDatabase}).
+     */
+    public static PrimerPanel load(PipelineConfig config, java.util.function.Consumer<String> warning) {
         PrimerFile file = read(config.primers());
         file.warnings().forEach(warning);
-        PrimerPanel panel = PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(),
-                file.annealTemps());
+        return PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(), file.annealTemps());
+    }
+
+    /** Writes {@code panel} as the read bait takes it, among the run's working files. */
+    public static void writeDatabase(PipelineDirectories directories, PrimerPanel panel) {
         writePrimerDatabase(directories.primerDatabase(), panel.expanded());
-        return panel;
     }
 
     /**

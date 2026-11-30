@@ -19,8 +19,7 @@ class FileNameLimitTest {
     void aSampleWhoseFilesNamesWouldBeTooLongIsAnIssueOfItsOwn() {
         // A 247-character name: <name>.tsv.part could not be made, and the run failed with every sample; the reads
         // of one hung it, BBDuk never ending.
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         Sample longOne = new Sample("L".repeat(247));
         longOne.setFileType(Sample.FileType.FASTA);
         Sample reads = new Sample("R".repeat(230));

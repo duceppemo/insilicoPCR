@@ -210,7 +210,7 @@ class FastqStepsTest {
                 + " first bait's"), programs.messages.toString());
         // The oligos of 18 to 21 bases only: not the 25-base primer, nor the 17-base one (no 18-mer).
         Path reference = path(null, substitutions, "ref=");
-        assertTrue(reference.endsWith("primer_tmp.fasta.s2"), reference.toString());
+        assertTrue(reference.endsWith("primers.fasta.s2"), reference.toString());
         assertEquals(List.of(">a-F", ">a-R"), Files.readAllLines(reference).stream()
                 .filter(line -> line.startsWith(">")).toList());
     }
@@ -228,12 +228,12 @@ class FastqStepsTest {
         Path database = context.directories().primerDatabase();
         List<String> shortPass = programs.commands.get(0);
         List<String> longPass = programs.commands.get(1);
-        assertTrue(shortPass.contains("k=14") && path(null, shortPass, "ref=").endsWith("primer_tmp.fasta.k14"),
+        assertTrue(shortPass.contains("k=14") && path(null, shortPass, "ref=").endsWith("primers.fasta.k14"),
                 shortPass.toString());
-        assertTrue(longPass.contains("k=17") && path(null, longPass, "ref=").endsWith("primer_tmp.fasta.k17"),
+        assertTrue(longPass.contains("k=17") && path(null, longPass, "ref=").endsWith("primers.fasta.k17"),
                 longPass.toString());
-        assertEquals(">a-P\nCCTAGGCATTGCAGT\n", Files.readString(database.resolveSibling("primer_tmp.fasta.k14")));
-        assertEquals(List.of(">a-F", ">a-R"), Files.readAllLines(database.resolveSibling("primer_tmp.fasta.k17")).stream()
+        assertEquals(">a-P\nCCTAGGCATTGCAGT\n", Files.readString(database.resolveSibling("primers.fasta.k14")));
+        assertEquals(List.of(">a-F", ">a-R"), Files.readAllLines(database.resolveSibling("primers.fasta.k17")).stream()
                 .filter(line -> line.startsWith(">")).toList());
         SampleFiles files = context.directories().sample("s");
         assertEquals(3 * 8, countLines(files.targetMatches()),

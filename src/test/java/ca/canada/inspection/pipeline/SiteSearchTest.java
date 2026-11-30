@@ -89,7 +89,7 @@ class SiteSearchTest {
         new InSilicoPcrPipeline(PipelineConfig.builder(EXAMPLE.resolve("genomes"), output,
                 EXAMPLE.resolve("primers.fasta")).threads(2).build(), monitor).run();
 
-        assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(output.resolve("consolidated_report")
+        assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(output
                 .resolve("report.tsv")));
         assertTrue(programs.contains(SiteSearch.line()), programs.toString());
         assertFalse(programs.contains("program: blastn") || programs.contains("program: makeblastdb"),
@@ -97,11 +97,11 @@ class SiteSearchTest {
         assertTrue(programs.stream().noneMatch(line -> line.startsWith("BLAST:") || line.contains("BLAST+")),
                 "BLAST is named among the run's programs: " + programs);
         assertNull(SiteSearch.active(), "the run's search ends with it");
-        List<String> qa = lines(output.resolve("QAlog.txt"));
-        assertTrue(qa.contains(SiteSearch.line()), "QAlog.txt says which search made it");
+        List<String> qa = lines(output.resolve("log.txt"));
+        assertTrue(qa.contains(SiteSearch.line()), "log.txt says which search made it");
         assertTrue(qa.stream().noneMatch(line -> line.startsWith("  Tools:") && line.contains("BLAST")), qa.toString());
         // The sample's table of sites, under blastn's header.
-        List<String> table = lines(output.resolve("detailed_report").resolve("isolate_01").resolve("isolate_01.tsv"));
+        List<String> table = lines(output.resolve("sites").resolve("isolate_01.tsv"));
         assertEquals(SitesFile.HEADER, table.getFirst());
         assertTrue(table.size() > 1);
     }
@@ -118,7 +118,7 @@ class SiteSearchTest {
         List<String> expected = products(EXAMPLE.resolve("report.tsv")).stream()
                 .filter(product -> product.startsWith("isolate_01 ")).toList();
         assertFalse(expected.isEmpty());
-        assertEquals(expected, products(output.resolve("consolidated_report").resolve("report.tsv")));
+        assertEquals(expected, products(output.resolve("report.tsv")));
     }
 
     /** Sample, assay and size of each product. */

@@ -24,7 +24,7 @@ import java.util.concurrent.CancellationException;
 
 /**
  * The last step of a run: writes {@code report.tsv}, the FASTQ diagnostics, the HTML report,
- * the {@code --gel} image and {@code QAlog.txt}, from the hits and the calls of the steps
+ * the {@code --gel} image and the record in {@code log.txt}, from the hits and the calls of the steps
  * before it.
  */
 public final class ReportGenerator {
@@ -47,7 +47,7 @@ public final class ReportGenerator {
                 context.config().ampliconOptions(),
                 extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe)), readEvidence);
         // What this step writes: removed when the run is stopped meanwhile, or a file cannot be written (a full
-        // disk), so that the run leaves no report, as the window says (a report without its QAlog would be no
+        // disk), so that the run leaves no report, as the window says (a report without its record would be no
         // run's, and the next run would number its report after it).
         List<Path> written = new ArrayList<>();
         try {
@@ -58,7 +58,7 @@ public final class ReportGenerator {
                 try {
                     Files.deleteIfExists(file);
                 } catch (IOException ignored) {
-                    // left, unnamed by any QAlog
+                    // left, named by no record
                 }
             }
             throw e;
@@ -107,9 +107,8 @@ public final class ReportGenerator {
                                    Map<String, Map<String, String>> readsReportedUnder,
                                    Map<String, java.util.Set<String>> readsWithoutProbe, List<Path> written) {
         RunMonitor monitor = context.monitor();
-        Path report = ConsolidatedReport.write(context.directories().consolidated(), rows, context.primers());
+        Path report = ConsolidatedReport.write(context.directories().report(), rows, context.primers());
         written.add(report);
-        // Named on standard output for scripts: only the HTML report was, and report(2).tsv had to be guessed.
         monitor.info("Report written to " + report);
         written.add(ca.canada.inspection.report.SamplesReport.write(report, context.samples().values(),
                 context.inputIssues(), rows));
@@ -151,11 +150,10 @@ public final class ReportGenerator {
             qaLines.add("FASTQ mode WARNING: " + minorityContigs);
         }
         if (!noProducts.isEmpty()) {
-            qaLines.add(noProductLine(noProducts, rows, ca.canada.inspection.report.ConsolidatedReport.baseName(report)
-                    + ca.canada.inspection.report.NoProductReport.SUFFIX));
+            qaLines.add(noProductLine(noProducts, rows, ca.canada.inspection.report.RunFiles.NO_PRODUCT));
         }
         splits.forEach(split -> qaLines.add("Primers at contig ends: " + split.message()));
-        // QAlog.txt marks the run finished and names its report: a run stopped before it does not
+        // The record (log.txt) marks the run finished and names its report: a run stopped before it does not
         // write it, and the folder's log still names the last finished run's report.
         stopIfCancelled(monitor);
         QaLogWriter.write(context, Version.VERSION, report, qaLines);

@@ -58,6 +58,8 @@ public final class CliConfig {
         PipelineConfig.Builder config = PipelineConfig.builder(input, output, primers)
                 .ampliconOptions(amplicon.build())
                 .gel(cmd.hasOption("gel"))
+                .keepWork(cmd.hasOption("keep-work"))
+                .force(cmd.hasOption("force"))
                 .tadpole(tadpoleOptions(cmd));
         if (cmd.hasOption("input-check")) {
             config.inputCheck(InputCheck.Depth.parse(cmd.getOptionValue("input-check")));

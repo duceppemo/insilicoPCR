@@ -62,7 +62,7 @@ final class ExternalProgram {
         FutureTask<Boolean> reading = new FutureTask<>(() -> {
             try {
                 return console ? copyToConsole(process.getInputStream(), AppPaths.isWindows() ? OUTPUT_ENCODING : null,
-                        System.err) : passLines(process.getInputStream(), output);
+                        System.err, monitor.consoleRecord()) : passLines(process.getInputStream(), output);
             } catch (IOException | RuntimeException e) {
                 process.destroyForcibly(); // or it may block on a full pipe, and waitFor() with it
                 throw e;
@@ -150,6 +150,15 @@ final class ExternalProgram {
      */
     static boolean copyToConsole(InputStream stream, java.nio.charset.Charset encoding, java.io.PrintStream console)
             throws IOException {
+        return copyToConsole(stream, encoding, console, null);
+    }
+
+    /**
+     * As {@link #copyToConsole(InputStream, java.nio.charset.Charset, java.io.PrintStream)}, with a copy in UTF-8 to
+     * {@code record} when it is not {@code null} (the run's log).
+     */
+    static boolean copyToConsole(InputStream stream, java.nio.charset.Charset encoding, java.io.PrintStream console,
+                                 java.io.OutputStream record) throws IOException {
         String sought = BbtoolsCommands.OUT_OF_MEMORY_LINE;
         StringBuilder recent = new StringBuilder();
         boolean saidOutOfMemory = false;
@@ -167,6 +176,14 @@ final class ExternalProgram {
                     console.print(text);
                 }
                 console.flush();
+                if (record != null) {
+                    // Byte for byte where the programs print in UTF-8; from the computer's code page on Windows.
+                    if (reader == null) {
+                        record.write(buffer, 0, read);
+                    } else {
+                        record.write(text.getBytes(StandardCharsets.UTF_8));
+                    }
+                }
                 if (!saidOutOfMemory) {
                     recent.append(text);
                     saidOutOfMemory = recent.indexOf(sought) >= 0;

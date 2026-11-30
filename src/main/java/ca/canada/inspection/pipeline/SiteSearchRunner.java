@@ -48,8 +48,8 @@ public final class SiteSearchRunner {
         // The table is named after the sample, not the file, so that it is read back for that
         // sample whatever the file is called (SampleFiles.sitesTable).
         Path query = query(context, sample);
-        context.directories().createSampleDirectory(sample.getName());
         Path sites = context.directories().sample(sample.getName()).sitesTable();
+        context.directories().createSitesDirectory();
 
         // Its descriptions, lengths and circles, read in one pass. Its circles (a plasmid marked circular=true, a
         // contig of the mini-assembly closing on itself) are searched as circles: a product across the origin is

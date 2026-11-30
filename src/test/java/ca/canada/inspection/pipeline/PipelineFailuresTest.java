@@ -24,7 +24,7 @@ class PipelineFailuresTest {
 
         PipelineException error = assertThrows(PipelineException.class, () -> PipelineDirectories.create(notAFolder));
 
-        assertEquals("Unable to create directory: " + notAFolder.resolve("detailed_report"), error.getMessage());
+        assertEquals("Unable to create directory: " + notAFolder, error.getMessage());
         assertTrue(RunFailure.isForTheUser(error));
     }
 
@@ -68,34 +68,23 @@ class PipelineFailuresTest {
         PipelineException error = assertThrows(PipelineException.class, () -> QaLogWriter.write(context, "0.0.0",
                 notAFolder.resolve("report.tsv"), List.of()));
 
-        assertEquals("Could not write QA log: " + notAFolder.resolve("QAlog.txt"), error.getMessage());
+        assertEquals("Could not write the run's log: " + notAFolder.resolve("log.txt"), error.getMessage());
         assertTrue(RunFailure.isForTheUser(error));
     }
 
     @Test
     void aQaLogThatCannotReplaceTheOldOneLeavesNoPartialFile() throws IOException {
-        // A folder (not empty) where QAlog.txt goes: the log is written beside it, then cannot be moved.
+        // A folder (not empty) where log.txt goes: the log is written beside it, then cannot be moved.
         Path output = Files.createDirectories(directory.resolve("results"));
-        Files.writeString(Files.createDirectories(output.resolve("QAlog.txt")).resolve("keep"), "");
+        Files.writeString(Files.createDirectories(output.resolve("log.txt")).resolve("keep"), "");
         PipelineContext context = TestContexts.writingTo(output, java.util.Map.of());
 
         PipelineException error = assertThrows(PipelineException.class, () -> QaLogWriter.write(context, "0.0.0",
                 output.resolve("report.tsv"), List.of()));
 
-        assertEquals("Could not write QA log: " + output.resolve("QAlog.txt"), error.getMessage());
+        assertEquals("Could not write the run's log: " + output.resolve("log.txt"), error.getMessage());
         assertTrue(RunFailure.isForTheUser(error));
-        assertTrue(!Files.exists(output.resolve("QAlog.txt.part")), "the partial log is deleted");
-    }
-
-    @Test
-    void aRunLogThatCannotBeWrittenIsForTheUser() throws IOException {
-        Path notAFolder = Files.writeString(directory.resolve("results"), "a file where the folder should go");
-
-        PipelineException error = assertThrows(PipelineException.class,
-                () -> LogFiles.appendRunLog(notAFolder, "Beginning Program Run"));
-
-        assertEquals("Unable to append run log: " + notAFolder.resolve("log.txt"), error.getMessage());
-        assertTrue(RunFailure.isForTheUser(error));
+        assertTrue(!Files.exists(output.resolve("log.txt.part")), "the partial log is deleted");
     }
 
     @Test

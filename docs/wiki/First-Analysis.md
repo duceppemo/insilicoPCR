@@ -49,16 +49,16 @@ Sites are accepted when their Tm reaches 55 °C (`--anneal-temp 60` less `--tm-m
 
 ## After the run
 
-Start with `consolidated_report/report.html` in the output folder (in the GUI: **View HTML Report**). Its
+Start with `report.html` in the output folder (in the GUI: **View HTML Report**; the window writes each run in a folder of its own, `insilicoPCR_<date>_<time>`, inside the output folder chosen). Its
 grid has one row per sample and one column per assay, and shows which samples are positive, with the product
 size in each cell. Then review, as needed:
 
-- `consolidated_report/report.tsv`: the same results as a table, one row per amplicon
-- `consolidated_report/report_samples.tsv`: every sample, with its number of products (a sample without one has no row in `report.tsv`)
-- `consolidated_report/report_no_product.tsv`: each assay without a product in a sample, and why
+- `report.tsv`: the same results as a table, one row per amplicon
+- `samples.tsv`: every sample, with its number of products (a sample without one has no row in `report.tsv`)
+- `no_product.tsv`: each assay without a product in a sample, and why
 - the synthetic gel view
 - detailed per-sample report files (the primer and probe sites the rules accept)
-- console or GUI log output, and `QAlog.txt`
+- console or GUI log output, and `log.txt`
 
 A product of the wrong size is still reported: check `AmpliconSize` before calling a test positive, or
 [declare the expected size](Primer-FASTA-Format#declaring-product-sizes-optional) in the primer file and let

@@ -74,7 +74,7 @@ final class GelText {
     }
 
     /**
-     * An oligo's differences from its site, as the report counts them and {@code report_no_product.tsv} words
+     * An oligo's differences from its site, as the report counts them and {@code no_product.tsv} words
      * them ({@link ReportRow#differences}), with those in the 3' window: {@code 2 mismatches and indels (1 in the
      * 3' window), 4 unpaired 5' bases}; {@code no mismatch} for none.
      */

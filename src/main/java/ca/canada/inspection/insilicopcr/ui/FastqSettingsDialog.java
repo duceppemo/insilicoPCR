@@ -23,12 +23,19 @@ public final class FastqSettingsDialog {
      * The FASTQ-mode settings edited by this dialog.
      *
      * @param bbtoolsMemoryGiB the BBTools programs' memory, {@link PipelineConfig#AUTOMATIC_BBTOOLS_MEMORY} for automatic
+     * @param keepWork         whether the run's working files stay in its folder ({@code --keep-work})
      */
     public record FastqSettings(TadpoleOptions tadpole, double readMinFraction,
-                                ReadExtensionCaller.Mode readExtension, int bbtoolsMemoryGiB) {
+                                ReadExtensionCaller.Mode readExtension, int bbtoolsMemoryGiB, boolean keepWork) {
         public static final FastqSettings DEFAULTS = new FastqSettings(TadpoleOptions.DEFAULTS,
                 ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION, ReadExtensionCaller.Mode.DEFAULT,
-                PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY);
+                PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY, false);
+
+        /** Settings whose working files are removed when the run ends, the default. */
+        public FastqSettings(TadpoleOptions tadpole, double readMinFraction, ReadExtensionCaller.Mode readExtension,
+                             int bbtoolsMemoryGiB) {
+            this(tadpole, readMinFraction, readExtension, bbtoolsMemoryGiB, false);
+        }
 
         public boolean isDefault() {
             return equals(DEFAULTS);
@@ -86,9 +93,18 @@ public final class FastqSettingsDialog {
                         + " shared with others. Empty: " + RunSettings.bbtoolsMemory(PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY)
                         + ".");
 
+        dialog.section("Working files");
+        ChoiceBox<String> workFiles = dialog.choice("After the run", List.of(WORK_REMOVED, WORK_KEPT),
+                current.keepWork() ? WORK_KEPT : WORK_REMOVED,
+                "What becomes of the files a run works with (FASTQ input: the baited and merged reads, the"
+                        + " mini-assembly, the extended reads; tens to hundreds of megabytes a sample) when it ends"
+                        + " (--keep-work). Kept, they are under work/ in the run's folder, for checking a call by"
+                        + " hand. Default: removed.");
+
         return dialog.show(owner, "FASTQ settings", "Settings for FASTQ (read) input, and memory",
                 () -> parse(k.getText(), minSeed.getText(), minCov.getText(), minContig.getText(),
-                        readFraction.getText(), readExtension.getValue(), bbtoolsMemory.getText()),
+                        readFraction.getText(), readExtension.getValue(), bbtoolsMemory.getText(),
+                        WORK_KEPT.equals(workFiles.getValue())),
                 () -> {
                     FastqSettings defaults = FastqSettings.DEFAULTS;
                     k.setText(String.valueOf(defaults.tadpole().k()));
@@ -98,8 +114,12 @@ public final class FastqSettingsDialog {
                     readFraction.setText(String.valueOf(defaults.readMinFraction()));
                     readExtension.setValue(defaults.readExtension());
                     bbtoolsMemory.setText("");
+                    workFiles.setValue(WORK_REMOVED);
                 });
     }
+
+    static final String WORK_REMOVED = "Removed";
+    static final String WORK_KEPT = "Kept in the run's folder";
 
     /** Label for the button that opens the dialog. */
     public static String buttonLabel(FastqSettings settings) {
@@ -112,7 +132,8 @@ public final class FastqSettingsDialog {
                 + "\nTadpole: " + String.join(" ", settings.tadpole().arguments())
                 + "\nRead-level calls: " + RunSettings.readLevelCalls(settings.readMinFraction())
                 + "\nRead extension: " + settings.readExtension()
-                + "\nMemory for BBTools: " + RunSettings.bbtoolsMemory(settings.bbtoolsMemoryGiB());
+                + "\nMemory for BBTools: " + RunSettings.bbtoolsMemory(settings.bbtoolsMemoryGiB())
+                + "\nWorking files: " + (settings.keepWork() ? "kept" : "removed when the run ends");
     }
 
     /**
@@ -123,6 +144,12 @@ public final class FastqSettingsDialog {
      */
     static FastqSettings parse(String k, String minSeed, String minCov, String minContig, String readFraction,
                                ReadExtensionCaller.Mode readExtension, String bbtoolsMemory) {
+        return parse(k, minSeed, minCov, minContig, readFraction, readExtension, bbtoolsMemory, false);
+    }
+
+    /** As {@link #parse(String, String, String, String, String, ReadExtensionCaller.Mode, String)}, with the working files' fate. */
+    static FastqSettings parse(String k, String minSeed, String minCov, String minContig, String readFraction,
+                               ReadExtensionCaller.Mode readExtension, String bbtoolsMemory, boolean keepWork) {
         int memory = bbtoolsMemory.isBlank() ? PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY
                 : SettingsDialog.parseInt(bbtoolsMemory, "Memory for BBTools", 1);
         TadpoleOptions tadpole = new TadpoleOptions(
@@ -139,6 +166,6 @@ public final class FastqSettingsDialog {
         if (!ReadLevelCaller.isFraction(fraction)) {
             throw new IllegalArgumentException("Min share of informative reads must be between 0 and 1.");
         }
-        return new FastqSettings(tadpole, fraction, readExtension, memory);
+        return new FastqSettings(tadpole, fraction, readExtension, memory, keepWork);
     }
 }

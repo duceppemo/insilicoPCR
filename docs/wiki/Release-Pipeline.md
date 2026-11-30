@@ -21,7 +21,7 @@ Releases are fully automated: pushing a `v*` tag builds the Linux and Windows po
 
 ## Version number
 
-The version is written once, as `<version>` in `pom.xml`. The build copies it into `version.properties` (the one filtered resource, under `src/main/version`), which `util.Version` reads for `--version`, the window title, `QAlog.txt` and the reports; a test checks that the two agree. A release changes `pom.xml`, the heading in `CHANGELOG.md` and the example below.
+The version is written once, as `<version>` in `pom.xml`. The build copies it into `version.properties` (the one filtered resource, under `src/main/version`), which `util.Version` reads for `--version`, the window title, `log.txt` and the reports; a test checks that the two agree. A release changes `pom.xml`, the heading in `CHANGELOG.md` and the example below.
 
 ## Smoke test
 
@@ -79,7 +79,7 @@ release/insilicoPCR-<version>-windows-x64.zip.sha256
 
 ## Windows test harness
 
-`scripts/wintest/run-windows-tests.ps1 -Zip <Windows ZIP>` runs a Windows build about 70 ways, on the five-isolate example: the launcher from `cmd` and from PowerShell, installed and given data in folders whose names hold spaces, parentheses, accents, `&`, `%`, `!`, commas, an apostrophe or letters outside the code page; relative paths, forward slashes, a trailing backslash, a `subst` drive, a UNC path, paths past 260 characters; files as Windows tools write them (a byte order mark, CRLF line ends, `desktop.ini`); a copy marked as downloaded; reruns into one folder, a report held open as Excel holds it; and, on a 30 Mb genome and 600,000 read pairs it writes, two runs into one folder and a run killed as Task Manager kills it, whose programs must end with it. Each case is `PASS`, `FAIL`, `KNOWN` (a documented limit, see [Troubleshooting](Troubleshooting)), `INFO` or `SKIP`; the script exits with 1 when one fails.
+`scripts/wintest/run-windows-tests.ps1 -Zip <Windows ZIP>` runs a Windows build about 70 ways, on the five-isolate example: the launcher from `cmd` and from PowerShell, installed and given data in folders whose names hold spaces, parentheses, accents, `&`, `%`, `!`, commas, an apostrophe or letters outside the code page; relative paths, forward slashes, a trailing backslash, a `subst` drive, a UNC path, paths past 260 characters; files as Windows tools write them (a byte order mark, CRLF line ends, `desktop.ini`); a copy marked as downloaded; a second run into a folder refused, `--force` replacing the first, a file held open as Excel holds it stopping a `--force` run; and, on a 30 Mb genome and 600,000 read pairs it writes, two runs into one folder and a run killed as Task Manager kills it, whose programs must end with it. Each case is `PASS`, `FAIL`, `KNOWN` (a documented limit, see [Troubleshooting](Troubleshooting)), `INFO` or `SKIP`; the script exits with 1 when one fails.
 
 CI runs it on the Windows ZIP of every build, pull requests included (job `windows-harness`, about 3 minutes); its results (`summary.tsv`, and each case's command, output and files) are the build's `wintest-results` artifact. On a Windows computer, from the `scripts\wintest` folder:
 

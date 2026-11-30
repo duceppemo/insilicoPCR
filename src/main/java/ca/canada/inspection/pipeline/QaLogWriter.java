@@ -16,28 +16,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Writes {@code QAlog.txt}, the record of a finished run: how it was run, on which files,
- * which samples it analysed and which report it wrote. {@link PreviousRun} reads the last
- * two back to reopen the run.
+ * Writes the record of a finished run at the head of its {@code log.txt} ({@code QAlog.txt} up to 2.x): how it
+ * was run, on which files, which samples it analysed and which report it wrote. The run's messages follow it
+ * ({@link RunLog}). {@link PreviousRun} reads the samples back to reopen the run.
  */
 final class QaLogWriter {
-    private static final DateTimeFormatter QA_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
-
-    /** The log of a folder's first run, which marks a finished run; the others are {@link #fileFor}. */
-    static final String FILE_NAME = "QAlog.txt";
-
-    /** The logs a run folder may hold: {@code QAlog.txt}, {@code QAlog(1).txt} and on. */
-    static final java.util.regex.Pattern FILE_PATTERN = java.util.regex.Pattern.compile("QAlog(?:\\((\\d+)\\))?\\.txt");
-
-    /**
-     * The log of the run that wrote {@code report}: {@code QAlog.txt} for {@code report.tsv},
-     * {@code QAlog(1).txt} for {@code report(1).tsv}. Each report keeps its own record: a second
-     * run into a folder replaced the first one's, and the first report could no longer be reopened.
-     */
-    static String fileFor(Path report) {
-        String base = ca.canada.inspection.report.ConsolidatedReport.baseName(report);
-        return "QAlog" + (base.startsWith("report") ? base.substring("report".length()) : "") + ".txt";
-    }
+    static final DateTimeFormatter QA_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
 
     /** Starts the line naming the run's consolidated report, relative to the output folder. */
     static final String REPORT_PREFIX = "Consolidated report: ";
@@ -52,19 +36,19 @@ final class QaLogWriter {
     }
 
     /**
-     * Writes the log of the run that wrote {@code report} in the output folder ({@link #fileFor}).
+     * Writes the record of the run that wrote {@code report}, as the run's {@code log.txt}.
      *
      * @param report     the consolidated report the run wrote
      * @param extraLines run-specific lines appended at the end (input issues, FASTQ-mode diagnostics)
      */
     static void write(PipelineContext context, String version, Path report, List<String> extraLines) {
         Path output = context.directories().output();
-        Path qLog = output.resolve(fileFor(report));
+        Path qLog = context.directories().log();
         // Written beside it, then moved over it: a write that stops partway (a full disk, the
         // program ending) leaves the last finished run's log whole, not half of this one.
         Path written = ca.canada.inspection.util.OutputFiles.partOf(qLog);
         try (BufferedWriter writer = Files.newBufferedWriter(written, StandardCharsets.UTF_8)) {
-            writeLine(writer, "In Silico PCR version: " + version);
+            writeLine(writer, PipelineDirectories.LOG_START + version);
             writeLine(writer, "Date run: " + QA_DATE_FORMAT.format(LocalDateTime.now()));
             writeLine(writer, "Run by user: " + System.getProperty("user.name"));
             writeLine(writer, "BBTools Location: " + context.dependencies().bbmapDirectory());
@@ -94,7 +78,7 @@ final class QaLogWriter {
             ca.canada.inspection.util.OutputFiles.moveOver(written, qLog);
         } catch (IOException e) {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(written);
-            throw new PipelineException("Could not write QA log: " + qLog, e);
+            throw new PipelineException("Could not write the run's log: " + qLog, e);
         }
     }
 
@@ -112,7 +96,7 @@ final class QaLogWriter {
         writer.write('\n');
     }
 
-    /** What QAlog.txt says about the input that was left out; empty when nothing was. */
+    /** What the record says about the input that was left out; empty when nothing was. */
     static List<String> inputIssueLines(List<InputCheck.Issue> issues) {
         if (issues.isEmpty()) {
             return List.of();

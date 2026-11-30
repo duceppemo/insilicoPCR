@@ -11,7 +11,7 @@ import java.util.Collection;
  * <p>Windows starts no program in a folder whose path is {@value #MAX_PATH} characters or more, whatever the
  * long-path setting of the computer, and the programs a run starts may not open a file whose path is. An
  * output folder deep enough failed with "CreateProcess error=267, The directory name is invalid", after the
- * input check; the folders the run writes add {@code detailed_report\<sample>\} and the sample's file names
+ * input check; the folders the run writes add {@code work\<sample>\} and the sample's file names
  * to it.</p>
  */
 final class WindowsPathLimit {

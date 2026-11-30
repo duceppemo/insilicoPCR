@@ -28,7 +28,21 @@ record RunForm(Path input, Path output, Path primers, int threads, String anneal
         }
     }
 
-    /** Checks the form, every value before any is used, and builds the run. */
+    /**
+     * The folder of a run started at {@code now} in the folder chosen in the window: a folder of its own,
+     * {@code insilicoPCR_2026-11-30_141502}, so that the window can run again and again into the folder chosen
+     * (since 3.0, a folder holds one run). Two runs started within a second: {@code _2} and on.
+     */
+    static Path runFolder(Path chosen, java.time.LocalDateTime now) {
+        String name = "insilicoPCR_" + java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss").format(now);
+        Path folder = chosen.resolve(name);
+        for (int n = 2; java.nio.file.Files.exists(folder, java.nio.file.LinkOption.NOFOLLOW_LINKS); n++) {
+            folder = chosen.resolve(name + "_" + n);
+        }
+        return folder;
+    }
+
+    /** Checks the form, every value before any is used, and builds the run, in a folder of its own. */
     Outcome toConfig() {
         String pathProblem;
         try {
@@ -59,6 +73,7 @@ record RunForm(Path input, Path output, Path primers, int threads, String anneal
         // The window checks every read, as the command line does by default; it has its own gel
         // viewer, so no --gel picture. The settings dialogs only accept valid values.
         try {
+            // Checked for the folder chosen (it must not be the input folder), then run in a folder of its own there.
             return new Outcome.Run(PipelineConfig.builder(input, output, primers)
                     .threads(threads)
                     .ampliconOptions(amplicon.toOptions(annealTemp))
@@ -66,7 +81,8 @@ record RunForm(Path input, Path output, Path primers, int threads, String anneal
                     .readMinFraction(fastq.readMinFraction())
                     .readExtension(fastq.readExtension())
                     .bbtoolsMemory(fastq.bbtoolsMemoryGiB())
-                    .build());
+                    .keepWork(fastq.keepWork())
+                    .build().withOutput(runFolder(output, java.time.LocalDateTime.now())));
         } catch (IllegalArgumentException e) {
             return new Outcome.Invalid(e.getMessage());
         }

@@ -36,7 +36,7 @@ public final class ReportTsv {
      * The rows of {@code report}.
      *
      * @throws UncheckedIOException when the file cannot be read, or is not a consolidated report
-     *                              (such as a BLAST TSV of {@code detailed_report}, whose numbers
+     *                              (such as a table of {@code sites/}, whose numbers
      *                              would otherwise read as products)
      */
     public static List<ReportRow> read(Path report) {
@@ -118,7 +118,7 @@ public final class ReportTsv {
 
     /**
      * Refuses a file whose first line is neither a report's header nor a product, from its first block
-     * only: a sample's BLAST table ({@code detailed_report/<sample>/<sample>.tsv}, gigabytes on a large
+     * only: a sample's table of sites ({@code sites/<sample>.tsv}; up to 2.x BLAST's, gigabytes on a large
      * assembly) is named like a report, and was read whole, freezing the window, before being refused.
      */
     private static void checkFirstLine(Path report) throws IOException {

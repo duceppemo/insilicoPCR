@@ -299,9 +299,9 @@ public final class HtmlReport {
         return html;
     }
 
-    /** The HTML page of a consolidated report: {@code report(1).html} for {@code report(1).tsv}. */
+    /** The HTML page of a consolidated report: {@link RunFiles#HTML}, beside it. */
     public static Path pathFor(Path reportTsv) {
-        return ConsolidatedReport.sibling(reportTsv, ".html");
+        return RunFiles.beside(reportTsv, RunFiles.HTML);
     }
 
     static List<Product> products(List<ReportRow> rows, PrimerPanel primers) {
@@ -888,8 +888,7 @@ public final class HtmlReport {
                 .append(" annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no")
                 .append(" product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise")
                 .append(" --tm-margin to accept weaker sites. ")
-                .append(escape(ConsolidatedReport.baseName(java.nio.file.Path.of(reportName))))
-                .append(NoProductReport.SUFFIX)
+                .append(RunFiles.NO_PRODUCT)
                 .append(" has every row.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>Assay</th>")
                 .append("<th>Oligo</th><th>Reason</th><th>Best site</th><th class=\"num\">Tm (°C)</th><th class=\"num\">Needed (°C)</th></tr></thead>\n")

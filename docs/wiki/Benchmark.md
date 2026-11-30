@@ -51,7 +51,7 @@ Each case ends as one of:
 | `UNEXPECTED` | A product where none is expected |
 | `FAILED` | The run did not finish |
 
-For a case that is not right, the scorecard also holds what the run **said** of that sample and assay: the status of `report_fastq_diagnostics.tsv`, `PRIMERS_AT_CONTIG_ENDS` from `QAlog.txt`, or the reason of `report_no_product.tsv` in a few words. A missed product the run names as "could not tell" is not the same failure as one it reports as a plain negative, and the summary counts them apart.
+For a case that is not right, the scorecard also holds what the run **said** of that sample and assay: the status of `fastq_diagnostics.tsv`, `PRIMERS_AT_CONTIG_ENDS` from `log.txt`, or the reason of `no_product.tsv` in a few words. A missed product the run names as "could not tell" is not the same failure as one it reports as a plain negative, and the summary counts them apart.
 
 A run writes, into its `--out` folder (`target/benchmark` by default):
 
@@ -124,4 +124,4 @@ An assembly is not the truth: a product its reads show and it lacks counts again
 
 ## When the program changes
 
-`Observed` is the one class that knows the program's output: it reads the products from `report.tsv`, and what the run said from `report_no_product.tsv`, `report_fastq_diagnostics.tsv` and `QAlog.txt`. A version that writes its results otherwise changes that class. `App` knows how the program is started (`-i`, `-p`, `-o`, `-t`). The cases, the rule and the scoring do not change with the program: that is what makes two versions comparable.
+`Observed` is the one class that knows the program's output: it reads the products from `report.tsv`, and what the run said from `no_product.tsv`, `fastq_diagnostics.tsv` and `log.txt`. A version that writes its results otherwise changes that class. `App` knows how the program is started (`-i`, `-p`, `-o`, `-t`). The cases, the rule and the scoring do not change with the program: that is what makes two versions comparable.

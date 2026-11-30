@@ -385,8 +385,8 @@ class NoProductTest {
     @Test
     void theFileListsEveryRowBesideTheReport(@TempDir Path dir) throws IOException {
         NoProduct row = new NoProduct("s", "a", "a-R", "no site reaches 55 °C", "c1:1-20(+)", 51.46, 55);
-        Path file = NoProductReport.write(dir.resolve("report(2).tsv"), List.of(row));
-        assertEquals("report(2)_no_product.tsv", file.getFileName().toString());
+        Path file = NoProductReport.write(dir.resolve("report.tsv"), List.of(row));
+        assertEquals(dir.resolve("no_product.tsv"), file);
         assertEquals(List.of(NoProductReport.HEADER, "s\ta\ta-R\tno site reaches 55 °C\tc1:1-20(+)\t51.5\t55.0"),
                 Files.readAllLines(file));
     }

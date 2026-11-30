@@ -41,7 +41,7 @@
       <text x="190" y="132" class="num">2</text>
       <text x="190" y="164" class="label">Desktop application</text>
       <text x="190" y="183" class="pkg">insilicopcr</text>
-      <text x="190" y="205" class="small">window, settings, run task, log.txt</text>
+      <text x="190" y="205" class="small">window, settings, run task</text>
       <text x="190" y="223" class="small">gel and HTML of its own run</text>
     </g>
     <g filter="url(#shadow)">
@@ -81,7 +81,7 @@
       <rect x="840" y="376" width="130" height="30" rx="9" class="chip"/><text x="905" y="396">Read extension</text>
       <rect x="978" y="376" width="118" height="30" rx="9" class="chip"/><text x="1037" y="396">Reports</text>
     </g>
-    <text x="590" y="428" class="small">each step a class, called in order from run(); FASTQ samples only for Reads, Read search and Read extension; QAlog.txt written last</text>
+    <text x="590" y="428" class="small">each step a class, called in order from run(); FASTQ samples only for Reads, Read search and Read extension; the record in log.txt written last</text>
 
     <!-- Row 3: what the pipeline uses -->
     <g filter="url(#shadow)">

@@ -24,37 +24,26 @@ class GelImagesTest {
     Path dir;
 
     @Test
-    void defaultOutputGoesNextToTheReportFolder() {
-        assertEquals(Path.of("run", "synthetic_gel_report.png"),
-                GelImages.defaultOutput(Path.of("run", "consolidated_report", "report.tsv")));
-        assertEquals(Path.of("run", "synthetic_gel_report.png"), GelImages.defaultOutput(Path.of("run", "report.tsv")));
-        assertEquals(Path.of(".", "synthetic_gel_report.png"), GelImages.defaultOutput(Path.of("report.tsv")));
-    }
-
-    @Test
-    void defaultOutputNameIsMadeFileSystemSafe() {
-        assertEquals("synthetic_gel_my_report_(1).png",
-                GelImages.defaultOutput(Path.of("a", "b", "my report (1).tsv")).getFileName().toString());
-        assertEquals("synthetic_gel_report(1).png",
-                GelImages.defaultOutput(Path.of("a", "b", "report(1).tsv")).getFileName().toString());
-        assertEquals("synthetic_gel_report.tsv.bak.png",
-                GelImages.defaultOutput(Path.of("a", "b", "report.tsv.bak")).getFileName().toString());
+    void defaultOutputGoesBesideTheReport() {
+        // In the run's folder, under one name (3.0); up to 2.x, synthetic_gel_report.png above consolidated_report/.
+        assertEquals(Path.of("run", "gel.png"), GelImages.defaultOutput(Path.of("run", "report.tsv")));
+        assertEquals(Path.of(".", "gel.png"), GelImages.defaultOutput(Path.of("report.tsv")));
     }
 
     @Test
     void otherFormatsReuseThePngName() {
-        assertEquals("synthetic_gel_report.svg", GelImages.withExtension(Path.of("x", "synthetic_gel_report.png"), "svg"));
-        assertEquals("synthetic_gel_report.pdf", GelImages.withExtension(Path.of("synthetic_gel_report.png"), "pdf"));
+        assertEquals("gel.svg", GelImages.withExtension(Path.of("x", "gel.png"), "svg"));
+        assertEquals("gel.pdf", GelImages.withExtension(Path.of("gel.png"), "pdf"));
         assertEquals("gel.png.old", GelImages.withExtension(Path.of("gel.png.old"), "svg"));
     }
 
     @Test
     void pageFilesAreNumberedFromOneOnlyWhenThereAreSeveral() {
         // The names --gel writes and the gel window offers.
-        Path output = Path.of("out", "synthetic_gel_report.png");
+        Path output = Path.of("out", "gel.png");
         assertEquals(output, GelImages.pageOutput(output, 0, 1));
-        assertEquals(Path.of("out", "synthetic_gel_report_page_001.png"), GelImages.pageOutput(output, 0, 3));
-        assertEquals(Path.of("out", "synthetic_gel_report_page_1000.png"), GelImages.pageOutput(output, 999, 1000));
+        assertEquals(Path.of("out", "gel_page_001.png"), GelImages.pageOutput(output, 0, 3));
+        assertEquals(Path.of("out", "gel_page_1000.png"), GelImages.pageOutput(output, 999, 1000));
     }
 
     @Test

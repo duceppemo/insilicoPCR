@@ -17,8 +17,7 @@ final class TestContexts {
         PipelineConfig config = PipelineConfig.builder(output.resolveSibling("input"), output, output.resolve("primers.fasta")).threads(1).build();
         RuntimeDependencies dependencies = new RuntimeDependencies(new AppPaths.RuntimeLayout(output,
                 output.resolve("bbmap"), output.resolve("java")));
-        PipelineDirectories directories = new PipelineDirectories(output, output.resolve("detailed_report"),
-                output.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(output);
         return new PipelineContext(config, dependencies, directories, samples, PrimerPanel.of(Map.of()), 1, new java.util.ArrayList<>(),
                 RunMonitor.CONSOLE);
     }

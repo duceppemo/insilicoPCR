@@ -260,7 +260,7 @@ class HtmlReportTest {
 
     @Test
     void writesASelfContainedPageNextToTheReportWithEverySampleAndRow() throws IOException {
-        Path tsv = Files.write(dir.resolve("report(1).tsv"), List.of(HEADER,
+        Path tsv = Files.write(dir.resolve("report.tsv"), List.of(HEADER,
                 row("pos", "its", 434, "contig_1,len=900,cov=5.0", ""),
                 row("pos", "its", 300, "contig_2", ""),
                 row("fromReads", "its", 575, "read_7", "FASTQ read-level call: complete amplicon in 15 of 24"
@@ -272,12 +272,12 @@ class HtmlReportTest {
         Path html = write(tsv, List.of("pos", "fromReads", "neg <b>&\"x\""), Set.of("fromReads"),
                 panel(PRIMERS, SIZES), List.of(), details);
 
-        assertEquals(dir.resolve("report(1).html"), html);
+        assertEquals(dir.resolve("report.html"), html);
         String page = Files.readString(html);
         assertTrue(page.startsWith("<!DOCTYPE html>"));
         assertFalse(page.contains("http://") || page.contains("https://") || page.contains(" src="),
                 "no network, no external file");
-        assertTrue(page.contains("2026-11-10 12:00 · version 9.9.9 · report(1).tsv"));
+        assertTrue(page.contains("2026-11-10 12:00 · version 9.9.9 · report.tsv"));
 
         // Every sample has a grid row, the negative one included, with its name escaped.
         assertEquals(3, count(page, "<tr data-sample="));
@@ -371,10 +371,8 @@ class HtmlReportTest {
     }
 
     @Test
-    void pageIsNamedAfterItsReport() {
-        assertEquals(Path.of("out", "consolidated_report", "report.html"),
-                HtmlReport.pathFor(Path.of("out", "consolidated_report", "report.tsv")));
-        assertEquals(Path.of("report(12).html"), HtmlReport.pathFor(Path.of("report(12).tsv")));
+    void thePageIsBesideItsReport() {
+        assertEquals(Path.of("out", "report.html"), HtmlReport.pathFor(Path.of("out", "report.tsv")));
     }
 
     @Test
@@ -542,7 +540,7 @@ class HtmlReportTest {
                 new ca.canada.inspection.pcr.ReportRow.Binding("its-F", 0, 0, 0, 59.6),
                 new ca.canada.inspection.pcr.ReportRow.Binding("its-R", 0, 0, 0, 58.0), null,
                 ca.canada.inspection.pcr.ReportRow.Source.MINI_ASSEMBLY);
-        Path tsv = ConsolidatedReport.write(dir, List.of(mini), panel(List.of("its-F", "its-R"), SIZES));
+        Path tsv = ConsolidatedReport.write(dir.resolve("report.tsv"), List.of(mini), panel(List.of("its-F", "its-R"), SIZES));
         assertEquals(ca.canada.inspection.pcr.ReportRow.Source.MINI_ASSEMBLY, ReportTsv.read(tsv).getFirst().source());
         String page = Files.readString(HtmlReport.write(new HtmlReport.Input(tsv, ReportTsv.read(tsv), List.of("r"),
                 Set.of("r"), panel(List.of("its-F", "its-R"), SIZES), List.of(), DETAILS, List.of(), List.of(),
@@ -560,7 +558,7 @@ class HtmlReportTest {
                 new ca.canada.inspection.pcr.ReportRow.Binding("its-F", 0, 0, 0, 59.64),
                 new ca.canada.inspection.pcr.ReportRow.Binding("its-R", 1, 0, 0, 56.0), null,
                 ca.canada.inspection.pcr.ReportRow.Source.ASSEMBLY);
-        Path tsv = ConsolidatedReport.write(dir, List.of(gated), panel(List.of("its-F", "its-R"), SIZES));
+        Path tsv = ConsolidatedReport.write(dir.resolve("report.tsv"), List.of(gated), panel(List.of("its-F", "its-R"), SIZES));
         List<ca.canada.inspection.pcr.NoProduct> none = List.of(new ca.canada.inspection.pcr.NoProduct("b", "its",
                 "its-R", "no site reaches 55 °C; the best melts at 51.5 °C <x>", "c9:1-20(+)", 51.46, 55));
         String page = Files.readString(HtmlReport.write(new HtmlReport.Input(tsv, ReportTsv.read(tsv), List.of("a", "b"),
@@ -572,7 +570,7 @@ class HtmlReportTest {
         assertTrue(page.contains("<td>b</td><td>its</td><td>its-R</td><td class=\"wrap\">no site reaches 55 °C; the best"
                 + " melts at 51.5 °C &lt;x&gt;</td><td title=\"c9:1-20(+)\">c9:1-20(+)</td><td class=\"num\">51.5</td>"),
                 "escaped");
-        assertTrue(page.contains("report" + NoProductReport.SUFFIX + " has every row"));
+        assertTrue(page.contains("no_product.tsv has every row"));
 
         // A run without Tms (a report of 1.x read back): no Tm column, no section.
         Path old = Files.write(dir.resolve("old.tsv"), List.of(HEADER, row("a", "its", 434, "c1", "")));

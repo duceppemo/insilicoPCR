@@ -27,6 +27,44 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **One run, one folder, under fixed names.** Every file a run writes has
+  one name, at the top of its output folder: `report.tsv`, `samples.tsv`,
+  `no_product.tsv`, `fastq_diagnostics.tsv`, `report.html`, `gel.png`,
+  `log.txt`, and `sites/<sample>.tsv`. `consolidated_report/`,
+  `detailed_report/`, `QAlog.txt` and the numbered files of a second run
+  (`report(1).tsv`) are no more: a script reads `report.tsv` without
+  looking for the latest. **This breaks every path a script read in a 2.x
+  folder**; the Outputs section of the Running page lists the old and new
+  names side by side.
+  - A folder that already holds a run is refused, with exit code 2 and
+    nothing written: **a script that reruns into one folder now needs
+    `--force` or a new folder**. `--force` replaces that run's files: only
+    files a run writes, all of them or none, and only once the new run has
+    read its primers and checked its input. Refused all the same: a folder
+    of a run of 2.x, one with a `work` folder that is not a run's, and one
+    holding files under names a run writes (`samples.tsv`, `report.html`,
+    `log.txt` are common names) that no run wrote.
+  - The application gives each run a folder of its own in the folder
+    chosen (`insilicoPCR_2026-11-30_141502`).
+  - The working files of FASTQ input (baited and merged reads, the
+    mini-assembly, extended reads: tens to hundreds of megabytes a sample)
+    are written under `work/` and removed when the run ends, however it
+    ends. `--keep-work` (in the application, a FASTQ setting) keeps them.
+    Up to 2.x they were always kept.
+  - `log.txt` is one file, written by the command line and the application
+    alike: the record of the run (what `QAlog.txt` held), then every
+    message the run gave, with what its programs printed. A run that
+    failed, or was stopped from the application, leaves its messages and
+    how it ended, with no record: a command-line run keeps them too, which
+    it did not. A run that is killed (Ctrl-C, `kill`, a scheduler) writes
+    no log; it leaves `work/` and `sites/`, and the next run into that
+    folder needs `--force`.
+  - Other names that changed: `primer_tmp.fasta` is `work/primers.fasta`
+    (kept with `--keep-work` only), `synthetic_gel_report.png` is `gel.png`
+    (`gel_page_001.png` and on for more than 100 samples).
+  - **Open Previous Run** opens a folder of 3.0; a folder of 2.x or
+    earlier is not reopened.
+
 - **A run that leaves samples out exits with code 3.** The run finishes
   and writes its reports in full for the samples analysed; samples left
   out (a faulty file, long reads) are named as before, and on the last

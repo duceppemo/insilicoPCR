@@ -18,15 +18,13 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Writes {@code report_samples.tsv} beside a report ({@code report(1)_samples.tsv} beside {@code report(1).tsv}):
+ * Writes {@code samples.tsv} beside a report ({@link RunFiles#SAMPLES}; {@code report_samples.tsv} up to 2.x):
  * every sample of the run, analysed or left out and why, with its products counted. A sample with no product has
  * no row in the report, so this is where a script finds the negatives (since 1.0; before, only the lines of
  * {@code QAlog.txt} listed the samples).
  */
 public final class SamplesReport {
 
-    /** The file's name after the report's own: {@code report_samples.tsv}. */
-    public static final String SUFFIX = "_samples.tsv";
 
     public static final String HEADER = String.join("\t", "Sample", "Status", "Input", "Files", "Products", "Detected",
             "Reason");
@@ -75,7 +73,7 @@ public final class SamplesReport {
                 "", String.join("; ", problems.stream().map(issue -> issue.problem()
                         + (issue.detail().isEmpty() ? "" : " (" + issue.detail() + ")")).toList()))));
 
-        Path file = ConsolidatedReport.sibling(report, SUFFIX);
+        Path file = RunFiles.beside(report, RunFiles.SAMPLES);
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             writer.write(HEADER);
             writer.write('\n');

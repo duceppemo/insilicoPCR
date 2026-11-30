@@ -29,8 +29,7 @@ class BaitAnchorsTest {
 
     private PipelineContext context() {
         // No blastn or settings: neither is asked for without a read to search.
-        return new PipelineContext(null, null, new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED)), Map.of(), PrimerPanel.of(Map.of()), 1, List.of(),
+        return new PipelineContext(null, null, PipelineDirectories.of(dir), Map.of(), PrimerPanel.of(Map.of()), 1, List.of(),
                 RunMonitor.CONSOLE);
     }
 

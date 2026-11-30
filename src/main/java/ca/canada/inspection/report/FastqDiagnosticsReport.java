@@ -11,7 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Writes the findings of {@link FastqDiagnostics} as {@code report_fastq_diagnostics.tsv}. */
+/** Writes the findings of {@link FastqDiagnostics} as {@code fastq_diagnostics.tsv} ({@link RunFiles#FASTQ_DIAGNOSTICS}). */
 public final class FastqDiagnosticsReport {
 
     public static final String HEADER = String.join("\t",

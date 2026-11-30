@@ -2,8 +2,6 @@ package ca.canada.inspection.insilicopcr;
 
 import ca.canada.inspection.pipeline.ExternalProcessTracker;
 import ca.canada.inspection.pipeline.InSilicoPcrPipeline;
-import ca.canada.inspection.pipeline.LogFiles;
-import ca.canada.inspection.pipeline.OutputFolderInUse;
 import ca.canada.inspection.pipeline.PipelineConfig;
 import ca.canada.inspection.pipeline.RunFailure;
 import ca.canada.inspection.pipeline.RunMonitor;
@@ -15,8 +13,6 @@ import javafx.scene.control.TextArea;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -27,8 +23,8 @@ import java.util.function.Consumer;
  * A run started from the application: the command line's run ({@link InSilicoPcrPipeline}),
  * reporting to the window's log and progress bars.
  *
- * <p>Whatever its end (done, failed, cancelled), the run appends what it showed to
- * {@code log.txt} in its output folder before the task ends. {@link #cancel(boolean)} also
+ * <p>The run itself keeps what it says in {@code log.txt} in its folder, as a run of the command line does
+ * (since 3.0; before, this task wrote what the window showed). {@link #cancel(boolean)} also
  * kills the external programs the run started.</p>
  */
 final class PcrPipelineTask extends Task<RunResult> {
@@ -40,11 +36,13 @@ final class PcrPipelineTask extends Task<RunResult> {
     /** Text waiting to be added to the log, so the window gets one update per frame, not one per line. */
     private final Queue<String> pendingLog = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean logUpdateScheduled = new AtomicBoolean();
-    /** Everything this run showed, for its log.txt. */
-    private final StringBuffer runLog = new StringBuffer();
+    /** Held while a line is added: the samples' programs write at once. */
+    private final Object logLock = new Object();
+    /** The last character shown, under {@link #logLock}: a message starts on a line of its own. */
+    private char lastShown = '\n';
     /**
      * The run's result once the pipeline returned: a task stopped after that drops the value {@link #call}
-     * returns, though the run's reports and QAlog are complete.
+     * returns, though the run's reports and log are complete.
      */
     private volatile RunResult finished;
 
@@ -61,20 +59,18 @@ final class PcrPipelineTask extends Task<RunResult> {
 
     @Override
     protected RunResult call() {
-        // Which run this is, in log.txt, where the runs of a folder follow one another.
+        // Which run this is: the window shows run after run.
         append("Run of " + java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "\nInput: "
                 + config.input() + "\nPrimers: " + config.primers() + "\nOutput: " + config.output() + "\n");
-        Throwable failure = null;
         try {
             RunResult result = new InSilicoPcrPipeline(config, new WindowMonitor()).run();
             finished = result;
             if (isCancelled()) {
                 // Stopped after it wrote its log: the run is finished, and its log says so.
-                append("\nThe run was stopped after it had finished: its reports and its log (QAlog) are complete.\n");
+                append("\nThe run was stopped after it had finished: its reports and its log.txt are complete.\n");
             }
             return result;
         } catch (RuntimeException | Error e) {
-            failure = e;
             if (isCancelled() && stoppedByTheCancel(e)) {
                 append("\nRun cancelled\n");
             } else {
@@ -83,20 +79,7 @@ final class PcrPipelineTask extends Task<RunResult> {
                 append("\n" + failureText(e) + "\n");
             }
             throw e;
-        } finally {
-            if (writesRunLog(config.output(), failure)) {
-                writeRunLog();
-            }
         }
-    }
-
-    /**
-     * Whether a run that ended with {@code failure} ({@code null}: none) writes its {@code log.txt} into
-     * {@code output}: not before it made the folder, nor into one another run holds, whose log.txt that run may be
-     * writing (the refused run's lines went into it).
-     */
-    static boolean writesRunLog(Path output, Throwable failure) {
-        return Files.isDirectory(output) && !(failure instanceof OutputFolderInUse);
     }
 
     /**
@@ -123,14 +106,6 @@ final class PcrPipelineTask extends Task<RunResult> {
         return "Run failed:\n" + trace;
     }
 
-    private void writeRunLog() {
-        try {
-            LogFiles.appendRunLog(config.output(), runLog.toString().strip());
-        } catch (RuntimeException e) {
-            append("\nUnable to write log.txt: " + e.getMessage() + "\n");
-        }
-    }
-
     /** Cancels the run and kills the external programs it is running or about to start. */
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
@@ -141,7 +116,11 @@ final class PcrPipelineTask extends Task<RunResult> {
     }
 
     private void append(String text) {
-        runLog.append(text);
+        synchronized (logLock) {
+            if (!text.isEmpty()) {
+                lastShown = text.charAt(text.length() - 1);
+            }
+        }
         pendingLog.add(text);
         if (logUpdateScheduled.compareAndSet(false, true)) {
             Platform.runLater(this::flushLog);
@@ -189,7 +168,7 @@ final class PcrPipelineTask extends Task<RunResult> {
         // Under the log's lock: the samples' programs write at once, and a line's start was checked by one thread
         // while another wrote.
         private final Consumer<String> programOutput = line -> {
-            synchronized (runLog) {
+            synchronized (logLock) {
                 append("\n" + line);
             }
         };
@@ -197,8 +176,8 @@ final class PcrPipelineTask extends Task<RunResult> {
         @Override
         public void info(String message) {
             // On a line of its own, as on the console: a blank line between every two was the window's alone.
-            synchronized (runLog) {
-                append((runLog.isEmpty() || runLog.charAt(runLog.length() - 1) == '\n' ? "" : "\n") + message + "\n");
+            synchronized (logLock) {
+                append((lastShown == '\n' ? "" : "\n") + message + "\n");
             }
         }
 

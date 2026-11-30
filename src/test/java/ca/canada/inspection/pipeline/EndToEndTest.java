@@ -88,17 +88,28 @@ class EndToEndTest {
 
         assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(report(output)));
         assertEquals(report(output), result.report());
-        assertEquals(output.resolve("consolidated_report").resolve("report.html"), result.html());
+        assertEquals(output.resolve("report.html"), result.html());
         assertEquals(List.of("isolate_01", "isolate_02", "isolate_03", "isolate_04", "isolate_05"), result.samples());
         assertEquals(result.samples(), PreviousRun.open(output).samples());
-        assertTrue(Files.size(output.resolve("consolidated_report").resolve("report.html")) > 0);
-        assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("isolate_05.fasta"));
-        assertTrue(Files.readString(output.resolve("QAlog.txt")).matches("(?s).*\\n  Tools: BBTools \\d+\\.\\d+, Java \\d.*"),
-                "the programs' versions in QAlog.txt");
-        assertFalse(Files.readString(output.resolve("QAlog.txt")).contains("Primers at contig ends"));
+        assertTrue(Files.size(output.resolve("report.html")) > 0);
+        assertTrue(Files.readString(output.resolve("log.txt")).contains("isolate_05.fasta"));
+        assertTrue(String.join("\n", record(output)).matches("(?s).*\\n  Tools: BBTools \\d+\\.\\d+, Java \\d.*"),
+                "the programs' versions in log.txt");
+        assertFalse(Files.readString(output.resolve("log.txt")).contains("Primers at contig ends"));
+        // One log (3.0): the record of the run, then every message it gave, to its last.
+        List<String> log = lines(output.resolve("log.txt"));
+        assertTrue(log.indexOf("Consolidated report: report.tsv") >= 0
+                && log.indexOf("Messages of the run:") > log.indexOf("Sample analysed: isolate_05")
+                && log.indexOf("Beginning Program Run") == log.indexOf("Messages of the run:") + 1, log.toString());
+        assertTrue(log.getLast().matches("Done in \\d+ seconds"), log.getLast());
+        // One run, one folder: its files under fixed names, and no working file left.
+        try (java.util.stream.Stream<Path> files = Files.list(output)) {
+            assertEquals(List.of(".insilicoPCR.lock", "log.txt", "no_product.tsv", "report.html", "report.tsv",
+                    "samples.tsv", "sites"), files.map(file -> file.getFileName().toString()).sorted().toList());
+        }
         // LF on every system (on Windows, report.tsv and QAlog.txt ended their lines in CRLF, the other files in LF).
-        for (Path written : List.of(report(output), output.resolve("QAlog.txt"),
-                output.resolve("detailed_report").resolve("isolate_01").resolve("isolate_01.tsv"))) {
+        for (Path written : List.of(report(output), output.resolve("log.txt"),
+                output.resolve("sites").resolve("isolate_01.tsv"))) {
             assertFalse(Files.readString(written).contains("\r"), written + ": LF line ends");
         }
         try (Stream<Path> files = Files.walk(output)) {
@@ -218,9 +229,9 @@ class EndToEndTest {
                 + " primers bind near the ends of two contigs:"), warnings.getFirst());
         assertTrue(warnings.getFirst().contains("Joined, they would give a product of at least 312 bp"),
                 warnings.getFirst());
-        assertTrue(Files.readString(output.resolve("QAlog.txt"))
+        assertTrue(Files.readString(output.resolve("log.txt"))
                 .contains("Primers at contig ends: sample isolate_01, assay toxA:"));
-        String html = Files.readString(output.resolve("consolidated_report").resolve("report.html"));
+        String html = Files.readString(output.resolve("report.html"));
         assertTrue(html.contains("Primers at contig ends (FASTA input)"));
         assertTrue(html.contains("no product, primers at contig ends"));
     }
@@ -244,7 +255,7 @@ class EndToEndTest {
         assertTrue(monitor.messages.contains("Completed read-level amplicon search"), monitor.messages.toString());
         assertTrue(monitor.messages.stream().anyMatch(line -> line.startsWith("Done in ")));
         assertFalse(monitor.sampleProgress.isEmpty());
-        assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("  Tadpole assembly (FASTQ, --tadpole-...): k="));
+        assertTrue(String.join("\n", record(output)).contains("  Tadpole assembly (FASTQ, --tadpole-...): k="));
         assertTrue(monitor.messages.contains("  Search for primer sites: the program's own"),
                 "the run's log lists its settings");
     }
@@ -348,12 +359,12 @@ class EndToEndTest {
         Path output = directory.resolve("extension-results");
         PipelineConfig config = PipelineConfig.builder(EXAMPLE.resolve("reads"), output, primers).threads(2)
                 .readMinFraction(0.3).readExtension(ReadExtensionCaller.Mode.TARGET).inputCheck(InputCheck.Depth.QUICK)
-                .build();
+                .keepWork(true).build();
         Recorder monitor = new Recorder();
 
         pipeline(config, monitor).run();
 
-        Path sampleDir = output.resolve("detailed_report").resolve("isolate_01");
+        Path sampleDir = output.resolve("work").resolve("isolate_01");
         assertTrue(Files.size(new SampleFiles(sampleDir, "isolate_01").extendedReads()) > 0, "no extended reads");
         assertTrue(Files.isRegularFile(new SampleFiles(sampleDir, "isolate_01").extendedReadsHits()));
         assertTrue(monitor.messages.contains("Completed read extension"), monitor.messages.toString());
@@ -361,7 +372,7 @@ class EndToEndTest {
         // The 312 bp product is still reported, as a product of another size than the one declared.
         assertTrue(products(report(output)).stream().anyMatch(row -> row.startsWith("isolate_01 toxA 312 ")),
                 products(report(output)).toString());
-        assertTrue(Files.readString(output.resolve("QAlog.txt")).contains("  Read extension (FASTQ, --read-extension): target"));
+        assertTrue(String.join("\n", record(output)).contains("  Read extension (FASTQ, --read-extension): target"));
         assertCalledAssaysAreReported(output);
     }
 
@@ -370,7 +381,7 @@ class EndToEndTest {
      * reads: the two must agree, or the diagnostics would say "called" for an assay with no row.
      */
     private static void assertCalledAssaysAreReported(Path output) throws IOException {
-        Path diagnostics = output.resolve("consolidated_report").resolve("report_fastq_diagnostics.tsv");
+        Path diagnostics = output.resolve("fastq_diagnostics.tsv");
         List<String> reported = products(report(output)).stream()
                 .map(row -> String.join(" ", List.of(row.split(" ")).subList(0, 2))).toList();
         List<String> rows = lines(diagnostics);
@@ -408,7 +419,7 @@ class EndToEndTest {
 
         assertEquals(List.of("long long 2500 "), products(report(output)), () -> {
             try {
-                return Files.readString(output.resolve("consolidated_report").resolve("report_fastq_diagnostics.tsv"));
+                return Files.readString(output.resolve("fastq_diagnostics.tsv"));
             } catch (IOException e) {
                 return e.toString();
             }
@@ -469,7 +480,7 @@ class EndToEndTest {
 
         assertEquals(List.of("het het 2900 ", "het het 3000 "), products(report(output)), () -> {
             try {
-                return Files.readString(output.resolve("consolidated_report").resolve("report_fastq_diagnostics.tsv"));
+                return Files.readString(output.resolve("fastq_diagnostics.tsv"));
             } catch (IOException e) {
                 return e.toString();
             }
@@ -505,7 +516,7 @@ class EndToEndTest {
 
         assertEquals(List.of(name + " long 2500 "), products(report(output)), () -> {
             try {
-                return Files.readString(output.resolve("consolidated_report").resolve("report_fastq_diagnostics.tsv"));
+                return Files.readString(output.resolve("fastq_diagnostics.tsv"));
             } catch (IOException e) {
                 return e.toString();
             }
@@ -541,7 +552,7 @@ class EndToEndTest {
         Path output = directory.resolve("degenerate-out");
         Recorder monitor = new Recorder();
 
-        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), monitor).run();
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).keepWork(true).build(), monitor).run();
 
         // The report names the oligo as the primer file does, whichever of its sequences is found.
         assertEquals(List.of("withA deg deg-F deg-R 300 0", "withG deg deg-F deg-R 300 0"),
@@ -550,20 +561,19 @@ class EndToEndTest {
         // The table of a sample's sites names each sequence found: the first is that with A, the second with G
         // (the other one may be accepted there too, with its mismatch: the report gives the one that binds best).
         for (String[] sample : new String[][]{{"withA", "deg-F_0"}, {"withG", "deg-F_1"}}) {
-            List<String> named = lines(output.resolve("detailed_report").resolve(sample[0])
-                    .resolve(sample[0] + ".tsv")).stream().skip(1).map(line -> line.split("\t")[1]).toList();
+            List<String> named = lines(output.resolve("sites").resolve(sample[0] + ".tsv")).stream().skip(1).map(line -> line.split("\t")[1]).toList();
             assertTrue(named.contains(sample[1]) && named.contains("deg-R"), named.toString());
             assertTrue(List.of("deg-F_0", "deg-F_1", "deg-R").containsAll(named), named.toString());
         }
-        // The log, QAlog.txt and the HTML report say how many sequences it stands for.
+        // The log, log.txt and the HTML report say how many sequences it stands for.
         assertTrue(monitor.messages.stream().anyMatch(line -> line.matches(
                 "  deg-F \\d+\\.\\d to \\d+\\.\\d °C \\(2 sequences\\)")), monitor.messages.toString());
-        assertTrue(lines(output.resolve("QAlog.txt")).stream().anyMatch(line -> line.contains("deg-F")
+        assertTrue(record(output).stream().anyMatch(line -> line.contains("deg-F")
                 && line.contains("(2 sequences)")));
-        assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report.html"))
+        assertTrue(Files.readString(output.resolve("report.html"))
                 .contains("deg-F: 2 sequences"));
         assertEquals(List.of(">deg-F_0", forward.replace('R', 'A'), ">deg-F_1", forward.replace('R', 'G'), ">deg-R",
-                reverse), lines(output.resolve("primer_tmp.fasta")));
+                reverse), lines(output.resolve("work").resolve("primers.fasta")));
     }
 
     @Test
@@ -599,9 +609,9 @@ class EndToEndTest {
         List<String> probeTm = cells(report(output), "Sample", "ProbeTm");
         assertTrue(Double.parseDouble(probeTm.getFirst().split(" ")[1]) < 55, probeTm.toString());
         // The assay is not detected there: it is among the assays without a product, with the probe's reason.
-        assertEquals(List.of("changed q q-P"), cells(output.resolve("consolidated_report")
-                .resolve("report_no_product.tsv"), "Sample", "Assay", "Oligo"));
-        String html = Files.readString(output.resolve("consolidated_report").resolve("report.html"));
+        assertEquals(List.of("changed q q-P"), cells(output
+                .resolve("no_product.tsv"), "Sample", "Assay", "Oligo"));
+        String html = Files.readString(output.resolve("report.html"));
         assertTrue(html.contains("Not detected: a product was found, but its probe has no accepted site in it."));
         assertTrue(html.contains("q-P (not detected)"));
     }
@@ -667,18 +677,175 @@ class EndToEndTest {
     }
 
     @Test
-    void aFolderWithNoReportNumberLeftIsRefusedBeforeTheRunsWork() throws IOException {
-        // report(1000000).tsv would not be counted, and every run after it failed, after its BLAST work.
-        Path output = directory.resolve("full-out");
-        Files.createDirectories(output.resolve("consolidated_report"));
-        Files.writeString(output.resolve("consolidated_report").resolve("report(999999).tsv"), "");
+    void aFolderThatHoldsARunIsRefusedUnlessForced() throws IOException {
+        // One run, one folder (3.0): up to 2.x a second run wrote report(1).tsv beside the first one's report.
+        Path output = directory.resolve("held");
+        pipeline(config(EXAMPLE.resolve("genomes"), output), new Recorder()).run();
+        List<String> first = lines(output.resolve("report.tsv"));
+        assertFalse(Files.exists(output.resolve("work")), "the working files are removed when the run ends");
+        Path notes = Files.writeString(output.resolve("notes.txt"), "the user's own");
+
+        OutputFolderHoldsARun refused = assertThrows(OutputFolderHoldsARun.class,
+                () -> pipeline(config(EXAMPLE.resolve("genomes"), output), new Recorder()).run());
+
+        assertEquals("The output folder " + output + " already holds a run (log.txt, no_product.tsv, report.html,"
+                + " report.tsv, samples.tsv, sites): each run has a folder of its own. Choose another output folder, or give"
+                + " --force to replace that run's files.", refused.getMessage());
+        assertTrue(RunFailure.isForTheUser(refused));
+        assertEquals(first, lines(output.resolve("report.tsv")), "the run it holds is untouched");
+        assertTrue(lines(output.resolve("log.txt")).contains("Consolidated report: report.tsv"), "and its log");
+        assertFalse(Files.exists(output.resolve("work")));
+
+        // Forced, with an input whose every file is faulty: found before the earlier run's files go, and nothing
+        // of this run is written in the folder, its log neither.
+        Path faulty = Files.createDirectory(directory.resolve("faulty"));
+        Files.writeString(faulty.resolve("empty.fasta"), "");
+        List<String> logBefore = lines(output.resolve("log.txt"));
+        PipelineException noSample = assertThrows(PipelineException.class, () -> pipeline(PipelineConfig.builder(faulty,
+                output, PRIMERS).threads(2).force(true).build(), new Recorder()).run());
+        assertTrue(noSample.getMessage().contains("every input file is faulty"), noSample.getMessage());
+        assertEquals(first, lines(output.resolve("report.tsv")), "a run that fails on its input replaces nothing");
+        assertEquals(logBefore, lines(output.resolve("log.txt")));
+        assertFalse(Files.exists(output.resolve("work")));
+
+        // Forced: that run's files go, the new run's are written, and nothing else in the folder is touched.
+        Files.writeString(output.resolve("fastq_diagnostics.tsv"), "of the earlier run: this one has no reads");
+        Files.writeString(output.resolve("sites").resolve("gone.tsv"), "a sample this run does not have");
         Recorder monitor = new Recorder();
+        Path one = Files.createDirectory(directory.resolve("one"));
+        Files.copy(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"), one.resolve("isolate_01.fasta"));
+        pipeline(PipelineConfig.builder(one, output, PRIMERS).threads(2).force(true).build(), monitor).run();
 
-        PipelineException error = assertThrows(PipelineException.class,
-                () -> pipeline(config(EXAMPLE.resolve("genomes"), output), monitor).run());
+        assertTrue(monitor.messages.contains("--force: the files of the run the output folder held are removed"
+                + " (fastq_diagnostics.tsv, log.txt, no_product.tsv, report.html, report.tsv, samples.tsv, sites)"),
+                monitor.messages.toString());
+        assertFalse(Files.exists(output.resolve("fastq_diagnostics.tsv")));
+        try (java.util.stream.Stream<Path> tables = Files.list(output.resolve("sites"))) {
+            assertEquals(List.of("isolate_01.tsv"), tables.map(table -> table.getFileName().toString()).toList());
+        }
+        assertEquals("the user's own", Files.readString(notes));
+        assertEquals(List.of("isolate_01"), PreviousRun.open(output).samples());
+    }
 
-        assertTrue(error.getMessage().contains("no report number is left"), error.getMessage());
-        assertFalse(Files.exists(output.resolve("primer_tmp.fasta")), "refused before the primers were prepared");
+    @Test
+    void aRunRefusedForFilesThatAreSomeonesOwnLeavesTheNextRunRefusedToo() throws IOException {
+        // The lock file a refused run left was the mark of a run's folder: the same command given again, with
+        // --force, removed the sample sheet the first had rightly left alone.
+        Path project = Files.createDirectory(directory.resolve("project"));
+        Path sheet = Files.writeString(project.resolve("samples.tsv"), "my sample sheet");
+        Path notes = Files.writeString(project.resolve("log.txt"), "my notes");
+        PipelineConfig forced = PipelineConfig.builder(EXAMPLE.resolve("genomes"), project, PRIMERS).threads(2)
+                .force(true).build();
+
+        for (PipelineConfig attempt : List.of(forced, config(EXAMPLE.resolve("genomes"), project), forced)) {
+            OutputFolderHoldsARun refused = assertThrows(OutputFolderHoldsARun.class,
+                    () -> pipeline(attempt, new Recorder()).run());
+            assertTrue(refused.getMessage().contains("holds files under names a run writes (log.txt, samples.tsv),"
+                    + " and is not the folder of a run"), refused.getMessage());
+            assertEquals("my sample sheet", Files.readString(sheet));
+            assertEquals("my notes", Files.readString(notes));
+        }
+        // A run refused writes nothing: not its lock file either.
+        try (java.util.stream.Stream<Path> files = Files.list(project)) {
+            assertEquals(List.of("log.txt", "samples.tsv"), files.map(file -> file.getFileName().toString()).sorted()
+                    .toList());
+        }
+    }
+
+    @Test
+    void aReadSampleNamedAsAWorkingFileOfTheRunIsLeftOutAndTheOthersAreRun() throws IOException {
+        // primers.fasta_R1.fastq.gz is the sample "primers.fasta", whose folder of working files would be the
+        // primers the bait reads: the baiting failed, every sample with it.
+        Path input = Files.createDirectory(directory.resolve("taken"));
+        for (String mate : List.of("_R1.fastq.gz", "_R2.fastq.gz")) {
+            Files.copy(EXAMPLE.resolve("reads").resolve("isolate_01" + mate), input.resolve("isolate_01" + mate));
+            Files.copy(EXAMPLE.resolve("reads").resolve("isolate_01" + mate), input.resolve("primers.fasta" + mate));
+        }
+        Recorder monitor = new Recorder();
+        Path output = directory.resolve("taken-results");
+
+        RunResult result = pipeline(config(input, output), monitor).run();
+
+        assertEquals(List.of("isolate_01"), result.samples());
+        assertEquals(List.of("primers.fasta"), result.notAnalysed());
+        assertTrue(monitor.warnings.stream().anyMatch(line -> line.contains("the sample name is one a run gives its"
+                + " own working files")), monitor.warnings.toString());
+        assertTrue(Files.readString(output.resolve("samples.tsv")).contains("primers.fasta\tnot-analysed"));
+    }
+
+    @Test
+    void aRunThatFailedWithItsWorkingFilesKeptIsReplacedOnlyWhenAsked() throws IOException {
+        // Kept for looking into the failure (--keep-work): they are a run's files, and the next run says so.
+        Path output = directory.resolve("kept-failed");
+        Path report = output.resolve("report.tsv");
+        Recorder stopped = new Recorder() {
+            @Override
+            public boolean isCancelled() {
+                return Files.exists(report);
+            }
+        };
+        assertThrows(CancellationException.class, () -> pipeline(PipelineConfig.builder(EXAMPLE.resolve("genomes"),
+                output, PRIMERS).threads(2).keepWork(true).build(), stopped).run());
+        assertTrue(Files.isRegularFile(output.resolve("work").resolve("primers.fasta")));
+        assertTrue(Files.isRegularFile(output.resolve("sites").resolve("isolate_01.tsv")));
+        assertEquals("Run cancelled", lines(output.resolve("log.txt")).getLast());
+
+        OutputFolderHoldsARun refused = assertThrows(OutputFolderHoldsARun.class,
+                () -> pipeline(config(EXAMPLE.resolve("genomes"), output), new Recorder()).run());
+        assertTrue(refused.getMessage().contains("already holds a run (sites, work)"), refused.getMessage());
+        pipeline(PipelineConfig.builder(EXAMPLE.resolve("genomes"), output, PRIMERS).threads(2).force(true).build(),
+                new Recorder()).run();
+        assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(report));
+        assertFalse(Files.exists(output.resolve("work")));
+    }
+
+    @Test
+    void whatFailsAfterTheRecordIsWrittenDoesNotUndoTheRun() throws IOException {
+        // A monitor that fails on the run's last step: the reports were whole, the log rewritten as that of a run
+        // that "wrote no report", its tables of sites removed, and the folder no longer reopened.
+        Path output = directory.resolve("after-the-record");
+        Recorder monitor = new Recorder() {
+            @Override
+            public void stepDone(Step step) {
+                super.stepDone(step);
+                if (step == Step.REPORTS) {
+                    throw new IllegalStateException("the window is gone (stand-in)");
+                }
+            }
+        };
+
+        assertThrows(IllegalStateException.class, () -> pipeline(config(EXAMPLE.resolve("genomes"), output), monitor).run());
+
+        assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(output.resolve("report.tsv")));
+        assertTrue(Files.isRegularFile(output.resolve("sites").resolve("isolate_01.tsv")));
+        List<String> log = lines(output.resolve("log.txt"));
+        assertTrue(log.contains("Consolidated report: report.tsv") && log.contains("Messages of the run:")
+                && log.contains("Beginning Program Run"), log.toString());
+        assertEquals(5, PreviousRun.open(output).samples().size());
+        assertFalse(Files.exists(output.resolve("work")));
+    }
+
+    @Test
+    void aFolderOfARunOf2xOrAWorkFolderThatIsNotARunsIsRefusedEvenForced() throws IOException {
+        Path old = Files.createDirectories(directory.resolve("old").resolve("consolidated_report")).getParent();
+        PipelineConfig forced = PipelineConfig.builder(EXAMPLE.resolve("genomes"), old, PRIMERS).threads(2).force(true)
+                .build();
+
+        OutputFolderHoldsARun before3 = assertThrows(OutputFolderHoldsARun.class,
+                () -> pipeline(forced, new Recorder()).run());
+
+        assertTrue(before3.getMessage().contains("holds a run of insilicoPCR 2.x or earlier (consolidated_report)"),
+                before3.getMessage());
+        assertFalse(Files.exists(old.resolve("log.txt")), "nothing is written in a folder refused");
+
+        // A folder named work that is someone else's (a workflow manager's): never removed.
+        Path launch = Files.createDirectories(directory.resolve("launch").resolve("work").resolve("3f")).getParent()
+                .getParent();
+        Path theirs = Files.writeString(launch.resolve("work").resolve("3f").resolve("task.fastq.gz"), "theirs");
+        OutputFolderHoldsARun notOurs = assertThrows(OutputFolderHoldsARun.class, () -> pipeline(PipelineConfig.builder(
+                EXAMPLE.resolve("genomes"), launch, PRIMERS).threads(2).force(true).build(), new Recorder()).run());
+        assertTrue(notOurs.getMessage().contains("holds work, which is not a run's"), notOurs.getMessage());
+        assertEquals("theirs", Files.readString(theirs));
     }
 
     @Test
@@ -705,7 +872,7 @@ class EndToEndTest {
         pipeline(PipelineConfig.builder(input, output, primers).threads(2).build()).run();
 
         assertEquals(List.of(), products(report(output)));
-        String qaLog = Files.readString(output.resolve("QAlog.txt"));
+        String qaLog = Files.readString(output.resolve("log.txt"));
         assertTrue(qaLog.contains("Primers at contig ends") && qaLog.contains("assay cut")
                 && qaLog.contains("its 3' end past the contig's end"), qaLog);
     }
@@ -734,8 +901,8 @@ class EndToEndTest {
         List<byte[]> assemblies = new java.util.ArrayList<>();
         for (int threads : new int[]{1, 16}) {
             Path output = directory.resolve("threads-" + threads);
-            pipeline(PipelineConfig.builder(input, output, primers).threads(threads).build()).run();
-            assemblies.add(Files.readAllBytes(output.resolve("detailed_report").resolve("mix").resolve("mix_assembly.fasta")));
+            pipeline(PipelineConfig.builder(input, output, primers).threads(threads).keepWork(true).build()).run();
+            assemblies.add(Files.readAllBytes(output.resolve("work").resolve("mix").resolve("mix_assembly.fasta")));
         }
 
         assertTrue(assemblies.getFirst().length > 1_000, "contigs were made");
@@ -828,7 +995,7 @@ class EndToEndTest {
 
         pipeline(PipelineConfig.builder(input, output, primers).threads(2).build()).run();
 
-        List<String> diagnostics = lines(output.resolve("consolidated_report").resolve("report_fastq_diagnostics.tsv"));
+        List<String> diagnostics = lines(output.resolve("fastq_diagnostics.tsv"));
         assertTrue(diagnostics.stream().anyMatch(row -> row.startsWith("rep\trep\tEXTENSION_IN_TANDEM_REPEAT\t")
                 && row.contains("tandem repeat of a 3-base unit")), diagnostics.toString());
         assertEquals(List.of("rep long 2500 "), products(report(output)));
@@ -876,10 +1043,30 @@ class EndToEndTest {
         assertEquals(List.of("isolate_03 toxA 312 target"), products(report(output)));
         assertTrue(monitor.warnings.stream().noneMatch(line -> line.contains("gapped.fasta")),
                 monitor.warnings.toString());
-        assertEquals(3, lines(output.resolve("QAlog.txt")).stream()
+        assertEquals(3, lines(output.resolve("log.txt")).stream()
                 .filter(line -> line.startsWith("Sample not analysed: ")).count());
-        assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report.html"))
+        assertTrue(Files.readString(output.resolve("report.html"))
                 .contains("cutshort_R1.fastq.gz"), "named in the HTML report's Input not analysed");
+    }
+
+    @Test
+    void theWorkingFilesOfReadsAreRemovedWhenTheRunEndsAndItsLogKeepsWhatItsProgramsPrinted() throws IOException {
+        // Up to 2.x they stayed in detailed_report/<sample>/, tens to hundreds of megabytes a sample.
+        Path input = Files.createDirectory(directory.resolve("one-pair"));
+        for (String mate : List.of("isolate_01_R1.fastq.gz", "isolate_01_R2.fastq.gz")) {
+            Files.copy(EXAMPLE.resolve("reads").resolve(mate), input.resolve(mate));
+        }
+        Recorder monitor = new Recorder();
+        Path output = directory.resolve("one-pair-results");
+
+        pipeline(config(input, output), monitor).run();
+
+        assertFalse(Files.exists(output.resolve("work")), "the working files are removed");
+        assertTrue(Files.size(output.resolve("sites").resolve("isolate_01.tsv")) > 0, "the table of sites is a result");
+        assertTrue(Files.isRegularFile(output.resolve("fastq_diagnostics.tsv")));
+        assertFalse(monitor.programLines.isEmpty());
+        assertTrue(lines(output.resolve("log.txt")).containsAll(monitor.programLines.stream()
+                .flatMap(String::lines).toList()), "what BBTools printed is in the log, as the window showed it");
     }
 
     @Test
@@ -891,10 +1078,10 @@ class EndToEndTest {
         Recorder monitor = new Recorder();
         Path output = directory.resolve("unpaired-results");
 
-        pipeline(config(input, output), monitor).run();
+        pipeline(PipelineConfig.builder(input, output, PRIMERS).threads(2).keepWork(true).build(), monitor).run();
 
         assertTrue(monitor.messages.contains("Completed read-level amplicon search"), monitor.messages.toString());
-        Path sampleDir = output.resolve("detailed_report").resolve("isolate_01");
+        Path sampleDir = output.resolve("work").resolve("isolate_01");
         SampleFiles files = new SampleFiles(sampleDir, "isolate_01");
         assertTrue(Files.size(files.baitedReadsFasta()) > 0);
         // The anchors' search wrote the reads and their sites where the read-level search reads them: no query
@@ -922,7 +1109,7 @@ class EndToEndTest {
         assertTrue(monitor.warnings.stream().anyMatch(line -> line.startsWith("Warning: run=2_R1.fastq.gz")
                 && line.contains("BBTools cannot be given the file") && line.contains("equals sign")), monitor.warnings.toString());
         assertEquals(List.of("isolate_03 toxA 312 target"), products(report(output)));
-        assertEquals(1, lines(output.resolve("QAlog.txt")).stream()
+        assertEquals(1, lines(output.resolve("log.txt")).stream()
                 .filter(line -> line.startsWith("Sample not analysed: ")).count());
     }
 
@@ -965,7 +1152,7 @@ class EndToEndTest {
     }
 
     @Test
-    void aCancelledRunStopsBeforeTheNextProgramAndWritesNoReport() {
+    void aCancelledRunStopsBeforeTheNextProgramAndWritesNoReport() throws IOException {
         Recorder monitor = new Recorder() {
             @Override
             public boolean isCancelled() {
@@ -974,20 +1161,32 @@ class EndToEndTest {
         };
         Path output = directory.resolve("cancelled");
 
-        // Stopped as the input check ends: no later step starts, and no report or QAlog is written.
+        // Stopped as the input check ends: no later step starts, and no report is written. Its log has its
+        // messages and how it ended, and no record of a finished run; its working files are removed.
         assertThrows(CancellationException.class,
                 () -> pipeline(config(EXAMPLE.resolve("genomes"), output), monitor).run());
-        assertFalse(Files.exists(output.resolve("consolidated_report").resolve("report.tsv")));
-        assertFalse(Files.exists(output.resolve("QAlog.txt")));
+        assertFalse(Files.exists(output.resolve("report.tsv")));
+        List<String> log = lines(output.resolve("log.txt"));
+        assertTrue(log.contains("The run did not finish: it wrote no report (report.tsv).") && log.contains(
+                "Messages of the run:") && log.contains("Beginning Program Run"), log.toString());
+        assertEquals("Run cancelled", log.getLast());
+        assertTrue(log.stream().noneMatch(line -> line.startsWith("Consolidated report: ")), log.toString());
+        assertFalse(Files.exists(output.resolve("work")), "the working files go, however the run ends");
+        assertFalse(Files.exists(output.resolve("sites")));
+        assertThrows(PipelineException.class, () -> PreviousRun.open(output));
+        // Nothing of a run is held: the next run into the folder needs no --force, and replaces the log.
+        pipeline(config(EXAMPLE.resolve("genomes"), output), new Recorder()).run();
+        assertTrue(lines(output.resolve("log.txt")).contains("Consolidated report: report.tsv"));
+        assertFalse(lines(output.resolve("log.txt")).contains("Run cancelled"));
         assertEquals(List.of(Step.DEPENDENCIES, Step.PRIMERS, Step.INPUT_CHECK), monitor.steps);
     }
 
     @Test
-    void aRunStoppedWhileWritingItsReportsLeavesNone() {
+    void aRunStoppedWhileWritingItsReportsLeavesNone() throws IOException {
         // Stopped once report.tsv is written: it stayed, unnamed by any QAlog, though the window says a
         // stopped run writes no report.
         Path output = directory.resolve("stopped-in-reports");
-        Path report = output.resolve("consolidated_report").resolve("report.tsv");
+        Path report = output.resolve("report.tsv");
         Recorder monitor = new Recorder() {
             @Override
             public boolean isCancelled() {
@@ -998,16 +1197,18 @@ class EndToEndTest {
         assertThrows(CancellationException.class,
                 () -> pipeline(config(EXAMPLE.resolve("genomes"), output), monitor).run());
         assertFalse(Files.exists(report));
-        assertFalse(Files.exists(output.resolve("consolidated_report").resolve("report.html")));
-        assertFalse(Files.exists(output.resolve("QAlog.txt")));
+        assertFalse(Files.exists(output.resolve("report.html")));
+        // No table of sites either: alone, they would be taken for a run's results.
+        assertFalse(Files.exists(output.resolve("sites")));
+        assertEquals("Run cancelled", lines(output.resolve("log.txt")).getLast());
     }
 
     @Test
-    void aRunWhoseReportsCannotBeWrittenLeavesNone() {
+    void aRunWhoseReportsCannotBeWrittenLeavesNone() throws IOException {
         // A file that cannot be written once report.tsv is (a full disk): report.tsv stayed, unnamed by any
         // QAlog, and the next run numbered its report after it.
         Path output = directory.resolve("failed-in-reports");
-        Path report = output.resolve("consolidated_report").resolve("report.tsv");
+        Path report = output.resolve("report.tsv");
         Recorder monitor = new Recorder() {
             @Override
             public void info(String message) {
@@ -1021,7 +1222,11 @@ class EndToEndTest {
         assertThrows(java.io.UncheckedIOException.class,
                 () -> pipeline(config(EXAMPLE.resolve("genomes"), output), monitor).run());
         assertFalse(Files.exists(report));
-        assertFalse(Files.exists(output.resolve("QAlog.txt")));
+        // Its log ends as the console does: that it failed, and why.
+        List<String> log = lines(output.resolve("log.txt"));
+        assertTrue(log.contains("Run failed") && log.stream().anyMatch(line -> line.contains(
+                "No space left on device (stand-in)")), log.toString());
+        assertTrue(log.stream().noneMatch(line -> line.startsWith("Consolidated report: ")), log.toString());
     }
 
     /** Copies of the example reads under the given sample names. */
@@ -1110,8 +1315,16 @@ class EndToEndTest {
         return PipelineConfig.builder(input, output, PRIMERS).threads(2).build();
     }
 
+    /** The record at the head of a run's log: its lines before the run's messages, which repeat some of them. */
+    private static List<String> record(Path output) throws IOException {
+        List<String> log = lines(output.resolve("log.txt"));
+        int messages = log.indexOf("Messages of the run:");
+        assertTrue(messages > 0, "no record in " + log);
+        return log.subList(0, messages);
+    }
+
     private static Path report(Path output) {
-        return output.resolve("consolidated_report").resolve("report.tsv");
+        return output.resolve("report.tsv");
     }
 
     /** Sample, gene, size and size check of each product; contig names depend on the assembly. */

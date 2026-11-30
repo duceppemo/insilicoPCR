@@ -13,7 +13,7 @@ Only pairs that pass both stages appear in the consolidated report.
 
 These are **sequence rules plus one melting temperature**: a site is judged by its Tm on the template, as Primer3 computes it, and by how well a primer's 3' end pairs. Nothing models primer dimers, hairpins, amplification efficiency, or competition between assays in a multiplex. See [Limitations](Limitations) and, for why the Tm decides, [Why Tm](Why-Tm).
 
-The same rules apply to every oligo of every assay; only the annealing temperature can be the assay's own, the one it was published at (`ta=` in the [primer file](Primer-FASTA-Format#annealing-temperature-optional)). An assay that fails them in silico, because it is poorly designed or because its published conditions differ, gives no product, and the report says why ([report_no_product.tsv](Reports#assays-without-a-product)).
+The same rules apply to every oligo of every assay; only the annealing temperature can be the assay's own, the one it was published at (`ta=` in the [primer file](Primer-FASTA-Format#annealing-temperature-optional)). An assay that fails them in silico, because it is poorly designed or because its published conditions differ, gives no product, and the report says why ([no_product.tsv](Reports#assays-without-a-product)).
 
 ## Stage 1: hit filtering
 
@@ -39,7 +39,7 @@ The Tm depends on the reaction. These optional settings describe it; the default
 | `--dntp` | 0.8 mM | dNTP (they bind Mg2+) |
 | `--oligo-conc` | 250 nM | each primer and probe |
 
-The run's log and `QAlog.txt` list each oligo's Tm on a perfect match (a degenerate oligo's range, on one line). One below the minimum is flagged: it is unlikely to anneal anywhere at this temperature, and its assay to give a product in any sample. A site with a mismatched or unpaired end base can melt a little above the perfect match (its dangling base stacks on the duplex), so the flag is a warning, not a verdict: the report judges each site. To accept weaker sites, lower `--anneal-temp` (or the assay's `ta=`) or raise `--tm-margin`.
+The run's messages and `log.txt` list each oligo's Tm on a perfect match (a degenerate oligo's range, on one line). One below the minimum is flagged: it is unlikely to anneal anywhere at this temperature, and its assay to give a product in any sample. A site with a mismatched or unpaired end base can melt a little above the perfect match (its dangling base stacks on the duplex), so the flag is a warning, not a verdict: the report judges each site. To accept weaker sites, lower `--anneal-temp` (or the assay's `ta=`) or raise `--tm-margin`.
 
 ### Weighted 3'-end check (`--3p-window`, `--3p-penalty`)
 
@@ -114,7 +114,7 @@ A primer or probe with IUPAC degenerate bases stands for several sequences (`...
 
 - **Each sequence is judged as an oligo of its own.** Every sequence the oligo stands for is searched for, and the Tm and the 3' check are worked out for each, at the run's oligo concentration (`--oligo-conc`), not at its share of it: a degenerate position never counts as a mismatch where one of its bases pairs. A site is the oligo's when one of its sequences is accepted there.
 - **One row per product.** Several of its sequences (or several primers of one role, `assay-F_1`, `assay-F_2`) can make the same product; it is reported once, with the mismatches and the Tm of those that bind best (fewest primer mismatches, then fewest probe mismatches, then fewest primer bases unpaired at the 5' end), as for a product called from reads.
-- **How many sequences.** The log and `QAlog.txt` give each degenerate oligo's Tm on a perfect match as a range, with the number of its sequences; the HTML report's run details list the degenerate oligos with that number.
+- **How many sequences.** The run's messages and `log.txt` give each degenerate oligo's Tm on a perfect match as a range, with the number of its sequences; the HTML report's run details list the degenerate oligos with that number.
 
 Up to 2.x the report named the sequence found, by the oligo's ID and a number (`toxA-F_3`); since 3.0 it names the oligo (`toxA-F`). The sample's table of sites still names the sequence ([Primer FASTA Format](Primer-FASTA-Format#degenerate-bases)). Before 0.15.2, each pair of sequences that made a product gave a row of its own: up to 64 rows for one product of two primers with three degenerate bases each.
 
@@ -137,4 +137,4 @@ What this changes from 2.x:
 - **BLAST's e-value (`-e`, `--evalue`) is removed**, from the command line and from the window: there is no such cut-off in the search. A command line that still gives one is told so, and does not run.
 - **BLAST+ is no longer bundled, nor needed**: a run starts no `blastn` and makes no database of the primers (`primer_tmp.fasta.n*`).
 
-**Comparing with 2.x.** 3.0 holds no BLAST: to see what the change of search does to your own samples, run a 2.x release on them beside it. The [benchmark](Benchmark) does so for its cases (`--app`). A run's settings say `Search for primer sites: the program's own` (in the log, `QAlog.txt` and the HTML report), where 2.x listed BLAST's e-value.
+**Comparing with 2.x.** 3.0 holds no BLAST: to see what the change of search does to your own samples, run a 2.x release on them beside it. The [benchmark](Benchmark) does so for its cases (`--app`). A run's settings say `Search for primer sites: the program's own` (in the run's messages, `log.txt` and the HTML report), where 2.x listed BLAST's e-value.

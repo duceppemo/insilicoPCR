@@ -170,7 +170,7 @@ function Check-Run($Case, $R, [string]$Output, [string]$Kind, [int]$ExpectExit =
         return $false
     }
     if ($Kind -eq 'none') { Record $Case 'PASS' $R.Exit $R.Seconds ''; return $true }
-    $report = Join-Path $Output 'consolidated_report\report.tsv'
+    $report = Join-Path $Output 'report.tsv'
     if ($Kind -like 'genomes*') {
         $rows = Read-Rows $report
         if ($null -eq $rows -or $rows.Count -eq 0) { Record $Case 'FAIL' $R.Exit $R.Seconds "no rows in $report"; return $false }
@@ -183,7 +183,7 @@ function Check-Run($Case, $R, [string]$Output, [string]$Kind, [int]$ExpectExit =
         $p = Get-Products $report
         if ($p -ne $ExpectedReadProducts) { Record $Case 'FAIL' $R.Exit $R.Seconds "products: '$p'"; return $false }
     }
-    if (-not [IO.File]::Exists((Long (Join-Path $Output 'consolidated_report\report.html')))) {
+    if (-not [IO.File]::Exists((Long (Join-Path $Output 'report.html')))) {
         Record $Case 'FAIL' $R.Exit $R.Seconds 'no report.html'; return $false
     }
     Record $Case 'PASS' $R.Exit $R.Seconds ''
@@ -355,10 +355,10 @@ New-Item -ItemType Directory -Force $d | Out-Null
 $out = Join-Path $d 'out'
 $r = Run-Case 'bom-genome' $Java (App-Args @('-i', $d, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
 Check-Run 'bom-genome' $r $out 'none' | Out-Null
-$p = Get-Products (Join-Path $out 'consolidated_report\report.tsv')
+$p = Get-Products (Join-Path $out 'report.tsv')
 if ($p -eq 'isolate_01 stxQ 118 target; isolate_01 toxA 312 target') { Record 'bom-genome-products' 'PASS' '' 0 '' } else { Record 'bom-genome-products' 'FAIL' '' 0 "products: '$p'" }
 
-# Sample names Windows cannot give a results folder: the sample is left out, the others are run.
+# Sample names Windows cannot give a file or folder: the sample is left out, the others are run.
 $d = Join-Path $Work 'data\odd-names'
 New-Item -ItemType Directory -Force $d | Out-Null
 Copy-Item "$Examples\genomes\isolate_01.fasta" "$d\isolate_01.fasta"
@@ -369,7 +369,7 @@ Copy-Item "$Examples\reads\isolate_01_R2.fastq.gz" "$d\nul_R2.fastq.gz"
 $out = Join-Path $d 'out'
 $r = Run-Case 'sample-names-windows-cannot-use' $Java (App-Args @('-i', $d, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
 Check-Run 'sample-names-windows-cannot-use' $r $out 'none' 3 'the sample name ends with a space' | Out-Null
-$p = Get-Products (Join-Path $out 'consolidated_report\report.tsv')
+$p = Get-Products (Join-Path $out 'report.tsv')
 $ok = $p -eq 'isolate_01 stxQ 118 target; isolate_01 toxA 312 target' -and $r.All -like '*keeps for a device*'
 Record 'sample-names-windows-cannot-use-products' $(if ($ok) { 'PASS' } else { 'FAIL' }) '' 0 "products: '$p'"
 
@@ -412,7 +412,7 @@ Set-Content "$d\genomes\Thumbs.db" 'x'
 $out = Join-Path $d 'out'
 $r = Run-Case 'windows-files-crlf-bom' $Java (App-Args @('-i', "$d\genomes", '-p', "$d\primers.fasta", '-o', $out, '-t', '2'))
 Check-Run 'windows-files-crlf-bom' $r $out 'genomes-any' | Out-Null
-$p = Get-Products (Join-Path $out 'consolidated_report\report.tsv')
+$p = Get-Products (Join-Path $out 'report.tsv')
 $want = 'isolate_01 stxQ 118 target; isolate_01 toxA 312 target; isolate_02 stxQ 118 target; isolate_02 toxA 312 target; isolate_03 toxA 312 target; isolate_04 stxQ 118 target; isolate_04 toxA 583 unexpected'
 if ($p -eq $want) { Record 'windows-files-products' 'PASS' '' 0 '' } else { Record 'windows-files-products' 'FAIL' '' 0 "products: '$p'" }
 
@@ -520,21 +520,42 @@ Check-Run 'motw-reads' $r $out 'reads' | Out-Null
 $out = Join-Path $Work 'out\rerun'
 $r = Run-Case 'rerun-1' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
 Check-Run 'rerun-1' $r $out 'genomes' | Out-Null
+# Since 3.0 a folder holds one run: a second run into it is refused, and --force replaces the first.
 $r = Run-Case 'rerun-2' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
-Set-Content -Encoding UTF8 (Join-Path $r.Dir 'tree.txt') (Get-Tree $out)
-$second = @(Get-ChildItem "$out\consolidated_report" -Filter 'report*.tsv' | ForEach-Object Name) -join ', '
-$logs = @(Get-ChildItem $out -Filter 'QAlog*.txt' | ForEach-Object Name) -join ', '
-Record 'rerun-2' $(if ($r.Exit -eq 0 -and $second -like '*report(1).tsv*' -and $logs -like '*QAlog(1).txt*') { 'PASS' } else { 'FAIL' }) $r.Exit $r.Seconds "reports: $second; logs: $logs"
+Check-Run 'rerun-2' $r $out 'none' 2 'already holds a run' | Out-Null
+$r = Run-Case 'rerun-forced' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--force'))
+Check-Run 'rerun-forced' $r $out 'genomes' | Out-Null
+$left = @(Get-ChildItem $out -Force | ForEach-Object Name | Sort-Object) -join ', '
+Record 'rerun-forced-files' $(if ($left -eq '.insilicoPCR.lock, log.txt, no_product.tsv, report.html, report.tsv, samples.tsv, sites') { 'PASS' } else { 'FAIL' }) '' 0 "the folder holds: $left"
 
-# A file of the last run held open with no sharing, as Excel holds a TSV it shows.
-$held = Get-ChildItem "$out\detailed_report" -Recurse -File | Select-Object -First 1
-$heldReport = Join-Path $out 'consolidated_report\report.tsv'
+# A file of the run the folder holds, held open as Excel holds a TSV it shows: a --force run cannot remove it,
+# stops naming it, and leaves that run whole (removed file by file, its other reports and its log were gone).
+function Test-RunWhole([string]$Folder) {
+    foreach ($name in @('report.tsv', 'report.html', 'samples.tsv', 'no_product.tsv', 'log.txt', 'sites\isolate_01.tsv')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Folder $name))) { return "missing: $name" }
+    }
+    $aside = @(Get-ChildItem $Folder -Force | Where-Object { $_.Name -like '.insilicoPCR-replaced-*' }).Count
+    if ($aside -gt 0) { return 'a folder of files moved aside is left' }
+    return ''
+}
+$held = Get-ChildItem "$out\sites" -File | Select-Object -First 1
 $h1 = [IO.File]::Open($held.FullName, 'Open', 'ReadWrite', 'None')
-$h2 = [IO.File]::Open($heldReport, 'Open', 'Read', 'Read')
 try {
-    $r = Run-Case 'rerun-file-held-open' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
-} finally { $h1.Dispose(); $h2.Dispose() }
-Check-Run 'rerun-file-held-open' $r $out 'none' 1 'open in another program' | Out-Null
+    $r = Run-Case 'rerun-table-held-open' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--force'))
+} finally { $h1.Dispose() }
+Check-Run 'rerun-table-held-open' $r $out 'none' 1 'open in another program' | Out-Null
+$whole = Test-RunWhole $out
+Record 'rerun-table-held-open-run-whole' $(if ($whole -eq '') { 'PASS' } else { 'FAIL' }) '' 0 $whole
+$h2 = [IO.File]::Open((Join-Path $out 'report.tsv'), 'Open', 'Read', 'Read')
+try {
+    $r = Run-Case 'rerun-report-held-open' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--force'))
+} finally { $h2.Dispose() }
+Check-Run 'rerun-report-held-open' $r $out 'none' 1 'open in another program' | Out-Null
+$whole = Test-RunWhole $out
+Record 'rerun-report-held-open-run-whole' $(if ($whole -eq '') { 'PASS' } else { 'FAIL' }) '' 0 $whole
+# Closed, the same run replaces it.
+$r = Run-Case 'rerun-forced-again' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--force'))
+Check-Run 'rerun-forced-again' $r $out 'genomes' | Out-Null
 
 # Output is an existing file.
 $file = Join-Path $Work 'out\not-a-folder.txt'
@@ -630,7 +651,7 @@ public static class FakeData {
     $r = Run-Case 'lock-second-run' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
     Check-Run 'lock-second-run' $r $out 'none' 1 'Another run is using the output folder' | Out-Null
     $r = Wait-Case 'lock-first-run' $first
-    Record 'lock-first-run' $(if ($r.Exit -eq 0) { 'PASS' } else { 'FAIL' }) $r.Exit $r.Seconds "finished after the second was refused; products: $(Get-Products (Join-Path $out 'consolidated_report\report.tsv'))"
+    Record 'lock-first-run' $(if ($r.Exit -eq 0) { 'PASS' } else { 'FAIL' }) $r.Exit $r.Seconds "finished after the second was refused; products: $(Get-Products (Join-Path $out 'report.tsv'))"
 
     # Killed as Task Manager's End task does (TerminateProcess): its programs must not run on.
     # Waited for by name and by what its command line says it does: the run first asks BBTools'
@@ -676,7 +697,7 @@ public static class FakeData {
     $out = Join-Path $Work 'out\big gz'
     $r = Run-Case 'big-genome-gz' $Java (App-Args @('-i', $gz, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '4'))
     Check-Run 'big-genome-gz' $r $out 'none' | Out-Null
-    Record 'big-genome-gz-products' 'INFO' '' 0 (Get-Products (Join-Path $out 'consolidated_report\report.tsv'))
+    Record 'big-genome-gz-products' 'INFO' '' 0 (Get-Products (Join-Path $out 'report.tsv'))
 }
 
 # --- Done --------------------------------------------------------------------------------------------------

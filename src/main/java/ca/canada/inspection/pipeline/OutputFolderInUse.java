@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 /**
  * Another run holds the output folder ({@link OutputLock}): this run did nothing in it, and writes nothing there,
- * not even the window's {@code log.txt}, which the other run may be writing.
+ * not even its {@code log.txt}, which is the other run's.
  */
 public final class OutputFolderInUse extends PipelineException {
     public OutputFolderInUse(Path output) {

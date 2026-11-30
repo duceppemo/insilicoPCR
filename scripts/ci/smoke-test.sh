@@ -84,9 +84,9 @@ RESULTS="$WORK/results with space"
 rm -rf "$RESULTS"
 run_app -i "$WORK/genomes" -p "$EXAMPLE/primers.fasta" -o "$RESULTS" -t 2
 
-REPORT="$RESULTS/consolidated_report/report.tsv"
+REPORT="$RESULTS/report.tsv"
 [[ -s "$REPORT" ]] || { echo "FAIL: no report at $REPORT" >&2; exit 1; }
-[[ -s "$RESULTS/consolidated_report/report.html" ]] || { echo "FAIL: no HTML report" >&2; exit 1; }
+[[ -s "$RESULTS/report.html" ]] || { echo "FAIL: no HTML report" >&2; exit 1; }
 
 # Line endings differ between platforms (and with the checkout settings); the rows must not.
 if ! diff <(tr -d '\r' < "$EXAMPLE/report.tsv") <(tr -d '\r' < "$REPORT"); then
@@ -94,9 +94,24 @@ if ! diff <(tr -d '\r' < "$EXAMPLE/report.tsv") <(tr -d '\r' < "$REPORT"); then
   exit 1
 fi
 
-# Since 3.0 a run starts no BLAST: no database of the primers beside them, as 2.x left one.
-LEFT="$(find "$RESULTS" -name 'primer_tmp.fasta.n*' | wc -l)"
-[[ "$LEFT" -eq 0 ]] || { echo "FAIL: $LEFT files of a BLAST database in the results" >&2; exit 1; }
+# Since 3.0 a folder holds one run under fixed names, and the run's working files are removed when it ends.
+for NAME in samples.tsv no_product.tsv log.txt sites/isolate_01.tsv; do
+  [[ -s "$RESULTS/$NAME" ]] || { echo "FAIL: no $NAME in the results" >&2; exit 1; }
+done
+[[ ! -e "$RESULTS/work" ]] || { echo "FAIL: the working files are left in the results (work/)" >&2; exit 1; }
+[[ ! -e "$RESULTS/consolidated_report" ]] || { echo "FAIL: a consolidated_report folder, as 2.x wrote" >&2; exit 1; }
+
+echo "== a folder holds one run: a second run into it is refused, and --force replaces the first"
+set +e
+"$JAVA" -jar "$JAR" -i "$WORK/genomes" -p "$EXAMPLE/primers.fasta" -o "$RESULTS" -t 2 > "$WORK/second.log" 2>&1
+CODE=$?
+set -e
+[[ "$CODE" -eq 2 ]] || { cat "$WORK/second.log" >&2; echo "FAIL: a second run into a folder that holds a run should exit 2, got $CODE" >&2; exit 1; }
+grep -q 'already holds a run' "$WORK/second.log" || { cat "$WORK/second.log" >&2; echo "FAIL: the refusal does not say the folder holds a run" >&2; exit 1; }
+diff <(tr -d '\r' < "$EXAMPLE/report.tsv") <(tr -d '\r' < "$REPORT") > /dev/null || { echo "FAIL: the refused run changed report.tsv" >&2; exit 1; }
+"$JAVA" -jar "$JAR" -i "$WORK/genomes" -p "$EXAMPLE/primers.fasta" -o "$RESULTS" -t 2 --force > "$WORK/forced.log" 2>&1 \
+  || { cat "$WORK/forced.log" >&2; echo "FAIL: --force did not replace the run" >&2; exit 1; }
+diff <(tr -d '\r' < "$EXAMPLE/report.tsv") <(tr -d '\r' < "$REPORT") > /dev/null || { echo "FAIL: report.tsv differs after --force" >&2; exit 1; }
 
 echo "== FASTQ mode on simulated reads of isolate_01, into a folder with a space and a comma in its path"
 # Baiting (BBDuk), merging (BBMerge) and the mini-assembly (Tadpole), then the same search.
@@ -106,8 +121,11 @@ READS_RESULTS="$WORK/reads results, run 1"
 rm -rf "$READS_RESULTS"
 "$JAVA" -jar "$JAR" -i "$EXAMPLE/reads" -p "$EXAMPLE/primers.fasta" -o "$READS_RESULTS" -t 2
 
-READS_REPORT="$READS_RESULTS/consolidated_report/report.tsv"
+READS_REPORT="$READS_RESULTS/report.tsv"
 [[ -s "$READS_REPORT" ]] || { echo "FAIL: no report at $READS_REPORT" >&2; exit 1; }
+# The reads' working files (baited reads, mini-assembly) are removed when the run ends; its log keeps what BBTools printed.
+[[ ! -e "$READS_RESULTS/work" ]] || { echo "FAIL: the working files of the reads are left (work/)" >&2; exit 1; }
+grep -q 'BBDuk' "$READS_RESULTS/log.txt" || { echo "FAIL: log.txt does not hold what BBTools printed" >&2; exit 1; }
 # Contig names and positions depend on the assembly; the products and their sizes must not.
 products() {
   tr -d '\r' < "$1" | awk -F '\t' '
@@ -151,12 +169,12 @@ for EXPECTED in \
   'Warning: cutshort_R1.fastq.gz: the file cannot be read (the gzip stream ends early'; do
   grep -qF "$EXPECTED" "$WORK/broken.log" || fail_broken "no line starting with: $EXPECTED"
 done
-BROKEN_REPORT="$WORK/broken-results/consolidated_report/report.tsv"
+BROKEN_REPORT="$WORK/broken-results/report.tsv"
 if [[ "$(products "$BROKEN_REPORT")" != "isolate_03 toxA 312 target" ]]; then
   products "$BROKEN_REPORT" >&2
   fail_broken "the sample with good files should be the only one reported, as: isolate_03 toxA 312 target"
 fi
-LEFT_OUT="$(tr -d '\r' < "$WORK/broken-results/QAlog.txt" | grep -c '^Sample not analysed: ' || true)"
-[[ "$LEFT_OUT" -eq 3 ]] || fail_broken "QAlog.txt should name 3 samples not analysed, it names $LEFT_OUT"
+LEFT_OUT="$(tr -d '\r' < "$WORK/broken-results/log.txt" | grep -c '^Sample not analysed: ' || true)"
+[[ "$LEFT_OUT" -eq 3 ]] || fail_broken "log.txt should name 3 samples not analysed, it names $LEFT_OUT"
 
 echo "Smoke test passed: $(basename "$ZIP")"

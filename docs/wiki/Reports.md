@@ -441,10 +441,18 @@ What the extension does not do:
 
 - It does not overrule the read-level rules. A product the reads hold as a minority product, or in one read
   only (`WEAK_READ_SUPPORT`), keeps that standing: if the extended reads hold it too, it is not added again.
-- It does not weigh the product against the rest of the sample as the 30% rule does. A product needs 2 extended
+- It does not weigh the product against the rest of the sample as the 30% rule does, and gives no minority
+  label (`Minority` is for products called straight from reads). A product needs 2 extended
   reads seeded from one primer, whatever share of the seeds they are; the counts are in the row for you to judge. A primer
   that also matches elsewhere in the genome gives seeds that never reach the product, which lowers the share
-  without meaning anything.
+  without meaning anything: a single product whose two primers each have 5 other sites in the genome is held by
+  22 of 150 extended reads from either side (15%). On 165 products that are the expected ones (135 of the
+  benchmark, 30 of two *Brucella* read sets) the better-seeded side holds the product in 50 to 100% of its
+  extended reads.
+- It shows one product per locus, the best-supported path. Where a sample holds two versions of a product
+  longer than a read (two alleles, a mixture of strains), the extended reads follow one of them, and the other
+  is not reported: mixes of a 4,000 bp product with a 4,300 bp allele at 50/50, 80/20 and 90/10 each give the
+  4,000 bp product alone, held by every extended read. See [Limitations](Limitations#known-gaps).
 - It needs coverage: with a handful of reads carrying the primers (single juveniles in the test runs) the
   extension stops before joining them, and the assay stays negative with status `NOT_CLOSED_BY_EXTENSION`; with
   too few read pairs on a product (about 20x and less) the check cannot confirm it.

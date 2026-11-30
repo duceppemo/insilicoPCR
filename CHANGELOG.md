@@ -27,6 +27,17 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **Read-extension products get no minority label**, by decision: the
+  share of extended reads that hold a product is not a share of the
+  sample. The extension follows the best-supported path, so of two
+  versions of a product longer than a read it reports one (mixes of a
+  4,000 bp product with a 4,300 bp allele at 50/50, 80/20 and 90/10 each
+  give the 4,000 bp product alone, in every extended read), and a single
+  product whose primers have other sites in the genome is held by a small
+  share of the extended reads (15% with 5 other sites each). This is now
+  a known gap in the Limitations page; the rule for extension products is
+  unchanged.
+
 - **A product a minority of the reads holds is listed, as a minority
   product.** A product called straight from reads needed 2 reads and
   `--read-min-fraction` (30%) of the informative reads; under that share it

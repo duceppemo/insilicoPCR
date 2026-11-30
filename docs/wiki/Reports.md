@@ -135,9 +135,9 @@ Since 3.0, last in the file (the columns before it keep their places):
 | Column | Meaning |
 |---|---|
 | `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
-| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Empty for any other product |
-| `ReadsInformative` | Since 3.0, for a product called from reads: the reads that could have held it (see [Read-level calls](#read-level-calls)). Empty for any other product |
-| `Minority` | Since 3.0: `yes` for a minority product, one called from reads that at least 2 reads hold, but under `--read-min-fraction` of the informative reads. It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
+| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Also for a product of the mini-assembly that reads hold whole: the reads that hold this version of it (this size, with an accepted site of its probe or without, as the contig has it). Empty for any other product: one of an assembly given as input, one found by read extension, one of the mini-assembly longer than a read |
+| `ReadsInformative` | Since 3.0, for the same products: the reads that could have held the product (see [Read-level calls](#read-level-calls)). Empty for any other product |
+| `Minority` | Since 3.0: `yes` for a minority product: one called from reads that at least 2 reads hold, or one of the mini-assembly that reads hold whole, in either case under `--read-min-fraction` of the informative reads. It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
 
 **A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
@@ -334,6 +334,18 @@ informative.
 A low share can also be real biology rather than contamination: in a pooled or outbred sample, or for a
 multi-copy gene, only some copies of the locus may match the primers and probe well enough. Such a product
 is listed as a minority product under the default; its row and its `ReadDetail` give the counts to judge by.
+
+**Products of the mini-assembly take the same counts** (since 3.0). A contig is built of the reads of every
+version of a locus, and says nothing of each one's share: in a sample where a fifth of the copies keep a probe's
+site, Tadpole builds a contig with the site and one without, and the sample was detected with nothing to say on
+how few reads. A product of the mini-assembly that reads hold whole now gives, in `ReadsSupporting` and
+`ReadsInformative`, the reads that hold that version of it (its size, with an accepted site of its probe or
+without) and those that could, and is a minority product under the same share. The product is listed in any
+case; the label says it does not make its assay positive. A product no read holds whole, longer than a read,
+has no such count and no label: there the report cannot tell a minority from the rest (as for
+[read extension](#read-extension-products-longer-than-a-read)). The log and `QAlog.txt` warn of each minority
+product of a mini-assembly; the diagnostics file, which lists the assays the mini-assembly does not report,
+has no row for it.
 
 **One assay, several products.** When the primers of an assay give amplicons of different sizes in the reads
 (the target, and another place where both primers happen to land), each product is called on its own support

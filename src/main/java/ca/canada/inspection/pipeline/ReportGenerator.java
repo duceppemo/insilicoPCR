@@ -43,8 +43,9 @@ public final class ReportGenerator {
         // The run's rows, made once: the report file, the HTML report and the gel all show these.
         Map<String, Map<String, String>> readsReportedUnder = new HashMap<>();
         Map<String, java.util.Set<String>> readsWithoutProbe = new HashMap<>();
-        List<ReportRow> rows = Products.ofRun(context.samples(), context.primers(), context.config().ampliconOptions(),
-                extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe));
+        List<ReportRow> rows = withReadSupport(Products.ofRun(context.samples(), context.primers(),
+                context.config().ampliconOptions(),
+                extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe)), readEvidence);
         // What this step writes: removed when the run is stopped meanwhile, or a file cannot be written (a full
         // disk), so that the run leaves no report, as the window says (a report without its QAlog would be no
         // run's, and the next run would number its report after it).
@@ -62,6 +63,37 @@ public final class ReportGenerator {
             }
             throw e;
         }
+    }
+
+    /**
+     * {@code rows} with the reads' counts on the products of each FASTQ sample's mini-assembly that reads hold
+     * whole ({@link ReadLevelCaller#withReadSupport}).
+     */
+    static List<ReportRow> withReadSupport(List<ReportRow> rows, Map<String, ReadEvidence> readEvidence) {
+        if (readEvidence.isEmpty()) {
+            return rows;
+        }
+        List<ReportRow> labelled = new ArrayList<>(rows.size());
+        for (ReportRow row : rows) {
+            ReadEvidence reads = readEvidence.get(row.sample());
+            labelled.add(reads == null ? row : ReadLevelCaller.withReadSupport(List.of(row), reads).getFirst());
+        }
+        return List.copyOf(labelled);
+    }
+
+    /**
+     * What the log says of the products of a mini-assembly that a minority of the reads hold: the report lists
+     * them, labelled, and the diagnostics have no row for an assay its mini-assembly reports. Empty for none.
+     */
+    static String minorityOfMiniAssembly(List<ReportRow> rows) {
+        List<String> named = rows.stream()
+                .filter(row -> row.minority() && row.source() instanceof ReportRow.Source.Assembly)
+                .map(row -> row.sample() + " " + row.assay() + " (" + row.size() + " bp, "
+                        + row.readSupport().supporting() + " of " + row.readSupport().informative() + " reads)")
+                .distinct().toList();
+        return named.isEmpty() ? "" : named.size() + " product(s) of a mini-assembly are held by a minority of the"
+                + " reads that could hold them, and reported as minority products (rows with Minority 'yes' in the"
+                + " report; contamination or mixed sample?): " + String.join(", ", named);
     }
 
     private static void stopIfCancelled(RunMonitor monitor) {
@@ -98,6 +130,10 @@ public final class ReportGenerator {
         diagnostics.logLines().forEach(monitor::warning);
         List<SplitAcrossContigs.Split> splits = assemblySplits(context);
         splits.forEach(split -> monitor.warning("Warning: " + split.message()));
+        String minorityContigs = minorityOfMiniAssembly(rows);
+        if (!minorityContigs.isEmpty()) {
+            monitor.warning("Warning: " + minorityContigs);
+        }
         Path html = HtmlReport.write(new HtmlReport.Input(report, rows, context.samples().keySet(), fastqSampleNames(context.samples()),
                 context.primers(), diagnostics.findings(),
                 RunSettings.details(Version.VERSION, context.config(), context.hasFastqSamples(),
@@ -111,6 +147,9 @@ public final class ReportGenerator {
         qaLines.addAll(context.primers().mixGroups().qaLogLines());
         qaLines.addAll(oligoTms);
         qaLines.addAll(diagnostics.qaLogLines());
+        if (!minorityContigs.isEmpty()) {
+            qaLines.add("FASTQ mode WARNING: " + minorityContigs);
+        }
         if (!noProducts.isEmpty()) {
             qaLines.add(noProductLine(noProducts, rows, ca.canada.inspection.report.ConsolidatedReport.baseName(report)
                     + ca.canada.inspection.report.NoProductReport.SUFFIX));

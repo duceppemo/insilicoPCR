@@ -138,6 +138,31 @@ public final class ReadLevelCaller {
     }
 
     /**
+     * {@code rows} of a FASTQ sample with, on each product of its mini-assembly that reads hold whole, the reads'
+     * counts of that product: how many hold this version of it (this size, with an accepted site of its probe or
+     * without, as the contig has it), and how many could. Under the share a call needs, the product is a minority
+     * product, as one called from reads is ({@link ReadCall#isMinority}), whatever the number of reads: a contig's
+     * product is listed in any case. A contig is built of the reads of every version of a locus; a sample where a
+     * fifth of the copies keep the probe's site gave a contig with it and one without, and was detected with
+     * nothing to say on how few reads (since 3.0). A product no read holds whole (longer than a read) has no such
+     * count, and keeps its row as it is.
+     */
+    public static List<ReportRow> withReadSupport(List<ReportRow> rows, ReadEvidence reads) {
+        List<ReportRow> labelled = new ArrayList<>(rows.size());
+        for (ReportRow row : rows) {
+            ReadCall call = !(row.source() instanceof ReportRow.Source.Assembly assembly) || !assembly.mini()
+                    || row.pairing() != ReportRow.Pairing.DESIGNED ? null
+                    : (row.detected() ? reads.products(row.assay())
+                    : reads.withoutProbe().getOrDefault(row.assay(), List.of())).stream()
+                    .filter(product -> product.matches(row.size())).findFirst().orElse(null);
+            labelled.add(call == null ? row : row.withSource(new ReportRow.Source.Assembly(true,
+                    new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
+                            percent(call.supportFraction()), call.supportFraction() < call.minSupportFraction()))));
+        }
+        return labelled;
+    }
+
+    /**
      * Bases next to a primer's 3' end, inside the product, compared to tell whether a
      * read carrying the primer comes from the product's locus.
      */
@@ -252,16 +277,29 @@ public final class ReadLevelCaller {
      * @param undetected       per assay with a probe, the products the reads hold that the probe does not
      *                         detect ({@link ReadLevelCaller#evaluate}): each reportable, and none of them a call
      *                         of the assay, which stays not detected
+     * @param withoutProbe     per assay with a probe, each product by the reads that hold it without an accepted
+     *                         site of the probe, and those alone: the share of that version of the product, for
+     *                         a contig of the mini-assembly that holds it
      */
     public record ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
-                               Map<String, Integer> checkableLength, Map<String, List<ReadCall>> undetected) {
+                               Map<String, Integer> checkableLength, Map<String, List<ReadCall>> undetected,
+                               Map<String, List<ReadCall>> withoutProbe) {
         /** Evidence without a product its probe does not detect. */
         public ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
                             Map<String, Integer> checkableLength) {
             this(readsWithOligo, calls, checkableLength, Map.of());
         }
 
+        /** Evidence without the counts of the reads that hold each product without its probe. */
+        public ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
+                            Map<String, Integer> checkableLength, Map<String, List<ReadCall>> undetected) {
+            this(readsWithOligo, calls, checkableLength, undetected, Map.of());
+        }
+
         public ReadEvidence {
+            Map<String, List<ReadCall>> withoutProbeCopy = new HashMap<>();
+            withoutProbe.forEach((assay, products) -> withoutProbeCopy.put(assay, List.copyOf(products)));
+            withoutProbe = Map.copyOf(withoutProbeCopy);
             Map<String, List<ReadCall>> undetectedCopy = new HashMap<>();
             undetected.forEach((assay, products) -> undetectedCopy.put(assay, List.copyOf(products)));
             undetected = Map.copyOf(undetectedCopy);
@@ -358,6 +396,18 @@ public final class ReadLevelCaller {
             }
         });
 
+        // Each product by the reads that hold it without the probe, and those alone.
+        Map<String, List<ReadCall>> lacking = new LinkedHashMap<>();
+        withoutProbe.forEach((assay, rows) -> {
+            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
+                    readSequences, minSupportFraction);
+            List<ReadCall> products = new ArrayList<>();
+            for (List<ReportRow> productRows : ProductSizes.splitBySize(rows)) {
+                products.add(call(assay, productRows, evidence));
+            }
+            lacking.put(assay, products);
+        });
+
         Map<String, Integer> checkable = new HashMap<>();
         for (Map.Entry<String, PrimerId.Assay> entry : groups.entrySet()) {
             int longest = 0;
@@ -368,7 +418,7 @@ public final class ReadLevelCaller {
                 checkable.put(entry.getKey(), longest);
             }
         }
-        return new ReadEvidence(readsWithOligo, calls, checkable, undetected);
+        return new ReadEvidence(readsWithOligo, calls, checkable, undetected, lacking);
     }
 
     /**
@@ -448,7 +498,7 @@ public final class ReadLevelCaller {
         return fraction;
     }
 
-    static String percent(double fraction) {
+    public static String percent(double fraction) {
         return Math.round(100 * fraction) + "%";
     }
 

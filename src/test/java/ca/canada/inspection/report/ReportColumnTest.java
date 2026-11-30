@@ -67,6 +67,14 @@ class ReportColumnTest {
         ReportRow read = ReportTsv.read(minorityReport).getFirst();
         assertTrue(read.minority() && !read.counted());
         assertEquals(new ReportRow.Source.Reads(3, 12, "25%", true), read.source());
+        // So does a product of the mini-assembly that carries the reads' counts of its version.
+        ReportRow contig = WITH_PROBE.withSource(new ReportRow.Source.Assembly(true,
+                new ReportRow.Source.Reads(1, 7, "14%", true)));
+        Path contigReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("contig")), List.of(contig),
+                ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
+        assertTrue(Files.readAllLines(contigReport).get(1).contains("\tmini-assembly\t"));
+        assertTrue(Files.readAllLines(contigReport).get(1).endsWith("\t1\t7\tyes"));
+        assertEquals(contig.source(), ReportTsv.read(contigReport).getFirst().source());
         ReportRow back = ReportTsv.read(report).getFirst();
         assertEquals(51.5, back.forwardTm());
         assertEquals(59.4, back.reverseTm());

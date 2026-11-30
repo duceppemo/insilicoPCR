@@ -69,13 +69,14 @@ public enum ReportColumn {
     PROBE_DETECTED("ProbeDetected", row -> row.probe() == null ? "" : row.probe().detected() ? "yes" : "no"),
     /**
      * For a product called from reads, the reads or read pairs that hold it (since 3.0; before, in the
-     * description's text only); empty for any other product.
+     * description's text only); likewise for a product of the mini-assembly that reads hold whole: those that
+     * hold this version of it. Empty for any other product.
      */
-    READS_SUPPORTING("ReadsSupporting", row -> row.source() instanceof ReportRow.Source.Reads reads
-            ? String.valueOf(reads.supporting()) : ""),
+    READS_SUPPORTING("ReadsSupporting", row -> row.readSupport() == null ? ""
+            : String.valueOf(row.readSupport().supporting())),
     /** For a product called from reads, the reads that could have held it; empty for any other product. */
-    READS_INFORMATIVE("ReadsInformative", row -> row.source() instanceof ReportRow.Source.Reads reads
-            ? String.valueOf(reads.informative()) : ""),
+    READS_INFORMATIVE("ReadsInformative", row -> row.readSupport() == null ? ""
+            : String.valueOf(row.readSupport().informative())),
     /**
      * {@code yes} for a minority product: called from reads, by enough of them, but under the share of the
      * informative reads a call needs ({@code --read-min-fraction}). Listed, it does not make its assay positive

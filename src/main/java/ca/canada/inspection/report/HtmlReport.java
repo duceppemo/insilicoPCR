@@ -565,7 +565,8 @@ public final class HtmlReport {
             if (!product.row().detected()) {
                 tip.append("; probe not detected");
             }
-            if (product.row().source() instanceof ReportRow.Source.Reads held && held.minority()) {
+            ReportRow.Source.Reads held = product.row().readSupport();
+            if (held != null && held.minority()) {
                 tip.append("; minority product, in ").append(held.supporting()).append(" of ")
                         .append(held.informative()).append(" informative reads (").append(held.percent()).append(")");
             }
@@ -726,6 +727,11 @@ public final class HtmlReport {
                 case ReportRow.Source.Reads reads -> source = "(" + reads.supporting() + " of "
                         + reads.informative() + ", " + reads.percent() + ")";
                 case ReportRow.Source.Assembly assembly -> {
+                    // A product of the mini-assembly that reads hold whole: the reads' counts of this version.
+                    if (assembly.support() != null) {
+                        source += " (" + assembly.support().supporting() + " of " + assembly.support().informative()
+                                + " reads, " + assembly.support().percent() + ")";
+                    }
                 }
             }
             // A contig of the reads' mini-assembly, not of an assembly given as input.

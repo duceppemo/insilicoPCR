@@ -199,14 +199,43 @@ public final class ReportTsv {
                         fields.numberOrZero(ReportColumn.REVERSE_MISMATCHES),
                         fields.numberOrZero(ReportColumn.REVERSE_THREE_PRIME),
                         fields.numberOrZero(ReportColumn.REVERSE_UNPAIRED), fields.tm(ReportColumn.REVERSE_TM)),
-                probe, minority(source(description, fields.text(ReportColumn.SOURCE)),
+                probe, minority(supported(source(description, fields.text(ReportColumn.SOURCE)),
+                        fields.text(ReportColumn.READS_SUPPORTING), fields.text(ReportColumn.READS_INFORMATIVE)),
                 "yes".equals(fields.text(ReportColumn.MINORITY))));
+    }
+
+    /**
+     * {@code source} with the reads' counts the report gives a product of the mini-assembly (since 3.0): a contig's
+     * row has them in its columns alone.
+     */
+    private static ReportRow.Source supported(ReportRow.Source source, String supporting, String informative) {
+        if (!(source instanceof ReportRow.Source.Assembly assembly) || supporting.isEmpty() || informative.isEmpty()) {
+            return source;
+        }
+        try {
+            int held = Integer.parseInt(supporting);
+            int could = Integer.parseInt(informative);
+            return new ReportRow.Source.Assembly(assembly.mini(), new ReportRow.Source.Reads(held, could,
+                    ReadLevelCaller.percent(could == 0 ? 0 : (double) held / could)));
+        } catch (NumberFormatException e) {
+            return source; // a report edited by hand: the product stays, without its counts
+        }
     }
 
     /** {@code source} as a minority's, when the report labels the product one (since 3.0). */
     private static ReportRow.Source minority(ReportRow.Source source, boolean minority) {
-        return minority && source instanceof ReportRow.Source.Reads reads
-                ? new ReportRow.Source.Reads(reads.supporting(), reads.informative(), reads.percent(), true) : source;
+        if (!minority) {
+            return source;
+        }
+        return switch (source) {
+            case ReportRow.Source.Reads reads ->
+                    new ReportRow.Source.Reads(reads.supporting(), reads.informative(), reads.percent(), true);
+            case ReportRow.Source.Assembly assembly when assembly.support() != null ->
+                    new ReportRow.Source.Assembly(assembly.mini(), new ReportRow.Source.Reads(
+                            assembly.support().supporting(), assembly.support().informative(),
+                            assembly.support().percent(), true));
+            default -> source;
+        };
     }
 
     private static final Pattern READ_SUPPORT = Pattern.compile(Pattern.quote(ReadLevelCaller.ROW_PREFIX)

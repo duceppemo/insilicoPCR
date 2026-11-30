@@ -27,6 +27,19 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **A product of the mini-assembly takes the reads' counts, and can be a
+  minority product too.** A contig is built of the reads of every version
+  of a locus: in a sample where a fifth of the copies keep a probe's site,
+  Tadpole builds a contig with the site and one without, and the sample
+  was detected with nothing to say on how few reads. A product of the
+  mini-assembly that reads hold whole now has `ReadsSupporting` and
+  `ReadsInformative` (the reads that hold that version of it, and those
+  that could) and `Minority` `yes` under `--read-min-fraction`. The
+  product is listed in any case. The log and `QAlog.txt` warn of each.
+  A product no read holds whole (longer than a read) has no count and no
+  label. On the benchmark's read cases, 44 contig products carry counts,
+  the lowest share 80%, none a minority; verdicts unchanged.
+
 - **Read-extension products get no minority label**, by decision: the
   share of extended reads that hold a product is not a share of the
   sample. The extension follows the best-supported path, so of two

@@ -117,7 +117,7 @@ class NoProductTest {
         samples = Map.of("s", between);
         found = NoProduct.of(samples, primers, finder, Products.ofRun(samples, primers, finder, Map.of()));
         assertEquals(List.of("a-P"), found.stream().map(NoProduct::oligo).toList());
-        assertEquals("no site reaches 55 °C; the best melts at 48.3 °C", found.getFirst().reason());
+        assertEquals("no site between its primers' sites reaches 55 °C; the best melts at 48.3 °C", found.getFirst().reason());
         assertEquals("c1:200-219(+)", found.getFirst().site());
     }
 
@@ -126,10 +126,13 @@ class NoProductTest {
         Sample sample = sample("s", Sample.FileType.FASTA);
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
         String mismatched = PRIMER.substring(0, 19) + "C";
-        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(minus("a-R", 800, PRIMER), 6));
+        // Two mismatches at the 3' end, a penalty of 6; then one, a penalty of 3: the site that differs less.
+        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 800,
+                PRIMER.substring(0, 18) + "CC", PRIMER), 6));
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3));
-        // Equal penalties: the longer alignment.
-        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(minus("a-R", 600, PRIMER.substring(5)), 3));
+        // The same penalty with an indel: it differs more.
+        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 600,
+                PRIMER.substring(0, 18) + "-A", PRIMER), 3));
         NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
         assertEquals("no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0"
                 + " (--3p-penalty) (1 mismatch or indel)", reverse.reason());
@@ -359,5 +362,115 @@ class NoProductTest {
         assertEquals(51.46, NoProduct.below(51.46, 55), 1e-9, "far below: as computed, rounded when shown");
         assertEquals(52.4, NoProduct.below(52.47, 52.5), 1e-9);
         assertTrue(Double.isNaN(NoProduct.below(Double.NaN, 50)));
+    }
+
+    @Test
+    void theBestRejectedSiteDoesNotDependOnTheOrderTheSitesAreMetIn() {
+        // Three plausible sites of an oligo that needs 55 °C. A passes the 3' rule and melts at 54 °C with three
+        // mismatches; C passes at 51 °C with one; B fails the 3' rule with two. Up to this order A was closer
+        // than C (it melts higher), C than B and B than A (each differs less): the one kept depended on their
+        // order in the table. The one that differs least is the oligo's site: C, whatever the order.
+        String three = changed(PRIMER, 6, 9, 13);
+        String one = changed(PRIMER, 10);
+        String two = changed(PRIMER, 6, 19);
+        NearMiss a = NearMiss.of(TestHits.plusHit("a-F", "c1", 101, three, PRIMER), 54, 0, 55);
+        NearMiss c = NearMiss.of(TestHits.plusHit("a-F", "c1", 301, one, PRIMER), 51, 0, 55);
+        NearMiss b = NearMiss.failingThreePrimeRule(TestHits.plusHit("a-F", "c1", 501, two, PRIMER), 3, 55);
+        assertTrue(c.closerThan(b) && b.closerThan(a) && c.closerThan(a));
+        assertTrue(!a.closerThan(c) && !b.closerThan(c) && !a.closerThan(b));
+
+        java.util.Set<Integer> kept = new java.util.HashSet<>();
+        for (List<NearMiss> order : List.of(List.of(a, b, c), List.of(a, c, b), List.of(b, a, c), List.of(b, c, a),
+                List.of(c, a, b), List.of(c, b, a))) {
+            Sample sample = sample("s", Sample.FileType.FASTA);
+            order.forEach(miss -> sample.hits().nearMiss("a-F", miss));
+            kept.add(sample.hits().nearMisses().get("a-F").site().start());
+        }
+        assertEquals(java.util.Set.of(301), kept);
+        // Sites that differ alike: the one that passes the 3' rule, then the one that melts higher.
+        NearMiss lower = NearMiss.of(TestHits.plusHit("a-F", "c1", 701, changed(PRIMER, 12), PRIMER), 49, 0, 55);
+        NearMiss failing = NearMiss.failingThreePrimeRule(TestHits.plusHit("a-F", "c1", 901, changed(PRIMER, 19),
+                PRIMER), 3, 55);
+        assertTrue(c.closerThan(lower) && lower.closerThan(failing) && c.closerThan(failing));
+    }
+
+    @Test
+    void aProductTheReadsHoldWithoutItsProbeIsTheProbesNotThePrimers() {
+        // The reads hold the product, the mini-assembly holds nothing of it: the primers made a product, so they
+        // are not listed as without a site; the probe is, as having no accepted site in the product (it was "none
+        // was found in the mini-assembly", and each primer "none was found" too).
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        Map<String, Sample> samples = Map.of("s", sample("s", Sample.FileType.FASTQ));
+        ReportRow held = new ReportRow("s", "a", new ReportRow.Site(31, 150, 120, "read_126", "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
+                ReportRow.Probe.notDetected("a-P"), new ReportRow.Source.Reads(11, 11, "100%"));
+        List<String> expected = List.of("a-P no accepted site in the product the reads hold (ProbeDetected no in the"
+                + " report)");
+
+        List<NoProduct> found = NoProduct.of(samples, primers, options, List.of(held));
+        assertEquals(expected, found.stream().map(row -> row.oligo() + " " + row.reason()).toList());
+        assertEquals("", found.getFirst().site());
+
+        // Held under another assay of the reaction (mix=): no row of its own, the same reason.
+        found = NoProduct.of(samples, primers, options, List.of(), Map.of(), Map.of("s", java.util.Set.of("a")));
+        assertEquals(expected, found.stream().map(row -> row.oligo() + " " + row.reason()).toList());
+    }
+
+    @Test
+    void aProbeWithNoSiteInAProductTheReportHoldsWasLookedFor() {
+        // The primers face each other and the probe has no site at all: the report has the product, not
+        // detected. The reason is the probe's, not that no two primer sites face each other.
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        sample.hits().add("a-R", minus("a-R", 400, PRIMER), 60);
+        Map<String, Sample> samples = Map.of("s", sample);
+        List<ReportRow> rows = Products.ofRun(samples, primers, options, Map.of());
+        assertEquals(List.of(false), rows.stream().map(ReportRow::detected).toList());
+
+        List<NoProduct> found = NoProduct.of(samples, primers, options, rows);
+        assertEquals(List.of("a-P"), found.stream().map(NoProduct::oligo).toList());
+        assertEquals("no site: none was found between its primers' sites", found.getFirst().reason());
+
+        // The probe has an accepted site, on another contig: not in the product. The primers do face each other.
+        sample.hits().add("a-P", TestHits.plusHit("a-P", "c2", 200, PRIMER, PRIMER), 60);
+        rows = Products.ofRun(samples, primers, options, Map.of());
+        assertEquals(List.of(false), rows.stream().map(ReportRow::detected).toList());
+        found = NoProduct.of(samples, primers, options, rows);
+        assertEquals(List.of("a-P"), found.stream().map(NoProduct::oligo).toList());
+        assertEquals("the primers make a product, but the probe has no accepted site in it: its accepted sites lie"
+                + " elsewhere", found.getFirst().reason());
+    }
+
+    @Test
+    void anOligoTooWeakToAnnealIsQuotedItsOwnTmOnAPerfectMatch() {
+        // Two forward primers of the role, both below the minimum on a perfect match; the shorter has the best
+        // site. It is named, with its own Tm, not that of the other, which melts higher.
+        String shorter = PRIMER.substring(6);
+        String longer = PRIMER.substring(3);
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", shorter, "a-F_2", longer, "a-R", PRIMER));
+        AmpliconOptions options = AmpliconOptions.builder().tmGate(TmGate.at(75)).build();
+        TmGate gate = options.tmGate();
+        assertTrue(gate.perfectTm(shorter) < gate.perfectTm(longer) && gate.perfectTm(longer) < 70);
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().nearMiss("a-F", NearMiss.of(plus("a-F", 101, shorter), 40, 0, 70));
+        Map<String, Sample> samples = Map.of("s", sample);
+
+        NoProduct forward = NoProduct.of(samples, primers, options, List.of()).stream()
+                .filter(row -> row.oligo().startsWith("a-F")).findFirst().orElseThrow();
+        assertEquals("a-F", forward.oligo());
+        assertTrue(forward.reason().contains(String.format(java.util.Locale.ROOT,
+                "its Tm on a perfect match is %.1f °C", gate.perfectTm(shorter))), forward.reason());
+    }
+
+    /** {@code sequence} with another base at each of {@code indexes} (from 0). */
+    private static String changed(String sequence, int... indexes) {
+        StringBuilder bases = new StringBuilder(sequence);
+        for (int index : indexes) {
+            bases.setCharAt(index, bases.charAt(index) == 'A' ? 'C' : 'A');
+        }
+        return bases.toString();
     }
 }

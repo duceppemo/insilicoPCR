@@ -38,7 +38,7 @@ A run of more than 100 samples is shown 100 samples (one gel) at a time: **Previ
 
 **Color** draws the bands in black, as on a stained gel, **By assay** (each band in its assay's colour, with an assay legend; the `--gel` picture is drawn this way; **By gene** before 1.0) or **By size check**. By size check, each band shows what its size is for its assay, as the report's `SizeCheck` column says when the primer file declares sizes (see [Declaring product sizes](Primer-FASTA-Format#declaring-product-sizes-optional)): green for the target size, amber for another known product (`other=`), red for an unexpected size, and blue for an assay that declares no size ("Amplified", as the HTML report names it), with a legend of those shown (a long legend scrolls). Coloured, products of one size that differ in what colours them, which run together on a gel and are drawn as one band in black, are drawn as one band each, 3 px apart, so that no colour hides another. Changing the colours lets go of the selection.
 
-**A product its probe does not detect** (an assay with a probe whose probe has no accepted site in the product; `ProbeDetected` `no` in the report, since 3.0) has a band, since the primers make it. By assay and by size check it is drawn in a colour of its own, dark grey, apart from a detected product of the same size, and the legend lists **Probe not detected** when the gel has such a band. In black it is a band like the others. Its tooltip says the probe does not detect it.
+**A product its probe does not detect** (an assay with a probe whose probe has no accepted site in the product; `ProbeDetected` `no` in the report, since 3.0) has a band, since the primers make it. By assay and by size check it is drawn in a colour of its own, dark grey, apart from a detected product of the same size, and the legend lists **Probe not detected** when the gel has such a band. In black it is a band like the others. Its tooltip says the probe does not detect it, also when it runs in one band with other products, and searching `probe not detected` shows these bands.
 
 The hover text and band details give each product's size check (`Size check: unexpected`), and the search finds it: searching `unexpected` shows the products of a size the primer file does not declare, and Ctrl+A then selects those of the gel shown. On a run of several gels, the count says how many match on the gel shown and on all gels (`2 matches on this gel, 7 on all gels`), counting bands as the gel shown draws them, and a search with no match on the gel shown turns to the first gel with one. Nothing is left out: every product is drawn, whatever its size. Before 0.15.2 the gel did not read the size check: a product of the wrong size looked like any other band.
 
@@ -60,7 +60,7 @@ For a view that names the positive samples and compares each product with the si
 
 The gel visualizer depends on the consolidated report.
 
-The gel shows exactly what the consolidated report contains. For an assay that defines a `-P` probe, a band appears only when the probe was also found inside the amplicon; probe-less assays produce bands from their primer pair alone (mixed runs are supported since version 0.8.0).
+The gel shows exactly what the consolidated report contains. For an assay that defines a `-P` probe, a product its probe does not detect has a band too, in its own colour (above; up to 2.x it had none); probe-less assays produce bands from their primer pair alone (mixed runs are supported since version 0.8.0).
 
 ## Limitations
 

@@ -59,7 +59,7 @@ Yes. [primer-finder](https://github.com/duceppemo/primer-finder) finds the seque
 
 ## Can I mix PCR assays with qPCR/probe assays?
 
-Yes (since version 0.8.0). The probe requirement is decided per assay: assays with a `-P` probe are only reported when the probe hits inside the amplicon, while probe-less assays are reported on their primer pair alone. See [Standard PCR vs qPCR](Standard-PCR-vs-qPCR).
+Yes (since version 0.8.0). The probe requirement is decided per assay: assays with a `-P` probe are only detected when the probe hits inside the amplicon (since 3.0 a product without it is still reported, with `ProbeDetected` `no`), while probe-less assays are reported on their primer pair alone. See [Standard PCR vs qPCR](Standard-PCR-vs-qPCR).
 
 ## Why is Linux launched from a terminal?
 
@@ -75,7 +75,7 @@ Since 2.0, `consolidated_report/report_no_product.tsv` (and **Why no product** i
 4. **Wrong orientation.** Primer pairs on the same strand, or pointing away from each other, are never reported because they cannot amplify.
 5. **The assembly breaks inside the product.** A product is called on one contig only. A sequence marked circular (`circular=true` in its header) is searched as a circle since 0.15.3. When the primers point off the ends of two contigs (or both ends of a circular one not marked as such), the run warns (`Warning: sample ..., assay ...: no product, but the primers bind near the ends of two contigs ...`; `Primers at contig ends:` in `QAlog.txt` and in the HTML report) (since 0.15.0); see [Limitations](Limitations).
 6. **A known gap.** In FASTQ mode, the reads are baited on k-mers of the primers within 1 edit, and, for oligos of 18 to 21 bases, on 18-base k-mers within 2 substitutions: a primer site with more differences in each of its k-mers may bait no read, though its Tm would pass. See [Limitations](Limitations#known-gaps). (Since 0.15.3, products of one primer alone, at an inverted repeat, and of the primers of two assays of one reaction, `mix=`, are reported, marked as such.)
-7. **Probe assay without a probe hit.** An assay that defines a `-P` probe is reported only when an accepted probe hit lies inside the amplicon. A probe site, like a primer site, must melt at the minimum Tm or above.
+7. **Probe assay without a probe hit.** An assay that defines a `-P` probe is detected only when an accepted probe hit lies inside the amplicon. Since 3.0 the product is then still in the report, with `ProbeDetected` `no`, and the assay is in `report_no_product.tsv` with the probe's reason (and its best site, when the search kept one); up to 2.x it had no row. A probe site, like a primer site, must melt at the minimum Tm or above.
 
 ## Why does the report show huge amplicons from old versions but not anymore?
 

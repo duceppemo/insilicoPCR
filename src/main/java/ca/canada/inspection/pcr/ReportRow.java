@@ -50,8 +50,16 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
      * @param unpaired   bases at the primer's 5' end that do not pair with the template
      * @param tm         the Tm of the primer on its site, °C, as the Tm gate worked it out (since 2.0); {@code NaN}
      *                   without the gate
+     * @param sequence   the primer's bases as it is read on its site, upper case: of a degenerate primer, the
+     *                   sequence found there; empty when not known (a row read back from a report, which does
+     *                   not hold it)
      */
-    public record Binding(String primer, int mismatches, int threePrime, int unpaired, double tm) {
+    public record Binding(String primer, int mismatches, int threePrime, int unpaired, double tm, String sequence) {
+        /** A binding whose sequence is not known. */
+        public Binding(String primer, int mismatches, int threePrime, int unpaired, double tm) {
+            this(primer, mismatches, threePrime, unpaired, tm, "");
+        }
+
         /** A binding whose Tm was not worked out. */
         public Binding(String primer, int mismatches, int threePrime, int unpaired) {
             this(primer, mismatches, threePrime, unpaired, Double.NaN);

@@ -219,7 +219,16 @@ final class ExtensionRounds {
         for (Map.Entry<String, Outcome> entry : outcomes.entrySet()) {
             String assay = entry.getKey();
             Outcome checked = checkedNow.get(assay);
-            if (checked != null && !checked.called().isEmpty()) {
+            // On a product the probe detects (any product, for an assay without a probe). On one the probe does
+            // not detect too, unless some extended read holds that product (its size) with the probe, too few yet
+            // to close it:
+            // then more rounds may close it with the probe, and the assay stays open. (Left open whenever its
+            // product lacked the probe, an assay whose probe has no site in the sample took every round there is.)
+            if (checked != null && (checked.called().stream().anyMatch(ReadExtensionCaller.Product::detected)
+                    || !checked.called().isEmpty() && checked.called().stream().noneMatch(called ->
+                    entry.getValue().products().stream().anyMatch(product -> product.detected()
+                            && called.sizes().stream().anyMatch(size ->
+                            ca.canada.inspection.pcr.ProductSizes.sameProduct(product.sizes(), size)))))) {
                 settled.put(assay, checked);
                 doneNow.add(assay);
                 continue;

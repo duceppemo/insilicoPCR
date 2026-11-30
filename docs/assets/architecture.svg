@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="800" viewBox="0 0 1180 800" role="img" aria-labelledby="title desc">
   <title id="title">insilicoPCR architecture</title>
-  <desc id="desc">One dispatcher starts either the desktop application or the command line. Both build a PipelineConfig and run the same pipeline, whose nine steps run the bundled external tools, call the analysis core and write the reports; the run returns a RunResult that the application uses for its gel and HTML buttons. The analysis core turns BLAST hits into report rows, the report package writes report.tsv through one column list, and the gel package draws one gel model as viewer, PNG or SVG. Sample naming, the input check and the data model sit underneath; everything runs from the portable runtime shipped in the release.</desc>
+  <desc id="desc">One dispatcher starts either the desktop application or the command line. Both build a PipelineConfig and run the same pipeline, whose eight steps run the bundled external tools, call the analysis core and write the reports; the run returns a RunResult that the application uses for its gel and HTML buttons. The analysis core finds the primer sites and turns them into report rows, the report package writes report.tsv through one column list, and the gel package draws one gel model as viewer, PNG or SVG. Sample naming, the input check and the data model sit underneath; everything runs from the portable runtime shipped in the release.</desc>
   <defs>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
       <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.15"/>
@@ -72,15 +72,14 @@
       <text x="590" y="359" class="pkg">pipeline.InSilicoPcrPipeline</text>
     </g>
     <g class="step">
-      <rect x="66" y="376" width="106" height="30" rx="9" class="chip"/><text x="119" y="396">Dependencies</text>
-      <rect x="180" y="376" width="106" height="30" rx="9" class="chip"/><text x="233" y="396">Primers</text>
-      <rect x="294" y="376" width="106" height="30" rx="9" class="chip"/><text x="347" y="396">Input check</text>
-      <rect x="408" y="376" width="106" height="30" rx="9" class="chip"/><text x="461" y="396">Reads</text>
-      <rect x="522" y="376" width="136" height="30" rx="9" class="chip"/><text x="590" y="396">BLAST database</text>
-      <rect x="666" y="376" width="106" height="30" rx="9" class="chip"/><text x="719" y="396">BLAST</text>
-      <rect x="780" y="376" width="106" height="30" rx="9" class="chip"/><text x="833" y="396">Read search</text>
-      <rect x="894" y="376" width="118" height="30" rx="9" class="chip"/><text x="953" y="396">Read extension</text>
-      <rect x="1020" y="376" width="94" height="30" rx="9" class="chip"/><text x="1067" y="396">Reports</text>
+      <rect x="84" y="376" width="118" height="30" rx="9" class="chip"/><text x="143" y="396">Dependencies</text>
+      <rect x="210" y="376" width="118" height="30" rx="9" class="chip"/><text x="269" y="396">Primers</text>
+      <rect x="336" y="376" width="118" height="30" rx="9" class="chip"/><text x="395" y="396">Input check</text>
+      <rect x="462" y="376" width="118" height="30" rx="9" class="chip"/><text x="521" y="396">Reads</text>
+      <rect x="588" y="376" width="118" height="30" rx="9" class="chip"/><text x="647" y="396">Site search</text>
+      <rect x="714" y="376" width="118" height="30" rx="9" class="chip"/><text x="773" y="396">Read search</text>
+      <rect x="840" y="376" width="130" height="30" rx="9" class="chip"/><text x="905" y="396">Read extension</text>
+      <rect x="978" y="376" width="118" height="30" rx="9" class="chip"/><text x="1037" y="396">Reports</text>
     </g>
     <text x="590" y="428" class="small">each step a class, called in order from run(); FASTQ samples only for Reads, Read search and Read extension; QAlog.txt written last</text>
 
@@ -92,15 +91,15 @@
       <text x="170" y="544" class="label">External tools</text>
       <text x="170" y="563" class="pkg">pipeline.ExternalProgram</text>
       <text x="170" y="585" class="small">BBDuk, Tadpole, BBMerge</text>
-      <text x="170" y="603" class="small">makeblastdb, blastn</text>
+      <text x="170" y="603" class="small">run as separate Java processes</text>
     </g>
     <g filter="url(#shadow)">
       <rect x="330" y="505" width="240" height="110" rx="20" class="amber"/>
       <circle cx="450" cy="505" r="17" fill="#F59E0B"/>
       <text x="450" y="512" class="num">6</text>
       <text x="450" y="544" class="label">Analysis core</text>
-      <text x="450" y="563" class="pkg">pcr</text>
-      <text x="450" y="585" class="small">hit filtering, amplicon calling</text>
+      <text x="450" y="563" class="pkg">finder, pcr</text>
+      <text x="450" y="585" class="small">site search and rules, amplicons</text>
       <text x="450" y="603" class="small">calls from reads, size labels</text>
     </g>
     <g filter="url(#shadow)">
@@ -128,7 +127,7 @@
       <circle cx="310" cy="670" r="17" fill="#64748B"/>
       <text x="310" y="677" class="num">9</text>
       <text x="310" y="708" class="label">Portable runtime</text>
-      <text x="310" y="730" class="small">OpenJDK 26 with JavaFX, BBTools, NCBI BLAST+: nothing to install,</text>
+      <text x="310" y="730" class="small">OpenJDK 25, JavaFX and BBTools: nothing to install,</text>
       <text x="310" y="748" class="small">the same folder layout on Windows and Linux</text>
     </g>
     <g filter="url(#shadow)">
@@ -162,7 +161,7 @@
     <line x1="291" y1="560" x2="323" y2="560" class="ink" marker-end="url(#arrow)"/>
     <line x1="571" y1="560" x2="603" y2="560" class="ink" marker-end="url(#arrow)"/>
     <line x1="851" y1="560" x2="883" y2="560" class="ink" marker-end="url(#arrow)"/>
-    <text x="310" y="642" class="edge">BLAST hits</text>
+    <text x="310" y="642" class="edge">contigs, reads</text>
     <text x="590" y="642" class="edge">ReportRow</text>
     <text x="870" y="642" class="edge">report.tsv</text>
 

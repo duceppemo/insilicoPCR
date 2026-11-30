@@ -247,6 +247,113 @@ class ProductsTest {
     }
 
     @Test
+    void aProductOneAssaysProbeDetectsIsNotHiddenByTheOtherAssaysThatDoesNot() {
+        // An allele-discrimination duplex: a and b share their primers and the reaction, each with a probe of its
+        // own. Only b's probe has a site in the product: the product is reported once, detected, under b (it was
+        // reported under a, by its name, as not detected, and b, the positive assay, had no row).
+        Map<String, String> sequences = new LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "a-P", "b-F", "b-R", "b-P")) {
+            sequences.put(id, PRIMER_20);
+        }
+        PrimerPanel duplex = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        java.util.function.Function<List<String>, Sample> with = probes -> {
+            Sample sample = new Sample("S");
+            for (String id : List.of("a-F", "b-F")) {
+                sample.hits().add(id, plusHit(id, "c1", 101));
+            }
+            for (String id : List.of("a-R", "b-R")) {
+                sample.hits().add(id, minusHit(id, "c1", 581));
+            }
+            probes.forEach(id -> sample.hits().add(id, plusHit(id, "c1", 301)));
+            return sample;
+        };
+        java.util.function.Function<Sample, List<String>> rows = sample -> Products.of(sample, duplex, options)
+                .stream().map(row -> row.assay() + (row.detected() ? " yes" : " no")).toList();
+
+        Sample onlyB = with.apply(List.of("b-P"));
+        assertEquals(List.of("b yes"), rows.apply(onlyB));
+        // a made no product of its own, under any name: it is listed with its probe's reason.
+        assertEquals(Map.of(), Products.reportedUnder(onlyB, duplex, options));
+        assertEquals(java.util.Set.of("b"), Products.designed(onlyB, duplex, options).keySet());
+        assertEquals(java.util.Set.of("a"), Products.undetected(onlyB, duplex, options).keySet());
+        assertEquals(List.of("a a-P no site: none was found between its primers' sites"), NoProduct.of(Map.of("S", onlyB), duplex, options,
+                Products.ofRun(Map.of("S", onlyB), duplex, options, Map.of())).stream()
+                .map(row -> row.assay() + " " + row.oligo() + " " + row.reason()).toList());
+
+        // The other way round: under a, and b is not said to have made its product.
+        Sample onlyA = with.apply(List.of("a-P"));
+        assertEquals(List.of("a yes"), rows.apply(onlyA));
+        assertEquals(Map.of(), Products.reportedUnder(onlyA, duplex, options));
+        assertEquals(java.util.Set.of("b"), Products.undetected(onlyA, duplex, options).keySet());
+
+        // Neither probe: the product once, not detected; each assay keeps its own for the steps that ask.
+        Sample neither = with.apply(List.of());
+        assertEquals(List.of("a no"), rows.apply(neither));
+        assertEquals(Map.of(), Products.reportedUnder(neither, duplex, options));
+        assertEquals(java.util.Set.of("a", "b"), Products.undetected(neither, duplex, options).keySet());
+
+        // Both: as before, once under a, and b made it too.
+        Sample both = with.apply(List.of("a-P", "b-P"));
+        assertEquals(List.of("a yes"), rows.apply(both));
+        assertEquals(Map.of("b", "a"), Products.reportedUnder(both, duplex, options));
+
+        // Called from reads, on reads of their own: likewise.
+        ReportRow aNo = readRow("a", "read_1", 500).withProbe(ReportRow.Probe.notDetected("a-P"));
+        ReportRow bYes = readRow("b", "read_7", 500);
+        Map<String, String> mergedInto = new java.util.HashMap<>();
+        assertEquals(List.of(bYes), Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto));
+        assertEquals(Map.of(), mergedInto);
+
+        // Neither probe detects it: once, under a. b has no row and made no detected product: it is named apart,
+        // as an assay whose probe was looked for in the product (it was told no two of its primer sites face
+        // each other).
+        ReportRow bNo = readRow("b", "read_7", 500).withProbe(ReportRow.Probe.notDetected("b-P"));
+        java.util.Set<String> withoutProbe = new java.util.HashSet<>();
+        assertEquals(List.of(aNo), Products.readRowsOncePerReaction(List.of(aNo, bNo), duplex, mergedInto,
+                withoutProbe));
+        assertEquals(Map.of(), mergedInto);
+        assertEquals(java.util.Set.of("b"), withoutProbe);
+        withoutProbe.clear();
+        Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto, withoutProbe);
+        assertEquals(java.util.Set.of("a"), withoutProbe);
+    }
+
+    @Test
+    void readRowsOfADegeneratePrimerAreOneProductWithThoseOfTheSequenceItWasFoundAs() {
+        // a's primers are degenerate (R: A or G), b's are one of their sequences. In a read where a's primer is
+        // found as that sequence, the molecule is the one b makes: reported once. (The two were compared as
+        // written, never equal, and the molecule was reported twice.)
+        String degenerate = "R" + PRIMER_20.substring(1);
+        String asA = "A" + PRIMER_20.substring(1);
+        String asG = "G" + PRIMER_20.substring(1);
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("a-F", degenerate);
+        sequences.put("a-R", degenerate);
+        sequences.put("b-F", asA);
+        sequences.put("b-R", asA);
+        PrimerPanel duplex = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+        java.util.function.BiFunction<String, String, ReportRow> found = (assay, sequence) -> new ReportRow("S", assay,
+                new ReportRow.Site(1, 100, 100, "read_" + assay + sequence.charAt(0), "", '+'),
+                new ReportRow.Binding(assay + "-F", 0, 0, 0, 60.0, sequence),
+                new ReportRow.Binding(assay + "-R", 0, 0, 0, 60.0, sequence), null,
+                new ReportRow.Source.Reads(5, 5, "100%"));
+        ReportRow a = found.apply("a", asA);
+        ReportRow b = found.apply("b", asA);
+        Map<String, String> mergedInto = new java.util.HashMap<>();
+        assertEquals(List.of(a), Products.readRowsOncePerReaction(List.of(a, b), duplex, mergedInto));
+        assertEquals(Map.of("b", "a"), mergedInto);
+
+        // Found as its other sequence, a's product is another molecule than b's.
+        ReportRow other = found.apply("a", asG);
+        mergedInto.clear();
+        assertEquals(List.of(other, b), Products.readRowsOncePerReaction(List.of(other, b), duplex, mergedInto));
+        assertEquals(Map.of(), mergedInto);
+    }
+
+    @Test
     void readRowsOfOneProductOfAReactionAreReportedOnce() {
         // Called on reads of their own, a's and b's read products lie on different reads: the same product at
         // one size in one reaction, reported once, under a. Another size of b is b's own.

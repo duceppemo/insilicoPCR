@@ -79,8 +79,7 @@ public final class FastqDiagnostics {
          * The sample holds the product, in the mini-assembly, in reads or in extended reads, but the probe has no
          * accepted site in it (since 3.0): the product is reported, marked, and the assay is not detected.
          */
-        PRODUCT_NOT_DETECTED("a complete amplicon is found, but its probe has no accepted site in it; reported as"
-                + " not detected");
+        PRODUCT_NOT_DETECTED("a complete amplicon is found, but its probe has no accepted site in it: not detected");
 
         private final String description;
 
@@ -110,8 +109,13 @@ public final class FastqDiagnostics {
         NOT_ASSEMBLED,
         /** Forward and reverse primers hit contigs, but never the same contig. */
         SPLIT_ACROSS_CONTIGS,
-        /** Primers share a contig, yet no amplicon passed the orientation, size or probe rules. */
+        /** Primers share a contig, yet no amplicon passed the orientation or size rules. */
         NO_VALID_PAIR,
+        /**
+         * The mini-assembly holds the product, without an accepted site of its probe (since 3.0): it is in the
+         * report, not detected. Up to then such a contig read {@link #NO_VALID_PAIR}.
+         */
+        PRODUCT_WITHOUT_PROBE,
         /**
          * The assembly reports the assay, but only at another size: the product called
          * from reads is one it lacks.
@@ -200,8 +204,9 @@ public final class FastqDiagnostics {
             ReadExtensionCaller.Outcome outcome = extension.get(assay);
             // Those that make the assay positive: a product its probe does not detect is reported, not a call.
             List<ReadExtensionCaller.Product> added = outcome == null ? List.of() : outcome.addedDetected();
+            // Likewise those the read pairs do not confirm: one its probe does not detect was no call to withhold.
             List<ReadExtensionCaller.Product> unconfirmed = outcome == null ? List.of() : outcome.withheld().stream()
-                    .filter(product -> !outcome.isReported(product)).toList();
+                    .filter(product -> product.detected() && !outcome.isReported(product)).toList();
             String extended = extended(added, unconfirmed);
 
             Set<Integer> assembledSizes = assembled.get(assay);
@@ -262,12 +267,37 @@ public final class FastqDiagnostics {
                     reads.undetected().getOrDefault(assay, List.of()),
                     outcome == null ? List.of() : outcome.addedWithoutProbe());
             if (!withoutProbe.isEmpty()) {
-                boolean negative = status == Status.NOT_IN_READS || status == Status.NOT_CLOSED_BY_EXTENSION
-                        || status == Status.EXTENSION_IN_TANDEM_REPEAT || status == Status.PARTIAL_BAIT;
-                readDetail = negative ? withoutProbe : readDetail + "; " + withoutProbe;
+                // In place of a status that says no amplicon was found and leaves the assay a plain negative. One
+                // that says the reads could not have shown the assay's product (longer than they hold, or behind
+                // a tandem repeat) stands when the product without its probe is of another size than the assay
+                // declares: that one does not answer for the declared product. When it is the declared product
+                // itself, it is found, and the status says so.
+                Set<Integer> sizesWithoutProbe = new java.util.TreeSet<>();
+                withoutProbeAssembled.getOrDefault(assay, List.of()).forEach(row -> sizesWithoutProbe.add(row.size()));
+                reads.undetected().getOrDefault(assay, List.of())
+                        .forEach(product -> sizesWithoutProbe.addAll(product.sizes()));
+                if (outcome != null) {
+                    outcome.addedWithoutProbe().forEach(product -> sizesWithoutProbe.addAll(product.sizes()));
+                }
+                boolean declared = sizesWithoutProbe.stream().anyMatch(size ->
+                        primers.expectedSizes().label(assay, size) == ExpectedSizes.Label.TARGET);
+                boolean negative = (status == Status.NOT_IN_READS || status == Status.NOT_CLOSED_BY_EXTENSION
+                        || status == Status.EXTENSION_IN_TANDEM_REPEAT || status == Status.PARTIAL_BAIT)
+                        && (declared || AssayVerdict.of(assay, 0, Set.of(), primers.expectedSizes(),
+                        new Finding(sample.getName(), assay, status, Assembly.NOT_ASSEMBLED, counts, checkable,
+                                readDetail, ""), null).kind() == AssayVerdict.Kind.NONE);
+                // What "seen in too few reads" counts is the product with its probe: said, beside the same
+                // product reported without it. (A product withheld by the read pairs is named in its own clause,
+                // after what the reads hold.)
+                readDetail = negative ? withoutProbe
+                        : (status == Status.WEAK_READ_SUPPORT ? "with its probe, " : "") + readDetail + "; "
+                        + withoutProbe;
                 status = negative ? Status.PRODUCT_NOT_DETECTED : status;
             }
-            AssemblyFinding assembly = classifyAssembly(group, sample, contigLengths);
+            List<ReportRow> assembledWithoutProbe = withoutProbeAssembled.getOrDefault(assay, List.of());
+            AssemblyFinding assembly = assembledWithoutProbe.isEmpty() ? classifyAssembly(group, sample, contigLengths)
+                    : new AssemblyFinding(Assembly.PRODUCT_WITHOUT_PROBE, "contig(s): " + String.join(", ",
+                    assembledWithoutProbe.stream().map(row -> shortName(row.contig())).distinct().sorted().toList()));
             // The report may still show the assay's primers in a product that is not its designed pair's: the
             // finding said "only the forward primer in the reads" beside a report row of the assay.
             Set<String> others = otherProducts.get(assay);
@@ -370,8 +400,17 @@ public final class FastqDiagnostics {
      * reads)}, followed by any product that too few extended reads hold.
      */
     private static String describe(ReadExtensionCaller.Outcome outcome) {
-        List<ReadExtensionCaller.Product> called = outcome.called();
-        List<ReadExtensionCaller.Product> withheld = outcome.withheld();
+        // Those the probe detects: a product without its probe is no call of the assay, made or withheld. It is
+        // said apart, as what it is.
+        List<ReadExtensionCaller.Product> called = outcome.called().stream()
+                .filter(ReadExtensionCaller.Product::detected).toList();
+        List<ReadExtensionCaller.Product> withheld = outcome.withheld().stream()
+                .filter(ReadExtensionCaller.Product::detected).toList();
+        // Reported without its probe, and not reported: one the read pairs do not confirm has no row, and says why.
+        List<ReadExtensionCaller.Product> withoutProbe = outcome.called().stream()
+                .filter(product -> !product.detected()).toList();
+        List<ReadExtensionCaller.Product> withheldWithoutProbe = outcome.withheld().stream()
+                .filter(product -> !product.detected()).toList();
         List<ReadExtensionCaller.Product> tooFew = outcome.products().stream()
                 .filter(product -> !product.isClosed())
                 .toList();
@@ -381,6 +420,14 @@ public final class FastqDiagnostics {
         }
         if (!withheld.isEmpty()) {
             clauses.add(withheldByPairs(withheld));
+        }
+        if (!withoutProbe.isEmpty()) {
+            clauses.add(calledByExtension(withoutProbe) + ", without an accepted site of its probe");
+        }
+        for (ReadExtensionCaller.Product product : withheldWithoutProbe) {
+            clauses.add("extended reads hold a product of " + product.sizeSummary() + " bp ("
+                    + product.supportSummary() + "), without an accepted site of its probe, not reported: "
+                    + product.support().summary());
         }
         if (clauses.isEmpty()) {
             clauses.add("extending " + outcome.forwardSeeds() + " forward-seeded and " + outcome.reverseSeeds()
@@ -442,8 +489,10 @@ public final class FastqDiagnostics {
         if (!extended.isEmpty()) {
             clauses.add(calledByExtension(extended));
         }
+        // "Not detected", not "reported as": in a reaction of several assays the product may be in the report under
+        // another assay, whose probe detects it.
         return clauses.isEmpty() ? "" : String.join("; ", clauses)
-                + ", without an accepted site of its probe: reported as not detected";
+                + ", without an accepted site of its probe: not detected";
     }
 
     private static String calledByExtension(List<ReadExtensionCaller.Product> products) {

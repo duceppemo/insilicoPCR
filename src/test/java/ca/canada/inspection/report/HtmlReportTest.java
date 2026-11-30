@@ -64,7 +64,15 @@ class HtmlReportTest {
                 false));
         Product notDetected = new Product(without, 20, 20, ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET);
         Cell cell = HtmlReport.cell("its", List.of(notDetected), SIZES, null, null);
-        assertEquals(State.NONE, cell.state());
+        // A state of its own: not "No product" beside a product. Negative all the same.
+        assertEquals(State.NOT_DETECTED, cell.state());
+        assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.NEGATIVE, cell.state().kind().group());
+        assertTrue(cell.sizes().isEmpty());
+        // The cell shows the product's size beside its mark (it read "+1", with no size), to a screen reader too.
+        String chip = HtmlReport.chip("s1", "its", cell);
+        assertTrue(chip.contains(">\u2298 436<"), chip);
+        assertTrue(chip.contains("aria-label=\"s1 · its: Probe not detected \u2298 436."), chip);
+        assertTrue(!chip.contains("<sup>"), chip);
         assertEquals(HtmlReport.NOT_DETECTED, cell.note());
         assertEquals(1, cell.products().size());
         assertEquals("its-P (not detected)", notDetected.probeName());
@@ -76,6 +84,15 @@ class HtmlReportTest {
         // A probe without a site in the product has no mismatches to give.
         Product nowhere = new Product(without.withProbe(ReportRow.Probe.notDetected("its-P")), 20, 20, null);
         assertEquals("", nowhere.probeMismatches());
+        // The sizes the cell shows are those of the products that decide it: not that of one its probe does not
+        // detect (an assay that declares no size showed "100/250" for a detected 100 bp and an undetected 250).
+        Product small = new Product(TestRows.row("S", "plain", 11, 110, "c1", ""), 0, 0, null);
+        Product large = new Product(TestRows.row("S", "plain", 11, 260, "c1", "")
+                .withProbe(ReportRow.Probe.notDetected("plain-P")), 0, 0, null);
+        Cell mixed = HtmlReport.cell("plain", List.of(small, large), ca.canada.inspection.pcr.ExpectedSizes.NONE,
+                null, null);
+        assertEquals(State.AMPLIFIED, mixed.state());
+        assertEquals(List.of(100), mixed.sizes());
     }
 
     private static Product product(String assay, int size) {

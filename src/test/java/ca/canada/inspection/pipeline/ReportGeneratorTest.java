@@ -22,9 +22,23 @@ class ReportGeneratorTest {
                 row("s1", "c", "no site: none was found"), row("s2", "c", "no site: none was found"));
         assertEquals("No product for 2 assay-sample pair(s) (1 assay(s)); a product reported under another assay of the"
                 + " reaction (mix=) for 1 assay-sample pair(s) (1 assay(s)): r_no_product.tsv says why",
-                ReportGenerator.noProductLine(rows, "r_no_product.tsv"));
+                ReportGenerator.noProductLine(rows, List.of(), "r_no_product.tsv"));
         assertEquals("A product reported under another assay of the reaction (mix=) for 1 assay-sample pair(s)"
                 + " (1 assay(s)): r_no_product.tsv says which", ReportGenerator.noProductLine(List.of(row("s1", "b",
-                merged)), "r_no_product.tsv"));
+                merged)), List.of(), "r_no_product.tsv"));
+    }
+
+    @Test
+    void anAssayWithAProductItsProbeDoesNotDetectIsNotCountedAsWithoutAProduct() {
+        // The report lists c's product in s1, not detected: "no product for" was untrue of it.
+        List<NoProduct> rows = List.of(row("s1", "c", "no site: none was found"),
+                row("s2", "c", "no site: none was found"));
+        ca.canada.inspection.pcr.ReportRow product = ca.canada.inspection.pcr.TestRows.any();
+        ca.canada.inspection.pcr.ReportRow withoutProbe = new ca.canada.inspection.pcr.ReportRow("s1", "c",
+                product.site(), product.forward(), product.reverse(),
+                ca.canada.inspection.pcr.ReportRow.Probe.notDetected("c-P"), product.source());
+        assertEquals("No product for 1 assay-sample pair(s) (1 assay(s)); a product its probe does not detect for 1"
+                + " assay-sample pair(s) (1 assay(s)): r_no_product.tsv says why",
+                ReportGenerator.noProductLine(rows, List.of(withoutProbe), "r_no_product.tsv"));
     }
 }

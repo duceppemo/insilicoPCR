@@ -207,6 +207,13 @@ class PrimerServiceTest {
         PipelineException shortOne = assertThrows(PipelineException.class, () -> PrimerService.prepare(map("x-F", "ACGTAC")));
         assertTrue(shortOne.getMessage().startsWith("Primer x-F is 6 bases long: an oligo must be at least 7 bases long"), shortOne.getMessage());
         assertEquals(1, PrimerService.prepare(map("x-F", "ACGTACG")).size());
+        // Over 100 bases an oligo is refused: its Tm cannot be worked out reliably (it was accepted, and judged on
+        // a calculation that does not hold past about 110 base pairs).
+        assertEquals(1, PrimerService.prepare(map("x-F", "ACGTC".repeat(20))).size());
+        PipelineException longOne = assertThrows(PipelineException.class,
+                () -> PrimerService.prepare(map("x-F", "ACGTC".repeat(20) + "A")));
+        assertTrue(longOne.getMessage().startsWith("Primer x-F is 101 bases long: an oligo of more than 100 bases is"
+                + " refused, because its melting temperature cannot be worked out reliably"), longOne.getMessage());
         PipelineException bad = assertThrows(PipelineException.class, () -> PrimerService.prepare(map("x-F", "ACGT.ACG")));
         assertTrue(bad.getMessage().startsWith("Primer sequence of x-F holds characters that are not bases (.)"),
                 bad.getMessage());

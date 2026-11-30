@@ -48,11 +48,14 @@ public final class Dispatcher {
      * @return the exit code: 0 done, 1 the run started and failed (a primer file refused for what it holds, no
      *         sample that can be analysed, a program that failed), 2 the command line cannot be used as given (an
      *         option unknown, given twice, or with a wrong value; a path that does not exist; an output folder that
-     *         is the input folder or a file): nothing was started
+     *         is the input folder or a file): nothing was started; 3 the run finished and wrote its reports, but
+     *         left samples out (a faulty file, long reads), unless {@code --allow-partial} is given (since 3.0;
+     *         before, 0: a script could not tell such a run from a complete one without reading its reports)
      */
     static int run(String[] args, PrintStream out, PrintStream err) {
         Options options = options();
         PipelineConfig config;
+        boolean allowPartial;
         // Only the command line is checked here: a failure of the run is not a usage error.
         try {
             CommandLine cmd = new DefaultParser().parse(options, args);
@@ -76,6 +79,7 @@ public final class Dispatcher {
                         + " path with spaces.");
             }
             config = CliConfig.from(cmd);
+            allowPartial = cmd.hasOption(ALLOW_PARTIAL);
         } catch (ParseException | IllegalArgumentException e) {
             // The message and where to look, on standard error: the 82 lines of the help on standard output buried
             // it, and went into the output a script reads.
@@ -85,10 +89,21 @@ public final class Dispatcher {
         }
         try {
             RUNNING.set(true);
+            ca.canada.inspection.pipeline.RunResult result;
             try {
-                new InSilicoPcrPipeline(config, consoleMonitor()).run();
+                result = new InSilicoPcrPipeline(config, consoleMonitor()).run();
             } finally {
                 RUNNING.set(false);
+            }
+            if (result.partial() && !allowPartial) {
+                // The reports are written, for the samples analysed: a script must not take the run for a
+                // complete one. Each sample left out was named, with why, when it was.
+                int left = result.notAnalysed().size();
+                err.println(left + (left == 1 ? " sample was" : " samples were") + " not analysed ("
+                        + String.join(", ", result.notAnalysed().stream().map(ca.canada.inspection.util.InputCheck::visible)
+                        .toList()) + "): the reports hold the " + result.samples().size() + " analysed. Exit code "
+                        + PARTIAL + "; give --" + ALLOW_PARTIAL + " for 0.");
+                return PARTIAL;
             }
             return 0;
         } catch (java.util.concurrent.CancellationException e) {
@@ -107,6 +122,11 @@ public final class Dispatcher {
             return 1;
         }
     }
+
+    /** The exit code of a run that finished and left samples out. */
+    static final int PARTIAL = 3;
+    /** The option that gives such a run the exit code 0. */
+    static final String ALLOW_PARTIAL = "allow-partial";
 
     /** Whether a run is under way: a run stopped by a signal says so ({@link #consoleMonitor}). */
     private static final java.util.concurrent.atomic.AtomicBoolean RUNNING = new java.util.concurrent.atomic.AtomicBoolean();
@@ -213,6 +233,9 @@ public final class Dispatcher {
                         + " Set it on a computer shared with others; default: " + ChildJavaMemory.automatic()).build());
         options.addOption(Option.builder().longOpt(CliConfig.MEMORY_BEFORE_1_0).hasArg().argName("GB")
                 .desc("Same as --" + CliConfig.MEMORY + " (its name before 1.0)").build());
+        options.addOption(Option.builder().longOpt(ALLOW_PARTIAL)
+                .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads);"
+                        + " without it, such a run writes its reports and exits with code " + PARTIAL).build());
         options.addOption(Option.builder().longOpt("input-check").hasArg().argName("full|quick")
                 .desc("How the input files are checked before the run. full: every read of every FASTQ file"
                         + " is read, and the two files of a pair must hold the same number of reads. quick: the"

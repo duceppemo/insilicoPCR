@@ -27,6 +27,10 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  mismatch at its place, +1); default: 0
     --3p-window <n>              Bases at the primer 3' end checked with
                                  the weighted 3' penalty; default: 5
+    --allow-partial              Exit with code 0 when the run finishes
+                                 with samples left out (a faulty file,
+                                 long reads); without it, such a run
+                                 writes its reports and exits with code 3
     --anneal-temp <°C>           Annealing temperature of the reaction: a
                                  primer or probe site is accepted when its
                                  Tm on the template (Primer3's
@@ -129,6 +133,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `--mg` | `3` | Reaction, for the Tm: Mg2+, mM |
 | `--dntp` | `0.8` | Reaction, for the Tm: dNTP, mM |
 | `--oligo-conc` | `250` | Reaction, for the Tm: concentration of each primer and probe, nM |
+| `--allow-partial` | off | Since 3.0: exit with code `0` when the run finishes with samples left out; without it such a run writes its reports and exits with code `3`. See [Exit codes](#exit-codes-and-stopping-a-run) |
 | `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read only, and since 3.0 the lengths of the first 1,000 reads. A sample with a faulty file is left out with a warning, and so is a sample of long reads (since 3.0). See [Input check](Running-Analyses#input-check) |
 | `-g`, `--gel` | off | Also write the synthetic gel image as PNG (needs a graphical environment) |
 | `--tadpole-k` | `31` | FASTQ mode: Tadpole k-mer length |
@@ -246,7 +251,8 @@ Before 1.0 it printed the message, then the whole help on standard output.
 
 | Exit code | Meaning |
 |---|---|
-| `0` | The run finished: its reports and `QAlog.txt` are written. Faulty input files may have been left out, each named in a warning and in `QAlog.txt`. A `--gel` that cannot draw the picture (no graphical environment) is a warning, and the run still ends with `0` |
+| `0` | The run finished with every sample analysed: its reports and `QAlog.txt` are written. A `--gel` that cannot draw the picture (no graphical environment) is a warning, and the run still ends with `0`. With `--allow-partial`, also a run that left samples out |
+| `3` | Since 3.0: the run finished and wrote its reports and `QAlog.txt` in full, but left samples out (a faulty file, long reads; each named in a warning, in `QAlog.txt` and in `report_samples.tsv`). The reports hold the samples analysed; the last line on standard error names those left out. Up to 2.x such a run ended with `0`, and a script could not tell it from a complete one without reading its reports. `--allow-partial` gives `0` |
 | `1` | The run started and failed, and the message says why: a primer file refused for what it holds, no sample that can be analysed, an output folder in use, a program that failed, a run cancelled |
 | `2` | The command line cannot be used as given: an unknown option, an option given twice (`-v -v` and `-h -h` too, since 1.0), a wrong value, a path that does not exist, an output folder that is the input folder or a file (since 1.0; before, a file exited with `1`). Nothing is started |
 | `130`, `143` | Stopped by Ctrl-C or `kill`: the external programs are stopped, the program prints `insilicoPCR was stopped before the run ended: its programs are stopped, and its reports are missing or incomplete (QAlog.txt is written only by a run that ends)`, and no `QAlog.txt` is written for the run |

@@ -368,7 +368,7 @@ Copy-Item "$Examples\reads\isolate_01_R1.fastq.gz" "$d\nul_R1.fastq.gz"
 Copy-Item "$Examples\reads\isolate_01_R2.fastq.gz" "$d\nul_R2.fastq.gz"
 $out = Join-Path $d 'out'
 $r = Run-Case 'sample-names-windows-cannot-use' $Java (App-Args @('-i', $d, '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2'))
-Check-Run 'sample-names-windows-cannot-use' $r $out 'none' 0 'the sample name ends with a space' | Out-Null
+Check-Run 'sample-names-windows-cannot-use' $r $out 'none' 3 'the sample name ends with a space' | Out-Null
 $p = Get-Products (Join-Path $out 'consolidated_report\report.tsv')
 $ok = $p -eq 'isolate_01 stxQ 118 target; isolate_01 toxA 312 target' -and $r.All -like '*keeps for a device*'
 Record 'sample-names-windows-cannot-use-products' $(if ($ok) { 'PASS' } else { 'FAIL' }) '' 0 "products: '$p'"

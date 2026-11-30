@@ -27,6 +27,14 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **A run that leaves samples out exits with code 3.** The run finishes
+  and writes its reports in full for the samples analysed; samples left
+  out (a faulty file, long reads) are named as before, and on the last
+  line of standard error. The exit code was 0, and a script could not tell
+  such a run from a complete one without reading its reports.
+  `--allow-partial` gives 0. A run with no sample to analyse still fails
+  with code 1.
+
 - **Long reads are refused.** A FASTQ sample where more than 1 read in
   100 is longer than 1,000 bases (Nanopore, PacBio) is left out by the
   input check as not analysed, with what it found ("193 of 300 reads are

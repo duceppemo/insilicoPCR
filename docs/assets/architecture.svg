@@ -60,7 +60,7 @@
       <text x="990" y="164" class="label">Command line</text>
       <text x="990" y="183" class="pkg">dispatchpcr.CliConfig</text>
       <text x="990" y="205" class="small">options for every setting</text>
-      <text x="990" y="223" class="small">exit 0 done, 1 failed, 2 wrong usage</text>
+      <text x="990" y="223" class="small">exit 0 done, 1 failed, 2 usage, 3 partial</text>
     </g>
 
     <!-- Row 2: pipeline -->

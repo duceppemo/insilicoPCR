@@ -142,7 +142,8 @@ fail_broken() {
   echo "FAIL: $1" >&2
   exit 1
 }
-[[ "$CODE" -eq 0 ]] || fail_broken "expected exit code 0, got $CODE"
+# Since 3.0 a run that leaves samples out exits with code 3: its reports are written, for the samples analysed.
+[[ "$CODE" -eq 3 ]] || fail_broken "expected exit code 3 (samples left out), got $CODE"
 for EXPECTED in \
   'Warning: headers.fasta: the file holds no sequence' \
   'Warning: nolibrary_R1.fastq.gz: the file holds no read' \

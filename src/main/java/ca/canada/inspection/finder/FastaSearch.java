@@ -151,20 +151,30 @@ public final class FastaSearch {
             // Each oligo's best sites below what the rules can accept, from every thread: the same ones, whatever
             // the threads met first.
             // (For an anchored oligo, the places where its last bases pair and the others are kept apart.)
+            // Likewise the places most like each oligo. The place most like a probe in each stretch searched for
+            // it is kept whatever their number: one stretch, one place.
             List<List<SiteFinder.NearMiss>> nearMisses = new ArrayList<>();
-            for (int o = 0; o < 2 * finder.oligos().size(); o++) {
+            for (int o = 0; o < 3 * finder.oligos().size(); o++) {
                 nearMisses.add(new ArrayList<>());
             }
+            List<SiteFinder.NearMiss> regions = new ArrayList<>();
             synchronized (scans) {
                 for (SiteFinder.Scan scan : scans) {
-                    scan.nearMisses().forEach(miss -> nearMisses.get(2 * miss.site().oligo()
-                            + (miss.endPairs() ? 0 : 1)).add(miss));
+                    for (SiteFinder.NearMiss miss : scan.nearMisses()) {
+                        if (miss.kept() == SiteFinder.Kept.REGION) {
+                            regions.add(miss);
+                        } else {
+                            nearMisses.get(3 * miss.site().oligo() + (miss.kept() == SiteFinder.Kept.ALIKE ? 2
+                                    : miss.endPairs() ? 0 : 1)).add(miss);
+                        }
+                    }
                 }
             }
             for (List<SiteFinder.NearMiss> ofOligo : nearMisses) {
                 ofOligo.stream().distinct().sorted(SiteFinder.WORST_FIRST.reversed()).limit(SiteFinder.NEAR_MISSES)
                         .forEach(miss -> bySequence.get(miss.sequence()).add(miss.site()));
             }
+            regions.stream().distinct().forEach(miss -> bySequence.get(miss.sequence()).add(miss.site()));
             List<Found> found = new ArrayList<>();
             int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
             for (int number = 0; number < bySequence.size(); number++) {

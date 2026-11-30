@@ -4,7 +4,7 @@ geometry/cool	FOUND	yes
 geometry/degenerate-a	FOUND	yes	
 geometry/degenerate-b	FOUND	yes	
 geometry/gzip	FOUND	yes	
-geometry/lonely	ABSENT	yes	site Tm too low
+geometry/lonely	ABSENT	yes	3' rule
 geometry/lower-case	FOUND	yes	
 geometry/minus	FOUND	yes	
 geometry/mix	FOUND	yes	
@@ -23,14 +23,14 @@ geometry/size60	FOUND	yes
 geometry/size8000	ABSENT	yes	sites do not pair
 geometry/split	ABSENT	yes	PRIMERS_AT_CONTIG_ENDS
 geometry/twice	FOUND	yes	
-reads/absent_01@assembly	ABSENT	yes	site Tm too low
-reads/absent_01@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_02@assembly	ABSENT	yes	site Tm too low
+reads/absent_01@assembly	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_01@reads_2x150_40x	ABSENT	yes	3' rule + site Tm too low
+reads/absent_02@assembly	ABSENT	yes	3' rule + site Tm too low
 reads/absent_02@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_03@assembly	ABSENT	yes	site Tm too low
-reads/absent_03@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_04@assembly	ABSENT	yes	site Tm too low
-reads/absent_04@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_03@assembly	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_03@reads_2x150_40x	ABSENT	yes	3' rule + site Tm too low
+reads/absent_04@assembly	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_04@reads_2x150_40x	ABSENT	yes	3' rule
 reads/div2_01@assembly	FOUND	yes	
 reads/div2_01@reads_2x150_40x	FOUND	yes	
 reads/div2_02@assembly	FOUND	yes	
@@ -46,7 +46,7 @@ reads/div4_02@reads_2x150_40x	FOUND	yes
 reads/eighth_01@assembly	FOUND	yes	
 reads/eighth_01@reads_2x150_40x	FOUND	yes	
 reads/eighth_02@assembly	FOUND	yes	
-reads/eighth_02@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_02@reads_2x150_40x	MISSED	yes	site Tm too low + 3' rule
 reads/five3_01@assembly	FOUND	yes	
 reads/five3_01@reads_2x150_40x	FOUND	yes	
 reads/five3_02@assembly	FOUND	yes	
@@ -269,7 +269,7 @@ sites/sub4_01	ABSENT	yes	site Tm too low
 sites/sub4_02	ABSENT	yes	site Tm too low
 sites/sub4_03	ABSENT	yes	site Tm too low
 sites/sub4_04	ABSENT	yes	site Tm too low
-sites/sub4_05	ABSENT	yes	site Tm too low
+sites/sub4_05	ABSENT	yes	3' rule
 sites/sub4_06	ABSENT	yes	site Tm too low
 sites/sub4_07	ABSENT	yes	site Tm too low
 sites/sub4_08	ABSENT	yes	site Tm too low

@@ -237,9 +237,40 @@ class SiteFinderTest {
         scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed::add);
 
         assertEquals(List.of(), proposed, "no site scores 1000");
-        List<SiteFinder.NearMiss> near = scan.nearMisses();
+        List<SiteFinder.NearMiss> near = scan.nearMisses().stream()
+                .filter(miss -> miss.kept() == SiteFinder.Kept.NEAREST).toList();
         assertEquals(SiteFinder.NEAR_MISSES, near.stream().filter(SiteFinder.NearMiss::endPairs).count());
         assertTrue(near.stream().anyMatch(miss -> miss.site().templateAligned().equals(PRIMER)));
+        // As many again are kept as the places most like the primer: its own place is the first of them.
+        List<SiteFinder.NearMiss> alike = scan.nearMisses().stream()
+                .filter(miss -> miss.kept() == SiteFinder.Kept.ALIKE).sorted(SiteFinder.WORST_FIRST.reversed()).toList();
+        assertEquals(SiteFinder.NEAR_MISSES, alike.size());
+        assertEquals(PRIMER, alike.getFirst().site().templateAligned());
+    }
+
+    @Test
+    void thePlaceMostLikeAPrimerIsKeptThoughOthersAreNearerToASite() {
+        // A floor that puts the primer's own place, with four substitutions, further from a site than three
+        // chance places: by the nearest alone it was not kept, and the run named a chance place as the best.
+        String own = change(PRIMER, 6, 9, 12, 15);
+        SiteFinder.Floor far = (facing, low, high, score, beyond) -> {
+            int other = 0;
+            for (int position = 1; position <= PRIMER.length(); position++) {
+                other += facing.applyAsInt(position, low) == SiteFinder.code(PRIMER.charAt(position - 1)) ? 0 : 1;
+            }
+            return other == 4 ? 100 : 1 + other; // the place with four substitutions, far; the others by theirs
+        };
+        SiteFinder.Scan scan = new SiteFinder(List.of(new SiteFinder.Oligo("p-F", PRIMER, true, far, -1, false))).scan();
+        String six = change(PRIMER, 0, 2, 4, 6, 8, 10);
+        String seven = change(PRIMER, 0, 2, 4, 6, 8, 10, 12);
+        String eight = change(PRIMER, 0, 2, 4, 6, 8, 10, 12, 14);
+        byte[] codes = codes(String.join(LEFT, LEFT, six, own, seven, eight, RIGHT));
+        scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed -> { });
+        List<SiteFinder.NearMiss> all = scan.nearMisses();
+        assertTrue(all.stream().filter(miss -> miss.kept() == SiteFinder.Kept.NEAREST)
+                .noneMatch(miss -> miss.site().templateAligned().equals(own)), all.toString());
+        assertEquals(own, all.stream().filter(miss -> miss.kept() == SiteFinder.Kept.ALIKE)
+                .sorted(SiteFinder.WORST_FIRST.reversed()).findFirst().orElseThrow().site().templateAligned());
     }
 
     @Test
@@ -269,7 +300,13 @@ class SiteFinderTest {
         scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed::add);
 
         assertEquals(List.of(), proposed);
-        List<SiteFinder.NearMiss> near = scan.nearMisses();
+        List<SiteFinder.NearMiss> near = scan.nearMisses().stream()
+                .filter(miss -> miss.kept() == SiteFinder.Kept.NEAREST).toList();
+        // The places most like the primer are kept too, whatever the floor says of them: by their differences
+        // (2 a substitution), the fewest first. Here the same three, which need not be.
+        assertEquals(List.of(2.0, 4.0, 6.0), scan.nearMisses().stream()
+                .filter(miss -> miss.kept() == SiteFinder.Kept.ALIKE).sorted(SiteFinder.WORST_FIRST.reversed())
+                .map(SiteFinder.NearMiss::shortOf).toList());
         assertEquals(List.of(one, two, spread), near.stream().filter(SiteFinder.NearMiss::endPairs)
                 .sorted(SiteFinder.WORST_FIRST.reversed()).map(miss -> miss.site().templateAligned()).toList());
         assertEquals(List.of(2.0, 3.0, 4.0), near.stream().filter(SiteFinder.NearMiss::endPairs)
@@ -368,6 +405,29 @@ class SiteFinderTest {
         assertEquals(everywhere, probeSites(new SiteFinder(assay(0)), sequence, false));
         assertFalse(new SiteFinder(assay(0)).hasInner());
         assertTrue(new SiteFinder(assay(0), held(0, false)).hasInner());
+    }
+
+    @Test
+    void theProbesBestPlaceIsKeptForEachStretchBetweenItsPrimersSites() {
+        // Two products on one sequence, each with the probe changed too much to be a site (the score asked is
+        // out of its reach): each stretch keeps the place most like the probe, so that each product's row can
+        // show it. Kept by the oligo alone, one of the two had none, and on reads all but three reads had none.
+        String firstProbe = change(PROBE, 3, 9, 15);
+        String secondProbe = change(PROBE, 2, 7, 12, 17, 21);
+        String first = PRIMER + BETWEEN + reverseComplement(firstProbe) + BETWEEN + reverseComplement(REVERSE);
+        String second = PRIMER + BETWEEN + reverseComplement(secondProbe) + BETWEEN + reverseComplement(REVERSE);
+        String sequence = LEFT + first + RIGHT + LEFT + RIGHT + second + LEFT;
+        List<SiteFinder.Oligo> oligos = List.of(new SiteFinder.Oligo("a-F", PRIMER, true, SiteFinder.STACK * 6, 0, false),
+                new SiteFinder.Oligo("a-R", REVERSE, true, SiteFinder.STACK * 6, 0, false),
+                new SiteFinder.Oligo("a-P", PROBE, false, 1000, 0, true));
+        SiteFinder.Scan scan = new SiteFinder(oligos, held(first.length() + 10, false)).scan();
+        List<Candidate> found = new ArrayList<>();
+        byte[] codes = codes(sequence);
+        scan.scan(codes, codes.length, false, 0, 0, codes.length, found::add);
+        scan.between(codes, codes.length, false, 0, found, site -> { });
+        List<String> kept = scan.nearMisses().stream().filter(miss -> miss.kept() == SiteFinder.Kept.REGION)
+                .map(miss -> miss.site().templateAligned()).toList();
+        assertEquals(List.of(reverseComplement(firstProbe), reverseComplement(secondProbe)), kept);
     }
 
     @Test
@@ -503,8 +563,8 @@ class SiteFinderTest {
         SiteFinder.Scan scan = new SiteFinder(List.of(primer)).scan();
         byte[] codes = codes(LEFT + paired + RIGHT);
         scan.scan(codes, codes.length, false, 0, 0, codes.length, proposed -> { });
-        assertEquals(List.of(true), scan.nearMisses().stream().filter(miss -> miss.site().templateAligned()
-                .equals(paired)).map(SiteFinder.NearMiss::endPairs).toList());
+        assertEquals(List.of(true), scan.nearMisses().stream().filter(miss -> miss.kept() == SiteFinder.Kept.NEAREST
+                && miss.site().templateAligned().equals(paired)).map(SiteFinder.NearMiss::endPairs).toList());
     }
 
     /** The places a floor was asked about: what faces each base of the oligo on each line, and the lines. */

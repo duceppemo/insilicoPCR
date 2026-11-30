@@ -159,20 +159,24 @@ class NoProductTest {
 
     @Test
     void aRealSiteWithAThreePrimeMismatchOutranksAChanceMatch() {
-        // A few bases matching by chance pass the 3' rule and melt at 10 °C: not the site to send the user to.
+        // The primer's last nine bases found by chance, the rest of it facing other bases: the place passes the 3'
+        // rule and melts at 10 °C. Not the site to send the user to.
         Sample sample = sample("s", Sample.FileType.FASTA);
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
         String mismatched = PRIMER.substring(0, 19) + "C";
-        sample.hits().nearMiss("a-R", NearMiss.of(minus("a-R", 900, PRIMER.substring(11)), 9.8, 0, 55));
+        String lastNine = "CTTCAGCCTGA" + PRIMER.substring(11);
+        sample.hits().nearMiss("a-R", NearMiss.of(TestHits.minusHit("a-R", "c1", 900, lastNine, PRIMER), 9.8, 0, 55));
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55));
         NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
         assertTrue(reverse.site().startsWith("c1:400-"), reverse.site());
         assertTrue(reverse.reason().startsWith("no site is accepted; the best fails the 3' rule"), reverse.reason());
-        // Of two chance matches, or two real sites, the old order holds.
+        // A site without a difference comes before one with a mismatch; of two that differ alike (one mismatch
+        // each), the one that passes the 3' rule.
         assertTrue(NearMiss.of(minus("a-R", 1, PRIMER), 50, 0, 55)
                 .closerThan(NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55)));
-        assertTrue(NearMiss.of(minus("a-R", 1, PRIMER.substring(11)), 9.8, 0, 55)
-                .closerThan(NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 1, "AAAAAAAAAA" + PRIMER.substring(10), PRIMER), 9, 55)));
+        String inTheMiddle = PRIMER.substring(0, 9) + (PRIMER.charAt(9) == 'A' ? 'C' : 'A') + PRIMER.substring(10);
+        assertTrue(NearMiss.of(TestHits.minusHit("a-R", "c1", 1, inTheMiddle, PRIMER), 50, 0, 55)
+                .closerThan(NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55)));
         // A place with six mismatches that melts a few degrees short passes the 3' rule, and is not the oligo's
         // site: the site with one mismatch at its 3' end is the one to name. A search that finds every place
         // always meets such a one.
@@ -185,6 +189,37 @@ class NoProductTest {
         assertTrue(chance.plausible() && atTheEnd.plausible());
         assertTrue(atTheEnd.closerThan(chance));
         assertTrue(!chance.closerThan(atTheEnd));
+    }
+
+    @Test
+    void aSiteNearerToBeingAcceptedIsNamedBesideTheOligosOwnSite() {
+        // The primer's own site, with a mismatch at its 3' end, is the best to name: it says why the assay fails
+        // on this target. Elsewhere a place with six mismatches passes the 3' rule and melts 0.1 °C short: nearer
+        // to being accepted, and said too (it was hidden, or named in place of the primer's own site).
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        String mismatched = PRIMER.substring(0, 19) + "C";
+        StringBuilder scattered = new StringBuilder(PRIMER);
+        for (int at : new int[]{1, 3, 5, 7, 9, 11}) {
+            scattered.setCharAt(at, PRIMER.charAt(at) == 'A' ? 'C' : 'A');
+        }
+        NearMiss chance = NearMiss.of(TestHits.minusHit("a-R", "c1", 700, scattered.toString(), PRIMER), 54.93, 0, 55);
+        NearMiss own = NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 400, mismatched, PRIMER), 3, 55);
+        for (List<NearMiss> order : List.of(List.of(chance, own), List.of(own, chance))) {
+            Sample one = sample("s", Sample.FileType.FASTA);
+            one.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+            order.forEach(miss -> one.hits().nearMiss("a-R", miss));
+            NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), one).getFirst();
+            assertTrue(reverse.site().startsWith("c1:400-"), reverse.site());
+            assertTrue(reverse.reason().startsWith("no site is accepted; the best fails the 3' rule"), reverse.reason());
+            assertTrue(reverse.reason().endsWith("; another site comes nearer to being accepted: it melts at 54.9 °C"
+                    + " (c1:700-719(-))"), reverse.reason());
+        }
+        // One that melts more than 5 °C short is not named: most primers have such a place in a genome.
+        sample.hits().nearMiss("a-R", own);
+        sample.hits().nearMiss("a-R", NearMiss.of(TestHits.minusHit("a-R", "c1", 700, scattered.toString(), PRIMER),
+                49.9, 0, 55));
+        assertTrue(!of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst().reason().contains("another site"));
     }
 
     @Test
@@ -411,6 +446,13 @@ class NoProductTest {
         List<NoProduct> found = NoProduct.of(samples, primers, options, List.of(held));
         assertEquals(expected, found.stream().map(row -> row.oligo() + " " + row.reason()).toList());
         assertEquals("", found.getFirst().site());
+
+        // The row gives the probe's best rejected site in the product: named, with its Tm, as for a contig.
+        ReportRow located = held.withProbe(new ReportRow.Probe("a-P", 68, 91, 5, 24, 34.1, false));
+        found = NoProduct.of(samples, primers, options, List.of(located));
+        assertEquals(List.of("a-P no site reaches 55 °C in the product the reads hold (ProbeDetected no in the report);"
+                + " the best melts at 34.1 °C (5 mismatches and indels) read_126:68-91 34.1"), found.stream()
+                .map(row -> row.oligo() + " " + row.reason() + " " + row.site() + " " + row.siteTm()).toList());
 
         // Held under another assay of the reaction (mix=): no row of its own, the same reason.
         found = NoProduct.of(samples, primers, options, List.of(), Map.of(), Map.of("s", java.util.Set.of("a")));

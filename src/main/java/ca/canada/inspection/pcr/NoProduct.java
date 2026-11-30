@@ -79,12 +79,16 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         Set<List<String>> withoutProbe = new HashSet<>();
         // Those of them the reads hold (whole, or extended): the mini-assembly has no site of the probe to name.
         Set<List<String>> heldByReads = new HashSet<>();
+        // Their rows: the probe's best rejected site in the product is the one the row gives.
+        Map<List<String>, ReportRow> rowsOfReads = new java.util.HashMap<>();
         rows.stream().filter(row -> !row.detected() && row.pairing() == ReportRow.Pairing.DESIGNED)
                 .forEach(row -> {
                     List<String> key = List.of(row.sample(), row.assay());
                     withoutProbe.add(key);
                     if (!(row.source() instanceof ReportRow.Source.Assembly)) {
                         heldByReads.add(key);
+                        rowsOfReads.merge(key, row, (one, other) -> one.probe() != null && one.probe().located()
+                                ? one : other);
                     }
                 });
         // And those whose product the reads hold without the probe, under another assay's row.
@@ -151,10 +155,12 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     if (inReads && role.stream().noneMatch(misses::containsKey)) {
                         // The product is one the reads hold, not the mini-assembly: what the mini-assembly
                         // holds of the probe is not what decides.
-                        found.add(inProductOfReads(sample.getName(), assay, role.getFirst(), gate, alone));
+                        found.add(inProductOfReads(sample.getName(), assay, rowsOfReads.get(key), role.getFirst(),
+                                gate, alone));
                         continue;
                     }
-                    found.add(withoutSite(sample.getName(), assay, role, misses, primers, gate, options, where, alone));
+                    found.add(withoutSite(sample.getName(), assay, role, misses, sample.hits().nearestToAccepted(),
+                            primers, gate, options, where, alone));
                 }
                 if (everyOligoHasASite && group.hasProbe()
                         && (withoutProbe.contains(key) || withoutProbeOnContigs.containsKey(assay))) {
@@ -179,12 +185,28 @@ public record NoProduct(String sample, String assay, String oligo, String reason
 
     /**
      * Why the probe does not detect a product the reads hold (called from reads, or by extending them): it has no
-     * accepted site in it. No best site is named: the search keeps the best few rejected sites of a probe in a
-     * sample, not one for each read.
+     * accepted site in it. Its best rejected site there is the one the product's row gives ({@code held}; or
+     * {@code null} for a product reported under another assay), named by the read or extended read of the row,
+     * without a strand; none when the probe has no place in the product at all.
      */
-    private static NoProduct inProductOfReads(String sample, String assay, String probe, TmGate gate, String alone) {
-        return new NoProduct(sample, assay, probe, "no accepted site in the product the reads hold (ProbeDetected no"
-                + " in the report)" + alone, "", Double.NaN, gate.minimumTm(probe));
+    private static NoProduct inProductOfReads(String sample, String assay, ReportRow held, String firstProbe,
+                                              TmGate gate, String alone) {
+        ReportRow.Probe probe = held == null ? null : held.probe();
+        String where = " in the product the reads hold (ProbeDetected no in the report)";
+        if (probe == null || !probe.located()) {
+            String id = probe == null ? firstProbe : probe.id();
+            return new NoProduct(sample, assay, id, "no accepted site" + where + alone, "", Double.NaN,
+                    gate.minimumTm(id));
+        }
+        double needed = gate.minimumTm(probe.id());
+        List<String> differences = ReportRow.differences(probe.mismatches(), 0);
+        String binding = differences.isEmpty() ? "" : " (" + String.join(", ", differences) + ")";
+        String reason = probe.tm() < needed
+                ? String.format(Locale.ROOT, "no site reaches %s °C%s; the best melts at %.1f °C%s",
+                Numbers.plain(needed), where, below(probe.tm(), needed), binding)
+                : "no site is accepted" + where + binding;
+        return new NoProduct(sample, assay, probe.id(), reason + alone,
+                held.contig() + ":" + probe.start() + "-" + probe.end(), below(probe.tm(), needed), needed);
     }
 
     /** {@code  within 5000 bp (--max-length)}: the product sizes the run allows; empty for any. */
@@ -200,9 +222,15 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         return max > 0 ? " within " + max + " bp (--max-length)" : "";
     }
 
+    /**
+     * How far below the Tm it needs a site that passes the 3' rule may melt and still be named beside the
+     * oligo's best rejected site, as one nearer to being accepted, °C.
+     */
+    static final double NEAR_ACCEPTED = 5;
+
     private static NoProduct withoutSite(String sample, String assay, List<String> variants, Map<String, NearMiss> misses,
-                                         PrimerPanel primers, TmGate gate, AmpliconOptions options, String where,
-                                         String alone) {
+                                         Map<String, NearMiss> nearest, PrimerPanel primers, TmGate gate,
+                                         AmpliconOptions options, String where, String alone) {
         String closest = variants.getFirst();
         NearMiss best = null;
         for (String id : variants) {
@@ -252,7 +280,14 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)" + binding
                 : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %.1f °C%s",
                 Numbers.plain(needed), where, below(best.tm(), needed), binding);
-        return new NoProduct(sample, assay, closest, reason + alone, site(hit), below(best.tm(), needed), needed);
+        // The best site is the one most like the oligo, its own site: said beside it, a site of another place that
+        // comes nearer to being accepted (it passes the 3' rule, and melts within a few degrees of the Tm needed).
+        NearMiss nearer = nearest.get(closest);
+        String another = nearer != null && !nearer.samePlaceAs(best) && needed - nearer.tm() <= NEAR_ACCEPTED
+                ? String.format(Locale.ROOT, "; another site comes nearer to being accepted: it melts at %.1f °C (%s)",
+                below(nearer.tm(), needed), site(nearer.site())) : "";
+        return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), below(best.tm(), needed),
+                needed);
     }
 
     /** {@code  (2 mismatches, 5 unpaired 5' bases)}: how the site differs from the oligo; empty for none. */

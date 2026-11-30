@@ -404,7 +404,36 @@ public final class SiteFinder {
      *                 place where an anchored oligo's last bases do not pair, the differences of its alignment
      *                 (2 for a mismatch or a base off the sequence, 3 for each base of an indel)
      */
-    public record NearMiss(int sequence, Candidate site, boolean endPairs, double shortOf) {
+    public record NearMiss(int sequence, Candidate site, boolean endPairs, double shortOf, Kept kept) {
+        /** A place kept as one of its oligo's nearest to a site the rules could accept. */
+        public NearMiss(int sequence, Candidate site, boolean endPairs, double shortOf) {
+            this(sequence, site, endPairs, shortOf, Kept.NEAREST);
+        }
+    }
+
+    /**
+     * What a place its oligo's floor leaves out is kept as. The run names two places of an oligo without an
+     * accepted site: the one most like the oligo, its own site where the sequence has one, and the one nearest to
+     * being accepted. They are seldom the same place, and the search kept only the second kind: of primers' own
+     * sites degraded on purpose and rejected, one in five was not among the places kept (2026-11).
+     */
+    public enum Kept {
+        /** One of the oligo's places nearest to a site the rules could accept ({@link NearMiss#shortOf}). */
+        NEAREST,
+        /**
+         * One of the oligo's places most like it, among those where its last bases pair (all places, for an
+         * oligo that is not anchored): {@link NearMiss#shortOf} is then the differences of its alignment (2 for a
+         * mismatch or a base off the sequence, 3 for each base of an indel). For the places where an anchored
+         * oligo's last bases do not pair, the nearest are the most alike already.
+         */
+        ALIKE,
+        /**
+         * The place most like an inner oligo (a probe) in one stretch between sites of its group that hold it:
+         * every such stretch keeps one, so that a product without its probe can be shown the probe's best place
+         * in it, on a contig and on each read alike ({@link NearMiss#shortOf}: the differences, as for
+         * {@link #ALIKE}).
+         */
+        REGION
     }
 
     /**
@@ -434,6 +463,13 @@ public final class SiteFinder {
          * after them the others.
          */
         private final List<PriorityQueue<NearMiss>> nearMisses = new ArrayList<>();
+        /** For each oligo, the places most like it among those the rules cannot accept ({@link Kept#ALIKE}). */
+        private final List<PriorityQueue<NearMiss>> mostAlike = new ArrayList<>();
+        /** The place most like an inner oligo in each stretch searched for it ({@link Kept#REGION}). */
+        private final List<NearMiss> regions = new ArrayList<>();
+        /** Whether a stretch is being searched for an inner oligo, and the place most like it there so far. */
+        private boolean inRegion;
+        private NearMiss regionBest;
         private byte[] sequence;
         private int length;
         private boolean circular;
@@ -454,12 +490,17 @@ public final class SiteFinder {
             for (int o = 0; o < 2 * oligos.size(); o++) {
                 nearMisses.add(new PriorityQueue<>(WORST_FIRST));
             }
+            for (int o = 0; o < oligos.size(); o++) {
+                mostAlike.add(new PriorityQueue<>(WORST_FIRST));
+            }
         }
 
         /** The best sites among those the rules cannot accept, of each oligo, from every sequence scanned. */
         public List<NearMiss> nearMisses() {
             List<NearMiss> all = new ArrayList<>();
             nearMisses.forEach(all::addAll);
+            mostAlike.forEach(all::addAll);
+            all.addAll(regions);
             return all;
         }
 
@@ -611,9 +652,15 @@ public final class SiteFinder {
                     continue;
                 }
                 for (int oligo : inner) {
+                    inRegion = true;
+                    regionBest = null;
                     for (long position = from; position <= to; position++) {
                         candidate(oligo, true, (int) (position - 1), EVERY_BASE, sites);
                         candidate(oligo, false, (int) (position - 1), EVERY_BASE, sites);
+                    }
+                    inRegion = false;
+                    if (regionBest != null) {
+                        regions.add(regionBest);
                     }
                 }
                 if (i < spans.size()) {
@@ -860,7 +907,16 @@ public final class SiteFinder {
                 pastEndPairs = true;
                 cut = wanted.floor().shortOf(facing, low, high, score + STACK * clipped, 0) <= 0;
             }
-            if (!enough && !cut && shortOf > worstKept) {
+            // Kept too: the places most like the oligo, whatever their distance from a site the rules could accept
+            // (of those where an anchored oligo's last bases do not pair, the nearest are the most alike already),
+            // and the one most like an inner oligo in the stretch searched for it.
+            int alikeness = Math.max(1, differences(mismatches + clipped, gaps));
+            PriorityQueue<NearMiss> alike = endPairs ? mostAlike.get(oligo) : null;
+            boolean amongAlike = alike != null
+                    && (alike.size() < NEAR_MISSES || alikeness <= alike.peek().shortOf());
+            boolean bestOfRegion = inRegion && (regionBest == null || alikeness <= regionBest.shortOf());
+            boolean nearest = shortOf <= worstKept;
+            if (!enough && !cut && !nearest && !amongAlike && !bestOfRegion) {
                 return;
             }
             Candidate site = site(oligo, plus, threePrime, alignment, firstColumn, lastColumn, offset, templateBases,
@@ -869,14 +925,32 @@ public final class SiteFinder {
                 sites.accept(site);
                 return;
             }
-            NearMiss miss = new NearMiss(sequenceNumber, site, endPairs, shortOf);
-            if (!kept.contains(miss)) {
-                kept.add(miss);
-                if (kept.size() > NEAR_MISSES) {
-                    kept.poll();
+            if (nearest) {
+                NearMiss miss = new NearMiss(sequenceNumber, site, endPairs, shortOf);
+                if (!kept.contains(miss)) {
+                    kept.add(miss);
+                    if (kept.size() > NEAR_MISSES) {
+                        kept.poll();
+                    }
+                    if (kept.size() >= NEAR_MISSES) {
+                        shared.lower(queue, kept.peek().shortOf());
+                    }
                 }
-                if (kept.size() >= NEAR_MISSES) {
-                    shared.lower(queue, kept.peek().shortOf());
+            }
+            if (amongAlike) {
+                NearMiss miss = new NearMiss(sequenceNumber, site, true, alikeness, Kept.ALIKE);
+                if (!alike.contains(miss)) {
+                    alike.add(miss);
+                    if (alike.size() > NEAR_MISSES) {
+                        alike.poll();
+                    }
+                }
+            }
+            if (bestOfRegion) {
+                NearMiss miss = new NearMiss(sequenceNumber, site, endPairs, alikeness, Kept.REGION);
+                // Of two places as like the oligo, the first in the order of every thread.
+                if (regionBest == null || WORST_FIRST.compare(miss, regionBest) > 0) {
+                    regionBest = miss;
                 }
             }
         }

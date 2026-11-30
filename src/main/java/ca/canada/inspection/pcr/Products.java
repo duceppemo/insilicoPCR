@@ -220,7 +220,7 @@ public final class Products {
             }
         }
         crossAssayProducts(found::add, sampleName, contigs, hits, options, primers);
-        oncePerReaction(found, primers.mixGroups(), mergedInto).forEach(rows);
+        oncePerReaction(found, primers, mergedInto).forEach(rows);
     }
 
     /**
@@ -229,10 +229,16 @@ public final class Products {
      * as a product of the two. At one place (contig, start, end, size) in one reaction, the row kept is
      * the assay's designed product if one is, else a product of one primer, else of two assays; between
      * equals, the first assay by name. Rows of assays run on their own are all kept: each is its own tube.
+     *
+     * <p>Assays with different probes each keep their designed product's row (since 3.0): the molecule is one,
+     * but each probe detects it or not, and that is each assay's result (a duplex with a probe for each target,
+     * or for each allele, read "no product" for the second assay whatever its probe did). Reported once are the
+     * designed products of assays without a probe, and of assays with the same probe.</p>
      */
-    private static List<ReportRow> oncePerReaction(List<ReportRow> rows, MixGroups mix,
+    private static List<ReportRow> oncePerReaction(List<ReportRow> rows, PrimerPanel primers,
                                                    Map<String, String> mergedInto) {
-        return oncePerReaction(rows, mix, mergedInto, row -> place(row, mix));
+        MixGroups mix = primers.mixGroups();
+        return oncePerReaction(rows, primers, mergedInto, row -> place(row, mix));
     }
 
     /**
@@ -258,7 +264,7 @@ public final class Products {
                                                          Map<String, String> mergedInto, Set<String> withoutProbe) {
         MixGroups mix = primers.mixGroups();
         Map<String, String> merged = new HashMap<>();
-        List<ReportRow> once = oncePerReaction(rows, mix, merged, row -> {
+        List<ReportRow> once = oncePerReaction(rows, primers, merged, row -> {
             PrimerId primer = PrimerId.parse(row.forwardPrimer());
             String reaction = primer == null ? null : mix.groupOf(primer.assay());
             return reaction == null ? null : List.of(reaction, row.size(), sequenceOf(primers, row.forward()),
@@ -276,36 +282,70 @@ public final class Products {
         return once;
     }
 
-    private static List<ReportRow> oncePerReaction(List<ReportRow> rows, MixGroups mix, Map<String, String> mergedInto,
+    private static List<ReportRow> oncePerReaction(List<ReportRow> rows, PrimerPanel primers,
+                                                   Map<String, String> mergedInto,
                                                    java.util.function.Function<ReportRow, List<Object>> placeOf) {
-        if (mix.isEmpty()) {
+        if (primers.mixGroups().isEmpty()) {
             return rows;
         }
-        // An assay's designed product first, as before; of two assays' designed products at one place, the one
-        // its probe detects before the one its probe does not: the molecule is one, and it is detected. (A product
-        // of two assays is asked no probe, so it is not what says the molecule is detected.)
-        java.util.Comparator<ReportRow> preference = java.util.Comparator.comparing(ReportRow::pairing)
-                .thenComparing((ReportRow row) -> !row.detected()).thenComparing(ReportRow::assay);
-        Map<List<Object>, ReportRow> kept = new HashMap<>();
+        // The places an assay's designed product lies at: there the products of one primer, and of two assays, are
+        // the same molecule under another name, and are not reported.
+        Set<List<Object>> designedAt = new java.util.HashSet<>();
         for (ReportRow row : rows) {
             List<Object> place = placeOf.apply(row);
-            if (place != null) {
-                kept.merge(place, row, (one, other) -> preference.compare(other, one) < 0 ? other : one);
+            if (place != null && row.pairing() == ReportRow.Pairing.DESIGNED) {
+                designedAt.add(place);
+            }
+        }
+        // Of the designed products at one place, one for each probe the assays ask (one for all those that ask
+        // none): the one its probe detects before one its probe does not, then the first assay by name. Without a
+        // designed product, a product of one primer before one of two assays, as before.
+        java.util.Comparator<ReportRow> preference = java.util.Comparator.comparing(ReportRow::pairing)
+                .thenComparing((ReportRow row) -> !row.detected()).thenComparing(ReportRow::assay);
+        java.util.function.Function<ReportRow, List<Object>> keyOf = row -> {
+            List<Object> place = placeOf.apply(row);
+            if (place == null) {
+                return null;
+            }
+            boolean designed = row.pairing() == ReportRow.Pairing.DESIGNED;
+            if (!designed && designedAt.contains(place)) {
+                return List.of(place, List.of(), false); // no row of its own kept: see below
+            }
+            return List.of(place, designed ? probesOf(primers, row.assay()) : List.of(), designed);
+        };
+        Map<List<Object>, ReportRow> kept = new HashMap<>();
+        for (ReportRow row : rows) {
+            List<Object> key = keyOf.apply(row);
+            boolean hidden = key != null && row.pairing() != ReportRow.Pairing.DESIGNED
+                    && designedAt.contains(placeOf.apply(row));
+            if (key != null && !hidden) {
+                kept.merge(key, row, (one, other) -> preference.compare(other, one) < 0 ? other : one);
             }
         }
         List<ReportRow> once = new ArrayList<>();
         for (ReportRow row : rows) {
-            List<Object> place = placeOf.apply(row);
-            if (place == null || kept.get(place) == row) {
+            List<Object> key = keyOf.apply(row);
+            ReportRow keptHere = key == null ? null : kept.get(key);
+            if (key == null || keptHere == row) {
                 once.add(row);
-            } else if (row.pairing() == ReportRow.Pairing.DESIGNED && row.detected() && kept.get(place).detected()
-                    && !kept.get(place).assay().equals(row.assay())) {
+            } else if (keptHere != null && row.pairing() == ReportRow.Pairing.DESIGNED && row.detected()
+                    && keptHere.detected() && !keptHere.assay().equals(row.assay())) {
                 // The assay made its product, reported under the other's. Not one whose probe does not detect
                 // it: that assay has no product of its own, under any name.
-                mergedInto.putIfAbsent(row.assay(), kept.get(place).assay());
+                mergedInto.putIfAbsent(row.assay(), keptHere.assay());
             }
         }
         return once;
+    }
+
+    /** The sequences of the probes an assay asks, sorted; empty for an assay without a probe, or not of the panel. */
+    private static List<String> probesOf(PrimerPanel primers, String assay) {
+        PrimerId.Assay group = primers.assays().get(assay);
+        if (group == null || !group.hasProbe()) {
+            return List.of();
+        }
+        return group.probe().stream().map(id -> primers.sequence(id).toUpperCase(java.util.Locale.ROOT)).sorted()
+                .toList();
     }
 
     /**
@@ -558,6 +598,11 @@ public final class Products {
         ReportRow.Probe best = null;
         for (String probeId : group.probe()) {
             for (Site rejected : hits.rejected(probeId, amplicon.contig())) {
+                // Whole on the sequence: a place cut by the sequence's end (a read's, most often) has bases of the
+                // probe past it, outside the product.
+                if (rejected.oligoFrom() > 1 || rejected.oligoTo() < rejected.oligo().length()) {
+                    continue;
+                }
                 ReportRow.Probe probe = within(amplicon, probeId, rejected, false);
                 if (probe != null && (best == null || probe.tm() > best.tm())) {
                     best = probe;

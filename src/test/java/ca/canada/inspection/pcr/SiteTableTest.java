@@ -152,9 +152,10 @@ class SiteTableTest {
     }
 
     @Test
-    void theRejectedSitesOfAProbeAreKeptForAnAssemblysProducts() throws IOException {
-        // A probe's site with four mismatches melts too low: rejected. An assembly keeps it, for a product without
-        // an accepted site of its probe; reads do not.
+    void theRejectedSitesOfAProbeAreKeptForAProductWithoutIt() throws IOException {
+        // A probe's site with four mismatches melts too low: rejected. It is kept, for a product without an
+        // accepted site of its probe: of a contig, and of a read or an extended read too (their rows gave no site
+        // of the probe).
         PrimerPanel panel = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-P", PRIMER_20));
         String low = "ACGTTCGTAGGTACCTACTT";
         String table = line("contig1", low).replace("assay-F", "assay-P") + "\n" + line("contig1", low) + "\n";
@@ -171,7 +172,7 @@ class SiteTableTest {
         Hits reads = new Hits();
         SiteTable.read(new BufferedReader(new StringReader(table)), reads, panel, OPTIONS, line -> {
         }, false);
-        assertTrue(reads.rejectedProbes().isEmpty());
+        assertEquals(contigs.rejectedProbes(), reads.rejectedProbes());
     }
 
     @Test

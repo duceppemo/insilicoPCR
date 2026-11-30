@@ -305,8 +305,10 @@ class FastqDiagnosticsTest {
                                 0, 30))));
         Finding finding = FastqDiagnostics.assess(fastqSample(), PRIMERS, DEFAULTS, noReadCall(ALL_IN_READS),
                 Map.of(), Map.of("assay", unconfirmed)).getFirst();
-        assertTrue(!finding.status().isWithheld(), finding.status().toString());
-        assertEquals(Status.NOT_CLOSED_BY_EXTENSION, finding.status());
+        // The reads have not settled the assay: an extension the pairs do not confirm may be a wrong turn. As
+        // with its probe, "not confirmed by read pairs"; its detail says the product lacks the probe.
+        assertTrue(finding.status().isWithheld(), finding.status().toString());
+        assertEquals(Status.EXTENSION_NOT_SUPPORTED_BY_PAIRS, finding.status());
         // It has no row, and its detail says so and why: not the words of a product reported without its probe.
         assertTrue(finding.readDetail().contains("extended reads hold a product of 1074 bp (142 of 150 forward-seeded"
                 + " and 145 of 150 reverse-seeded reads), without an accepted site of its probe, not reported: "),

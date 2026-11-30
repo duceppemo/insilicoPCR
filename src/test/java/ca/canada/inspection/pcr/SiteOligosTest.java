@@ -177,6 +177,9 @@ class SiteOligosTest {
             int fewest = Integer.MAX_VALUE;
             for (SiteFinder.NearMiss miss : scan.nearMisses()) {
                 SiteFinder.Oligo oligo = oligos.get(miss.site().oligo());
+                if (miss.kept() != SiteFinder.Kept.NEAREST) {
+                    continue; // the places most like the oligo, kept beside these by their differences
+                }
                 if (miss.endPairs()) {
                     assertEquals(gate.minimumTm() - siteTm(oligo, miss.site(), panel, gate), miss.shortOf(), 1e-9,
                             () -> oligo.sequence() + " at " + miss.site());

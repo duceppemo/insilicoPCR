@@ -204,9 +204,11 @@ public final class FastqDiagnostics {
             ReadExtensionCaller.Outcome outcome = extension.get(assay);
             // Those that make the assay positive: a product its probe does not detect is reported, not a call.
             List<ReadExtensionCaller.Product> added = outcome == null ? List.of() : outcome.addedDetected();
-            // Likewise those the read pairs do not confirm: one its probe does not detect was no call to withhold.
+            // Those the read pairs do not confirm, with their probe or without: an extension the pairs do not
+            // confirm may be a wrong turn, so the reads have not settled the assay either way (a product without
+            // its probe made the assay a plain negative, "no product", beside a detail that named the product).
             List<ReadExtensionCaller.Product> unconfirmed = outcome == null ? List.of() : outcome.withheld().stream()
-                    .filter(product -> product.detected() && !outcome.isReported(product)).toList();
+                    .filter(product -> !outcome.isReported(product)).toList();
             String extended = extended(added, unconfirmed);
 
             Set<Integer> assembledSizes = assembled.get(assay);
@@ -464,7 +466,8 @@ public final class FastqDiagnostics {
         List<String> parts = new ArrayList<>();
         for (ReadExtensionCaller.Product product : products) {
             parts.add("extended reads hold a product of " + product.sizeSummary() + " bp (" + product.supportSummary()
-                    + "), not reported: " + product.support().summary());
+                    + ")" + (product.detected() ? "" : ", without an accepted site of its probe") + ", not reported: "
+                    + product.support().summary());
         }
         return String.join("; ", parts);
     }

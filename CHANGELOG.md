@@ -27,6 +27,54 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **The best rejected site is the one most like the primer, and a site
+  nearer to being accepted is named beside it.** `BestSite` in
+  `report_no_product.tsv` is the site that differs least from the oligo;
+  when a site of another place passes the 3' rule and melts within 5 °C
+  of the Tm needed, the reason adds "another site comes nearer to being
+  accepted: it melts at 49.9 °C (...)". The two are different questions,
+  and no one order answers both: on 5,737 primers' own sites degraded on
+  purpose, "differs least" names the degraded site 93.5% of the time
+  (88.7% on 177 natural sites between two *Listeria* species), the order
+  before it 91.1% (75.1%), and an order by the 3' rule or the Tm 24 to
+  62%; on genomes with chance sites only, it is the reverse.
+
+- **The search keeps the places most like each oligo, and a probe's best
+  place in each product.** It kept, of the places it does not propose as
+  sites, the three nearest to being accepted: a primer's own site, changed
+  too much, was often not among them, and the run named a chance place.
+  It now keeps the three most like the oligo too. Of 5,414 primers' own
+  sites degraded on purpose and rejected, 93.3% are kept (78.8% before),
+  at the same search time, and the degraded site is the one named in
+  79.7% of them (72.9%). For a probe, the place most like it is kept for
+  each stretch between two primer sites that face each other: a product
+  without its probe called from reads, or by read extension, now gives
+  the probe's best place in its row (`ProbeLocation`, `ProbeSize`,
+  `ProbeMismatches`, `ProbeTm` were empty), and
+  `report_no_product.tsv` names it. A probe place cut by the end of a
+  read is not shown: part of it lies outside the product.
+
+- **In a reaction of several assays (`mix=`), assays with different probes
+  each keep their row of the product**, with their own `ProbeDetected`. A
+  duplex with a probe for each target, or each allele, reported the
+  molecule once, and the second assay read "no product" whatever its
+  probe did. Assays without a probe, or with the same probe, are reported
+  once as before.
+
+- **`report_samples.tsv` has a `Detected` column**, after `Products`: the
+  products that count for their assay (their probe detects them, or the
+  assay has no probe). A sample with products and `Detected` 0 is
+  negative for every assay.
+
+- **An extension product without its probe that the read pairs do not
+  confirm reads as "not confirmed by read pairs"**, as with its probe
+  (`EXTENSION_NOT_SUPPORTED_BY_PAIRS`), its detail saying it lacks the
+  probe. It was a plain negative: an extension the pairs do not confirm
+  may be a wrong turn, and says nothing of the real product.
+
+- **Gel: the tenth assay's colour is a dark indigo**, not a grey that
+  read like the dark grey of a product its probe does not detect.
+
 - **Fixes from two reviews of the 3.0 code** (three reviewers each time:
   the code by part, then the fixes, the probe cases on simulated genomes
   and reads, and the documentation against a run; none of these is in a
@@ -83,20 +131,17 @@
     product is no longer said to have made it "under" the other.
   - FASTQ diagnostics: a product without its probe at another size than
     the assay declares no longer turns "not checkable from the reads" into
-    a plain negative (one of the declared size does: it is found), and
-    one the read pairs do not confirm no longer marks its assay "not
-    confirmed by read pairs".
+    a plain negative (one of the declared size does: it is found).
   - Read extension goes on for an assay whose only closed product lacks
     its probe while some extended read holds the product with the probe:
     later rounds may close it with the probe.
   - `report_no_product.tsv`: an oligo's best rejected site no longer
     depends on the order the sites are met in (three sites could each be
-    "closer" than the next). Of two sites that look like the oligo's, the
-    one that differs less from it is named, whichever rule each fails; the
-    higher Tm decides between sites that differ alike. An assay whose product is reported without
-    its probe gets the probe's reason, not "no two primer sites face each
-    other"; and a primer too weak to anneal is quoted its own Tm on a
-    perfect match, not that of another primer of its role.
+    "closer" than the next); the order is the one of the entry above. An
+    assay whose product is reported without its probe gets the probe's
+    reason, not "no two primer sites face each other"; and a primer too
+    weak to anneal is quoted its own Tm on a perfect match, not that of
+    another primer of its role.
   - HTML report: the sizes a cell shows leave out a product its probe does
     not detect.
 

@@ -40,6 +40,12 @@ import java.util.stream.Collectors;
  * <p>An extended read is the best-supported path through a locus that can exist in
  * many slightly different copies: its size is what is reported, and its sequence is
  * not an assembled consensus.</p>
+ *
+ * <p>No minority label is given to a product found this way (decided 2026-11, with the label for read-level
+ * calls): the share of extended reads that hold a product is no share of the sample. The reads follow the
+ * better-supported branch, so of two versions of a product (a 4,000 bp product and a 4,300 bp allele, mixed
+ * 50/50, 80/20 or 90/10) one is reported, held by every extended read; and a single product whose two primers
+ * each have 5 other sites in the genome is held by 15 % of the reads seeded from either.</p>
  */
 public final class ReadExtensionCaller {
 

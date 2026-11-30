@@ -218,10 +218,49 @@ public final class InputCheck {
                 }
             });
         }
+        rejectLongReads(samples, faults, issues, rejected);
         Map<String, Sample> kept = new LinkedHashMap<>(samples);
         kept.keySet().removeAll(rejected);
         return new Result(kept, List.copyOf(issues), input, files.size(), subfoldersWithSequenceFiles(input, output),
                 namesNotRead(input));
+    }
+
+    /** What is said of a sample of long reads, in a few words: the problem of its issue. */
+    public static final String LONG_READS = "long reads, which are not analysed: assemble them and give the assembly";
+
+    /**
+     * Leaves out the samples of long reads (since 3.0): those where more than 1 read in 100 is longer than
+     * {@link FastqCheck#LONG_READ} bases, over the files of the sample. The reads are baited, assembled and
+     * called as short reads are, by rules made for them (a product is looked for in a read, in a merged pair, or
+     * by extending reads of 100 to 300 bases): on long reads their answer would be worth nothing, and a negative
+     * least of all. Such a sample is not analysed, which is neither positive nor negative; its assembly is. One
+     * stray long record in a file of short reads does not make a sample one of long reads.
+     */
+    private static void rejectLongReads(Map<String, Sample> samples, Map<Path, FileFault> faults, List<Issue> issues,
+                                        Set<String> rejected) {
+        samples.forEach((name, sample) -> {
+            if (rejected.contains(name) || sample.getFileType() != Sample.FileType.FASTQ) {
+                return;
+            }
+            long reads = 0;
+            long longReads = 0;
+            int longest = 0;
+            for (Path file : sample.files()) {
+                FileFault fault = faults.getOrDefault(file, FileFault.NONE);
+                reads += fault.measured();
+                longReads += fault.longReads();
+                longest = Math.max(longest, fault.longest());
+            }
+            if (longReads * 100 > reads) {
+                sample.setLibrary(Sample.Library.LONG_READS);
+                issues.add(new Issue(name, fileNames(sample.files()), LONG_READS, String.format(Locale.ROOT,
+                        "%,d of %,d reads are longer than %,d bases, the longest %,d", longReads, reads,
+                        FastqCheck.LONG_READ, longest)));
+                rejected.add(name);
+            } else {
+                sample.setLibrary(Sample.Library.SHORT_READS);
+            }
+        });
     }
 
     /** Names of a sequence file, of a kind the run does not read: x.fas, x.fasta.bz2, x.fq.xz. */
@@ -430,10 +469,25 @@ public final class InputCheck {
      *
      * @param problem a few words, or {@code null} when the file is fine
      * @param records reads counted in a FASTQ file
+     * @param measured  the reads whose lengths were looked at: all of them, or the first {@link #QUICK_LENGTHS}
+     *                  with the quick check
+     * @param longReads of those, the reads longer than {@link FastqCheck#LONG_READ} bases
+     * @param longest   the bases of the longest read
      */
-    record FileFault(String problem, String detail, long records) {
+    record FileFault(String problem, String detail, long records, long measured, long longReads, int longest) {
         static final FileFault NONE = new FileFault(null, "", 0);
+
+        /** A fault, or none, without what the reads' lengths are (a FASTA file, or a file with a fault). */
+        FileFault(String problem, String detail, long records) {
+            this(problem, detail, records, 0, 0, 0);
+        }
     }
+
+    /**
+     * The reads of a file whose lengths the quick check looks at, to tell long reads: the first read alone can be
+     * a short one of a long-read library.
+     */
+    static final int QUICK_LENGTHS = 1000;
 
     private static Map<Path, FileFault> check(List<Path> files, Depth depth, int threads) {
         Map<Path, FileFault> faults = new LinkedHashMap<>();
@@ -492,7 +546,14 @@ public final class InputCheck {
             case MALFORMED -> "a read is not well formed";
             case TRUNCATED -> "the file is incomplete";
         };
-        return new FileFault(problem, result.detail(), result.records());
+        FastqCheck.Result lengths = result;
+        if (depth != Depth.FULL && result.valid()) {
+            // For the reads' lengths, more than the first read; a fault met there is the run's to find, as before.
+            FastqCheck.Result more = FastqCheck.check(file, QUICK_LENGTHS);
+            lengths = more.valid() ? more : result;
+        }
+        return new FileFault(problem, result.detail(), result.records(), lengths.records(), lengths.longReads(),
+                lengths.longest());
     }
 
     /** The longest part of a header line kept to find its ID: the ID ends at the first blank. */

@@ -27,6 +27,17 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **Long reads are refused.** A FASTQ sample where more than 1 read in
+  100 is longer than 1,000 bases (Nanopore, PacBio) is left out by the
+  input check as not analysed, with what it found ("193 of 300 reads are
+  longer than 1,000 bases, the longest 15,302"): neither positive nor
+  negative, in `report_samples.tsv`, the log, `QAlog.txt` and the HTML
+  report as any sample left out. It was baited, assembled and called by
+  rules made for short reads, and its negatives were worth nothing. Give
+  an assembly of the reads. One stray long record in a file of short reads
+  does not refuse a sample. The sample model has a library kind (short or
+  long reads), for a mode of their own later.
+
 - **A product of the mini-assembly takes the reads' counts, and can be a
   minority product too.** A contig is built of the reads of every version
   of a locus: in a sample where a fifth of the copies keep a probe's site,

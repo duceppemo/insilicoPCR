@@ -133,6 +133,59 @@ class InputCheckTest {
         assertEquals(List.of(), result.warnings());
     }
 
+    private static String read(String id, int bases) {
+        return "@" + id + "\n" + "ACGT".repeat(bases / 4 + 1).substring(0, bases) + "\n+\n" + "I".repeat(bases) + "\n";
+    }
+
+    @Test
+    void aSampleOfLongReadsIsLeftOutAndSaidToBeOne() throws IOException {
+        // A Nanopore or PacBio library: most reads run to thousands of bases. It is not analysed, which is neither
+        // positive nor negative (it was baited, assembled and called as short reads are).
+        StringBuilder nanopore = new StringBuilder();
+        for (int i = 0; i < 20; i++) {
+            nanopore.append(read("n" + i, i % 2 == 0 ? 600 : 4000));
+        }
+        gzip("nanopore.fastq.gz", nanopore.toString());
+        // One stray long record among a thousand reads of 150 bases, over the two files of a pair: short reads.
+        StringBuilder first = new StringBuilder();
+        StringBuilder second = new StringBuilder();
+        for (int i = 0; i < 500; i++) {
+            first.append(read("s" + i + "/1", i == 7 ? 5000 : 150));
+            second.append(read("s" + i + "/2", 150));
+        }
+        write("stray_R1.fastq", first.toString());
+        write("stray_R2.fastq", second.toString());
+        // More than 1 read in 100 is the rule: 1 in 100 is not long reads, 2 in 100 is.
+        StringBuilder one = new StringBuilder();
+        StringBuilder two = new StringBuilder();
+        for (int i = 0; i < 100; i++) {
+            one.append(read("o" + i, i < 1 ? 1001 : 1000));
+            two.append(read("t" + i, i < 2 ? 1001 : 1000));
+        }
+        write("onein100.fastq", one.toString());
+        write("twoin100.fastq", two.toString());
+        write("genome.fasta", ">c1\n" + "ACGT".repeat(2000) + "\n");
+
+        Result result = InputCheck.scan(dir, Depth.FULL, 2);
+
+        assertEquals(List.of("genome", "onein100", "stray"), List.copyOf(result.samples().keySet()));
+        assertEquals(List.of("nanopore", "twoin100"), result.issues().stream().map(InputCheck.Issue::sample).toList());
+        InputCheck.Issue issue = result.issues().getFirst();
+        assertEquals(InputCheck.LONG_READS, issue.problem());
+        assertEquals("10 of 20 reads are longer than 1,000 bases, the longest 4,000", issue.detail());
+        assertEquals("nanopore.fastq.gz: long reads, which are not analysed: assemble them and give the assembly (10 of"
+                + " 20 reads are longer than 1,000 bases, the longest 4,000). Sample nanopore is not analysed.",
+                issue.line());
+        assertEquals(ca.canada.inspection.model.Sample.Library.SHORT_READS, result.samples().get("stray").library());
+        assertEquals(ca.canada.inspection.model.Sample.Library.UNKNOWN, result.samples().get("genome").library());
+
+        // The quick check, which reads the first read of a file for its faults, looks at the lengths of the first
+        // thousand: the first read of a long-read library can be a short one (here it has 600 bases).
+        Result quick = InputCheck.scan(dir, Depth.QUICK, 2);
+        assertEquals(List.of("nanopore", "twoin100"), quick.issues().stream().map(InputCheck.Issue::sample).toList());
+        assertEquals("10 of 20 reads are longer than 1,000 bases, the longest 4,000", quick.issues().getFirst().detail());
+    }
+
     @Test
     void aFaultyMateIsNamedAloneAndTheIssueKeepsBothFilesOfTheSample() throws IOException {
         // report_samples.tsv listed only the faulty mate as the sample's files.

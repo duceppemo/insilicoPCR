@@ -74,7 +74,7 @@
 <text x="441" y="351" class="code" text-anchor="start">EXTENSION_THROUGH_UNRESOLVED_REPEAT</text>
 <text x="433" y="384" class="small" text-anchor="start">A repeat with another copy, longer than the</text>
 <text x="433" y="403" class="small" text-anchor="start">read pairs can bridge (~300 bp at 60x): a wrong</text>
-<text x="433" y="422" class="small" text-anchor="start">turn looks the same. Use long reads.</text>
+<text x="433" y="422" class="small" text-anchor="start">turn looks the same. Use a long-read assembly.</text>
 <g filter="url(#shadow)">
 <rect x="786" y="118" width="353" height="320" rx="18" class="card"/>
 </g>

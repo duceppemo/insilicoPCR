@@ -40,12 +40,26 @@ public final class FastqCheck {
      * @param fault   what is wrong, or {@link Fault#NONE}
      * @param records complete records read (all of them when there is no fault)
      * @param detail  where and what, for the user; empty when there is no fault
+     * @param longReads of the records read, those of more than {@link #LONG_READ} bases (a file without a fault)
+     * @param longest   the bases of the longest read (a file without a fault)
      */
-    public record Result(Fault fault, long records, String detail) {
+    public record Result(Fault fault, long records, String detail, long longReads, int longest) {
+        /** A result without what the reads' lengths are: a file with a fault. */
+        public Result(Fault fault, long records, String detail) {
+            this(fault, records, detail, 0, 0);
+        }
+
         public boolean valid() {
             return fault == Fault.NONE;
         }
     }
+
+    /**
+     * A read longer than this many bases is a long read: Illumina, MGI, Element and Ion Torrent reads stay under
+     * about 600 bases, also when the two reads of a pair were merged beforehand; Nanopore and PacBio reads run to
+     * thousands.
+     */
+    public static final int LONG_READ = 1000;
 
     private static final boolean[] BASE = new boolean[256];
     private static final boolean[] QUALITY = new boolean[256];
@@ -112,7 +126,7 @@ public final class FastqCheck {
                     return scan.fault(problem);
                 }
                 if (scan.records >= maxRecords) {
-                    return new Result(Fault.NONE, scan.records, "");
+                    return new Result(Fault.NONE, scan.records, "", scan.longReads, scan.longest);
                 }
             }
         } catch (EOFException e) {
@@ -137,6 +151,9 @@ public final class FastqCheck {
     private static final class Scan {
         private final long limit;
         long records;
+        /** The records of more than {@link #LONG_READ} bases, and the bases of the longest. */
+        long longReads;
+        int longest;
         /** 1-based number of the line being read. */
         long line = 1;
         /** 0 header, 1 bases, 2 separator, 3 qualities. */
@@ -256,6 +273,10 @@ public final class FastqCheck {
                         return "the quality line has " + length + " characters for " + bases + " bases";
                     }
                     records++;
+                    if (bases > LONG_READ) {
+                        longReads++;
+                    }
+                    longest = (int) Math.min(Integer.MAX_VALUE, Math.max(longest, bases));
                     part = 0;
                     return null;
             }
@@ -293,7 +314,7 @@ public final class FastqCheck {
             if (records == 0) {
                 return new Result(Fault.EMPTY, 0, sawAnyLine || lineOpen ? "the file holds blank lines only" : "the file is empty");
             }
-            return new Result(Fault.NONE, records, "");
+            return new Result(Fault.NONE, records, "", longReads, longest);
         }
 
         private static String printable(int b) {

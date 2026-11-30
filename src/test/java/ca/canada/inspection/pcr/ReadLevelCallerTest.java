@@ -199,6 +199,51 @@ class ReadLevelCallerTest {
     }
 
     @Test
+    void aProductOfTheMiniAssemblyTakesTheReadsCountsOfItsVersion() {
+        // One of five reads holds the 70 bp product with an accepted site of its probe, four without. The
+        // mini-assembly builds both versions, a contig each: a row detected and a row not. Each takes the reads'
+        // counts of its version, and the one a fifth of the reads hold is a minority product (the sample was
+        // detected, with nothing to say on how few reads).
+        ReadEvidence evidence = productInReads(5, 1);
+        assertEquals("4 of 5", evidence.withoutProbe().get("assay").getFirst().supportingReads() + " of "
+                + evidence.withoutProbe().get("assay").getFirst().informativeReads());
+        Sample assembled = new Sample("reads");
+        assembled.setFileType(Sample.FileType.FASTQ);
+        for (String contig : List.of("contig1", "contig2")) {
+            assembled.hits().add("assay-F", TestHits.plusHit("assay-F", contig, 111));
+            assembled.hits().add("assay-R", TestHits.minusHit("assay-R", contig, 161));
+        }
+        assembled.hits().add("assay-P", TestHits.plusHit("assay-P", "contig2", 135));
+        List<ReportRow> rows = ReadLevelCaller.withReadSupport(Products.of(assembled, PRIMERS, DEFAULTS), evidence);
+        assertEquals(List.of("no 4 of 5 80% false", "yes 1 of 5 20% true"), rows.stream()
+                .map(row -> (row.detected() ? "yes " : "no ") + row.readSupport().supporting() + " of "
+                        + row.readSupport().informative() + " " + row.readSupport().percent() + " " + row.minority())
+                .toList());
+        assertTrue(rows.stream().allMatch(row -> row.source() instanceof ReportRow.Source.Assembly contig
+                && contig.mini()));
+        assertEquals(List.of(false, false), rows.stream().map(ReportRow::counted).toList());
+        assertEquals(List.of("4", "1"), rows.stream()
+                .map(ca.canada.inspection.report.ReportColumn.READS_SUPPORTING::value).toList());
+        assertEquals(List.of("", "yes"), rows.stream()
+                .map(ca.canada.inspection.report.ReportColumn.MINORITY::value).toList());
+
+        // A product no read holds whole (another size here) has no counts, and keeps its row as it is; so does a
+        // product of an assembly given as input, which has no reads.
+        Sample longer = new Sample("reads");
+        longer.setFileType(Sample.FileType.FASTQ);
+        longer.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
+        longer.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 961));
+        List<ReportRow> unlabelled = Products.of(longer, PRIMERS, DEFAULTS);
+        assertEquals(unlabelled, ReadLevelCaller.withReadSupport(unlabelled, evidence));
+        assertEquals(null, unlabelled.getFirst().readSupport());
+        Sample genome = new Sample("genome");
+        genome.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
+        genome.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 161));
+        List<ReportRow> ofGenome = Products.of(genome, PRIMERS, DEFAULTS);
+        assertEquals(ofGenome, ReadLevelCaller.withReadSupport(ofGenome, evidence));
+    }
+
+    @Test
     void aProductEnoughReadsHoldWithoutItsProbeIsReportedAsNotDetected() {
         // Three reads hold the product, none with an accepted probe site: no call of the assay, as before; the
         // product is reported, not detected, on the support of the three.

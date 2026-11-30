@@ -160,6 +160,9 @@ class GelTextTest {
     void aProductOfTheReadsMiniAssemblyIsNotSaidToBeOfAnAssembly() {
         // Before 2.1, products of a FASTQ sample's contigs read "Called on: assembly", as of an assembly given as input.
         assertEquals("mini-assembly of the baited reads (Tadpole)", GelText.calledOn(ReportRow.Source.MINI_ASSEMBLY));
+        assertEquals("mini-assembly of the baited reads (Tadpole), this version of the product in 1 of 7 informative"
+                + " reads (14%), a minority", GelText.calledOn(new ReportRow.Source.Assembly(true,
+                new ReportRow.Source.Reads(1, 7, "14%", true))));
         assertEquals("assembly", GelText.calledOn(ReportRow.Source.ASSEMBLY));
     }
 

@@ -120,9 +120,16 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
         /**
          * A contig of the sample's assembly, or of the mini-assembly of its baited reads.
          *
-         * @param mini whether the contig is of the mini-assembly Tadpole made of a FASTQ sample's baited reads
+         * @param mini    whether the contig is of the mini-assembly Tadpole made of a FASTQ sample's baited reads
+         * @param support for a product of the mini-assembly that reads hold whole, how many hold this version of
+         *                it and how many could (since 3.0): a contig is built of the reads of every version of a
+         *                locus, and says nothing of each one's share; {@code null} for any other contig's product
          */
-        record Assembly(boolean mini) implements Source {
+        record Assembly(boolean mini, Reads support) implements Source {
+            /** A contig's product without the reads' counts of it. */
+            public Assembly(boolean mini) {
+                this(mini, null);
+            }
         }
 
         /**
@@ -329,11 +336,25 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     }
 
     /**
-     * Whether the product is one a minority of the reads holds ({@link Source.Reads#minority}): listed with its
-     * support, it is neither a positive nor a negative of its assay.
+     * Whether the product is one a minority of the reads holds ({@link Source.Reads#minority}; called from reads,
+     * or on a contig of the mini-assembly): listed with its support, it is neither a positive nor a negative of its
+     * assay.
      */
     public boolean minority() {
-        return source instanceof Source.Reads reads && reads.minority();
+        Source.Reads support = readSupport();
+        return support != null && support.minority();
+    }
+
+    /**
+     * The reads that hold the product and those that could: of a product called from reads, and of one of the
+     * mini-assembly that reads hold whole; {@code null} for any other product.
+     */
+    public Source.Reads readSupport() {
+        return switch (source) {
+            case Source.Reads reads -> reads;
+            case Source.Assembly assembly -> assembly.support();
+            case Source.Extension extension -> null;
+        };
     }
 
     /**

@@ -122,8 +122,12 @@ final class GelText {
     /** What a call was made on, with what supports a call from reads. */
     static String calledOn(ReportRow.Source source) {
         return switch (source) {
-            case ReportRow.Source.Assembly assembly -> assembly.mini()
-                    ? "mini-assembly of the baited reads (Tadpole)" : "assembly";
+            case ReportRow.Source.Assembly assembly -> (assembly.mini()
+                    ? "mini-assembly of the baited reads (Tadpole)" : "assembly")
+                    + (assembly.support() == null ? "" : ", this version of the product in "
+                    + assembly.support().supporting() + " of " + assembly.support().informative()
+                    + " informative reads (" + assembly.support().percent() + ")"
+                    + (assembly.support().minority() ? ", a minority" : ""));
             case ReportRow.Source.Reads reads -> (reads.minority() ? "a minority of the " : "")
                     + "reads, the whole amplicon in " + reads.supporting() + " of "
                     + reads.informative() + " informative reads (" + reads.percent() + ")";

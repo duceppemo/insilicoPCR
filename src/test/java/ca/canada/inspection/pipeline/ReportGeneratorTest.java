@@ -41,4 +41,17 @@ class ReportGeneratorTest {
                 + " assay-sample pair(s) (1 assay(s)): r_no_product.tsv says why",
                 ReportGenerator.noProductLine(rows, List.of(withoutProbe), "r_no_product.tsv"));
     }
+
+    @Test
+    void theLogNamesTheProductsOfAMiniAssemblyThatAMinorityOfTheReadsHold() {
+        ca.canada.inspection.pcr.ReportRow product = ca.canada.inspection.pcr.TestRows.any();
+        ca.canada.inspection.pcr.ReportRow minority = product.withSource(
+                new ca.canada.inspection.pcr.ReportRow.Source.Assembly(true,
+                        new ca.canada.inspection.pcr.ReportRow.Source.Reads(1, 7, "14%", true)));
+        assertEquals("", ReportGenerator.minorityOfMiniAssembly(List.of(product)));
+        assertEquals("1 product(s) of a mini-assembly are held by a minority of the reads that could hold them, and"
+                + " reported as minority products (rows with Minority 'yes' in the report; contamination or mixed"
+                + " sample?): " + minority.sample() + " " + minority.assay() + " (" + minority.size()
+                + " bp, 1 of 7 reads)", ReportGenerator.minorityOfMiniAssembly(List.of(product, minority, minority)));
+    }
 }

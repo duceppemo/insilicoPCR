@@ -63,9 +63,12 @@ public final class PrimerService {
      * before it writes in its output folder ({@link #writeDatabase}).
      */
     public static PrimerPanel load(PipelineConfig config, java.util.function.Consumer<String> warning) {
+        // What the file holds as the run reads it, for the run's manifest: taken now, not at the run's end.
+        ca.canada.inspection.util.FileStamp stamp = ca.canada.inspection.util.FileStamp.withChecksum(config.primers());
         PrimerFile file = read(config.primers());
         file.warnings().forEach(warning);
-        return PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(), file.annealTemps());
+        return PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(), file.annealTemps())
+                .readFrom(stamp);
     }
 
     /** Writes {@code panel} as the read bait takes it, among the run's working files. */

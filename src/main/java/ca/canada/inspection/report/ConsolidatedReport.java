@@ -5,11 +5,8 @@ import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.Products;
 import ca.canada.inspection.pcr.ReportRow;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,36 +29,41 @@ public final class ConsolidatedReport {
      * <p>One name, since 3.0: a folder holds one run ({@code report(1).tsv} and on are no more).</p>
      */
     public static Path write(Path report, List<ReportRow> rows, PrimerPanel primers) {
+        return write(report, table(rows, primers));
+    }
+
+    /**
+     * The report's rows as a table: every column, every report (since 1.0: the probe columns and the size check
+     * were left out when no assay had a probe or a size, which moved the columns after them).
+     */
+    public static Table table(List<ReportRow> rows, PrimerPanel primers) {
         ExpectedSizes expectedSizes = primers.expectedSizes();
-        // Every column, every report (since 1.0): the probe columns and the size check were left out when no assay
-        // had a probe or a size, which moved the columns after them.
-        // Written beside it, then moved over it: a report cut short (a full disk) is not left under the name a
-        // script reads. Its lines end in LF on every system, as the other files a run writes do.
-        Path part = ca.canada.inspection.util.OutputFiles.partOf(report);
-        boolean written = false;
-        try {
-            try (BufferedWriter writer = Files.newBufferedWriter(part, StandardCharsets.UTF_8)) {
-                writer.write(HEADER);
-                writer.write('\n');
-                for (ReportRow row : rows) {
-                    writer.write(String.join("\t", ReportColumn.BEFORE_SIZE_CHECK.stream()
-                            .map(column -> column.value(row)).toList()));
-                    writer.write("\t" + expectedSizes.labelText(row.assay(), row.size()));
-                    for (ReportColumn column : ReportColumn.AFTER_SIZE_CHECK) {
-                        writer.write("\t" + column.value(row));
-                    }
-                    writer.write('\n');
-                }
+        // A row's text is made when it is asked for: a run of millions of products held them all twice, as rows
+        // and as text, until its last file was written.
+        return new Table(COLUMNS, new java.util.AbstractList<List<String>>() {
+            @Override
+            public List<String> get(int index) {
+                ReportRow row = rows.get(index);
+                List<String> line = new ArrayList<>(COLUMNS.size());
+                ReportColumn.BEFORE_SIZE_CHECK.forEach(column -> line.add(column.raw(row)));
+                line.add(expectedSizes.labelText(row.assay(), row.size()));
+                ReportColumn.AFTER_SIZE_CHECK.forEach(column -> line.add(column.raw(row)));
+                return line;
             }
-            ca.canada.inspection.util.OutputFiles.moveOver(part, report);
-            written = true;
+
+            @Override
+            public int size() {
+                return rows.size();
+            }
+        });
+    }
+
+    /** Writes {@code table}, the rows of a run ({@link #table}), as {@code report}, and returns it. */
+    public static Path write(Path report, Table table) {
+        try {
+            table.writeTsv(report);
         } catch (IOException e) {
             throw new UncheckedIOException("Unable to write consolidated report: " + report, e);
-        } finally {
-            // Whatever stopped it (a full disk, a row that could not be worked out): no half of a report is left.
-            if (!written) {
-                ca.canada.inspection.util.OutputFiles.deleteQuietly(part);
-            }
         }
         return report;
     }

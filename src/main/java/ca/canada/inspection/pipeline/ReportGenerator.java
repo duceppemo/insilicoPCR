@@ -53,7 +53,9 @@ public final class ReportGenerator {
         try {
             return write(context, readEvidence, extension, oligoTms, rows, readsReportedUnder, readsWithoutProbe,
                     written);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
+            // An error too (memory that ran out on a very large run): reports left whole beside a log that says
+            // the run failed are what this removal is for.
             for (Path file : written) {
                 try {
                     Files.deleteIfExists(file);
@@ -107,14 +109,18 @@ public final class ReportGenerator {
                                    Map<String, Map<String, String>> readsReportedUnder,
                                    Map<String, java.util.Set<String>> readsWithoutProbe, List<Path> written) {
         RunMonitor monitor = context.monitor();
-        Path report = ConsolidatedReport.write(context.directories().report(), rows, context.primers());
+        // The TSV file and the list of results.json are both written from one table, by the same code.
+        ca.canada.inspection.report.Table products = ConsolidatedReport.table(rows, context.primers());
+        Path report = ConsolidatedReport.write(context.directories().report(), products);
         written.add(report);
         monitor.info("Report written to " + report);
-        written.add(ca.canada.inspection.report.SamplesReport.write(report, context.samples().values(),
-                context.inputIssues(), rows));
+        ca.canada.inspection.report.Table samples = ca.canada.inspection.report.SamplesReport.table(
+                context.samples().values(), context.inputIssues(), rows);
+        written.add(ca.canada.inspection.report.SamplesReport.write(report, samples));
         List<ca.canada.inspection.pcr.NoProduct> noProducts = ca.canada.inspection.pcr.NoProduct.of(context.samples(),
                 context.primers(), context.config().ampliconOptions(), rows, readsReportedUnder, readsWithoutProbe);
-        written.add(ca.canada.inspection.report.NoProductReport.write(report, noProducts));
+        ca.canada.inspection.report.Table withoutProduct = ca.canada.inspection.report.NoProductReport.table(noProducts);
+        written.add(ca.canada.inspection.report.NoProductReport.write(report, withoutProduct));
         if (context.config().gel()) {
             // From the rows: the run has them, and need not read its report back.
             written.addAll(GelImageWriter.write(rows, context.primers().expectedSizes(),
@@ -133,14 +139,20 @@ public final class ReportGenerator {
         if (!minorityContigs.isEmpty()) {
             monitor.warning("Warning: " + minorityContigs);
         }
-        Path html = HtmlReport.write(new HtmlReport.Input(report, rows, context.samples().keySet(), fastqSampleNames(context.samples()),
+        HtmlReport.Input page = new HtmlReport.Input(report, rows, context.samples().keySet(), fastqSampleNames(context.samples()),
                 context.primers(), diagnostics.findings(),
                 RunSettings.details(Version.VERSION, context.config(), context.hasFastqSamples(),
                         context.dependencies().versions(), context.primers().mixGroups().groups(),
                         context.primers().degenerate()),
-                context.inputIssues(), splits, noProducts));
+                context.inputIssues(), splits, noProducts);
+        Path html = HtmlReport.write(page);
         written.add(html);
         monitor.info("HTML report written to " + html);
+        // The results as one document, for a program: the same tables, and the calls of the page's grid.
+        // One time for the two documents: when the run's reports were written, UTC to the second.
+        String date = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+        written.add(ca.canada.inspection.report.ResultsFile.write(page, date, samples, products, withoutProduct,
+                ca.canada.inspection.report.FastqDiagnosticsReport.table(diagnostics.findings())));
         List<String> qaLines = new ArrayList<>(QaLogWriter.inputIssueLines(context.inputIssues()));
         qaLines.addAll(context.primers().expectedSizes().qaLogLines());
         qaLines.addAll(context.primers().mixGroups().qaLogLines());
@@ -156,6 +168,8 @@ public final class ReportGenerator {
         // The record (log.txt) marks the run finished and names its report: a run stopped before it does not
         // write it, and the folder's log still names the last finished run's report.
         stopIfCancelled(monitor);
+        // The manifest, of every file written so far; then the record, which marks the run finished.
+        written.add(Manifest.write(context, page.runDetails(), date, List.copyOf(written)));
         QaLogWriter.write(context, Version.VERSION, report, qaLines);
         return new RunResult(report, html, List.copyOf(context.samples().keySet()),
                 context.inputIssues().stream().map(ca.canada.inspection.util.InputCheck.Issue::sample).distinct().toList());

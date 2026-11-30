@@ -25,18 +25,34 @@ public final class NoProductReport {
 
     /** Writes {@code noProducts} beside {@code report} and returns the file. */
     public static Path write(Path report, List<NoProduct> noProducts) {
-        Path file = RunFiles.beside(report, RunFiles.NO_PRODUCT);
-        try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            writer.write(HEADER);
-            writer.write('\n');
-            for (NoProduct row : noProducts) {
-                writer.write(String.join("\t", List.of(row.sample(), row.assay(), row.oligo(), row.reason(),
-                        row.site(), ReportColumn.tm(row.siteTm()), ReportColumn.tm(row.neededTm())).stream()
-                        .map(ReportColumn::cell).toList()));
-                writer.write('\n');
+        return write(report, table(noProducts));
+    }
+
+    /** The assays without a product as a table. */
+    public static Table table(List<NoProduct> noProducts) {
+        // A row's text is made when it is asked for, as the report's: a run of thousands of samples has a row for
+        // each assay without a product in each.
+        return new Table(List.of(HEADER.split("\t")), new java.util.AbstractList<List<String>>() {
+            @Override
+            public List<String> get(int index) {
+                NoProduct row = noProducts.get(index);
+                return List.of(row.sample(), row.assay(), row.oligo(), row.reason(), row.site(),
+                        ReportColumn.tm(row.siteTm()), ReportColumn.tm(row.neededTm()));
             }
+
+            @Override
+            public int size() {
+                return noProducts.size();
+            }
+        });
+    }
+
+    /** Writes {@code table}, the assays without a product ({@link #table}), beside {@code report}; returns the file. */
+    public static Path write(Path report, Table table) {
+        Path file = RunFiles.beside(report, RunFiles.NO_PRODUCT);
+        try {
+            table.writeTsv(file);
         } catch (IOException e) {
-            ca.canada.inspection.util.OutputFiles.deleteQuietly(file); // cut short, it would be read as whole
             throw new UncheckedIOException("Unable to write the assays without a product: " + file, e);
         }
         return file;

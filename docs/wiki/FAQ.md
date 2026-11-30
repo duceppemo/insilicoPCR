@@ -42,7 +42,7 @@ line is a description (since 0.11.0; earlier releases silently reported nothing 
 
 Open `report.html` in the output folder (in the GUI: **View HTML Report**). Its grid has
 one row per sample and one column per assay; each column head counts the positive samples, and the **By
-assay** section names them. See [HTML report](Reports#html-report).
+assay** section names them. See [HTML report](Reports#html-report). For a script, the answer is the `calls` list of `results.json`, a row for each sample and assay of the primer file with `Positive` `true`, `false` or `null` (a product of two assays of one reaction, a column of its own in the grid, is in `products`): see [Results as one document](Reports#results-as-one-document).
 
 ## Why is a product of the wrong size reported?
 

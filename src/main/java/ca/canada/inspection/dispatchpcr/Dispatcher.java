@@ -79,7 +79,7 @@ public final class Dispatcher {
                         + ". -i takes one file or one folder: give the folder that holds the files, and quote a"
                         + " path with spaces.");
             }
-            config = CliConfig.from(cmd);
+            config = CliConfig.from(cmd).withCommand(java.util.List.of(args));
             allowPartial = cmd.hasOption(ALLOW_PARTIAL);
         } catch (ParseException | IllegalArgumentException e) {
             // The message and where to look, on standard error: the 82 lines of the help on standard output buried

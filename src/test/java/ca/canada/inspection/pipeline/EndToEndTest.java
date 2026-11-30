@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -105,7 +106,7 @@ class EndToEndTest {
         // One run, one folder: its files under fixed names, and no working file left.
         try (java.util.stream.Stream<Path> files = Files.list(output)) {
             assertEquals(List.of(".insilicoPCR.lock", "log.txt", "no_product.tsv", "report.html", "report.tsv",
-                    "samples.tsv", "sites"), files.map(file -> file.getFileName().toString()).sorted().toList());
+                    "results.json", "run.json", "samples.tsv", "sites"), files.map(file -> file.getFileName().toString()).sorted().toList());
         }
         // LF on every system (on Windows, report.tsv and QAlog.txt ended their lines in CRLF, the other files in LF).
         for (Path written : List.of(report(output), output.resolve("log.txt"),
@@ -689,7 +690,7 @@ class EndToEndTest {
                 () -> pipeline(config(EXAMPLE.resolve("genomes"), output), new Recorder()).run());
 
         assertEquals("The output folder " + output + " already holds a run (log.txt, no_product.tsv, report.html,"
-                + " report.tsv, samples.tsv, sites): each run has a folder of its own. Choose another output folder, or give"
+                + " report.tsv, results.json, run.json, samples.tsv, sites): each run has a folder of its own. Choose another output folder, or give"
                 + " --force to replace that run's files.", refused.getMessage());
         assertTrue(RunFailure.isForTheUser(refused));
         assertEquals(first, lines(output.resolve("report.tsv")), "the run it holds is untouched");
@@ -717,7 +718,8 @@ class EndToEndTest {
         pipeline(PipelineConfig.builder(one, output, PRIMERS).threads(2).force(true).build(), monitor).run();
 
         assertTrue(monitor.messages.contains("--force: the files of the run the output folder held are removed"
-                + " (fastq_diagnostics.tsv, log.txt, no_product.tsv, report.html, report.tsv, samples.tsv, sites)"),
+                + " (fastq_diagnostics.tsv, log.txt, no_product.tsv, report.html, report.tsv, results.json, run.json,"
+                + " samples.tsv, sites)"),
                 monitor.messages.toString());
         assertFalse(Files.exists(output.resolve("fastq_diagnostics.tsv")));
         try (java.util.stream.Stream<Path> tables = Files.list(output.resolve("sites"))) {
@@ -725,6 +727,198 @@ class EndToEndTest {
         }
         assertEquals("the user's own", Files.readString(notes));
         assertEquals(List.of("isolate_01"), PreviousRun.open(output).samples());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theResultsAsOneDocumentHoldTheTablesOfTheReportsTypedAndTheCalls() throws IOException {
+        // results.json (3.0): what a program reads. A sample left out, a sample without a product, and one with two.
+        Path input = Files.createDirectory(directory.resolve("json-in"));
+        Files.copy(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"), input.resolve("isolate_01.fasta"));
+        // A file whose name holds what joins a sample's files in the TSV cell: in the document, one name.
+        Files.writeString(input.resolve("blank; 2.fasta"), ">c1\n" + "ACGT".repeat(300) + "\n");
+        Files.writeString(input.resolve("empty.fasta"), "");
+        Path output = directory.resolve("json-out");
+
+        pipeline(config(input, output), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        assertEquals(List.of("schema", "run", "samples", "calls", "products", "no_product", "fastq_diagnostics"),
+                List.copyOf(results.keySet()));
+        assertEquals("insilicoPCR/results/1", results.get("schema"));
+        Map<String, Object> run = (Map<String, Object>) results.get("run");
+        assertEquals(ca.canada.inspection.util.Version.VERSION, run.get("version"));
+        assertTrue(String.valueOf(run.get("date")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"),
+                "UTC, to the second: " + run.get("date"));
+        assertEquals(run.get("date"), ca.canada.inspection.util.Json.parseObject(Files.readString(
+                output.resolve("run.json"))).get("date"), "one time for the two documents");
+        assertEquals("2", ((Map<String, Object>) run.get("settings")).get("Threads (-t)"));
+
+        // Each list is its TSV file: the same rows, the fields named as the columns are, the values typed.
+        for (String[] pair : new String[][]{{"products", "report.tsv"}, {"samples", "samples.tsv"},
+                {"no_product", "no_product.tsv"}}) {
+            List<String> tsv = lines(output.resolve(pair[1]));
+            List<Map<String, Object>> list = (List<Map<String, Object>>) results.get(pair[0]);
+            assertEquals(tsv.size() - 1, list.size(), pair[0]);
+            for (Map<String, Object> row : list) {
+                assertEquals(List.of(tsv.getFirst().split("\t")), List.copyOf(row.keySet()), pair[0]);
+            }
+        }
+        List<Map<String, Object>> products = (List<Map<String, Object>>) results.get("products");
+        Map<String, Object> stxQ = products.stream().filter(row -> row.get("Assay").equals("stxQ")).findFirst().orElseThrow();
+        assertEquals(118L, stxQ.get("AmpliconSize"));
+        assertEquals(new java.math.BigDecimal("59.6"), stxQ.get("ForwardTm"));
+        assertEquals(true, stxQ.get("ProbeDetected"));
+        assertEquals(false, stxQ.get("Minority"));
+        assertEquals("target", stxQ.get("SizeCheck"));
+        assertEquals(null, stxQ.get("ReadsSupporting"));
+        assertEquals(null, stxQ.get("ContigDescription"));
+        Map<String, Object> toxA = products.stream().filter(row -> row.get("Assay").equals("toxA")).findFirst().orElseThrow();
+        assertEquals(null, toxA.get("ProbeDetected"), "an assay without a probe: the question does not arise");
+
+        List<Map<String, Object>> samples = (List<Map<String, Object>>) results.get("samples");
+        assertEquals(List.of("blank; 2", "empty", "isolate_01"), samples.stream().map(row -> row.get("Sample")).toList());
+        assertEquals(List.of("blank; 2.fasta"), samples.getFirst().get("Files"));
+        assertTrue(lines(output.resolve("samples.tsv")).get(1).contains("\tblank; 2.fasta\t"));
+        assertEquals(0L, samples.getFirst().get("Products"));
+        assertEquals("not-analysed", samples.get(1).get("Status"));
+        assertEquals(null, samples.get(1).get("Products"));
+        assertEquals(2L, samples.get(2).get("Detected"));
+
+        // The calls: a row for each sample and assay of the primer file, as the page's grid shows them, sorted by
+        // sample then assay, the sample left out among them; in no TSV file.
+        List<Map<String, Object>> calls = (List<Map<String, Object>>) results.get("calls");
+        assertEquals(List.of("blank; 2 stxQ none negative false 0 []", "blank; 2 toxA none negative false 0 []",
+                "empty stxQ not-analysed not-analysed null null null", "empty toxA not-analysed not-analysed null null null",
+                "isolate_01 stxQ target positive true 1 [118]", "isolate_01 toxA target positive true 1 [312]"),
+                calls.stream().map(call -> call.get("Sample") + " " + call.get("Assay") + " " + call.get("Call") + " "
+                        + call.get("Group") + " " + call.get("Positive") + " " + call.get("Products") + " "
+                        + call.get("Sizes")).toList());
+        assertEquals(List.of("Sample", "Assay", "Call", "Group", "Positive", "Products", "Sizes", "Note"),
+                List.copyOf(calls.getFirst().keySet()));
+        assertEquals(List.of(), results.get("fastq_diagnostics"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theManifestNamesWhatTheRunWasMadeOnAndTheFilesItWrote() throws IOException {
+        Path output = directory.resolve("manifest-out");
+        Path genomes = EXAMPLE.resolve("genomes");
+
+        pipeline(config(genomes, output), new Recorder()).run();
+
+        Map<String, Object> manifest = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("run.json")));
+        assertEquals(List.of("schema", "version", "date", "command", "settings", "tools", "primers", "input",
+                "samples", "outputs"), List.copyOf(manifest.keySet()));
+        assertEquals("insilicoPCR/run/1", manifest.get("schema"));
+        assertEquals(null, manifest.get("command"), "a run that was not started from the command line");
+        assertTrue(String.valueOf(manifest.get("tools")).matches("BBTools \\d.*Java \\d.*"), manifest.get("tools").toString());
+        // The primer file by what it holds; an input file by its path, size and time of last change.
+        Map<String, Object> primers = (Map<String, Object>) manifest.get("primers");
+        assertEquals(PRIMERS.toString(), primers.get("path"));
+        assertEquals(Files.size(PRIMERS), primers.get("size"));
+        assertEquals(List.of("path", "size", "modified", "sha256"), List.copyOf(primers.keySet()));
+        assertEquals(sha256(PRIMERS), primers.get("sha256"));
+        assertTrue(String.valueOf(manifest.get("date")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"));
+        assertEquals(genomes.toString(), manifest.get("input"));
+        List<Map<String, Object>> samples = (List<Map<String, Object>>) manifest.get("samples");
+        assertEquals(5, samples.size());
+        Map<String, Object> file = ((List<Map<String, Object>>) samples.getFirst().get("files")).getFirst();
+        assertEquals(List.of("name", "status", "files"), List.copyOf(samples.getFirst().keySet()));
+        assertEquals(List.of("isolate_01", "analysed"), List.of(samples.getFirst().get("name"), samples.getFirst().get("status")));
+        assertEquals(List.of("path", "size", "modified"), List.copyOf(file.keySet()));
+        assertEquals(genomes.resolve("isolate_01.fasta").toString(), file.get("path"));
+        assertEquals(Files.size(genomes.resolve("isolate_01.fasta")), file.get("size"));
+        assertTrue(String.valueOf(file.get("modified")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"),
+                String.valueOf(file.get("modified")));
+        // Every file it wrote, with what it holds: a copy of the folder can be checked against it.
+        List<Map<String, Object>> outputs = (List<Map<String, Object>>) manifest.get("outputs");
+        assertEquals(List.of("report.tsv", "samples.tsv", "no_product.tsv", "report.html", "results.json",
+                "sites/isolate_01.tsv", "sites/isolate_02.tsv", "sites/isolate_03.tsv", "sites/isolate_04.tsv",
+                "sites/isolate_05.tsv", "log.txt"), outputs.stream().map(entry -> entry.get("path")).toList());
+        for (Map<String, Object> written : outputs.subList(0, outputs.size() - 1)) {
+            Path path = output.resolve((String) written.get("path"));
+            assertEquals(Files.size(path), written.get("size"), path.toString());
+            assertEquals(sha256(path), written.get("sha256"), path.toString());
+        }
+        assertEquals(null, outputs.getLast().get("sha256"), "the log is added to as the run ends");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theCallsAreTheGridsForTheAssaysOfThePrimerFile() throws IOException {
+        // A probe that binds nowhere (its product is listed, not detected), and the two assays in one reaction
+        // (mix=): their primers also pair with each other, and such a product is no assay of the primer file.
+        Path primers = Files.writeString(directory.resolve("calls-primers.fasta"), Files.readString(PRIMERS)
+                .replace(">toxA-F size=312", ">toxA-F size=312 mix=duplex").replace(">stxQ-F size=118",
+                        ">stxQ-F size=118 mix=duplex").replace("TCAGGACCTAACCTGAGGTAAACC", "GTACGTCAGTCATGCATGACGTAC"));
+        Path output = directory.resolve("calls-out");
+
+        pipeline(PipelineConfig.builder(EXAMPLE.resolve("genomes"), output, primers).threads(2).build(), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        List<Map<String, Object>> products = (List<Map<String, Object>>) results.get("products");
+        List<Map<String, Object>> calls = (List<Map<String, Object>>) results.get("calls");
+        assertTrue(products.stream().anyMatch(row -> "two-assays".equals(row.get("Pairing"))
+                && String.valueOf(row.get("Assay")).contains("+")), "a product of two assays is among the products");
+        // A row for each sample and assay of the primer file, and no other: the page's column for the products
+        // of two assays (stxQ+toxA) is no assay, and read as one it made a sample positive for it.
+        assertEquals(10, calls.size());
+        assertEquals(java.util.Set.of("stxQ", "toxA"), calls.stream().map(call -> call.get("Assay"))
+                .collect(java.util.stream.Collectors.toSet()));
+        // Not detected: the size of the product is shown, as on the page ("\u2298 118"); neither true nor false
+        // would be the wrong answer here, it is a negative of the assay.
+        Map<String, Object> stxQ = calls.stream().filter(call -> call.get("Sample").equals("isolate_01")
+                && call.get("Assay").equals("stxQ")).findFirst().orElseThrow();
+        assertEquals(List.of("not-detected", "negative", false, 1L, List.of(118L)), List.of(stxQ.get("Call"),
+                stxQ.get("Group"), stxQ.get("Positive"), stxQ.get("Products"), stxQ.get("Sizes")));
+        assertTrue(String.valueOf(stxQ.get("Note")).startsWith("Not detected: "), String.valueOf(stxQ.get("Note")));
+        assertTrue(Files.readString(output.resolve("report.html")).contains("\u2298 118"));
+        // Sorted by sample, then assay.
+        assertEquals(calls.stream().map(call -> call.get("Sample") + " " + call.get("Assay")).sorted().toList(),
+                calls.stream().map(call -> call.get("Sample") + " " + call.get("Assay")).toList());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theManifestGivesThePrimerFileAsTheRunReadIt() throws IOException {
+        // Hashed at the run's end, a primer file moved meanwhile failed the run at its last step, its reports
+        // removed; one edited meanwhile was given with the checksum of what the run did not read.
+        Path primers = Files.copy(PRIMERS, directory.resolve("moved-primers.fasta"));
+        String read = sha256(primers);
+        Path output = directory.resolve("moved-out");
+        Recorder monitor = new Recorder() {
+            @Override
+            public void stepDone(Step step) {
+                super.stepDone(step);
+                if (step == Step.PRIMERS) {
+                    try {
+                        Files.delete(primers);
+                    } catch (IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                }
+            }
+        };
+
+        pipeline(PipelineConfig.builder(EXAMPLE.resolve("genomes"), output, primers).threads(2).build(), monitor).run();
+
+        Map<String, Object> manifest = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("run.json")));
+        assertEquals(read, ((Map<String, Object>) manifest.get("primers")).get("sha256"));
+        assertEquals(lines(EXAMPLE.resolve("report.tsv")), lines(output.resolve("report.tsv")));
+    }
+
+    private static String sha256(Path file) throws IOException {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(Files.readAllBytes(file)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Test

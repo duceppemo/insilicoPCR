@@ -99,6 +99,11 @@ class DispatcherTest {
 
         assertEquals(Files.readString(example.resolve("report.tsv")).replace("\r", ""),
                 Files.readString(output.resolve("report.tsv")).replace("\r", ""));
+        // The manifest keeps the command line as it was given.
+        java.util.Map<String, Object> manifest = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("run.json")));
+        assertEquals(java.util.List.of("-i", example.resolve("genomes").toString(), "-o", output.toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2"), manifest.get("command"));
 
         // One run, one folder (3.0): a second run into it is refused, with nothing written, and --force replaces it.
         String before = Files.readString(output.resolve("log.txt"));
@@ -106,8 +111,8 @@ class DispatcherTest {
         // Exit code 2: nothing was started, as for an output folder that is a file.
         assertEquals(2, run("-i", example.resolve("genomes").toString(), "-o", output.toString(),
                 "-p", example.resolve("primers.fasta").toString(), "-t", "2"), err());
-        assertTrue(err().contains("already holds a run (log.txt, no_product.tsv, report.html, report.tsv, samples.tsv,"
-                + " sites):"
+        assertTrue(err().contains("already holds a run (log.txt, no_product.tsv, report.html, report.tsv, results.json,"
+                + " run.json, samples.tsv, sites):"
                 + " each run has a folder of its own. Choose another output folder, or give --force to replace that"
                 + " run's files."), err());
         assertEquals(before, Files.readString(output.resolve("log.txt")));
@@ -115,7 +120,7 @@ class DispatcherTest {
                 "-p", example.resolve("primers.fasta").toString(), "-t", "2", "--force"), err());
         String after = Files.readString(output.resolve("log.txt"));
         assertTrue(after.contains("--force: the files of the run the output folder held are removed (log.txt,"
-                + " no_product.tsv, report.html, report.tsv, samples.tsv, sites)"), after);
+                + " no_product.tsv, report.html, report.tsv, results.json, run.json, samples.tsv, sites)"), after);
     }
 
     @Test
@@ -146,7 +151,7 @@ class DispatcherTest {
         assertEquals(2, run("-i", input.toString(), "-o", output.toString(), "-p",
                 example.resolve("primers.fasta").toString(), "-t", "2"), err());
         assertTrue(err().contains("already holds a run (fastq_diagnostics.tsv, log.txt, no_product.tsv, report.html,"
-                + " report.tsv, samples.tsv, ...)"), err());
+                + " report.tsv, results.json, run.json, samples.tsv, sites, work)"), err());
     }
 
     @Test

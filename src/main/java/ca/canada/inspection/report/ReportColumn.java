@@ -101,7 +101,8 @@ public enum ReportColumn {
 
     /** A Tm as the report writes it: {@code 58.7}; empty for none ({@code NaN}). */
     public static String tm(double tm) {
-        return Double.isNaN(tm) ? "" : String.format(java.util.Locale.ROOT, "%.1f", tm);
+        // None, and one that is no temperature at all: the column holds a number or nothing.
+        return Double.isFinite(tm) ? ca.canada.inspection.util.Numbers.tenth(tm) : "";
     }
 
     private final String header;
@@ -143,6 +144,11 @@ public enum ReportColumn {
             case ReportRow.Source.Reads reads -> "reads";
             case ReportRow.Source.Extension extension -> "extension";
         };
+    }
+
+    /** The row's value in this column, as the run has it: before a TSV cell is made of it ({@link #cell}). */
+    public String raw(ReportRow row) {
+        return value.apply(row);
     }
 
     /** The row's value in this column, as one TSV cell. */

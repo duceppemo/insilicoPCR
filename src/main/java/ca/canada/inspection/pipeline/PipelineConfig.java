@@ -22,7 +22,8 @@ public record PipelineConfig(
         InputCheck.Depth inputCheck,
         int bbtoolsMemoryGiB,
         boolean keepWork,
-        boolean force
+        boolean force,
+        java.util.List<String> command
 ) {
     /** {@link #bbtoolsMemoryGiB} for the budget {@link ChildJavaMemory} works out from the computer. */
     public static final int AUTOMATIC_BBTOOLS_MEMORY = 0;
@@ -35,6 +36,7 @@ public record PipelineConfig(
         Objects.requireNonNull(tadpole, "tadpole");
         Objects.requireNonNull(readExtension, "readExtension");
         Objects.requireNonNull(inputCheck, "inputCheck");
+        command = java.util.List.copyOf(command);
         ReadLevelCaller.requireFraction(readMinFraction);
         if (threads < 1) {
             throw new IllegalArgumentException("-t (threads) must be at least 1, not " + threads);
@@ -52,13 +54,19 @@ public record PipelineConfig(
     /** These settings with {@code options} for the primer sites and products. */
     public PipelineConfig withAmpliconOptions(AmpliconOptions options) {
         return new PipelineConfig(input, output, primers, threads, options, gel, tadpole, readMinFraction,
-                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
+                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
+    }
+
+    /** These settings, started with the arguments {@code command} (the command line's), for the run's manifest. */
+    public PipelineConfig withCommand(java.util.List<String> command) {
+        return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
+                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
     }
 
     /** These settings for a run into {@code folder}. */
     public PipelineConfig withOutput(Path folder) {
         return new PipelineConfig(input, folder, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
-                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
+                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
     }
 
     /** As written, or one folder reached by two paths (a symbolic link). */
@@ -176,7 +184,7 @@ public record PipelineConfig(
         /** @throws IllegalArgumentException when a setting is out of range */
         public PipelineConfig build() {
             return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole,
-                    readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
+                    readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, java.util.List.of());
         }
     }
 

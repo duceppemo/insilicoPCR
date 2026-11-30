@@ -13,6 +13,15 @@ public final class Numbers {
         return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
+    /**
+     * {@code value} to a tenth, as a report writes a temperature: {@code 58.7}. One just under zero rounds to no
+     * degree at all, which has no sign: {@code 0.0}, not {@code -0.0}, in a table and in the sentence beside it.
+     */
+    public static String tenth(double value) {
+        String text = String.format(java.util.Locale.ROOT, "%.1f", value);
+        return text.equals("-0.0") ? "0.0" : text;
+    }
+
     /** @throws IllegalArgumentException when {@code value} is negative, named {@code label} (an option's name) */
     public static void requireNonNegative(int value, String label) {
         if (value < 0) {

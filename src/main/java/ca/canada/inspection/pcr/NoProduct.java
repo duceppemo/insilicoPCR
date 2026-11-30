@@ -202,8 +202,8 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         List<String> differences = ReportRow.differences(probe.mismatches(), 0);
         String binding = differences.isEmpty() ? "" : " (" + String.join(", ", differences) + ")";
         String reason = probe.tm() < needed
-                ? String.format(Locale.ROOT, "no site reaches %s °C%s; the best melts at %.1f °C%s",
-                Numbers.plain(needed), where, below(probe.tm(), needed), binding)
+                ? String.format(Locale.ROOT, "no site reaches %s °C%s; the best melts at %s °C%s",
+                Numbers.plain(needed), where, Numbers.tenth(below(probe.tm(), needed)), binding)
                 : "no site is accepted" + where + binding;
         return new NoProduct(sample, assay, probe.id(), reason + alone,
                 held.contig() + ":" + probe.start() + "-" + probe.end(), below(probe.tm(), needed), needed);
@@ -261,9 +261,9 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             String named = best == null ? highest : closest;
             double own = gate.perfectTm(primers.sequence(named).toUpperCase(Locale.ROOT));
             return new NoProduct(sample, assay, named, String.format(Locale.ROOT,
-                    noSite + " reaches %s °C%s, and its Tm on a perfect match is %.1f °C: it is unlikely to anneal"
+                    noSite + " reaches %s °C%s, and its Tm on a perfect match is %s °C: it is unlikely to anneal"
                             + " at this temperature (lower the annealing temperature, --anneal-temp or the assay's"
-                            + " ta=, or raise --tm-margin)%s", Numbers.plain(minimum), where, below(own, minimum),
+                            + " ta=, or raise --tm-margin)%s", Numbers.plain(minimum), where, Numbers.tenth(below(own, minimum)),
                     alone),
                     best == null ? "" : site(best.site()), best == null ? Double.NaN : below(best.tm(), minimum), minimum);
         }
@@ -278,14 +278,14 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         String reason = best.failsThreePrimeRule()
                 ? "no site is accepted" + where + "; the best fails the 3' rule, with a 3' penalty of "
                 + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)" + binding
-                : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %.1f °C%s",
-                Numbers.plain(needed), where, below(best.tm(), needed), binding);
+                : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %s °C%s",
+                Numbers.plain(needed), where, Numbers.tenth(below(best.tm(), needed)), binding);
         // The best site is the one most like the oligo, its own site: said beside it, a site of another place that
         // comes nearer to being accepted (it passes the 3' rule, and melts within a few degrees of the Tm needed).
         NearMiss nearer = nearest.get(closest);
         String another = nearer != null && !nearer.samePlaceAs(best) && needed - nearer.tm() <= NEAR_ACCEPTED
-                ? String.format(Locale.ROOT, "; another site comes nearer to being accepted: it melts at %.1f °C (%s)",
-                below(nearer.tm(), needed), site(nearer.site())) : "";
+                ? String.format(Locale.ROOT, "; another site comes nearer to being accepted: it melts at %s °C (%s)",
+                Numbers.tenth(below(nearer.tm(), needed)), site(nearer.site())) : "";
         return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), below(best.tm(), needed),
                 needed);
     }

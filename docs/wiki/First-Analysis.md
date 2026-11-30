@@ -54,6 +54,7 @@ grid has one row per sample and one column per assay, and shows which samples ar
 size in each cell. Then review, as needed:
 
 - `report.tsv`: the same results as a table, one row per amplicon
+- `results.json`: the same results as one document, for a script (the call of each sample for each assay among them)
 - `samples.tsv`: every sample, with its number of products (a sample without one has no row in `report.tsv`)
 - `no_product.tsv`: each assay without a product in a sample, and why
 - the synthetic gel view

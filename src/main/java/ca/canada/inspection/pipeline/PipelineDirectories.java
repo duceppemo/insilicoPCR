@@ -62,8 +62,8 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
     }
 
     /** The reports of a run, which say a folder holds one. */
-    private static final List<String> RESULTS = List.of(RunFiles.REPORT, RunFiles.SAMPLES, RunFiles.NO_PRODUCT,
-            RunFiles.FASTQ_DIAGNOSTICS, RunFiles.HTML);
+    private static final List<String> RESULTS = List.of(RunFiles.RESULTS, RunFiles.MANIFEST, RunFiles.REPORT,
+            RunFiles.SAMPLES, RunFiles.NO_PRODUCT, RunFiles.FASTQ_DIAGNOSTICS, RunFiles.HTML);
 
     /**
      * Whether {@code name} is a gel picture of a run: {@code gel.png}, or {@code gel_page_001.png} and on; as a
@@ -306,7 +306,8 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
         if (held.isEmpty()) {
             return false;
         }
-        String names = String.join(", ", held.stream().limit(6).toList()) + (held.size() > 6 ? ", ..." : "");
+        // The first dozen: every name of a run without many gel pictures.
+        String names = String.join(", ", held.stream().limit(12).toList()) + (held.size() > 12 ? ", ..." : "");
         if (!isARuns()) {
             throw new OutputFolderHoldsARun("The output folder " + output + " holds files under names a run"
                     + " writes (" + names + "), and is not the folder of a run: it has no log.txt that a run"
@@ -435,7 +436,7 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
 
     /**
      * Removes the tables of sites ({@code sites/*.tsv}, those written beside their name too), and the folder when
-     * nothing else is in it.
+     * nothing else is in it: every table there is a run's (a folder of a run holds one run's files).
      *
      * @return whether there was one to remove
      */
@@ -505,6 +506,15 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
         if (isOnlyTheMark()) {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(mark);
             ca.canada.inspection.util.OutputFiles.deleteQuietly(work);
+            if (Files.isDirectory(work, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                // The folder could not be removed (one that cannot be written): its mark again, or it is no
+                // run's any more, and every later run is refused for it, with --force too.
+                try {
+                    Files.writeString(mark, "");
+                } catch (IOException ignored) {
+                    // nothing can be written there: it is as it was found
+                }
+            }
         }
     }
 

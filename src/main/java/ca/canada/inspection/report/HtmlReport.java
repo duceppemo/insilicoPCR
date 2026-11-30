@@ -186,6 +186,16 @@ public final class HtmlReport {
 
     /** One cell of the grid. */
     record Cell(State state, List<Product> products, String note) {
+        /**
+         * The sizes the cell shows, smallest first: those that decide the state; for a cell whose products all
+         * lack their probe, those products' sizes (it read "+1" with no size shown, on the cell and to a screen
+         * reader). {@code results.json} gives the same.
+         */
+        List<Integer> shownSizes() {
+            return state == State.NOT_DETECTED
+                    ? products.stream().map(Product::size).distinct().sorted().toList() : sizes();
+        }
+
         /** Sizes of the products that decide the state, smallest first. */
         List<Integer> sizes() {
             if (state == State.MINORITY) {
@@ -538,9 +548,7 @@ public final class HtmlReport {
         State state = cell.state();
         // The sizes that decide the state; for a cell whose products all lack their probe, those products' sizes
         // (it read "+1" with no size shown, on the cell and to a screen reader).
-        List<Integer> sizes = state == State.NOT_DETECTED
-                ? cell.products().stream().map(Product::size).distinct().sorted().toList()
-                : cell.sizes();
+        List<Integer> sizes = cell.shownSizes();
         StringBuilder text = new StringBuilder(state.glyph);
         if (!sizes.isEmpty()) {
             text.append(text.isEmpty() ? "" : " ").append(sizes.getFirst());

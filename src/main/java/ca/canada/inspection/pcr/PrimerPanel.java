@@ -84,6 +84,20 @@ public final class PrimerPanel {
         return new PrimerPanel(sequences, expectedSizes, mixGroups, annealTemps);
     }
 
+    /** The primer file as it was when this panel was read from it; {@code null} for a panel not read from a file. */
+    private ca.canada.inspection.util.FileStamp source;
+
+    /** This panel, read from {@code source}: its path, size, time of last change and checksum then. */
+    public PrimerPanel readFrom(ca.canada.inspection.util.FileStamp source) {
+        this.source = source;
+        return this;
+    }
+
+    /** The primer file as it was when the panel was read from it, or {@code null}. */
+    public ca.canada.inspection.util.FileStamp source() {
+        return source;
+    }
+
     /** Sequences by oligo ID, in the order of the primer file. */
     public Map<String, String> sequences() {
         return sequences;

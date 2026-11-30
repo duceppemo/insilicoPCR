@@ -119,7 +119,7 @@ Every setting of the window has a command-line equivalent. The command line has 
 |---|---|
 | `consolidated_report/report.html` | [HTML report](Reports#html-report): which samples are positive for which assay, then every amplicon |
 | `consolidated_report/report.tsv` | One row per amplicon; the source of the HTML report and of the synthetic gel. Its columns and how it is written: [File format](Reports#file-format) |
-| `consolidated_report/report_samples.tsv` | Since 1.0: every sample of the run, analysed or left out (and why), with its number of products; the samples with no row in `report.tsv` are found here. See [Samples file](Reports#samples-file) |
+| `consolidated_report/report_samples.tsv` | Since 1.0: every sample of the run, analysed or left out (and why), with its number of products and how many of them are detected; the samples with no row in `report.tsv` are found here. See [Samples file](Reports#samples-file) |
 | `consolidated_report/report_no_product.tsv` | Since 2.0: each assay without a product in a sample, and why (the oligo without an accepted site, its best site and its Tm, the rule it fails). See [Assays without a product](Reports#assays-without-a-product) |
 | `consolidated_report/report_fastq_diagnostics.tsv` | FASTQ input only: why an assay was not reported although its primers are in the reads |
 | `detailed_report/<sample>/` | The primer and probe sites the rules accept per sample, in the table BLAST wrote up to 2.x (before 0.15.3, every alignment) and, for FASTQ input, the baited reads and mini-assembly |

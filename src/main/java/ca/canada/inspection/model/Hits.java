@@ -25,6 +25,8 @@ public final class Hits {
     private final HashMap<String, Integer> lengths = new HashMap<>();
     /** The best site each oligo has that the Tm rule rejected, by oligo: why an assay made no product. */
     private final HashMap<String, NearMiss> nearMisses = new HashMap<>();
+    /** Of each oligo's rejected sites that pass the 3' rule, the one that melts highest. */
+    private final HashMap<String, NearMiss> nearestToAccepted = new HashMap<>();
     /** The sites of each probe the rules rejected, by oligo: a contig's, for the products without their probe. */
     private final HashMap<String, ArrayList<Site>> rejectedProbes = new HashMap<>();
     /** Results worked out from the hits and descriptions (the products), until either changes. */
@@ -44,11 +46,22 @@ public final class Hits {
     /** Records a site of {@code oligoId} the Tm rule rejected; kept when closer to passing than the one kept so far. */
     public synchronized void nearMiss(String oligoId, NearMiss miss) {
         nearMisses.merge(oligoId, miss, (kept, offered) -> offered.closerThan(kept) ? offered : kept);
+        if (!miss.failsThreePrimeRule()) {
+            nearestToAccepted.merge(oligoId, miss, (kept, offered) -> offered.nearerToAcceptedThan(kept) ? offered : kept);
+        }
     }
 
     /** The best rejected site of each oligo ({@link #nearMiss}), by oligo ID; a copy. */
     public synchronized Map<String, NearMiss> nearMisses() {
         return Map.copyOf(nearMisses);
+    }
+
+    /**
+     * Of each oligo's rejected sites that pass the 3' rule, the one that melts highest, by oligo ID; a copy. It
+     * need not be the oligo's best rejected site ({@link #nearMisses}), which is the one most like the oligo.
+     */
+    public synchronized Map<String, NearMiss> nearestToAccepted() {
+        return Map.copyOf(nearestToAccepted);
     }
 
     /**
@@ -144,6 +157,7 @@ public final class Hits {
         kept.lengths.putAll(lengths);
         kept.circles.putAll(circles);
         kept.nearMisses.putAll(nearMisses);
+        kept.nearestToAccepted.putAll(nearestToAccepted);
         rejectedProbes.forEach((oligo, sites) -> kept.rejectedProbes.put(oligo, new ArrayList<>(sites)));
         byOligo.forEach((oligo, hits) -> hits.stream().filter(keep).forEach(hit -> kept.add(oligo, hit)));
         return kept;

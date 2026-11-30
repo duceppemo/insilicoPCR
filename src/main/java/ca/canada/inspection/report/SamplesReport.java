@@ -28,7 +28,8 @@ public final class SamplesReport {
     /** The file's name after the report's own: {@code report_samples.tsv}. */
     public static final String SUFFIX = "_samples.tsv";
 
-    public static final String HEADER = String.join("\t", "Sample", "Status", "Input", "Files", "Products", "Reason");
+    public static final String HEADER = String.join("\t", "Sample", "Status", "Input", "Files", "Products", "Detected",
+            "Reason");
 
     /** A sample analysed. */
     public static final String ANALYSED = "analysed";
@@ -51,11 +52,18 @@ public final class SamplesReport {
         Map<String, Integer> products = new TreeMap<>();
         rows.stream().map(row -> List.of(row.sample(), row.assay(), row.contig(), String.valueOf(row.start()),
                 String.valueOf(row.end()))).distinct().forEach(product -> products.merge(product.getFirst(), 1, Integer::sum));
+        // Those of them that count for their assay: the probe detects them, or the assay has none (since 3.0, when
+        // a product without its probe is a product too: a sample with only such products is negative).
+        Map<String, Integer> detected = new TreeMap<>();
+        rows.stream().filter(ReportRow::detected).map(row -> List.of(row.sample(), row.assay(), row.contig(),
+                String.valueOf(row.start()), String.valueOf(row.end()))).distinct()
+                .forEach(product -> detected.merge(product.getFirst(), 1, Integer::sum));
         Map<String, List<String>> lines = new TreeMap<>();
         for (Sample sample : samples) {
             lines.put(sample.getName(), List.of(sample.getName(), ANALYSED, input(sample.getFileType()),
                     String.join("; ", sample.files().stream().map(file -> file.getFileName().toString()).toList()),
-                    String.valueOf(products.getOrDefault(sample.getName(), 0)), ""));
+                    String.valueOf(products.getOrDefault(sample.getName(), 0)),
+                    String.valueOf(detected.getOrDefault(sample.getName(), 0)), ""));
         }
         Map<String, List<InputCheck.Issue>> leftOut = new LinkedHashMap<>();
         issues.forEach(issue -> leftOut.computeIfAbsent(issue.sample(), name -> new ArrayList<>()).add(issue));
@@ -63,7 +71,7 @@ public final class SamplesReport {
                 problems.stream().flatMap(issue -> issue.files().stream()).anyMatch(SamplesReport::reads) ? "reads"
                         : "assembly",
                 String.join("; ", problems.stream().flatMap(issue -> issue.sampleFiles().stream()).distinct().toList()), "",
-                String.join("; ", problems.stream().map(issue -> issue.problem()
+                "", String.join("; ", problems.stream().map(issue -> issue.problem()
                         + (issue.detail().isEmpty() ? "" : " (" + issue.detail() + ")")).toList()))));
 
         Path file = ConsolidatedReport.sibling(report, SUFFIX);

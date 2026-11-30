@@ -14,12 +14,15 @@ import java.util.Map;
 /** Shared gene color palette for the interactive gel viewer and the PNG export. */
 public final class GelColors {
 
-    /** Colorblind-aware categorical palette (matplotlib "tab10"). */
+    /**
+     * Colorblind-aware categorical palette (matplotlib "tab10", but for its tenth colour: a dark indigo in place
+     * of the grey, which read like the dark grey of a product its probe does not detect, {@link #NOT_DETECTED}).
+     */
     public static final Color[] PALETTE = {
             Color.rgb(31, 119, 180), Color.rgb(214, 39, 40), Color.rgb(44, 160, 44),
             Color.rgb(255, 127, 14), Color.rgb(148, 103, 189), Color.rgb(23, 190, 207),
             Color.rgb(140, 86, 75), Color.rgb(227, 119, 194), Color.rgb(188, 189, 34),
-            Color.rgb(127, 127, 127)
+            Color.rgb(57, 59, 121)
     };
 
     private GelColors() {

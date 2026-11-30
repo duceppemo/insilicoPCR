@@ -248,9 +248,9 @@ class ProductsTest {
 
     @Test
     void aProductOneAssaysProbeDetectsIsNotHiddenByTheOtherAssaysThatDoesNot() {
-        // An allele-discrimination duplex: a and b share their primers and the reaction, each with a probe of its
-        // own. Only b's probe has a site in the product: the product is reported once, detected, under b (it was
-        // reported under a, by its name, as not detected, and b, the positive assay, had no row).
+        // a and b share their primers, their probe (one sequence under two IDs) and the reaction. Only b's probe
+        // has an accepted site in the product: the product is reported once, detected, under b (it was reported
+        // under a, by its name, as not detected, and b, the positive assay, had no row).
         Map<String, String> sequences = new LinkedHashMap<>();
         for (String id : List.of("a-F", "a-R", "a-P", "b-F", "b-R", "b-P")) {
             sequences.put(id, PRIMER_20);
@@ -351,6 +351,65 @@ class ProductsTest {
         mergedInto.clear();
         assertEquals(List.of(other, b), Products.readRowsOncePerReaction(List.of(other, b), duplex, mergedInto));
         assertEquals(Map.of(), mergedInto);
+    }
+
+    @Test
+    void assaysOfAReactionWithDifferentProbesEachKeepTheirRowOfTheMolecule() {
+        // A duplex: a and b share their primers and the reaction, each with a probe of its own (two targets, or
+        // two alleles). The molecule is one, but each probe detects it or not, and that is each assay's result:
+        // a row each. (It was reported once, under the first assay whose probe detects it, and the other read
+        // "no product" whatever its probe did.)
+        Map<String, String> sequences = new LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "a-P", "b-F", "b-R")) {
+            sequences.put(id, PRIMER_20);
+        }
+        sequences.put("b-P", "TTTTGGGGCCCCAAAATTTT");
+        PrimerPanel duplex = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        java.util.function.Function<List<String>, Sample> with = probes -> {
+            Sample sample = new Sample("S");
+            for (String id : List.of("a-F", "b-F")) {
+                sample.hits().add(id, plusHit(id, "c1", 101));
+            }
+            for (String id : List.of("a-R", "b-R")) {
+                sample.hits().add(id, minusHit(id, "c1", 581));
+            }
+            probes.forEach(id -> sample.hits().add(id, plusHit(id, "c1", 301)));
+            return sample;
+        };
+        java.util.function.Function<Sample, List<String>> rows = sample -> Products.of(sample, duplex, options)
+                .stream().map(row -> row.assay() + (row.detected() ? " yes" : " no")).toList();
+
+        Sample both = with.apply(List.of("a-P", "b-P"));
+        assertEquals(List.of("a yes", "b yes"), rows.apply(both));
+        assertEquals(Map.of(), Products.reportedUnder(both, duplex, options));
+        assertEquals(List.of("a no", "b yes"), rows.apply(with.apply(List.of("b-P"))));
+        assertEquals(List.of("a yes", "b no"), rows.apply(with.apply(List.of("a-P"))));
+        assertEquals(List.of("a no", "b no"), rows.apply(with.apply(List.of())));
+        // The assay whose probe does not detect it is listed with its probe's reason; the other is not listed.
+        Sample onlyB = with.apply(List.of("b-P"));
+        assertEquals(List.of("a a-P no site: none was found between its primers' sites"), NoProduct.of(
+                Map.of("S", onlyB), duplex, options, Products.ofRun(Map.of("S", onlyB), duplex, options, Map.of()))
+                .stream().map(row -> row.assay() + " " + row.oligo() + " " + row.reason()).toList());
+
+        // Called from reads, on reads of their own: likewise a row each, and neither under the other.
+        ReportRow aNo = readRow("a", "read_1", 500).withProbe(ReportRow.Probe.notDetected("a-P"));
+        ReportRow bYes = readRow("b", "read_7", 500).withProbe(new ReportRow.Probe("b-P", 200, 219, 0, 20, 60.0));
+        Map<String, String> mergedInto = new java.util.HashMap<>();
+        assertEquals(List.of(aNo, bYes), Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto));
+        assertEquals(Map.of(), mergedInto);
+        // An assay without a probe sharing the primers keeps its row too: it asks no probe of the molecule.
+        Map<String, String> withPlain = new LinkedHashMap<>(sequences);
+        withPlain.put("c-F", PRIMER_20);
+        withPlain.put("c-R", PRIMER_20);
+        PrimerPanel triplex = PrimerPanel.of(withPlain, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one", "c-F", "mix=one")));
+        Sample three = with.apply(List.of("b-P"));
+        three.hits().add("c-F", plusHit("c-F", "c1", 101));
+        three.hits().add("c-R", minusHit("c-R", "c1", 581));
+        assertEquals(List.of("a no", "b yes", "c yes"), Products.of(three, triplex, options).stream()
+                .map(row -> row.assay() + (row.detected() ? " yes" : " no")).toList());
     }
 
     @Test

@@ -5,7 +5,7 @@ geometry/degenerate-a	FOUND	yes
 geometry/degenerate-b	FOUND	yes	
 geometry/far	FOUND	yes	
 geometry/gzip	FOUND	yes	
-geometry/lonely	ABSENT	yes	site Tm too low
+geometry/lonely	ABSENT	yes	3' rule
 geometry/lower-case	FOUND	yes	
 geometry/minus	FOUND	yes	
 geometry/mix	FOUND	yes	
@@ -25,54 +25,54 @@ geometry/size60	FOUND	yes
 geometry/size8000	ABSENT	yes	sites do not pair
 geometry/split	ABSENT	yes	PRIMERS_AT_CONTIG_ENDS
 geometry/twice	FOUND	yes	
-reads/absent_01@assembly	ABSENT	yes	site Tm too low
-reads/absent_01@reads_2x100_short_60x	ABSENT	yes	site Tm too low
+reads/absent_01@assembly	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_01@reads_2x100_short_60x	ABSENT	yes	site Tm too low + 3' rule
 reads/absent_01@reads_2x150_15x	ABSENT	yes	site Tm too low
 reads/absent_01@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_02@assembly	ABSENT	yes	site Tm too low
-reads/absent_02@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_02@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_02@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_03@assembly	ABSENT	yes	site Tm too low
-reads/absent_03@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_03@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_03@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_04@assembly	ABSENT	yes	site Tm too low
-reads/absent_04@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_04@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_04@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_05@assembly	ABSENT	yes	site Tm too low
-reads/absent_05@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_05@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_05@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_06@assembly	ABSENT	yes	site Tm too low
-reads/absent_06@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_06@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_06@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_07@assembly	ABSENT	yes	site Tm too low
+reads/absent_02@assembly	ABSENT	yes	3' rule
+reads/absent_02@reads_2x100_short_60x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_02@reads_2x150_15x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_02@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_03@assembly	ABSENT	yes	3' rule + site Tm too low
+reads/absent_03@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_03@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_03@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_04@assembly	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_04@reads_2x100_short_60x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_04@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_04@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_05@assembly	ABSENT	yes	3' rule + site Tm too low
+reads/absent_05@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_05@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_05@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_06@assembly	ABSENT	yes	3' rule + site Tm too low
+reads/absent_06@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_06@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_06@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_07@assembly	ABSENT	yes	3' rule
 reads/absent_07@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_07@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_07@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_07@reads_2x150_15x	ABSENT	yes	3' rule + site Tm too low
+reads/absent_07@reads_2x150_40x	ABSENT	yes	3' rule + site Tm too low
 reads/absent_08@assembly	ABSENT	yes	site Tm too low
-reads/absent_08@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_08@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_08@reads_2x150_40x	ABSENT	yes	site Tm too low
-reads/absent_09@assembly	ABSENT	yes	site Tm too low
-reads/absent_09@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_09@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_09@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_08@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_08@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_08@reads_2x150_40x	ABSENT	yes	3' rule
+reads/absent_09@assembly	ABSENT	yes	3' rule + site Tm too low
+reads/absent_09@reads_2x100_short_60x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_09@reads_2x150_15x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_09@reads_2x150_40x	ABSENT	yes	site Tm too low + 3' rule
 reads/absent_10@assembly	ABSENT	yes	site Tm too low
-reads/absent_10@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_10@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_10@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_10@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_10@reads_2x150_15x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_10@reads_2x150_40x	ABSENT	yes	site Tm too low + 3' rule
 reads/absent_11@assembly	ABSENT	yes	site Tm too low
-reads/absent_11@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_11@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_11@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_11@reads_2x100_short_60x	ABSENT	yes	3' rule
+reads/absent_11@reads_2x150_15x	ABSENT	yes	3' rule
+reads/absent_11@reads_2x150_40x	ABSENT	yes	3' rule
 reads/absent_12@assembly	ABSENT	yes	site Tm too low
-reads/absent_12@reads_2x100_short_60x	ABSENT	yes	site Tm too low
-reads/absent_12@reads_2x150_15x	ABSENT	yes	site Tm too low
-reads/absent_12@reads_2x150_40x	ABSENT	yes	site Tm too low
+reads/absent_12@reads_2x100_short_60x	ABSENT	yes	site Tm too low + 3' rule
+reads/absent_12@reads_2x150_15x	ABSENT	yes	3' rule + site Tm too low
+reads/absent_12@reads_2x150_40x	ABSENT	yes	3' rule + site Tm too low
 reads/div2_01@assembly	FOUND	yes	
 reads/div2_01@reads_2x100_short_60x	FOUND	yes	
 reads/div2_01@reads_2x150_15x	FOUND	yes	
@@ -218,37 +218,37 @@ reads/div4_12@reads_2x100_short_60x	FOUND	yes
 reads/div4_12@reads_2x150_15x	FOUND	yes	
 reads/div4_12@reads_2x150_40x	FOUND	yes	
 reads/eighth_01@assembly	FOUND	yes	
-reads/eighth_01@reads_2x100_short_60x	MISSED	yes	site Tm too low
+reads/eighth_01@reads_2x100_short_60x	MISSED	yes	3' rule + site Tm too low
 reads/eighth_01@reads_2x150_15x	FOUND	yes	
 reads/eighth_01@reads_2x150_40x	FOUND	yes	
 reads/eighth_02@assembly	FOUND	yes	
-reads/eighth_02@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_02@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_02@reads_2x100_short_60x	MISSED	yes	3' rule
+reads/eighth_02@reads_2x150_15x	MISSED	yes	3' rule
 reads/eighth_02@reads_2x150_40x	FOUND	yes	
 reads/eighth_03@assembly	FOUND	yes	
-reads/eighth_03@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_03@reads_2x150_15x	MISSED	yes	site Tm too low
-reads/eighth_03@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_03@reads_2x100_short_60x	MISSED	yes	3' rule
+reads/eighth_03@reads_2x150_15x	MISSED	yes	3' rule
+reads/eighth_03@reads_2x150_40x	MISSED	yes	3' rule
 reads/eighth_04@assembly	FOUND	yes	
 reads/eighth_04@reads_2x100_short_60x	FOUND	yes	
 reads/eighth_04@reads_2x150_15x	FOUND	yes	
 reads/eighth_04@reads_2x150_40x	FOUND	yes	
 reads/eighth_05@assembly	FOUND	yes	
-reads/eighth_05@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_05@reads_2x150_15x	MISSED	yes	site Tm too low
+reads/eighth_05@reads_2x100_short_60x	MISSED	yes	site Tm too low + 3' rule
+reads/eighth_05@reads_2x150_15x	MISSED	yes	site Tm too low + 3' rule
 reads/eighth_05@reads_2x150_40x	FOUND	yes	
 reads/eighth_06@assembly	FOUND	yes	
-reads/eighth_06@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_06@reads_2x150_15x	MISSED	yes	site Tm too low
-reads/eighth_06@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_06@reads_2x100_short_60x	MISSED	yes	site Tm too low + 3' rule
+reads/eighth_06@reads_2x150_15x	MISSED	yes	site Tm too low + 3' rule
+reads/eighth_06@reads_2x150_40x	MISSED	yes	site Tm too low + 3' rule
 reads/eighth_07@assembly	FOUND	yes	
 reads/eighth_07@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
-reads/eighth_07@reads_2x150_15x	MISSED	yes	site Tm too low
-reads/eighth_07@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_07@reads_2x150_15x	MISSED	yes	3' rule + site Tm too low
+reads/eighth_07@reads_2x150_40x	MISSED	yes	3' rule + site Tm too low
 reads/eighth_08@assembly	FOUND	yes	
-reads/eighth_08@reads_2x100_short_60x	MISSED	yes	site Tm too low
+reads/eighth_08@reads_2x100_short_60x	MISSED	yes	3' rule + site Tm too low
 reads/eighth_08@reads_2x150_15x	FOUND	yes	
-reads/eighth_08@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_08@reads_2x150_40x	MISSED	yes	3' rule + site Tm too low
 reads/eighth_09@assembly	FOUND	yes	
 reads/eighth_09@reads_2x100_short_60x	FOUND	yes	
 reads/eighth_09@reads_2x150_15x	FOUND	yes	
@@ -258,9 +258,9 @@ reads/eighth_10@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
 reads/eighth_10@reads_2x150_15x	MISSED	yes	site Tm too low
 reads/eighth_10@reads_2x150_40x	FOUND	yes	
 reads/eighth_11@assembly	FOUND	yes	
-reads/eighth_11@reads_2x100_short_60x	MISSED	yes	site Tm too low
-reads/eighth_11@reads_2x150_15x	MISSED	yes	site Tm too low
-reads/eighth_11@reads_2x150_40x	MISSED	yes	site Tm too low
+reads/eighth_11@reads_2x100_short_60x	MISSED	yes	3' rule
+reads/eighth_11@reads_2x150_15x	MISSED	yes	site Tm too low + 3' rule
+reads/eighth_11@reads_2x150_40x	MISSED	yes	site Tm too low + 3' rule
 reads/eighth_12@assembly	FOUND	yes	
 reads/eighth_12@reads_2x100_short_60x	MISSED	yes	PARTIAL_BAIT
 reads/eighth_12@reads_2x150_15x	MISSED	yes	site Tm too low
@@ -1146,7 +1146,7 @@ sites/five4_06	ABSENT	yes	site Tm too low
 sites/five4_07	FOUND	yes	
 sites/five4_08	ABSENT	yes	3' rule
 sites/five4_09	ABSENT	yes	site Tm too low
-sites/five4_10	ABSENT	yes	site Tm too low
+sites/five4_10	ABSENT	yes	3' rule
 sites/five4_11	ABSENT	yes	site Tm too low
 sites/five4_12	FOUND	yes	
 sites/five4_13	ABSENT	yes	site Tm too low
@@ -1321,7 +1321,7 @@ sites/hot4_01	ABSENT	yes	site Tm too low
 sites/hot4_02	ABSENT	yes	site Tm too low
 sites/hot4_03	ABSENT	yes	site Tm too low
 sites/hot4_04	ABSENT	yes	site Tm too low
-sites/hot4_05	ABSENT	yes	site Tm too low
+sites/hot4_05	ABSENT	yes	3' rule
 sites/hot4_06	ABSENT	yes	site Tm too low
 sites/hot4_07	ABSENT	yes	site Tm too low
 sites/hot4_08	ABSENT	yes	site Tm too low
@@ -1388,7 +1388,7 @@ sites/hot5_08	ABSENT	yes	site Tm too low
 sites/hot5_09	ABSENT	yes	site Tm too low
 sites/hot5_10	ABSENT	yes	site Tm too low
 sites/hot5_11	ABSENT	yes	site Tm too low
-sites/hot5_12	ABSENT	yes	site Tm too low
+sites/hot5_12	ABSENT	yes	3' rule
 sites/hot5_13	ABSENT	yes	site Tm too low
 sites/hot5_14	ABSENT	yes	sites do not pair
 sites/hot5_15	ABSENT	yes	site Tm too low
@@ -1912,7 +1912,7 @@ sites/sub3_52	ABSENT	yes	site Tm too low
 sites/sub3_53	ABSENT	yes	site Tm too low
 sites/sub3_54	ABSENT	yes	site Tm too low
 sites/sub3_55	ABSENT	yes	site Tm too low
-sites/sub3_56	ABSENT	yes	3' rule
+sites/sub3_56	ABSENT	yes	site Tm too low
 sites/sub3_57	ABSENT	yes	site Tm too low
 sites/sub3_58	ABSENT	yes	site Tm too low
 sites/sub3_59	ABSENT	yes	site Tm too low
@@ -1977,7 +1977,7 @@ sites/sub4_57	ABSENT	yes	3' rule
 sites/sub4_58	ABSENT	yes	site Tm too low
 sites/sub4_59	ABSENT	yes	site Tm too low
 sites/sub4_60	ABSENT	yes	site Tm too low
-sites/sub5_01	ABSENT	yes	site Tm too low
+sites/sub5_01	ABSENT	yes	3' rule
 sites/sub5_02	ABSENT	yes	site Tm too low
 sites/sub5_03	ABSENT	yes	site Tm too low
 sites/sub5_04	ABSENT	yes	site Tm too low
@@ -1985,7 +1985,7 @@ sites/sub5_05	ABSENT	yes	site Tm too low
 sites/sub5_06	ABSENT	yes	site Tm too low
 sites/sub5_07	ABSENT	yes	site Tm too low
 sites/sub5_08	ABSENT	yes	site Tm too low
-sites/sub5_09	ABSENT	yes	site Tm too low
+sites/sub5_09	ABSENT	yes	3' rule
 sites/sub5_10	ABSENT	yes	site Tm too low
 sites/sub5_11	ABSENT	yes	site Tm too low
 sites/sub5_12	ABSENT	yes	site Tm too low
@@ -1993,35 +1993,35 @@ sites/sub5_13	ABSENT	yes	site Tm too low
 sites/sub5_14	ABSENT	yes	site Tm too low
 sites/sub5_15	ABSENT	yes	3' rule
 sites/sub5_16	ABSENT	yes	site Tm too low
-sites/sub5_17	ABSENT	yes	site Tm too low
+sites/sub5_17	ABSENT	yes	3' rule
 sites/sub5_18	ABSENT	yes	sites do not pair
 sites/sub5_19	ABSENT	yes	site Tm too low
 sites/sub5_20	ABSENT	yes	site Tm too low
 sites/sub5_21	ABSENT	yes	site Tm too low
-sites/sub5_22	ABSENT	yes	site Tm too low
+sites/sub5_22	ABSENT	yes	3' rule
 sites/sub5_23	ABSENT	yes	site Tm too low
-sites/sub5_24	ABSENT	yes	site Tm too low
+sites/sub5_24	ABSENT	yes	3' rule
 sites/sub5_25	ABSENT	yes	site Tm too low
-sites/sub5_26	ABSENT	yes	site Tm too low
+sites/sub5_26	ABSENT	yes	3' rule
 sites/sub5_27	ABSENT	yes	site Tm too low
 sites/sub5_28	ABSENT	yes	site Tm too low
 sites/sub5_29	ABSENT	yes	site Tm too low
-sites/sub5_30	ABSENT	yes	site Tm too low
+sites/sub5_30	ABSENT	yes	3' rule
 sites/sub5_31	ABSENT	yes	site Tm too low
-sites/sub5_32	ABSENT	yes	site Tm too low
-sites/sub5_33	ABSENT	yes	site Tm too low
+sites/sub5_32	ABSENT	yes	3' rule
+sites/sub5_33	ABSENT	yes	3' rule
 sites/sub5_34	ABSENT	yes	site Tm too low
 sites/sub5_35	ABSENT	yes	site Tm too low
 sites/sub5_36	ABSENT	yes	site Tm too low
-sites/sub5_37	ABSENT	yes	site Tm too low
+sites/sub5_37	ABSENT	yes	3' rule
 sites/sub5_38	ABSENT	yes	site Tm too low
 sites/sub5_39	ABSENT	yes	site Tm too low
-sites/sub5_40	ABSENT	yes	site Tm too low
+sites/sub5_40	ABSENT	yes	3' rule
 sites/sub5_41	ABSENT	yes	site Tm too low
 sites/sub5_42	ABSENT	yes	site Tm too low
-sites/sub5_43	ABSENT	yes	site Tm too low
+sites/sub5_43	ABSENT	yes	3' rule
 sites/sub5_44	ABSENT	yes	site Tm too low
-sites/sub5_45	ABSENT	yes	site Tm too low
+sites/sub5_45	ABSENT	yes	3' rule
 sites/sub5_46	ABSENT	yes	site Tm too low
 sites/sub5_47	ABSENT	yes	site Tm too low
 sites/sub5_48	ABSENT	yes	site Tm too low
@@ -2033,10 +2033,10 @@ sites/sub5_53	ABSENT	yes	site Tm too low
 sites/sub5_54	ABSENT	yes	site Tm too low
 sites/sub5_55	ABSENT	yes	site Tm too low
 sites/sub5_56	ABSENT	yes	site Tm too low
-sites/sub5_57	ABSENT	yes	site Tm too low
+sites/sub5_57	ABSENT	yes	3' rule
 sites/sub5_58	ABSENT	yes	site Tm too low
 sites/sub5_59	ABSENT	yes	site Tm too low
-sites/sub5_60	ABSENT	yes	site Tm too low
+sites/sub5_60	ABSENT	yes	3' rule
 sites/window_01	ABSENT	yes	3' rule
 sites/window_02	ABSENT	yes	3' rule
 sites/window_03	ABSENT	yes	sites do not pair

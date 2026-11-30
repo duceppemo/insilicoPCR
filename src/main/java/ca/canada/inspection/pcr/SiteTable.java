@@ -180,9 +180,11 @@ public final class SiteTable {
      * @param keepCutByEnd whether to keep, apart, the primer sites rejected only because their 3' end runs off a
      *                     contig ({@link SiteRules#cutBySequenceEnd}): an assembly's, for the split warning (the
      *                     lengths and circles of its sequences are those {@code into} holds); not reads', every
-     *                     one of which ends somewhere. With them, the rejected sites of probes are kept
-     *                     ({@link Hits#addRejectedProbe}): a contig's product without its probe is reported with
-     *                     the probe's best site in it
+     *                     one of which ends somewhere
+     *
+     * <p>The rejected sites of probes are kept ({@link Hits#addRejectedProbe}): a product without its probe is
+     * reported with the probe's best site in it, on a contig, a read or an extended read alike. The search gives
+     * one for each stretch between two primer sites that face each other, where a probe is looked for.</p>
      */
     public static void read(BufferedReader lines, Hits into, PrimerPanel primers, AmpliconOptions options,
                             Consumer<String> accepted, boolean keepCutByEnd) throws IOException {
@@ -209,7 +211,7 @@ public final class SiteTable {
             } else {
                 waiting.add(new Waiting(site, line, pool.submit(() -> site.tm(gate))));
                 if (waiting.size() >= TM_QUEUE) {
-                    drain(waiting, TM_QUEUE / 2, into, accepted, gate, keepCutByEnd);
+                    drain(waiting, TM_QUEUE / 2, into, accepted, gate);
                 }
             }
             // Present only for a site the rules reject (see cutBySequenceEnd), and cheap for the others.
@@ -219,11 +221,11 @@ public final class SiteTable {
                         circles.containsKey(sequence)).ifPresent(cut -> into.addCutByEnd(cut.oligoId(), cut));
             }
         }
-        drain(waiting, waiting.size(), into, accepted, gate, keepCutByEnd);
+        drain(waiting, waiting.size(), into, accepted, gate);
     }
 
     private static void drain(ArrayDeque<Waiting> waiting, int count, Hits into, Consumer<String> accepted,
-                              TmGate gate, boolean keepRejectedProbes) {
+                              TmGate gate) {
         for (int i = 0; i < count; i++) {
             Waiting next = waiting.remove(); // count is at most its size
             double tm;
@@ -243,7 +245,7 @@ public final class SiteTable {
                 accepted.accept(next.line());
             } else {
                 into.nearMiss(oligo, NearMiss.of(site.site(), tm, site.threePrimePenalty(), gate.minimumTm(oligo)));
-                if (keepRejectedProbes && PrimerId.isProbe(oligo)) {
+                if (PrimerId.isProbe(oligo)) {
                     into.addRejectedProbe(oligo, site.site().withTm(tm));
                 }
             }

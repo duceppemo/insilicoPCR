@@ -52,7 +52,7 @@ class ReportColumnTest {
         assertEquals("", ReportColumn.FORWARD_TM.value(WITH_PROBE));
         assertEquals("", ReportColumn.PROBE_TM.value(WITHOUT));
 
-        Path report = ConsolidatedReport.write(tmp, List.of(gated), ca.canada.inspection.pcr.PrimerPanel.of(
+        Path report = ConsolidatedReport.write(tmp.resolve("report.tsv"), List.of(gated), ca.canada.inspection.pcr.PrimerPanel.of(
                 java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         String line = Files.readAllLines(report).get(1);
         assertTrue(line.endsWith("\tdesigned\tassembly\t\t51.5\t59.4\t61.0\tyes\t\t\t"), line);
@@ -60,7 +60,7 @@ class ReportColumnTest {
         ReportRow minority = WITH_PROBE.calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true),
                 ca.canada.inspection.pcr.ReadLevelCaller.ROW_PREFIX + ": complete amplicon in 3 of 12 informative"
                         + " read(s) (25%), a minority product (under 30% of them), not in the mini-assembly");
-        Path minorityReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("minority")),
+        Path minorityReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("minority")).resolve("report.tsv"),
                 List.of(minority),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         assertTrue(Files.readAllLines(minorityReport).get(1).endsWith("\t3\t12\tyes"));
@@ -70,7 +70,7 @@ class ReportColumnTest {
         // So does a product of the mini-assembly that carries the reads' counts of its version.
         ReportRow contig = WITH_PROBE.withSource(new ReportRow.Source.Assembly(true,
                 new ReportRow.Source.Reads(1, 7, "14%", true)));
-        Path contigReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("contig")), List.of(contig),
+        Path contigReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("contig")).resolve("report.tsv"), List.of(contig),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         assertTrue(Files.readAllLines(contigReport).get(1).contains("\tmini-assembly\t"));
         assertTrue(Files.readAllLines(contigReport).get(1).endsWith("\t1\t7\tyes"));

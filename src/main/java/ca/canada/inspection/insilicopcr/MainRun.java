@@ -212,7 +212,7 @@ public class MainRun extends Application {
         var tip = new Tooltip("Annealing temperature of the reaction (--anneal-temp). A primer or probe site is accepted"
                 + " when its Tm on the template reaches it less the Tm margin (Amplicon settings), and a primer's 3'"
                 + " end pairs. An assay whose primer header gives ta=<°C> is judged at that temperature instead. Lower it to"
-                + " accept weaker sites; report_no_product.tsv and the HTML report say why an assay gave no product.");
+                + " accept weaker sites; no_product.tsv and the HTML report say why an assay gave no product.");
         tip.setWrapText(true);
         tip.setMaxWidth(380);
         field.setTooltip(tip);
@@ -412,8 +412,8 @@ public class MainRun extends Application {
     /** Stops the run on show, once asked: its programs end, and it writes no report. */
     private void confirmStop() {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Stop the run? Its programs are stopped, and it writes no report; what this window showed of it"
-                        + " is added to log.txt in its output folder.",
+                "Stop the run? Its programs are stopped, and it writes no report; its messages are kept in"
+                        + " log.txt in its folder.",
                 ButtonType.OK, ButtonType.CANCEL);
         confirm.initOwner(primaryStage);
         confirm.setTitle("Stop the run");

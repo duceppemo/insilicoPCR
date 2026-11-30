@@ -20,7 +20,9 @@ public record PipelineConfig(
         double readMinFraction,
         ReadExtensionCaller.Mode readExtension,
         InputCheck.Depth inputCheck,
-        int bbtoolsMemoryGiB
+        int bbtoolsMemoryGiB,
+        boolean keepWork,
+        boolean force
 ) {
     /** {@link #bbtoolsMemoryGiB} for the budget {@link ChildJavaMemory} works out from the computer. */
     public static final int AUTOMATIC_BBTOOLS_MEMORY = 0;
@@ -42,7 +44,7 @@ public record PipelineConfig(
                     + bbtoolsMemoryGiB);
         }
         if (sameFolder(output, input)) {
-            // The run writes primer_tmp.fasta there before it lists the input: it would be a sample.
+            // The run writes its reports there: a report of an earlier run would be taken for a sample's file.
             throw new IllegalArgumentException("The output folder must not be the input folder: " + output);
         }
     }
@@ -50,7 +52,13 @@ public record PipelineConfig(
     /** These settings with {@code options} for the primer sites and products. */
     public PipelineConfig withAmpliconOptions(AmpliconOptions options) {
         return new PipelineConfig(input, output, primers, threads, options, gel, tadpole, readMinFraction,
-                readExtension, inputCheck, bbtoolsMemoryGiB);
+                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
+    }
+
+    /** These settings for a run into {@code folder}. */
+    public PipelineConfig withOutput(Path folder) {
+        return new PipelineConfig(input, folder, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
+                readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
     }
 
     /** As written, or one folder reached by two paths (a symbolic link). */
@@ -90,6 +98,8 @@ public record PipelineConfig(
         private ReadExtensionCaller.Mode readExtension = ReadExtensionCaller.Mode.DEFAULT;
         private InputCheck.Depth inputCheck = DEFAULT_INPUT_CHECK;
         private int bbtoolsMemoryGiB = AUTOMATIC_BBTOOLS_MEMORY;
+        private boolean keepWork;
+        private boolean force;
 
         private Builder(Path input, Path output, Path primers) {
             this.input = input;
@@ -145,10 +155,28 @@ public record PipelineConfig(
             return this;
         }
 
+        /**
+         * Whether the run's working files stay in its folder, under {@code work/}, when it ends
+         * ({@code --keep-work}); default: no, they are removed.
+         */
+        public Builder keepWork(boolean keepWork) {
+            this.keepWork = keepWork;
+            return this;
+        }
+
+        /**
+         * Whether the run replaces the files of a run its output folder already holds ({@code --force});
+         * default: no, such a folder is refused.
+         */
+        public Builder force(boolean force) {
+            this.force = force;
+            return this;
+        }
+
         /** @throws IllegalArgumentException when a setting is out of range */
         public PipelineConfig build() {
             return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole,
-                    readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB);
+                    readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force);
         }
     }
 

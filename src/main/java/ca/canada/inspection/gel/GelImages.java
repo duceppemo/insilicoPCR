@@ -1,6 +1,5 @@
 package ca.canada.inspection.gel;
 
-import ca.canada.inspection.report.ConsolidatedReport;
 import javafx.scene.Node;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.WritableImage;
@@ -23,20 +22,13 @@ final class GelImages {
     }
 
     /**
-     * Default PNG of a consolidated report: {@code synthetic_gel_<report name>.png} in the folder
-     * above the report's folder (the run's output folder); {@code synthetic_gel_report(1).png}
-     * for {@code report(1).tsv}. The name {@code --gel} writes, and the one the viewers' Save
-     * dialogs offer.
+     * Default PNG of a consolidated report: {@code gel.png} beside it, in the run's folder
+     * ({@code synthetic_gel_report.png} above the report's folder, up to 2.x). The name {@code --gel} writes, and
+     * the one the viewers' Save dialogs offer.
      */
     static Path defaultOutput(Path consolidatedReport) {
-        Path reportDir = consolidatedReport.getParent();
-        Path outputDir = reportDir != null && reportDir.getParent() != null ? reportDir.getParent() : reportDir;
-        if (outputDir == null) {
-            outputDir = Path.of(".");
-        }
-        String baseName = ConsolidatedReport.baseName(consolidatedReport)
-                .replaceAll("[^A-Za-z0-9._()-]+", "_");
-        return outputDir.resolve("synthetic_gel_" + baseName + ".png");
+        Path folder = consolidatedReport.getParent();
+        return (folder == null ? Path.of(".") : folder).resolve(ca.canada.inspection.report.RunFiles.GEL);
     }
 
     /** File name of {@code pngOutput} with its .png extension replaced by {@code extension}. */
@@ -46,7 +38,7 @@ final class GelImages {
 
     /**
      * The file of gel {@code pageIndex} of {@code pages}: {@code output} itself for a run of one
-     * gel, {@code synthetic_gel_report_page_001.png} for the first of several.
+     * gel, {@code gel_page_001.png} for the first of several.
      */
     static Path pageOutput(Path output, int pageIndex, int pages) {
         if (pages <= 1) {

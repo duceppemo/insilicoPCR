@@ -82,7 +82,7 @@ What happens, per sample:
 
 - every input file is checked first; a sample with an empty, damaged or malformed file would be left out with a warning (see [Input check](Running-Analyses#input-check));
 - the two **assemblies** are searched for the primers and probe directly;
-- the two **read sets** are first baited with BBDuk (a first bait, in two passes since 2.0, then a second bait) and mini-assembled with Tadpole, and the resulting contigs are searched the same way; the baited reads themselves (pairs merged with BBMerge) are also searched, so a target the mini-assembly misses can still be called from reads, and `report_fastq_diagnostics.tsv` explains any assay whose oligos were in the reads but that the assembly missed (see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives));
+- the two **read sets** are first baited with BBDuk (a first bait, in two passes since 2.0, then a second bait) and mini-assembled with Tadpole, and the resulting contigs are searched the same way; the baited reads themselves (pairs merged with BBMerge) are also searched, so a target the mini-assembly misses can still be called from reads, and `fastq_diagnostics.tsv` explains any assay whose oligos were in the reads but that the assembly missed (see [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives));
 - a primer or probe site is accepted when its Tm on the template reaches its assay's annealing temperature less the `--tm-margin` of 5 °C: 50 °C for `hly702` (`ta=55`), 55 °C for `hlyQ` (`ta=60`) and, for a primer, its 3' end pairs; accepted primer sites are paired into amplicons (convergent orientation, ≤ 5000 bp by default — see [Amplicon Calling](Amplicon-Calling) and [Why Tm](Why-Tm));
 - `--gel` additionally renders the synthetic gel image (requires a graphical environment).
 
@@ -90,18 +90,18 @@ The run takes well under a minute on a desktop machine (13 seconds here). It wri
 
 | File | What it is |
 |---|---|
-| `consolidated_report/report.html` | The results as a page to read: start here |
-| `consolidated_report/report.tsv` | The same results as a table, one row per amplicon |
-| `consolidated_report/report_samples.tsv` | Every sample, with its number of products (since 1.0) and how many of them are detected (since 3.0): the two *L. innocua* samples are there with `0` |
-| `consolidated_report/report_no_product.tsv` | Every assay without a product in a sample, and why (since 2.0) |
-| `consolidated_report/report_fastq_diagnostics.tsv` | For the read sets: assays not reported although their primers are in the reads (none in this run; without `ta=55`, one: see [section 5](#5-the-consolidated-report)) |
-| `synthetic_gel_report.png` | The gel image asked for with `--gel` |
-| `detailed_report/<sample>/` | The primer and probe sites behind each sample's products; for the read sets, also the baited reads and the mini-assembly |
-| `QAlog.txt` | Version, inputs and settings |
+| `report.html` | The results as a page to read: start here |
+| `report.tsv` | The same results as a table, one row per amplicon |
+| `samples.tsv` | Every sample, with its number of products (since 1.0) and how many of them are detected (since 3.0): the two *L. innocua* samples are there with `0` |
+| `no_product.tsv` | Every assay without a product in a sample, and why (since 2.0) |
+| `fastq_diagnostics.tsv` | For the read sets: assays not reported although their primers are in the reads (none in this run; without `ta=55`, one: see [section 5](#5-the-consolidated-report)) |
+| `gel.png` | The gel image asked for with `--gel` |
+| `sites/<sample>.tsv` | The primer and probe sites behind each sample's products |
+| `log.txt` | The record of the run (version, inputs and settings), then every message it gave |
 
 ## 4. The HTML report
 
-Open `tutorial_results/consolidated_report/report.html` in a web browser ([the file from this run](https://github.com/duceppemo/insilicoPCR/blob/master/docs/examples/tutorial/report.html): download it and open it, GitHub only shows its source):
+Open `tutorial_results/report.html` in a web browser ([the file from this run](https://github.com/duceppemo/insilicoPCR/blob/master/docs/examples/tutorial/report.html): download it and open it, GitHub only shows its source):
 
 ![HTML report of the tutorial run](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/tutorial/html_report_tutorial.png)
 
@@ -119,7 +119,7 @@ See [HTML report](Reports#html-report) for every mark the page can show.
 
 ## 5. The consolidated report
 
-`tutorial_results/consolidated_report/report.tsv` holds the same four amplicons as a table ([the file from this run](https://github.com/duceppemo/insilicoPCR/blob/master/docs/examples/tutorial/report.tsv); columns abridged here):
+`tutorial_results/report.tsv` holds the same four amplicons as a table ([the file from this run](https://github.com/duceppemo/insilicoPCR/blob/master/docs/examples/tutorial/report.tsv); columns abridged here):
 
 | Sample | Assay | GenomeLocation | AmpliconSize | Contig | Fwd/Rev mismatches | Strand | Probe | Fwd/Rev 5' unpaired | SizeCheck | Fwd/Rev Tm | ProbeTm | ProbeDetected |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -135,9 +135,9 @@ How to read it:
 - The `hlyQ` rows carry the probe columns, and `ProbeDetected` is `yes`: the probe has an accepted site **inside** the amplicon, which is required for a qPCR assay to be called positive. Since 3.0 a product whose probe has no such site is still listed, with `no`: the primers make it, the assay does not detect it. The conventional `hly702` rows leave the probe columns empty.
 - `ForwardTm`, `ReverseTm` and `ProbeTm` (since 2.0) give each oligo's Tm on its site. A site that pairs perfectly gives the oligo's own Tm, which the run's log also lists; all are above the Tm their assay's sites need (50 °C for `hly702`, 55 °C for `hlyQ`).
 - The *hly* coordinates from the read sample differ from the EGD-e coordinates because they are positions on the Tadpole-assembled contig, not on a reference genome. `Strand` is `-` there: Tadpole happened to assemble the *hly* region in the opposite orientation, so the assay matched the reverse strand — a reminder that assays are detected on either strand.
-- Neither *L. innocua* sample produces a row. **An empty result for the negative control is the expected outcome.** `report_no_product.tsv` says why for each assay and primer: on the `linnocua_CLIP11262` assembly, no primer has an acceptable site. The best site of each is the place most like the primer: that of `hly702-R` melts at 43.8 °C against the 50 °C its assay needs, that of `hlyQ-F` at 49.5 °C against 55 °C, and those of `hly702-F` and `hlyQ-R` have a mismatched 3' end. Where another place comes nearer to being accepted, the reason names it too: for `hly702-F`, a site that melts at 49.9 °C, a tenth of a degree short of the 50 °C needed. Such a near miss on a negative control is worth knowing of. The probe `hlyQ-P` has no row: a probe is looked for only between two primer sites that face each other, and there are none. In the `ERR6501878` reads no site is found at all: baiting the *L. innocua* reads with *hly* primers catches nothing, so there is no mini-assembly to search.
+- Neither *L. innocua* sample produces a row. **An empty result for the negative control is the expected outcome.** `no_product.tsv` says why for each assay and primer: on the `linnocua_CLIP11262` assembly, no primer has an acceptable site. The best site of each is the place most like the primer: that of `hly702-R` melts at 43.8 °C against the 50 °C its assay needs, that of `hlyQ-F` at 49.5 °C against 55 °C, and those of `hly702-F` and `hlyQ-R` have a mismatched 3' end. Where another place comes nearer to being accepted, the reason names it too: for `hly702-F`, a site that melts at 49.9 °C, a tenth of a degree short of the 50 °C needed. Such a near miss on a negative control is worth knowing of. The probe `hlyQ-P` has no row: a probe is looked for only between two primer sites that face each other, and there are none. In the `ERR6501878` reads no site is found at all: baiting the *L. innocua* reads with *hly* primers catches nothing, so there is no mini-assembly to search.
 
-**The one weak site, and the annealing temperature.** This strain differs from `hly702-R` at its 4th base from the 5' end (`AAGTG...` where the primer reads `AAGCG...`). A mismatch among a primer's first five bases is counted with its unpaired 5' bases, not in the mismatch columns (the site is in `detailed_report/SRR17090570/SRR17090570.tsv`): those stay at `0`, and `Reverse5PrimeUnpaired` is `1`. The Tm weighs it: the primer melts at 63.4 °C on its perfect complement and at 54.5 °C on this site. A mismatch that close to the 5' end still costs this primer 9 °C.
+**The one weak site, and the annealing temperature.** This strain differs from `hly702-R` at its 4th base from the 5' end (`AAGTG...` where the primer reads `AAGCG...`). A mismatch among a primer's first five bases is counted with its unpaired 5' bases, not in the mismatch columns (the site is in `sites/SRR17090570.tsv`): those stay at `0`, and `Reverse5PrimeUnpaired` is `1`. The Tm weighs it: the primer melts at 63.4 °C on its perfect complement and at 54.5 °C on this site. A mismatch that close to the 5' end still costs this primer 9 °C.
 
 That site is why `ta=55` matters:
 
@@ -146,7 +146,7 @@ That site is why `ta=55` matters:
 | **55 °C, its published temperature (`ta=55`, this tutorial)** | **50 °C** | **702 bp** | **4** |
 | 60 °C, the default, without `ta=` | 55 °C | no product: 54.5 °C is short of 55 °C | 3 |
 
-Without `ta=55`, `report_no_product.tsv` has the row below (wrapped, and the contig's name cut at its first comma, as the HTML report shows it), and `report_fastq_diagnostics.tsv` lists the assay as `PARTIAL_BAIT`: 36 reads carry a forward site, and none a reverse site that the rules accept, though the mini-assembly holds the rejected one.
+Without `ta=55`, `no_product.tsv` has the row below (wrapped, and the contig's name cut at its first comma, as the HTML report shows it), and `fastq_diagnostics.tsv` lists the assay as `PARTIAL_BAIT`: 36 reads carry a forward site, and none a reverse site that the rules accept, though the mini-assembly holds the rejected one.
 
 ```text
 SRR17090570  hly702  hly702-R  no site reaches 55 °C in the mini-assembly (the FASTQ diagnostics say what the reads
@@ -157,7 +157,7 @@ So **give each assay the annealing temperature it was published for**: `--anneal
 
 ## 6. The synthetic gel
 
-`--gel` wrote `tutorial_results/synthetic_gel_report.png`:
+`--gel` wrote `tutorial_results/gel.png`:
 
 ![Synthetic gel of the tutorial run](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/tutorial/synthetic_gel_tutorial.png)
 
@@ -169,7 +169,7 @@ Start the application with `./run-insilicoPCR.sh` (Linux) or `run-insilicoPCR.ba
 
 ![The insilicoPCR window after the tutorial run](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/tutorial/gui_tutorial.png)
 
-The log shows each step and ends with the path of the HTML report and the run time. The reports are the same as from the command line. When the run ends:
+The log shows each step and ends with the path of the HTML report and the run time. The reports are the same as from the command line, in a folder of the run's own inside the output folder chosen (`insilicoPCR_<date>_<time>`, as the last lines of the log show). When the run ends:
 
 - **View HTML Report** opens the page of section 4 in your web browser;
 - **View Gel Image** opens the interactive gel viewer on the same results.
@@ -178,10 +178,12 @@ See [GUI Overview](GUI-Overview) for the other buttons and the settings dialogs.
 
 ## 8. Things to try next
 
-- Remove `ta=55` from `hly702-F` and re-run: `hly702` is judged at the default 60 °C, `SRR17090570` loses its 702 bp product, and `report_no_product.tsv` says why ([section 5](#5-the-consolidated-report)).
+A folder holds one run: give each of these runs a new output folder (`-o tutorial_results_2/`), or add `--force` to replace the run in `tutorial_results/`.
+
+- Remove `ta=55` from `hly702-F` and re-run: `hly702` is judged at the default 60 °C, `SRR17090570` loses its 702 bp product, and `no_product.tsv` says why ([section 5](#5-the-consolidated-report)).
 - Re-run with `--tm-margin 12` (sites at 43 °C for `hly702`, 48 °C for `hlyQ`): the same products come out, and a further one on `lmono_EGDe`: `hly702`, 3226 bp, labelled `unexpected`, made by the same primers at two sites 3 kb apart, the forward one with 2 mismatches and 3 unpaired 5' bases (`ForwardMismatches 2`, `Forward5PrimeUnpaired 3`), melting at 48.5 °C (`ForwardTm`). A permissive margin lets primers pair at other places of a genome; the `SizeCheck` label tells the designed product from such one, and `ForwardTm` shows how weak the site is.
 - Re-run with `-l 100`: the 112 bp qPCR products now exceed the maximum length and disappear, leaving no product at all; `--min-length 200` would drop them too.
 - Remove the two `size=` words from the primer file and re-run: `report.tsv` leaves its `SizeCheck` column empty and the HTML report shows the same four products in blue, as amplified with no size to compare with.
 - Declare a wrong size instead (`>hly702-F size=500`) and re-run: the 702 bp products are still reported, now labelled `unexpected`, and the HTML report no longer counts them as positive. Nothing is hidden; the label only tells the reader what the size means.
 - Add your own assay for a different gene to the primer FASTA — mixed files are fine as long as every ID ends in `-F`, `-R`, or `-P` (or has one of them before an underscore, `toxA-F_2`).
-- Open `tutorial_results/detailed_report/<sample>/<sample>.tsv` to audit the primer and probe sites behind every call.
+- Open `tutorial_results/sites/<sample>.tsv` to audit the primer and probe sites behind every call.

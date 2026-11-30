@@ -39,7 +39,7 @@ class GelReportReaderTest {
         ca.canada.inspection.pcr.PrimerPanel primers = ca.canada.inspection.pcr.PrimerPanel.of(sequences, sizes,
                 ca.canada.inspection.pcr.MixGroups.fromHeaders(Map.of()));
         List<ca.canada.inspection.pcr.ReportRow> rows = List.of(row("s2", 312), row("s1", 312), row("s1", 900));
-        Path report = ca.canada.inspection.report.ConsolidatedReport.write(dir, rows, primers);
+        Path report = ca.canada.inspection.report.ConsolidatedReport.write(dir.resolve("report.tsv"), rows, primers);
         List<String> samples = List.of("s1", "s2", "negative");
 
         assertEquals(shown(GelReportReader.read(report, samples)), shown(GelReportReader.lanes(rows, sizes, samples)));

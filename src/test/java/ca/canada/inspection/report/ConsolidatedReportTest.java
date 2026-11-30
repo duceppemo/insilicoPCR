@@ -46,7 +46,7 @@ class ConsolidatedReportTest {
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sampleWithHits()));
         PrimerPanel primers = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         List<String> lines = Files.readAllLines(report);
 
         assertEquals(2, lines.size(), "header + one amplicon row expected, got: " + lines);
@@ -74,7 +74,7 @@ class ConsolidatedReportTest {
         PrimerPanel primers = PrimerPanel.of(Map.of(
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         List<String> lines = Files.readAllLines(report);
 
         assertEquals(2, lines.size());
@@ -95,7 +95,7 @@ class ConsolidatedReportTest {
         // Up to 2.x, only the header: the product had no row. It is reported since 3.0, not detected; the probe's
         // site outside it is not the product's.
         List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
-        Path report = ConsolidatedReport.write(tempDir, rows, primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), rows, primers);
         List<String> lines = Files.readAllLines(report);
         assertEquals(2, lines.size(), lines.toString());
         String[] row = lines.get(1).split("\t", -1);
@@ -121,7 +121,7 @@ class ConsolidatedReportTest {
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20,
                 "taq-F", PRIMER_20, "taq-R", PRIMER_20, "taq-P", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         List<String> lines = Files.readAllLines(report);
 
         assertEquals(3, lines.size(), "header + PCR row + qPCR row expected, got: " + lines);
@@ -151,7 +151,7 @@ class ConsolidatedReportTest {
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
 
         List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
-        Path report = ConsolidatedReport.write(tempDir, rows, primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), rows, primers);
         assertEquals(2, Files.readAllLines(report).size());
         assertTrue(Files.readAllLines(report).get(1).endsWith("\tno\t\t\t"));
         assertEquals(List.of("assay"), ca.canada.inspection.pcr.NoProduct.of(samples, primers, DEFAULTS, rows)
@@ -175,7 +175,7 @@ class ConsolidatedReportTest {
                 "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
 
         List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
-        String[] row = Files.readAllLines(ConsolidatedReport.write(tempDir, rows, primers)).get(1).split("\t", -1);
+        String[] row = Files.readAllLines(ConsolidatedReport.write(tempDir.resolve("report.tsv"), rows, primers)).get(1).split("\t", -1);
 
         assertEquals(List.of("assay-P", "300-319", "20", "1"), List.of(row[13], row[14], row[15], row[16]));
         assertEquals("48.7", row[24]);
@@ -185,19 +185,21 @@ class ConsolidatedReportTest {
     }
 
     @Test
-    void existingReportIsNotOverwritten() throws IOException {
+    void theReportHasOneNameAndIsWrittenWhole() throws IOException {
+        // One run, one folder (3.0): no report(1).tsv beside an earlier run's. Written beside its name, then moved.
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sampleWithHits()));
         PrimerPanel primers = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
+        Path report = tempDir.resolve("report.tsv");
 
-        Path first = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
-        Path second = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        assertEquals(report, ConsolidatedReport.write(report, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers));
+        assertEquals(report, ConsolidatedReport.write(report, List.of(), primers));
 
-        assertEquals("report.tsv", first.getFileName().toString());
-        assertEquals("report(1).tsv", second.getFileName().toString());
-        // Open Previous Run finds the reports by these names.
-        assertTrue(ConsolidatedReport.isReportFile(first) && ConsolidatedReport.isReportFile(second));
-        assertTrue(!ConsolidatedReport.isReportFile(tempDir.resolve("report_fastq_diagnostics.tsv")));
+        assertEquals(List.of(ConsolidatedReport.HEADER), Files.readAllLines(report));
+        try (java.util.stream.Stream<Path> files = Files.list(tempDir)) {
+            assertEquals(List.of("report.tsv"), files.map(file -> file.getFileName().toString()).toList());
+        }
     }
+
     @Test
     void degeneratePrimerVariantsPairAcrossSuffixes() throws IOException {
         Sample sample = new Sample("sampleA");
@@ -207,7 +209,7 @@ class ConsolidatedReportTest {
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sample));
         PrimerPanel primers = PrimerPanel.of(Map.of("assay-F_0", PRIMER_20, "assay-R_1", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         List<String> lines = Files.readAllLines(report);
         assertEquals(2, lines.size());
         String[] row = lines.get(1).split("\t", -1);
@@ -224,7 +226,7 @@ class ConsolidatedReportTest {
         Map<String, Sample> samples = new HashMap<>(Map.of("sampleA", sample));
         PrimerPanel primers = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         assertEquals(2, Files.readAllLines(report).size(), "only the valid assay row is expected");
     }
 
@@ -235,7 +237,7 @@ class ConsolidatedReportTest {
         Map<String, Sample> samples = new HashMap<>(Map.of("silent", silent, "sampleA", sampleWithHits()));
         PrimerPanel primers = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
 
-        Path report = ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
+        Path report = ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers);
         List<String> lines = Files.readAllLines(report);
         assertEquals(2, lines.size());
         assertTrue(lines.get(1).startsWith("sampleA\t"));
@@ -255,7 +257,7 @@ class ConsolidatedReportTest {
         ExpectedSizes sizes = ExpectedSizes.fromHeaders(Map.of("assay-F", "size=500"));
 
         List<String> lines = Files.readAllLines(
-                ConsolidatedReport.write(tempDir, Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of()), PrimerPanel.of(primers.sequences(), sizes)));
+                ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of()), PrimerPanel.of(primers.sequences(), sizes)));
 
         assertEquals(4, lines.size(), "header + three rows expected, got: " + lines);
         assertTrue(lines.get(0).endsWith("Pairing\tSource\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected"
@@ -270,7 +272,7 @@ class ConsolidatedReportTest {
         assertEquals(Map.of("assay:500", "target", "assay:60", "unexpected", "plain:200", ""), labelBySize);
 
         // Without a declaration: the same rows and columns, the size check empty (before 1.0, no such column).
-        List<String> plain = Files.readAllLines(ConsolidatedReport.write(tempDir, Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers));
+        List<String> plain = Files.readAllLines(ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, primers, DEFAULTS, Map.of()), primers));
         assertEquals(4, plain.size());
         assertEquals(ConsolidatedReport.HEADER, plain.get(0));
         for (int i = 1; i < lines.size(); i++) {
@@ -291,7 +293,7 @@ class ConsolidatedReportTest {
         sample.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 581));
         AmpliconOptions lenient = AmpliconOptions.defaults();
 
-        List<String> lines = Files.readAllLines(ConsolidatedReport.write(tempDir, Products.ofRun(new HashMap<>(Map.of("sampleA", sample)), PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20)), lenient, Map.of()), PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20))));
+        List<String> lines = Files.readAllLines(ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(new HashMap<>(Map.of("sampleA", sample)), PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20)), lenient, Map.of()), PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20))));
 
         assertEquals(2, lines.size(), "the truncated primer still gives its product: " + lines);
         List<String> header = List.of(lines.get(0).split("\t", -1));
@@ -315,7 +317,7 @@ class ConsolidatedReportTest {
                 "assay-F", "assay-R", 0, 0, 0, 0, '+', new ReportRow.Probe("assay-P", 35, 54, 0), 0, 0)
                 .calledFrom(new ReportRow.Source.Reads(3, 4, "75%"), "FASTQ read-level call: ...");
 
-        List<String> lines = Files.readAllLines(ConsolidatedReport.write(tempDir, Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of("sampleA", List.of(readRow))), PrimerPanel.of(primers.sequences(), sizes)));
+        List<String> lines = Files.readAllLines(ConsolidatedReport.write(tempDir.resolve("report.tsv"), Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of("sampleA", List.of(readRow))), PrimerPanel.of(primers.sequences(), sizes)));
 
         assertEquals(ConsolidatedReport.HEADER, lines.get(0));
         assertEquals(3, lines.size());
@@ -324,29 +326,5 @@ class ConsolidatedReportTest {
         // A row called from reads gives the reads that hold the product, and those that could; no minority here.
         assertTrue(lines.get(2).endsWith("\tassay-P\t35-54\t20\t0\t0\t0\tdesigned\treads\ttarget\t\t\t\tyes\t3\t4\t"),
                 lines.get(2));
-    }
-
-    @org.junit.jupiter.api.Test
-    void aReportNumberPastAMillionIsNotOneOfARunsAndIsIgnored(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
-            throws java.io.IOException {
-        // report(99999999999).tsv failed every run after its BLAST work; report(2147483647).tsv made the next
-        // report report(-2147483648).tsv, and every later run failed.
-        java.nio.file.Files.writeString(dir.resolve("report(99999999999).tsv"), "");
-        java.nio.file.Files.writeString(dir.resolve("report(2147483647).tsv"), "");
-        // The cap itself too: report(1000000).tsv counted made the next report(1000001).tsv, never counted, written
-        // again by every run after.
-        java.nio.file.Files.writeString(dir.resolve("report(1000000).tsv"), "");
-        org.junit.jupiter.api.Assertions.assertEquals(dir.resolve("report.tsv"), ConsolidatedReport.nextAvailableReportFile(dir));
-        java.nio.file.Files.writeString(dir.resolve("report(4).tsv"), "");
-        org.junit.jupiter.api.Assertions.assertEquals(dir.resolve("report(5).tsv"), ConsolidatedReport.nextAvailableReportFile(dir));
-        // The last number: the next would not be counted, and written again by every run after it. Refused, and
-        // the run checks it before its work.
-        java.nio.file.Files.writeString(dir.resolve("report(999999).tsv"), "");
-        IllegalStateException full = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
-                () -> ConsolidatedReport.checkRoomFor(dir));
-        org.junit.jupiter.api.Assertions.assertTrue(full.getMessage().contains("no report number is left"),
-                full.getMessage());
-        // A folder not made yet (a first run) has every number left.
-        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> ConsolidatedReport.checkRoomFor(dir.resolve("new")));
     }
 }

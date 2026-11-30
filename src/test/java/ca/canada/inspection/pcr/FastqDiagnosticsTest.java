@@ -640,7 +640,7 @@ class FastqDiagnosticsTest {
 
     @Test
     void findingsAreWrittenOneRowEachWithoutTabsInTheirDetails() throws IOException {
-        Path file = tempDir.resolve("report_fastq_diagnostics.tsv");
+        Path file = tempDir.resolve("fastq_diagnostics.tsv");
         Finding finding = new Finding("S1", "its", Status.NOT_IN_READS, Assembly.SPLIT_ACROSS_CONTIGS,
                 new ReadsWithOligo(5, 4, 0), 300, "no read\tholds both", "contig_1\tcontig_2");
 
@@ -653,7 +653,7 @@ class FastqDiagnosticsTest {
 
     @Test
     void aDiagnosticsFileThatCannotBeWrittenSaysWhich() {
-        Path file = tempDir.resolve("missing").resolve("report_fastq_diagnostics.tsv");
+        Path file = tempDir.resolve("missing").resolve("fastq_diagnostics.tsv");
 
         java.io.UncheckedIOException error = org.junit.jupiter.api.Assertions.assertThrows(java.io.UncheckedIOException.class,
                 () -> FastqDiagnosticsReport.write(file, List.of()));

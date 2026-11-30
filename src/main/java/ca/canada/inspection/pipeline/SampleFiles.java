@@ -4,22 +4,30 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The files of one sample in a run's {@code detailed_report} folder: the one place their
- * folder and names are written, for the steps that write them and those that read them.
+ * The files of one sample in a run's folder: the one place their folders and names are written, for the steps
+ * that write them and those that read them. The table of its sites is a result, and stays
+ * ({@code sites/<sample>.tsv}); the others are working files of a set of reads ({@code work/<sample>/}), removed
+ * when the run ends unless they are kept.
  *
- * @param directory the sample's folder, {@code detailed_report/<sample>}
+ * @param sites     the folder of the samples' tables of sites
+ * @param directory the folder of the sample's working files, {@code work/<sample>}
  * @param name      the sample's name, which every file name starts with
  */
-public record SampleFiles(Path directory, String name) {
+public record SampleFiles(Path sites, Path directory, String name) {
 
-    /** The files of sample {@code name} under {@code detailedDir}. */
-    static SampleFiles of(Path detailedDir, String name) {
-        return new SampleFiles(detailedDir.resolve(name), name);
+    /** The files of a sample all in {@code directory}, its table of sites with its working files: a step on its own. */
+    public SampleFiles(Path directory, String name) {
+        this(directory, directory, name);
+    }
+
+    /** The files of sample {@code name}: its table of sites in {@code sites}, its working files under {@code work}. */
+    static SampleFiles of(Path sites, Path work, String name) {
+        return new SampleFiles(sites, work.resolve(name), name);
     }
 
     /** The sites of the primers on the sample's sequences (an assembly or the mini-assembly) that the rules accept. */
     public Path sitesTable() {
-        return directory.resolve(name + ".tsv");
+        return sites.resolve(name + ".tsv");
     }
 
     Path targetMatches() {

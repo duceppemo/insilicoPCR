@@ -103,7 +103,7 @@ class SyntheticGelImageTest {
                 "isolate_01\ttoxA\t4001-4312\t312\tc1",
                 "isolate_01\tstxQ\t7313-7430\t118\tc1",
                 "isolate_02\tstxQ\t7313-7430\t118\tc1");
-        Path png = dir.resolve("out").resolve("synthetic_gel_report.png");
+        Path png = dir.resolve("out").resolve("gel.png");
         assertEquals(List.of(png), SyntheticGelImage.exportPng(report, png, List.of("isolate_01", "isolate_02", "negCtrl")));
 
         List<String> named = List.of("isolate_01", "isolate_02", "negCtrl");
@@ -138,10 +138,10 @@ class SyntheticGelImageTest {
         for (int i = 1; i <= InteractiveGelViewer.SAMPLES_PER_GEL + 1; i++) {
             samples.add(String.format("s%03d", i));
         }
-        Path png = dir.resolve("synthetic_gel_report.png");
+        Path png = dir.resolve("gel.png");
         List<Path> written = SyntheticGelImage.exportPng(report("s101\ttoxA\t1-312\t312\tc1"), png, samples);
 
-        assertEquals(List.of(dir.resolve("synthetic_gel_report_page_001.png"), dir.resolve("synthetic_gel_report_page_002.png")),
+        assertEquals(List.of(dir.resolve("gel_page_001.png"), dir.resolve("gel_page_002.png")),
                 written);
         assertFalse(Files.exists(png));
         BufferedImage last = ImageIO.read(written.getLast().toFile());

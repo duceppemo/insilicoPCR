@@ -98,7 +98,55 @@ class DispatcherTest {
                 "-p", example.resolve("primers.fasta").toString(), "-t", "2"), err());
 
         assertEquals(Files.readString(example.resolve("report.tsv")).replace("\r", ""),
-                Files.readString(output.resolve("consolidated_report").resolve("report.tsv")).replace("\r", ""));
+                Files.readString(output.resolve("report.tsv")).replace("\r", ""));
+
+        // One run, one folder (3.0): a second run into it is refused, with nothing written, and --force replaces it.
+        String before = Files.readString(output.resolve("log.txt"));
+        err.reset();
+        // Exit code 2: nothing was started, as for an output folder that is a file.
+        assertEquals(2, run("-i", example.resolve("genomes").toString(), "-o", output.toString(),
+                "-p", example.resolve("primers.fasta").toString(), "-t", "2"), err());
+        assertTrue(err().contains("already holds a run (log.txt, no_product.tsv, report.html, report.tsv, samples.tsv,"
+                + " sites):"
+                + " each run has a folder of its own. Choose another output folder, or give --force to replace that"
+                + " run's files."), err());
+        assertEquals(before, Files.readString(output.resolve("log.txt")));
+        assertEquals(0, run("-i", example.resolve("genomes").toString(), "-o", output.toString(),
+                "-p", example.resolve("primers.fasta").toString(), "-t", "2", "--force"), err());
+        String after = Files.readString(output.resolve("log.txt"));
+        assertTrue(after.contains("--force: the files of the run the output folder held are removed (log.txt,"
+                + " no_product.tsv, report.html, report.tsv, samples.tsv, sites)"), after);
+    }
+
+    @Test
+    @Tag("end-to-end")
+    void aCommandLineRunOnReadsKeepsWhatItsProgramsPrintInItsLogAndItsWorkingFilesWhenAsked() throws IOException {
+        try {
+            AppPaths.discover();
+        } catch (RuntimeException e) {
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
+            return;
+        }
+        Path example = Path.of("docs", "examples", "five-isolates").toAbsolutePath();
+        Path input = Files.createDirectories(directory.resolve("reads"));
+        for (String mate : java.util.List.of("isolate_01_R1.fastq.gz", "isolate_01_R2.fastq.gz")) {
+            Files.copy(example.resolve("reads").resolve(mate), input.resolve(mate));
+        }
+        Path output = directory.resolve("reads-results");
+
+        assertEquals(0, run("-i", input.toString(), "-o", output.toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2", "--keep-work"), err());
+
+        // The programs write to the console themselves (standard error); the log keeps a copy, after the record.
+        String log = Files.readString(output.resolve("log.txt"));
+        assertTrue(log.indexOf("jgi.BBDuk") > log.indexOf("Messages of the run:") && log.contains("Done in "), log);
+        assertTrue(Files.isRegularFile(output.resolve("work").resolve("isolate_01").resolve("isolate_01_assembly.fasta")));
+        assertTrue(Files.isRegularFile(output.resolve("work").resolve("primers.fasta")));
+        // Kept, they are a run's files: the folder holds a run, working files and all.
+        assertEquals(2, run("-i", input.toString(), "-o", output.toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2"), err());
+        assertTrue(err().contains("already holds a run (fastq_diagnostics.tsv, log.txt, no_product.tsv, report.html,"
+                + " report.tsv, samples.tsv, ...)"), err());
     }
 
     @Test
@@ -122,9 +170,9 @@ class DispatcherTest {
                 example.resolve("primers.fasta").toString(), "-t", "2"), err());
         assertTrue(err().contains("1 sample was not analysed (empty): the reports hold the 1 analysed. Exit code 3;"
                 + " give --allow-partial for 0."), err());
-        assertTrue(Files.readString(output.resolve("consolidated_report").resolve("report_samples.tsv"))
+        assertTrue(Files.readString(output.resolve("samples.tsv"))
                 .contains("empty\tnot-analysed"));
-        assertTrue(Files.readAllLines(output.resolve("consolidated_report").resolve("report.tsv")).size() > 1);
+        assertTrue(Files.readAllLines(output.resolve("report.tsv")).size() > 1);
 
         // Asked for, a run with samples left out is a run done.
         err.reset();

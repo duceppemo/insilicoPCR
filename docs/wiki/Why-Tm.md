@@ -53,11 +53,11 @@ The products of the same data, as 1.x calls them at its default and with mismatc
 - ***Brucella*.** 2.0 gives the 21 products of strict 1.x, and one more: BM_10's 147 bp product on GCA_000292205.2, whose primers pair perfectly and whose probe has one mismatch in a site that still melts above 55 °C. `-m 0` rejects it on the probe's count. Allowing mismatches gave 38 more products: BM_10's, and 37 of BA and Bru_genus, from sites with mismatches and unpaired 5' bases; 2.0 gives none of them.
 - ***G. pallida* reads.** 2.0 and strict 1.x give the same three *G. pallida* products: NakhlaPal, NakhlaPalPCR and ReidPal, each at its target size, called from reads whose primer and probe sites pair perfectly. Allowing one mismatch and 8 free 5' bases in 1.x gave 1,018 more, 980 of them from the *G. rostochiensis* and *G. tabacum* tests NakhlaRosPCR and NakhlaTabPCR (33 at their target size), on a *G. pallida* sample. 2.0 gives none of them.
 
-So 2.0 at its default is as strict as 1.x at `-m 0` where that was right, and gives what `-m 0` missed when the site still binds (BM_10). 1.x users who needed that loosened `-m` and `--5p-truncation`, and got the false products with it: the Tm needs no such choice. For every assay without a product, `report_no_product.tsv` gives the reason. On the *G. pallida* reads it also names GamelRos-R, whose Tm on a perfect match is 54.6 °C: at 60 °C it is unlikely to anneal anywhere, whatever the sample.
+So 2.0 at its default is as strict as 1.x at `-m 0` where that was right, and gives what `-m 0` missed when the site still binds (BM_10). 1.x users who needed that loosened `-m` and `--5p-truncation`, and got the false products with it: the Tm needs no such choice. For every assay without a product, `no_product.tsv` gives the reason. On the *G. pallida* reads it also names GamelRos-R, whose Tm on a perfect match is 54.6 °C: at 60 °C it is unlikely to anneal anywhere, whatever the sample.
 
 ## Where the Tm says no
 
-The Tm rule is the same for every assay, and some published assays fail it in silico, even at their own annealing temperature. On the *G. pallida* reads, the EPPO PM 7/40 test of Bulman and Marshall (1997), run at its published 60 °C, gives no product: its universal ITS5 primer differs from *G. pallida* at 5 of its first 6 bases, and its site melts at 51.5 °C. `report_no_product.tsv` says so:
+The Tm rule is the same for every assay, and some published assays fail it in silico, even at their own annealing temperature. On the *G. pallida* reads, the EPPO PM 7/40 test of Bulman and Marshall (1997), run at its published 60 °C, gives no product: its universal ITS5 primer differs from *G. pallida* at 5 of its first 6 bases, and its site melts at 51.5 °C. `no_product.tsv` says so:
 
 ```text
 BMpal  BMpal-F  no site reaches 55 °C in the mini-assembly (the FASTQ diagnostics say what the reads
@@ -94,7 +94,7 @@ Any minimum from 46 to 61 °C gives the same 22 products: at 60 °C, any margin 
 
 The assays are weak in two ways, and the runs show both:
 
-- **Sensitivity: four published assays rely on a weak site.** BMros and BMpal share the ITS5 primer, whose sites on these samples melt at 51.5 °C (see above). GamelRos-R melts at 54.6 °C even on a perfect match, and at 51.2 °C on these samples, with one unpaired 5' base. At their published 60 °C they give no product at the default, and `report_no_product.tsv` names the oligo and its Tm. The Reid assays' 15-base probes melt at 55.8 °C on a perfect match, just above the 55 °C a site needs at the default; on one *G. rostochiensis* sample, whose reads carry a mismatch under the ReidRos probe, its site melts at 50.4 °C and ReidRos gives no product. Their probes carry a minor-groove binder (MGB), which raises a probe's Tm and which the Tm here does not model: on the bench they hold more than these numbers show. BMros, BMpal and GamelRos work at the bench, but with little room: a further mismatch in a population, or a less forgiving mix, and they may not.
+- **Sensitivity: four published assays rely on a weak site.** BMros and BMpal share the ITS5 primer, whose sites on these samples melt at 51.5 °C (see above). GamelRos-R melts at 54.6 °C even on a perfect match, and at 51.2 °C on these samples, with one unpaired 5' base. At their published 60 °C they give no product at the default, and `no_product.tsv` names the oligo and its Tm. The Reid assays' 15-base probes melt at 55.8 °C on a perfect match, just above the 55 °C a site needs at the default; on one *G. rostochiensis* sample, whose reads carry a mismatch under the ReidRos probe, its site melts at 50.4 °C and ReidRos gives no product. Their probes carry a minor-groove binder (MGB), which raises a probe's Tm and which the Tm here does not model: on the bench they hold more than these numbers show. BMros, BMpal and GamelRos work at the bench, but with little room: a further mismatch in a population, or a less forgiving mix, and they may not.
 - **Specificity: from a margin of 2, every margin keeps the 8 products on another species.** ReidRos's on the three *G. ellingtonae* samples and the *G. tabacum* one (its probe's detection of *G. tabacum* is documented), with a weakest site at 58.2 °C, higher than its probe's 55.8 °C on its own species, and NakhlaTab's and NakhlaTabPCR's on the two Andean *G. rostochiensis* samples, at 61.7 °C, melt as high as the assays' sites on their own species, or higher (NakhlaTab's on *G. tabacum* is at 59.9 °C). A margin of 0 or 1 removes ReidRos's four only by removing ReidRos on its own species too. The oligos match these species: a result on them needs another test.
 
 The assay's own annealing temperature matters as much as the margin: give each assay its published one with `ta=`, and read a protocol's cycling with care (a 50 °C UNG step is not an annealing temperature).
@@ -103,7 +103,7 @@ The default stays at 5 °C. A wider one would hide the weak sites: at 10 °C or 
 
 When an assay gives no product:
 
-1. Read its line in `report_no_product.tsv`, and the oligo Tms at the top of the run's log (each oligo's Tm on a perfect match, flagged when below the minimum).
+1. Read its line in `no_product.tsv`, and the oligo Tms at the top of the run's log (each oligo's Tm on a perfect match, flagged when below the minimum).
 2. Check that it is judged at its own annealing temperature: give it with `ta=` in its primer header ([Primer FASTA Format](Primer-FASTA-Format#annealing-temperature-optional)) if the run's is not it.
 3. If it still gives none, the reason is a finding about the assay. A run with a larger `--tm-margin` shows how far it is from passing, and what it would amplify if the site does anneal; it does not make the site any stronger.
 
@@ -114,4 +114,4 @@ When an assay gives no product:
 - The comparisons above are in silico: they show that the Tm and a mismatch count disagree, and on which sites, not wet-lab outcomes. The *G. pallida* data are not public; the *Brucella* genomes are on NCBI.
 - It costs time: 46 *Brucella* genomes take 29 s instead of 18 s, and the *G. pallida* reads 30 min instead of 26 min at `-m 0` (44 min at `-m 1 --5p-truncation 8`, which has many more weak products to follow in the reads).
 
-See also [Amplicon Calling](Amplicon-Calling) for the rules, [Reports](Reports) for the `ForwardTm`/`ReverseTm`/`ProbeTm` columns and `report_no_product.tsv`, and [Limitations](Limitations).
+See also [Amplicon Calling](Amplicon-Calling) for the rules, [Reports](Reports) for the `ForwardTm`/`ReverseTm`/`ProbeTm` columns and `no_product.tsv`, and [Limitations](Limitations).

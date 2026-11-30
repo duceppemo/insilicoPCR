@@ -27,10 +27,10 @@ class IoFailureTest {
     @Test
     void aReportThatCannotBeWrittenIsAMessage() throws IOException {
         // The folder for the report is a file: as when the disk is full or the folder is read-only.
-        Path notAFolder = Files.writeString(dir.resolve("consolidated_report"), "");
+        Path notAFolder = Files.writeString(dir.resolve("results"), "");
         Sample sample = new Sample("s");
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> ConsolidatedReport.write(notAFolder, Products.ofRun(Map.of("s", sample), PrimerPanel.of(Map.of("a-F", "ACGT", "a-R", "ACGT")), AmpliconOptions.defaults(), Map.of()), PrimerPanel.of(Map.of("a-F", "ACGT", "a-R", "ACGT"))));
+        RuntimeException error = assertThrows(RuntimeException.class, () -> ConsolidatedReport.write(notAFolder.resolve("report.tsv"), Products.ofRun(Map.of("s", sample), PrimerPanel.of(Map.of("a-F", "ACGT", "a-R", "ACGT")), AmpliconOptions.defaults(), Map.of()), PrimerPanel.of(Map.of("a-F", "ACGT", "a-R", "ACGT"))));
 
         assertTrue(RunFailure.isForTheUser(error), error.toString());
         assertTrue(RunFailure.lines(error).getFirst().startsWith("Error: Unable to write consolidated report: "),
@@ -62,9 +62,9 @@ class IoFailureTest {
             }
         };
 
-        assertThrows(java.io.UncheckedIOException.class, () -> ConsolidatedReport.write(dir, failing, primers));
+        assertThrows(java.io.UncheckedIOException.class, () -> ConsolidatedReport.write(dir.resolve("report.tsv"), failing, primers));
         assertTrue(Files.notExists(dir.resolve("report.tsv")));
-        assertEquals(dir.resolve("report.tsv"), ConsolidatedReport.write(dir, List.of(row), primers));
+        assertEquals(dir.resolve("report.tsv"), ConsolidatedReport.write(dir.resolve("report.tsv"), List.of(row), primers));
     }
 
     @Test
@@ -72,11 +72,11 @@ class IoFailureTest {
         Sample sample = new Sample("s");
 
         RuntimeException error = assertThrows(RuntimeException.class, () -> ca.canada.inspection.pcr.SiteTable.read(
-                SampleFiles.of(dir, "s").sitesTable(), sample.hits(), PrimerPanel.of(Map.of()),
+                new SampleFiles(dir, "s").sitesTable(), sample.hits(), PrimerPanel.of(Map.of()),
                 AmpliconOptions.defaults()));
 
         assertTrue(RunFailure.isForTheUser(error), error.toString());
-        assertEquals("Error: Unable to read the table of sites: " + dir.resolve("s").resolve("s.tsv"),
+        assertEquals("Error: Unable to read the table of sites: " + dir.resolve("s.tsv"),
                 RunFailure.lines(error).getFirst());
     }
 }

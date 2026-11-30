@@ -72,7 +72,7 @@ Each portable release includes:
 - BBTools/BBMap 40.05 (BBDuk, BBMerge and Tadpole, used in FASTQ mode)
 - platform launcher script
 
-No separate Java, JavaFX or BBMap installation is required (up to 2.x the ZIPs also held NCBI BLAST+; since 3.0 insilicoPCR finds primer sites itself). Their versions are in `VERSIONS.txt` (Linux ZIP since 0.15.3, Windows ZIP since 2.1), and each run writes them in `QAlog.txt` and in the HTML report's run details (`Tools:`). Their licenses are in `THIRD-PARTY-NOTICES.md` and `third_party/`.
+No separate Java, JavaFX or BBMap installation is required (up to 2.x the ZIPs also held NCBI BLAST+; since 3.0 insilicoPCR finds primer sites itself). Their versions are in `VERSIONS.txt` (Linux ZIP since 0.15.3, Windows ZIP since 2.1), and each run writes them in `log.txt` and in the HTML report's run details (`Tools:`). Their licenses are in `THIRD-PARTY-NOTICES.md` and `third_party/`.
 
 ## Launcher options
 
@@ -97,7 +97,7 @@ insilicoPCR --version
 insilicoPCR -i assemblies/ -p primers.fasta -o results/
 ```
 
-`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's bot updates it after each release, so it can be a release behind for a few days. conda chooses the newest Java (25 or later) and BBTools (40.x) the channels have (the package of 2.x also installs BLAST+, which 3.0 does not use); `QAlog.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
+`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's bot updates it after each release, so it can be a release behind for a few days. conda chooses the newest Java (25 or later) and BBTools (40.x) the channels have (the package of 2.x also installs BLAST+, which 3.0 does not use); `log.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
 
 ## Without the bundled programs (package managers, containers)
 
@@ -115,4 +115,4 @@ unzip insilicoPCR-<version>-linux-x64-no-runtime.zip
 insilicoPCR-<version>-linux-x64-no-runtime/run-insilicoPCR.sh --version
 ```
 
-insilicoPCR takes the programs on `PATH` only when there is no `runtime` folder beside it: a portable ZIP always runs its own. Each run writes the programs it used, with their versions, in `QAlog.txt` (`BBTools Location`, `Tools:`). Results with the versions above are the same as with the portable ZIP; other versions of BBTools may give other results for reads. The JavaFX libraries in this ZIP are those for Linux x64.
+insilicoPCR takes the programs on `PATH` only when there is no `runtime` folder beside it: a portable ZIP always runs its own. Each run writes the programs it used, with their versions, in `log.txt` (`BBTools Location`, `Tools:`). Results with the versions above are the same as with the portable ZIP; other versions of BBTools may give other results for reads. The JavaFX libraries in this ZIP are those for Linux x64.

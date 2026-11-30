@@ -41,6 +41,10 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  temperature instead; default: 60
     --bbtools-memory <GB>        Same as --memory (its name before 1.0)
     --dntp <mM>                  Reaction, for the Tm: dNTP; default: 0.8
+    --force                      Replace the files of the run the output
+                                 folder already holds; without it, a
+                                 folder that holds a run is refused (one
+                                 run, one folder)
  -g,--gel                        Also write the synthetic gel image as PNG
                                  (requires a graphical environment)
  -h,--help                       Print help and usage
@@ -56,6 +60,11 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  short. A sample with a faulty file is
                                  left out with a warning and the others
                                  are run; default: full
+    --keep-work                  Keep the run's working files (FASTQ
+                                 input: the baited and merged reads, the
+                                 mini-assembly, the extended reads) under
+                                 work/ in the output folder; without it,
+                                 they are removed when the run ends
  -l,--max-length <bp>            Maximum amplicon length in bp, 0 =
                                  unlimited; default: 5000
     --memory <GB>                Memory in GB that the BBTools programs
@@ -73,7 +82,9 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
     --min-length <bp>            Minimum amplicon length in bp; default: 0
     --na <mM>                    Reaction, for the Tm: monovalent cations;
                                  default: 50
- -o,--output <dir>               Directory for output files
+ -o,--output <dir>               Directory for output files: the run's own
+                                 (one that holds a run is refused, see
+                                 --force)
     --oligo-conc <nM>            Reaction, for the Tm: concentration of
                                  each primer and probe; default: 250
  -p,--primers <file>             Primer FASTA file
@@ -115,7 +126,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | Option | Meaning |
 |---|---|
 | `-i`, `--input` | Input FASTA/FASTQ file, or a folder of them: the files directly in it, not its subfolders |
-| `-o`, `--output` | Output directory |
+| `-o`, `--output` | Output directory: the run's own folder. One that already holds a run is refused, unless `--force` (since 3.0); see [Outputs](Running-Analyses#outputs) |
 | `-p`, `--primers` | Primer FASTA file |
 
 ## Optional options
@@ -133,6 +144,8 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `--mg` | `3` | Reaction, for the Tm: Mg2+, mM |
 | `--dntp` | `0.8` | Reaction, for the Tm: dNTP, mM |
 | `--oligo-conc` | `250` | Reaction, for the Tm: concentration of each primer and probe, nM |
+| `--force` | off | Since 3.0: replace the files of the run the output folder already holds. Without it, a folder that holds a run is refused (exit code 2): one run, one folder. Only files a run writes are removed (its reports, gel pictures, log, `sites/*.tsv`, its own `work/`), all of them or none, once the new run has read its primers and checked its input. A folder of a run of 2.x, one holding a `work` folder that is not a run's, or one holding files named as a run's that no run wrote, is refused all the same: see [Outputs](Running-Analyses#outputs) |
+| `--keep-work` | off | Since 3.0: keep the run's working files under `work/` in the output folder (FASTQ input: the baited and merged reads, the mini-assembly, the extended reads; tens to hundreds of megabytes a sample). Without it they are removed when the run ends, however it ends. Up to 2.x they were always kept, in `detailed_report/<sample>/` |
 | `--allow-partial` | off | Since 3.0: exit with code `0` when the run finishes with samples left out; without it such a run writes its reports and exits with code `3`. See [Exit codes](#exit-codes-and-stopping-a-run) |
 | `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read only, and since 3.0 the lengths of the first 1,000 reads. A sample with a faulty file is left out with a warning, and so is a sample of long reads (since 3.0). See [Input check](Running-Analyses#input-check) |
 | `-g`, `--gel` | off | Also write the synthetic gel image as PNG (needs a graphical environment) |
@@ -236,7 +249,7 @@ In FASTQ mode, the read extension still extends reads by at most 5000 bases each
 
 ## Standard output and standard error
 
-Standard output holds insilicoPCR's own lines only: what the run does, and near its end `Report written to <path of report.tsv>` and, after it, `HTML report written to <path of report.html>` (since 1.0 the TSV report is named too: a script need not guess `report(2).tsv`). What the programs it runs print (BBTools; BLAST+ too up to 2.x) goes to standard error, as do its own warnings (`Warning: ...`) and errors (`Error: ...`); before 1.0, what `makeblastdb` printed went to standard output.
+Standard output holds insilicoPCR's own lines only: what the run does, and near its end `Report written to <path of report.tsv>` and, after it, `HTML report written to <path of report.html>` (since 3.0 the report is always `report.tsv` in the output folder). What the programs it runs print (BBTools; BLAST+ too up to 2.x) goes to standard error, as do its own warnings (`Warning: ...`) and errors (`Error: ...`); before 1.0, what `makeblastdb` printed went to standard output.
 
 A mistake on the command line prints, on standard error only:
 
@@ -251,8 +264,8 @@ Before 1.0 it printed the message, then the whole help on standard output.
 
 | Exit code | Meaning |
 |---|---|
-| `0` | The run finished with every sample analysed: its reports and `QAlog.txt` are written. A `--gel` that cannot draw the picture (no graphical environment) is a warning, and the run still ends with `0`. With `--allow-partial`, also a run that left samples out |
-| `3` | Since 3.0: the run finished and wrote its reports and `QAlog.txt` in full, but left samples out (a faulty file, long reads; each named in a warning, in `QAlog.txt` and in `report_samples.tsv`). The reports hold the samples analysed; the last line on standard error names those left out. Up to 2.x such a run ended with `0`, and a script could not tell it from a complete one without reading its reports. `--allow-partial` gives `0` |
-| `1` | The run started and failed, and the message says why: a primer file refused for what it holds, no sample that can be analysed, an output folder in use, a program that failed, a run cancelled |
-| `2` | The command line cannot be used as given: an unknown option, an option given twice (`-v -v` and `-h -h` too, since 1.0), a wrong value, a path that does not exist, an output folder that is the input folder or a file (since 1.0; before, a file exited with `1`). Nothing is started |
-| `130`, `143` | Stopped by Ctrl-C or `kill`: the external programs are stopped, the program prints `insilicoPCR was stopped before the run ended: its programs are stopped, and its reports are missing or incomplete (QAlog.txt is written only by a run that ends)`, and no `QAlog.txt` is written for the run |
+| `0` | The run finished with every sample analysed: its reports and `log.txt` are written. A `--gel` that cannot draw the picture (no graphical environment) is a warning, and the run still ends with `0`. With `--allow-partial`, also a run that left samples out |
+| `3` | Since 3.0: the run finished and wrote its reports and `log.txt` in full, but left samples out (a faulty file, long reads; each named in a warning, in `log.txt` and in `samples.tsv`). The reports hold the samples analysed; the last line on standard error names those left out. Up to 2.x such a run ended with `0`, and a script could not tell it from a complete one without reading its reports. `--allow-partial` gives `0` |
+| `1` | The run started and failed, and the message says why: a primer file refused for what it holds, no sample that can be analysed, an output folder in use, a file of the earlier run that `--force` cannot remove, a program that failed, a run cancelled. Since 3.0 the run leaves `log.txt` in its folder, with its messages and how it ended |
+| `2` | The command line cannot be used as given: an unknown option, an option given twice (`-v -v` and `-h -h` too, since 1.0), a wrong value, a path that does not exist, an output folder that is the input folder or a file (since 1.0; before, a file exited with `1`), and since 3.0 an output folder that already holds a run (`--force` replaces it), a run of 2.x, or files of your own under names a run writes. Nothing is started, and nothing is written |
+| `130`, `143` | Stopped by Ctrl-C or `kill`: the external programs are stopped, the program prints `insilicoPCR was stopped before the run ended: its programs are stopped, and its reports are missing or incomplete (log.txt is written only by a run that ends), and its working files are left in the output folder (work/): the next run into it needs --force`, and no `log.txt` is written for the run |

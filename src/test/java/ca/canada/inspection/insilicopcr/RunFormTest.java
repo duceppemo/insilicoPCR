@@ -109,5 +109,30 @@ class RunFormTest {
         PipelineConfig config = assertInstanceOf(RunForm.Outcome.Run.class, new RunForm(input, dir.resolve("out"),
                 primers, 2, "60", AmpliconSettings.DEFAULTS, fastq).toConfig()).config();
         assertEquals(16, config.bbtoolsMemoryGiB());
+        assertEquals(false, config.keepWork());
+    }
+
+    @Test
+    void eachRunOfTheWindowHasAFolderOfItsOwnInTheFolderChosen() throws IOException {
+        // A folder holds one run (3.0): the window runs again and again into the folder chosen.
+        Path input = Files.writeString(dir.resolve("genome.fasta"), ">c1\nACGT\n");
+        Path primers = Files.writeString(dir.resolve("primers.fasta"), ">a-F\nACGTACGT\n>a-R\nACGTACGT\n");
+        Path chosen = dir.resolve("out");
+        FastqSettings kept = new FastqSettings(FastqSettings.DEFAULTS.tadpole(), 0.2,
+                FastqSettings.DEFAULTS.readExtension(), 0, true);
+
+        PipelineConfig config = assertInstanceOf(RunForm.Outcome.Run.class, new RunForm(input, chosen, primers, 2,
+                "60", AmpliconSettings.DEFAULTS, kept).toConfig()).config();
+
+        assertEquals(chosen.toAbsolutePath(), config.output().getParent());
+        org.junit.jupiter.api.Assertions.assertTrue(config.output().getFileName().toString()
+                .matches("insilicoPCR_\\d{4}-\\d{2}-\\d{2}_\\d{6}"), config.output().toString());
+        assertEquals(true, config.keepWork());
+        assertEquals(false, config.force());
+
+        java.time.LocalDateTime now = java.time.LocalDateTime.of(2026, 11, 30, 14, 15, 2);
+        assertEquals(chosen.resolve("insilicoPCR_2026-11-30_141502"), RunForm.runFolder(chosen, now));
+        Files.createDirectories(chosen.resolve("insilicoPCR_2026-11-30_141502"));
+        assertEquals(chosen.resolve("insilicoPCR_2026-11-30_141502_2"), RunForm.runFolder(chosen, now));
     }
 }

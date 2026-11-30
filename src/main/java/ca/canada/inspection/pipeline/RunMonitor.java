@@ -46,6 +46,14 @@ public interface RunMonitor {
     }
 
     /**
+     * Receives, as it comes, what external programs print when they write to the console
+     * ({@link #programOutput} {@code null}), in UTF-8: kept for the run's {@code log.txt}. {@code null}: not kept.
+     */
+    default java.io.OutputStream consoleRecord() {
+        return null;
+    }
+
+    /**
      * Runs an external program ({@link ExternalProgram#run}): every program of a run is started
      * here, so a test can stand in for one (a program that fails, or runs out of memory).
      *

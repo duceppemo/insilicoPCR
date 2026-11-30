@@ -107,10 +107,11 @@ class InputCheckTest {
 
     @Test
     void theRunsOwnOutputFolderInTheInputIsNotASubfolderOfInputs() throws IOException {
-        // Its primer file made it look like a folder of inputs not read, which the user was told to give as input.
+        // A sequence file in it (2.x: its primer file) made it look like a folder of inputs not read, which the
+        // user was told to give as input.
         write("good.fasta", ">c\nACGT\n");
         Path output = Files.createDirectory(dir.resolve("results"));
-        Files.writeString(output.resolve("primer_tmp.fasta"), ">a-F\nACGTACG\n");
+        Files.writeString(output.resolve("kept.fasta"), ">a-F\nACGTACG\n");
 
         assertEquals(List.of(), InputCheck.scan(dir, Depth.FULL, 2, output).warnings());
         assertEquals(1, InputCheck.scan(dir, Depth.FULL, 2).warnings().size(), "another folder is still named");

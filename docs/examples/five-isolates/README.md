@@ -30,7 +30,7 @@ From an extracted portable release (Linux shown; on Windows use `runtime\windows
   -o five-isolates-results
 ```
 
-`five-isolates-results/consolidated_report/report.tsv` is then the same as [`report.tsv`](report.tsv) here.
+`five-isolates-results/report.tsv` is then the same as [`report.tsv`](report.tsv) here.
 
 ## FASTQ mode
 

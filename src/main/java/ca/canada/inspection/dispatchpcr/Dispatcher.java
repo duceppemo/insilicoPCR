@@ -48,7 +48,8 @@ public final class Dispatcher {
      * @return the exit code: 0 done, 1 the run started and failed (a primer file refused for what it holds, no
      *         sample that can be analysed, a program that failed), 2 the command line cannot be used as given (an
      *         option unknown, given twice, or with a wrong value; a path that does not exist; an output folder that
-     *         is the input folder or a file): nothing was started; 3 the run finished and wrote its reports, but
+     *         is the input folder or a file, or, since 3.0, that already holds a run or someone's files under the
+     *         names a run writes): nothing was started; 3 the run finished and wrote its reports, but
      *         left samples out (a faulty file, long reads), unless {@code --allow-partial} is given (since 3.0;
      *         before, 0: a script could not tell such a run from a complete one without reading its reports)
      */
@@ -106,6 +107,10 @@ public final class Dispatcher {
                 return PARTIAL;
             }
             return 0;
+        } catch (ca.canada.inspection.pipeline.OutputFolderHoldsARun e) {
+            // Nothing was started, and nothing written: the folder given cannot be this run's.
+            RunFailure.lines(e).forEach(err::println);
+            return 2;
         } catch (java.util.concurrent.CancellationException e) {
             // Killed (kill, Ctrl-C, a workflow manager stopping its job): its programs are stopped, which is
             // no fault to show a trace of.
@@ -132,7 +137,8 @@ public final class Dispatcher {
     private static final java.util.concurrent.atomic.AtomicBoolean RUNNING = new java.util.concurrent.atomic.AtomicBoolean();
     /** What a run stopped by a signal says. */
     static final String STOPPED = "insilicoPCR was stopped before the run ended: its programs are stopped, and its"
-            + " reports are missing or incomplete (QAlog.txt is written only by a run that ends)";
+            + " reports are missing or incomplete (log.txt is written only by a run that ends), and its working"
+            + " files are left in the output folder (work/): the next run into it needs --force";
 
     /**
      * The console, with the external programs tracked: killed with this program (kill, a workflow
@@ -169,7 +175,7 @@ public final class Dispatcher {
         options.addOption(Option.builder("i").longOpt("input").hasArg().argName("path")
                 .desc("Input file, or folder of .fasta/.fastq files (the files directly in it: subfolders are not read)").build());
         options.addOption(Option.builder("o").longOpt("output").hasArg().argName("dir")
-                .desc("Directory for output files").build());
+                .desc("Directory for output files: the run's own (one that holds a run is refused, see --force)").build());
         options.addOption(Option.builder("p").longOpt("primers").hasArg().argName("file")
                 .desc("Primer FASTA file").build());
         options.addOption(Option.builder("t").longOpt("threads").hasArg().argName("n")
@@ -233,6 +239,13 @@ public final class Dispatcher {
                         + " Set it on a computer shared with others; default: " + ChildJavaMemory.automatic()).build());
         options.addOption(Option.builder().longOpt(CliConfig.MEMORY_BEFORE_1_0).hasArg().argName("GB")
                 .desc("Same as --" + CliConfig.MEMORY + " (its name before 1.0)").build());
+        options.addOption(Option.builder().longOpt("force")
+                .desc("Replace the files of the run the output folder already holds; without it, a folder that"
+                        + " holds a run is refused (one run, one folder)").build());
+        options.addOption(Option.builder().longOpt("keep-work")
+                .desc("Keep the run's working files (FASTQ input: the baited and merged reads, the mini-assembly,"
+                        + " the extended reads) under work/ in the output folder; without it, they are removed when"
+                        + " the run ends").build());
         options.addOption(Option.builder().longOpt(ALLOW_PARTIAL)
                 .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads);"
                         + " without it, such a run writes its reports and exits with code " + PARTIAL).build());

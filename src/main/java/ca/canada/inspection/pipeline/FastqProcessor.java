@@ -244,7 +244,7 @@ public final class FastqProcessor {
     /**
      * The oligos the substitution bait baits with ({@link BbtoolsCommands#substitutionBait}), or {@code null} for no such
      * pass: those at least as long as its k and at most {@link PipelineConfig#TM_BAIT_SUBSTITUTION_MAX_LENGTH} bases,
-     * written beside the primer database ({@code primer_tmp.fasta.s<substitutions>}).
+     * written beside the primer database ({@code primers.fasta.s<substitutions>}).
      */
     private static Path substitutionReference(Map<String, String> oligos, Path database) {
         int substitutions = PipelineConfig.TM_BAIT_SUBSTITUTIONS;
@@ -277,7 +277,7 @@ public final class FastqProcessor {
 
     /**
      * The first bait of the run: one pass with the primer database when one k serves every oligo, else a pass per
-     * group, each with its oligos written beside the database ({@code primer_tmp.fasta.k<k>}).
+     * group, each with its oligos written beside the database ({@code primers.fasta.k<k>}).
      */
     private static FirstBait firstBait(PipelineContext context) {
         // Each sequence a degenerate oligo stands for: BBDuk matches k-mers letter for letter.

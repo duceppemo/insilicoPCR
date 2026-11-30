@@ -11,14 +11,11 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Writes {@code report_no_product.tsv} beside a report ({@code report(1)_no_product.tsv} beside {@code report(1).tsv},
+ * Writes {@code no_product.tsv} beside a report ({@link RunFiles#NO_PRODUCT}; {@code report_no_product.tsv} in 2.x,
  * since 2.0): each assay without a product in a sample, and why ({@link NoProduct}). The report lists what the
  * reactions make; this, what they do not, and the rule that decided it.
  */
 public final class NoProductReport {
-
-    /** The file's name after the report's own: {@code report_no_product.tsv}. */
-    public static final String SUFFIX = "_no_product.tsv";
 
     public static final String HEADER = String.join("\t", "Sample", "Assay", "Oligo", "Reason", "BestSite",
             "BestSiteTm", "NeededTm");
@@ -28,7 +25,7 @@ public final class NoProductReport {
 
     /** Writes {@code noProducts} beside {@code report} and returns the file. */
     public static Path write(Path report, List<NoProduct> noProducts) {
-        Path file = ConsolidatedReport.sibling(report, SUFFIX);
+        Path file = RunFiles.beside(report, RunFiles.NO_PRODUCT);
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             writer.write(HEADER);
             writer.write('\n');

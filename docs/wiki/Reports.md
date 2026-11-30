@@ -4,20 +4,20 @@ insilicoPCR produces report files that summarize primer hits, predicted amplicon
 
 ## Report types
 
-- runtime and quality logs (`QAlog.txt`): the version, the input files and samples, every setting that decides the results (each with its command-line option: the Tm rule and the reaction it assumes, the 3' rule, product length, how the primer sites were found (`Search for primer sites: the program's own`, where 2.x listed BLAST's e-value), threads, input check, and the FASTQ settings when there are reads), the versions of the tools used (`Tools:` BBTools, Java; since 0.15.3, with BLAST+ up to 2.x), the assays sharing a reaction (`mix=`), each oligo's Tm on a perfect match (since 2.0; one below the Tm a site needs is flagged), then what the run found worth a note, and for how many assay-sample pairs (and assays) there was no product (and, apart, a product reported under another assay of the reaction, `mix=`), naming `report_no_product.tsv`. The run's log lists the same settings at its start, and the HTML report under **Run details** (the e-value, threads, input check and Tadpole settings since 0.15.2)
-- detailed per-sample tables of the primer and probe sites the rules accept (`detailed_report/<sample>/<sample>.tsv`)
-- consolidated TSV report (`consolidated_report/report.tsv`)
-- the samples of the run (`consolidated_report/report_samples.tsv`, since 1.0): every sample, analysed or left out, with its number of products and how many of them are detected; see [Samples file](#samples-file)
-- the assays without a product (`consolidated_report/report_no_product.tsv`, since 2.0): for each sample, each assay that gave no product, and why; see [Assays without a product](#assays-without-a-product)
-- HTML report (`consolidated_report/report.html`): the same results as a page to read; see [HTML report](#html-report)
-- FASTQ-mode diagnostics (`consolidated_report/report_fastq_diagnostics.tsv`), when any input is FASTQ
-- with `--gel`, the synthetic gel as `synthetic_gel_report.png` in the output folder (`synthetic_gel_report(1).png` for `report(1).tsv`); in the application, from its gel viewer
+- the run's log (`log.txt`; `QAlog.txt` up to 2.x): first the record of the run, then every message it gave. The record: the version, the input files and samples, every setting that decides the results (each with its command-line option: the Tm rule and the reaction it assumes, the 3' rule, product length, how the primer sites were found (`Search for primer sites: the program's own`, where 2.x listed BLAST's e-value), threads, input check, and the FASTQ settings when there are reads), the versions of the tools used (`Tools:` BBTools, Java; since 0.15.3, with BLAST+ up to 2.x), the assays sharing a reaction (`mix=`), each oligo's Tm on a perfect match (since 2.0; one below the Tm a site needs is flagged), then what the run found worth a note, and for how many assay-sample pairs (and assays) there was no product (and, apart, a product reported under another assay of the reaction, `mix=`), naming `no_product.tsv`. The run's messages (on the console, or in the window) list the same settings at their start, and the HTML report under **Run details** (the e-value, threads, input check and Tadpole settings since 0.15.2)
+- detailed per-sample tables of the primer and probe sites the rules accept (`sites/<sample>.tsv`)
+- consolidated TSV report (`report.tsv`)
+- the samples of the run (`samples.tsv`, since 1.0): every sample, analysed or left out, with its number of products and how many of them are detected; see [Samples file](#samples-file)
+- the assays without a product (`no_product.tsv`, since 2.0): for each sample, each assay that gave no product, and why; see [Assays without a product](#assays-without-a-product)
+- HTML report (`report.html`): the same results as a page to read; see [HTML report](#html-report)
+- FASTQ-mode diagnostics (`fastq_diagnostics.tsv`), when any input is FASTQ
+- with `--gel`, the synthetic gel as `gel.png`; in the application, from its gel viewer
 
-If a `report.tsv` already exists in the output folder, a new run writes `report(1).tsv`, `report(2).tsv`, and so on instead of overwriting it, each with its own log (`QAlog(1).txt`, `QAlog(2).txt`) since 0.15.2. The files of a report are named after it: `report(1).html`, `report(1)_samples.tsv`, `report(1)_no_product.tsv`, `report(1)_fastq_diagnostics.tsv`. `detailed_report/` holds the latest run's files.
+Since 3.0, **a folder holds one run**, and every file has one name, at the top of the folder: a script reads `report.tsv` without looking for the latest. A run into a folder that already holds a run is refused (exit code 2), unless `--force` is given, which replaces that run's files; the application gives each run a folder of its own in the folder chosen. Up to 2.x a folder held run after run (`report(1).tsv`, `QAlog(1).txt`, and so on) in `consolidated_report/` and `detailed_report/`: see [Outputs](Running-Analyses#outputs) for the names of each version side by side.
 
 ## HTML report
 
-Every run writes `report.html` next to `report.tsv` (`report(1).html` next to `report(1).tsv`, and so on). It
+Every run writes `report.html` next to `report.tsv`. It
 is one self-contained file: open it in any browser, offline, or send it to a colleague. It follows the
 browser's light or dark theme and prints. It shows exactly the rows of the TSV and hides none (on a run of more
 than 10,000 amplicons, "All amplicons" lists the first 10,000, saying so, while the grid and the counts cover every
@@ -41,9 +41,9 @@ for that assay. The genomes, the primer file and the report of this run are in t
 | By assay | Per assay: the sizes it declares, how many samples are positive, and their names |
 | All amplicons | Every row of the TSV, with a filter box. Since 2.0 it shows each primer's Tm on its site (`Tm F/R (°C)`) and the probe's (`Probe Tm (°C)`) |
 | Read-level evidence | FASTQ input only: products called from reads (whole or extended), minority products, and products seen in too few reads to be reported |
-| Why no product | Since 2.0, only when an assay gave no product in a sample: the oligo without an accepted site, its best site, its Tm, and the rule it fails, as in [`report_no_product.tsv`](#assays-without-a-product) |
+| Why no product | Since 2.0, only when an assay gave no product in a sample: the oligo without an accepted site, its best site, its Tm, and the rule it fails, as in [`no_product.tsv`](#assays-without-a-product) |
 | Primers at contig ends | FASTA input only (since 0.15.0): assays with no product whose primers point off the ends of two contigs, or both ends of one, with the smallest product joining them would give. See [Limitations](Limitations#assemblies-fasta) |
-| Run details | Version, date, input, primer file, the assays sharing a reaction (`mix=`), every setting that decides the results, and the versions of the tools used (`Tools`), as in `QAlog.txt` |
+| Run details | Version, date, input, primer file, the assays sharing a reaction (`mix=`), every setting that decides the results, and the versions of the tools used (`Tools`), as in `log.txt` |
 
 The outcome of a sample for an assay uses the [product sizes declared in the primer file](Primer-FASTA-Format#declaring-product-sizes-optional), when there are any:
 
@@ -71,7 +71,7 @@ than from the mini-assembly.
 ## Consolidated report
 
 
-The consolidated report is the primary summary table: one row per predicted amplicon that passed the [amplicon calling rules](Amplicon-Calling). A sample with no product has no row: [`report_samples.tsv`](#samples-file) lists every sample.
+The consolidated report is the primary summary table: one row per predicted amplicon that passed the [amplicon calling rules](Amplicon-Calling). A sample with no product has no row: [`samples.tsv`](#samples-file) lists every sample.
 
 ### File format
 
@@ -139,9 +139,9 @@ Since 3.0, last in the file (the columns before it keep their places):
 | `ReadsInformative` | Since 3.0, for the same products: the reads that could have held the product (see [Read-level calls](#read-level-calls)). Empty for any other product |
 | `Minority` | Since 3.0: `yes` for a minority product: one called from reads that at least 2 reads hold, or one of the mini-assembly that reads hold whole, in either case under `--read-min-fraction` of the informative reads. It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
 
-**A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
+**A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
-- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection. The `Products` count of [`report_samples.tsv`](#samples-file) includes these products too.
+- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection. The `Products` count of [`samples.tsv`](#samples-file) includes these products too.
 - On a `no` row, `Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches` and `ProbeTm` give the probe's best rejected site within the product, the one that melts highest. The search keeps the probe's best place in each stretch between two primer sites that face each other, and the best few of the sample; when none of them lies whole in this product, `Probe` names the probe and the other four are empty.
 - **From reads.** A product called straight from the reads of a read set ([read-level calls](#read-level-calls)) is detected (`yes`) when the reads that hold it with an accepted probe site are enough for a call on their own: at least 2 reads or read pairs and `--read-min-fraction` of the informative reads. When they are not, but the reads that hold the product are, with the probe or without, the product is reported with `no`, on the support of all of them; its row is that of a read without the probe, and gives the probe's best place in that read. The mini-assembly's row is kept when it reports the product already.
 - **By read extension.** A product found by [read extension](#read-extension-products-longer-than-a-read) is detected (`yes`) when the extended reads that hold it with an accepted probe site are enough to close it (2 seeded from one primer). When they are not, but those that hold it are, with the probe or without, it is the product all the same: closed, checked against the read pairs, and reported with `no`; its row, that of an extended read, gives the probe's best place in it. It is not added when the mini-assembly or the reads report the product without its probe already.
@@ -192,7 +192,7 @@ Since 2.0, after `SizeCheck`. Each oligo's Tm on its site, in °C with one decim
 | `ForwardTm` / `ReverseTm` | Tm of the forward and reverse primer on their sites |
 | `ProbeTm` | Tm of the probe on its site; empty for a row without a probe |
 
-A site's Tm is usually at most the oligo's Tm on a perfect match, which the run's log and `QAlog.txt` list (a mismatched or unpaired end base can stack on the duplex and melt a little higher). In the five-isolate example, every site is a perfect match:
+A site's Tm is usually at most the oligo's Tm on a perfect match, which the run's messages and `log.txt` list (a mismatched or unpaired end base can stack on the duplex and melt a little higher). In the five-isolate example, every site is a perfect match:
 
 ```text
 Sample      Assay  AmpliconSize  SizeCheck   ForwardTm  ReverseTm  ProbeTm
@@ -210,13 +210,13 @@ Since 0.15.3, a circular sequence is searched as a circle: a PCR on a plasmid, a
 
 A sequence whose header says it is circular is searched as a circle whatever its length.
 
-A product across the origin is reported with its location starting after it ends: on a 3,000-bp plasmid, `2901-100` is 2,901 to 3,000 then 1 to 100, 200 bp. A primer or probe site across the origin is found whole. In the per-sample table of sites (`detailed_report/<sample>/<sample>.tsv`) such a site ends past the sequence's length (`2989-3012` on a 3,000-bp circle): its positions go on past the origin, where the report gives them on the circle (`2989-12`). A circle is never in the HTML report's *Primers at contig ends* (`◇`): it has no ends.
+A product across the origin is reported with its location starting after it ends: on a 3,000-bp plasmid, `2901-100` is 2,901 to 3,000 then 1 to 100, 200 bp. A primer or probe site across the origin is found whole. In the per-sample table of sites (`sites/<sample>.tsv`) such a site ends past the sequence's length (`2989-3012` on a 3,000-bp circle): its positions go on past the origin, where the report gives them on the circle (`2989-12`). A circle is never in the HTML report's *Primers at contig ends* (`◇`): it has no ends.
 
 The mini-assembly builds its contigs on one thread, since 0.15.3: built on several, its contigs differed between runs of the same reads (a circle written from another point, contigs numbered otherwise, now and then one lost or joined), and so did the report. Its k-mers are still loaded on every thread (Tadpole's `buildthreads=1`, with `ways=31`): the same contigs as on one thread throughout. On 9.7 million baited reads it takes 112 s (305 s on one thread throughout, 43 s on 16 threads throughout, with contigs that varied).
 
 ## Samples file
 
-Since 1.0, every report has beside it `report_samples.tsv` (`report(1)_samples.tsv` beside `report(1).tsv`): one line per sample of the run, analysed or left out. A sample with no product has no row in `report.tsv`; this file is where a script finds it, as a negative. Before 1.0 only `QAlog.txt` listed the samples.
+Since 1.0, every report has beside it `samples.tsv` (`report_samples.tsv` up to 2.x): one line per sample of the run, analysed or left out. A sample with no product has no row in `report.tsv`; this file is where a script finds it, as a negative. Before 1.0 only `QAlog.txt` listed the samples.
 
 | Column | Meaning |
 |---|---|
@@ -232,7 +232,7 @@ The lines are sorted by sample name, in the order of `report.tsv`. The file is w
 
 ## Assays without a product
 
-Since 2.0, every report has beside it `report_no_product.tsv` (`report(1)_no_product.tsv` beside `report(1).tsv`): for each sample, each assay that gave no product, and why. `report.tsv` lists what the reactions make; this file, what they do not, and the rule that decided it. The rules are the same for every assay, and an assay may give no product in silico because it is poorly designed, or because its published conditions differ from the run's: this file says which oligo fails, and by how much.
+Since 2.0, every report has beside it `no_product.tsv` (`report_no_product.tsv` up to 2.x): for each sample, each assay that gave no product, and why. `report.tsv` lists what the reactions make; this file, what they do not, and the rule that decided it. The rules are the same for every assay, and an assay may give no product in silico because it is poorly designed, or because its published conditions differ from the run's: this file says which oligo fails, and by how much.
 
 | Column | Meaning |
 |---|---|
@@ -256,7 +256,7 @@ The reasons:
 - for a probe, since 3.0: `the primers make a product, but the probe has no accepted site in it: its accepted sites lie elsewhere` (`the primers make a product in the reads, ...` for a product called from reads). The product is in `report.tsv` with `ProbeDetected` `no`.
 - for a probe, since 3.0, FASTQ input: `no site reaches 55 °C in the product the reads hold (ProbeDetected no in the report); the best melts at 34.1 °C (5 mismatches and indels)`, with `BestSite` as `read:start-end` (the read or extended read is the `Contig` of the product's row in `report.tsv`); or `no accepted site in the product the reads hold (ProbeDetected no in the report)` when the probe has no place in it. The product is one called from the reads or by read extension, not on a contig of the mini-assembly; its primers are not listed, whatever the mini-assembly holds of them. When the mini-assembly holds a rejected site of the probe, the reason is the first of this list, about the mini-assembly's best site, which need not lie in the product the reads hold.
 - any of the first two can end with `; another site comes nearer to being accepted: it melts at 49.9 °C (contig:start-end(strand))` (since 3.0): see `BestSite` below.
-- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). For a product called from reads: `its product is reported under a: the two assays share a reaction (mix=), and their primers of the same sequences make it in the reads at the same size`. `QAlog.txt` counts these apart from the assays without a product.
+- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). For a product called from reads: `its product is reported under a: the two assays share a reaction (mix=), and their primers of the same sequences make it in the reads at the same size`. `log.txt` counts these apart from the assays without a product.
 
 A reason ends with `; the report has a product of one of its primers alone` when `report.tsv` has a product of one of the assay's primers by itself (`Pairing` `one-primer`): a product of the tube, not the one the assay was designed for.
 
@@ -276,7 +276,7 @@ The file is written as `report.tsv` is ([File format](#file-format)). To accept 
 
 ## Detailed per-sample reports
 
-The `detailed_report` folder keeps each sample's primer and probe sites that the rules accept (with a header line), the ones its products are made from: useful for auditing a call. Its columns are those 2.x asked of BLAST, `-outfmt "6 qseqid sseqid positive mismatch gaps evalue bitscore slen length qstart qend qseq sstart send sseq"`, the sequence as the query and the oligo as the subject. Since 3.0 the program's own search fills them: each site is the oligo aligned from end to end (`sstart` and `send` are its first and last base), `evalue` is 0, and `bitscore` holds the alignment's score (3 for each pair of neighbouring matched columns, less 1 for each column that does not match), not a BLAST statistic. Before 0.15.3 the table kept every alignment blastn wrote, rejected ones included: 1.5 million lines (140 MB) for one bacterial genome and a 40-assay panel, of which a few thousand were primer sites. A sequence is searched whole, whatever its length (from 0.15.3 to 2.x one longer than 1 Mb was given to BLAST in overlapping pieces of 1 Mb, its hits put back on it: BLAST's e-value grows with the length of the sequence searched, and on a whole chromosome a primer site with 2 or 3 mismatches could be dropped).
+The `sites` folder keeps each sample's primer and probe sites (`sites/<sample>.tsv`; `detailed_report/<sample>/<sample>.tsv` up to 2.x) that the rules accept (with a header line), the ones its products are made from: useful for auditing a call. Its columns are those 2.x asked of BLAST, `-outfmt "6 qseqid sseqid positive mismatch gaps evalue bitscore slen length qstart qend qseq sstart send sseq"`, the sequence as the query and the oligo as the subject. Since 3.0 the program's own search fills them: each site is the oligo aligned from end to end (`sstart` and `send` are its first and last base), `evalue` is 0, and `bitscore` holds the alignment's score (3 for each pair of neighbouring matched columns, less 1 for each column that does not match), not a BLAST statistic. Before 0.15.3 the table kept every alignment blastn wrote, rejected ones included: 1.5 million lines (140 MB) for one bacterial genome and a 40-assay panel, of which a few thousand were primer sites. A sequence is searched whole, whatever its length (from 0.15.3 to 2.x one longer than 1 Mb was given to BLAST in overlapping pieces of 1 Mb, its hits put back on it: BLAST's e-value grows with the length of the sequence searched, and on a whole chromosome a primer site with 2 or 3 mismatches could be dropped).
 
 ## FASTQ mode and false negatives
 
@@ -317,7 +317,7 @@ contaminating or index-hopped reads from another library show in few of them. Th
 two read sets in [#7](https://github.com/duceppemo/insilicoPCR/issues/7) (real targets at 68% and 83%, a
 contaminant signal at 18%); change it with `--read-min-fraction` (0–1), or in the GUI under **FASTQ settings…**. Raise it for
 exclusivity work on runs that may carry contamination, lower it for noisy reads. The value
-used is recorded in `QAlog.txt`.
+used is recorded in `log.txt`.
 
 **Which reads are informative.** A primer can match other places in the genome, all the more under permissive
 settings (a large `--tm-margin` accepts short partial matches, which a 100 Mb genome holds hundreds of times by
@@ -343,7 +343,7 @@ how few reads. A product of the mini-assembly that reads hold whole now gives, i
 without) and those that could, and is a minority product under the same share. The product is listed in any
 case; the label says it does not make its assay positive. A product no read holds whole, longer than a read,
 has no such count and no label: there the report cannot tell a minority from the rest (as for
-[read extension](#read-extension-products-longer-than-a-read)). The log and `QAlog.txt` warn of each minority
+[read extension](#read-extension-products-longer-than-a-read)). The run's messages and `log.txt` warn of each minority
 product of a mini-assembly; the diagnostics file, which lists the assays the mini-assembly does not report,
 has no row for it.
 
@@ -440,7 +440,7 @@ Unpaired reads are their own fragments: the same rules apply, with windows no lo
 Rows called this way have `Source` `extension` and a `ContigDescription` starting with `FASTQ read-extension call:` and giving the
 support, e.g. `142 of 150 forward-seeded and 145 of 150 reverse-seeded reads` and `every 150-base window held
 by at least 2403 read pairs`. `Contig` is the extended read (`extended_read_<n>`), and the coordinates are on
-it. Kept under `detailed_report/<sample>/`: `_extensionSeeds.fasta`, `_extendedReads.fasta`,
+it. Working files, kept with `--keep-work` under `work/<sample>/`: `_extensionSeeds.fasta`, `_extendedReads.fasta`,
 `_extendedReads.blast.txt`, and, when a product was checked, `_extensionCandidates.fasta` (the products checked)
 and `_extensionCandidateReads.fastq.gz` (the reads fetched for them).
 
@@ -482,7 +482,7 @@ What the extension does not do:
 In every case reads must carry both primers, and a product needs 2 extended reads seeded from one primer (rule 4) and the read pairs' support. A product the extended
 reads hold at a size the sample already shows (on a contig or in reads, within 10 bp) is not reported a second
 time. The extension adds from a few seconds to a few minutes per sample that has such an assay (the read-pair
-check reads the input once more when a product needs checking), and nothing otherwise. The value used is recorded in `QAlog.txt` and in the HTML report.
+check reads the input once more when a product needs checking), and nothing otherwise. The value used is recorded in `log.txt` and in the HTML report.
 
 **A FASTQ-mode negative is weaker evidence than a negative on a genome assembly**; for exclusivity or diagnostic
 work, confirm negatives on an assembly of the reads.
@@ -492,15 +492,18 @@ work, confirm negatives on an assembly of the reads.
 Every assay the mini-assembly did not report but whose oligos are in the baited reads, and every assay it
 reports only at another size than a product called from reads or with primer sites that pair less well than the
 reads' (`LESS_PAIRED_SITES`), is listed in
-`report_fastq_diagnostics.tsv` (named after the consolidated report, e.g. `report(1)_fastq_diagnostics.tsv`),
-summarized in `QAlog.txt`, and noted on the console or in the GUI log. Files kept per sample under
-`detailed_report/<sample>/`: `_targetMatches.fastq.gz` (the first baiting: reads sharing a k-mer with a primer),
+`fastq_diagnostics.tsv` (`report_fastq_diagnostics.tsv` up to 2.x),
+summarized in `log.txt`, and noted on the console or in the GUI log.
+
+### Working files
+
+A run works with these files under `work/<sample>/` in its output folder, and removes them when it ends (since 3.0; up to 2.x they stayed, in `detailed_report/<sample>/`, tens to hundreds of megabytes a sample). `--keep-work` (in the application, **Working files, After the run: Kept in the run's folder** in the FASTQ settings) keeps them, for checking a call by hand: `_targetMatches.fastq.gz` (the first baiting: reads sharing a k-mer with a primer),
 `_baitAnchors.fastq.gz` (those of them holding a primer site the rules accept, with their mates, since 0.15.3),
 `_baitAnchorsTrimmed.fastq.gz` (the anchors with adapter read-through and poly-G tails cut off, each mate on its own:
 what the second baiting baits from, since 0.15.3; one anchor ending in a TruSeq adapter baited every adapter dimer of
 a library),
 `_doubleTargetMatches.fastq.gz` (the second baiting: reads overlapping the anchors), `_assembly.fasta` (the
-mini-assembly, searched like an assembly, its hits in `<sample>.tsv`), `_merged.fastq.gz` / `_unmerged.fastq.gz` (BBMerge output, paired-end input only), `_baitedReads.fasta`
+mini-assembly, searched like an assembly, its sites in `sites/<sample>.tsv`), `_merged.fastq.gz` / `_unmerged.fastq.gz` (BBMerge output, paired-end input only), `_baitedReads.fasta`
 (the reads searched, renamed `read_<n>` with the original name as description) and `_baitedReads.blast.txt`
 (their primer and probe sites the rules accept, the file named as when BLAST found them: since 0.15.3, as in the sample's own table; before, every alignment, half a
 million lines for one sample), and, when reads were extended, `_extensionSeeds.fasta`, `_extendedReads.fasta`,
@@ -539,7 +542,7 @@ and `_extensionReads.fastq.gz`.
 | `OTHER_PRODUCT_ONLY` | The assembly reports the assay, but only at another size (listed in `AssemblyDetail`); the product in `ReadDetail` was added from reads |
 | `LESS_PAIRED_SITES` | The assembly reports the product, but with more primer bases unpaired than the reads show (mismatches, or 5' bases past a contig end); the product in `ReadDetail` was added from reads too. Since 2.0: before, the contig's product hid the reads' |
 
-`QAlog.txt` also records the Tadpole settings used. The command-line options `--tadpole-k`,
+`log.txt` also records the Tadpole settings used. The command-line options `--tadpole-k`,
 `--tadpole-min-seed`, `--tadpole-min-cov` and `--tadpole-min-contig`, or **FASTQ settings…** in the GUI, tune
 the mini-assembly; the defaults
 (`k=31 mincountseed=2 mincov=1 mincontig=60`) are less strict than Tadpole's own (`mincountseed=3

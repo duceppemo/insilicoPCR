@@ -42,8 +42,7 @@ class WindowsPathLimitTest {
     void theLongestFileOfARunIsMeasured() throws ReflectiveOperationException {
         // A deep output folder failed only once a program started: "CreateProcess error=267" or BLAST's
         // "File is not accessible", after the input check.
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve("consolidated_report"));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         Sample reads = sample("isolate", Sample.FileType.FASTQ);
         String longest = longestOf(directories.sample("isolate"));
 
@@ -57,8 +56,7 @@ class WindowsPathLimitTest {
     @Test
     void withoutASampleTheOutputFoldersOwnFilesAreMeasured() {
         // Checked before the input files are read, which can take minutes.
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve("consolidated_report"));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         String database = directories.primerDatabase().toAbsolutePath().toString();
 
         assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(), database.length() + 1));
@@ -67,10 +65,10 @@ class WindowsPathLimitTest {
 
     @Test
     void anAssemblyCountsItsTableOfSites() {
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve("consolidated_report"));
-        Sample assembly = sample("a", Sample.FileType.FASTA);
-        String table = directories.sample("a").sitesTable().toAbsolutePath().toString();
+        PipelineDirectories directories = PipelineDirectories.of(dir);
+        // A name long enough for its table to be the longest path: the primer database is counted too.
+        Sample assembly = sample("an_assembly_of_some_isolate", Sample.FileType.FASTA);
+        String table = directories.sample("an_assembly_of_some_isolate").sitesTable().toAbsolutePath().toString();
 
         assertDoesNotThrow(() -> WindowsPathLimit.check(directories, List.of(assembly), table.length() + 1));
         assertThrows(PipelineException.class,

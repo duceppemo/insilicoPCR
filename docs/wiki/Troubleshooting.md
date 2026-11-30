@@ -40,10 +40,10 @@ If the launcher says `Error: could not find java.dll` or `Could not find Java SE
 
 - **Letters outside the code page.** Java receives command-line arguments in the computer's code page: a path with a letter outside it (`数据`, `Δ` on a computer set up for English or French) reaches it as `?`, and the run stops saying so. The external programs (BBTools) are given paths the same way, from the application too: the output folder's and the input files' (not the primer file's, which insilicoPCR reads itself). Rename such folders, or turn on **Use Unicode UTF-8 for worldwide language support** (Settings, Time & language, Language & region, Administrative language settings, Change system locale). Accented letters (`Données`, `Résultats`) work.
 - **Long paths.** Windows starts no program in a folder whose path is 260 characters or more, whatever the long-path setting, and the programs a run starts may not open a file whose path is. A run whose files would pass that length is refused at its start, naming the longest path; choose an output folder nearer the top of the drive. The output folder is checked before the input files are read (since 0.15.3), each sample's files once the input check has named the samples.
-- **Sample names Windows cannot give a folder.** A sample's results go to a folder named after it, and Windows cannot make one whose name ends with a space or a dot (`Sample 1 _R1.fastq.gz` gives the sample `Sample 1 `) or is a device name (`con.fasta`, `nul.fa`, `com1.fastq.gz`). Since 0.15.3 such a sample is left out with a warning (`the sample name ends with a space`) and the others are run; before, the whole run stopped with `Trailing char < >`. Rename the file.
+- **Sample names Windows cannot give a folder.** A sample's files are named after it, and Windows cannot make a file or folder whose name ends with a space or a dot (`Sample 1 _R1.fastq.gz` gives the sample `Sample 1 `) or is a device name (`con.fasta`, `nul.fa`, `com1.fastq.gz`). Since 0.15.3 such a sample is left out with a warning (`the sample name ends with a space`) and the others are run; before, the whole run stopped with `Trailing char < >`. Rename the file.
 - **FASTQ input from an installation whose path has an accent and a `#` or `%`.** BBTools finds its resources from its own path, and cannot read one that has both (`D:\Données\C# tools`): the run stops naming the folder. Move insilicoPCR to a folder whose path has neither; assemblies run from anywhere.
 - **A trailing backslash before a quote.** In `-i "C:\my data\" -p primers.fasta`, the backslash keeps the quote, and `-i` gets the rest of the line. Leave out the last backslash: `-i "C:\my data"`.
-- **Files open in another program.** A sample's table of primer sites (`detailed_report/<sample>/<sample>.tsv`) of the last run, open in Excel or held by an antivirus scan, cannot be replaced by the next run into the same folder, which stops naming the file: close it, or give the run another output folder. The consolidated reports are never replaced (each run writes `report(n).tsv` with the next number), so one open in Excel does not stop a run.
+- **Files open in another program.** A file of the run a folder holds (`report.tsv`, `sites/<sample>.tsv`, ...), open in Excel or held by an antivirus scan, cannot be removed by a `--force` run into that folder. The run stops (exit code 1), naming the file, and leaves the earlier run as it was: close the file, or give the run another output folder. Up to 2.x a run never replaced a report (it wrote `report(n).tsv` with the next number).
 
 ## Windows SmartScreen warning
 
@@ -87,13 +87,13 @@ The message is `Tadpole ran out of memory on sample <name> with -Xmx<n>g` (or `B
 - At 64 GB (`the most insilicoPCR gives a BBTools program`): more memory does not help. The sample holds too many reads that match the primers; check the primers, and a large `--tm-margin` or low `--anneal-temp`, which accept short partial matches.
 - If the program's output above the message says `unable to create native thread`, it is the computer's limit on threads, not memory: use fewer threads with `-t` (in the application, **Threads**).
 
-When the read extension runs out of memory, the run goes on: the sample's assays stay as the read-level search left them, and a `Warning:` line in the log, and in `QAlog.txt`, says `read extension could not be run for sample <name> (Tadpole ran out of memory ...)`.
+When the read extension runs out of memory, the run goes on: the sample's assays stay as the read-level search left them, and a `Warning:` line among the run's messages, and so in `log.txt`, says `read extension could not be run for sample <name> (Tadpole ran out of memory ...)`.
 
 Releases before 0.14.0 reported this as `Tadpole failed with exit code 1`, with `java.lang.OutOfMemoryError` in the program's output above it. 0.14.0 and 0.15.0 still did when Tadpole stopped because its k-mer table was full (its output says `This program ran out of memory.`): the run stopped there, instead of running the sample again alone.
 
 ## An assay is negative in FASTQ mode but positive on an assembly
 
-A FASTQ-mode negative is weaker evidence than an assembly-mode one: the mini-assembly can miss the target region or break inside the amplicon. Since 0.10.0 such assays are, where the reads support them, called from the reads themselves (`FASTQ read-level call` in `report.tsv`), and since 0.13.0 products longer than a read are looked for by extending the reads (`FASTQ read-extension call`). Every missed assay whose oligos are in the reads is listed in `consolidated_report/report_fastq_diagnostics.tsv`, with the reason. See [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives).
+A FASTQ-mode negative is weaker evidence than an assembly-mode one: the mini-assembly can miss the target region or break inside the amplicon. Since 0.10.0 such assays are, where the reads support them, called from the reads themselves (`FASTQ read-level call` in `report.tsv`), and since 0.13.0 products longer than a read are looked for by extending the reads (`FASTQ read-extension call`). Every missed assay whose oligos are in the reads is listed in `fastq_diagnostics.tsv`, with the reason. See [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives).
 
 These cases remain negative by design (see also the figure on [Limitations](Limitations)):
 
@@ -125,7 +125,7 @@ Leave the option out. To accept weaker sites, as a larger `-m` did, lower `--ann
 
 ## An assay gives no product, or fewer than with 1.x
 
-Since 2.0 a site is judged by its Tm, the same rule for every assay. An assay can then give no product in silico: an oligo too short or too A/T-rich for the run's annealing temperature, or an assay published for other conditions. `consolidated_report/report_no_product.tsv` (and **Why no product** in the HTML report) gives, for each sample, the oligo without an accepted site, its best site and its Tm, and the rule it fails; see [Assays without a product](Reports#assays-without-a-product). The run's log and `QAlog.txt` list each oligo's Tm on a perfect match, and flag one below the minimum: that oligo is unlikely to anneal anywhere, and its assay to give a product in any sample.
+Since 2.0 a site is judged by its Tm, the same rule for every assay. An assay can then give no product in silico: an oligo too short or too A/T-rich for the run's annealing temperature, or an assay published for other conditions. `no_product.tsv` (and **Why no product** in the HTML report) gives, for each sample, the oligo without an accepted site, its best site and its Tm, and the rule it fails; see [Assays without a product](Reports#assays-without-a-product). The run's messages and `log.txt` list each oligo's Tm on a perfect match, and flag one below the minimum: that oligo is unlikely to anneal anywhere, and its assay to give a product in any sample.
 
 If the assay is run at another temperature, give it: `--anneal-temp 55`, or `ta=55` on its primer header when the other assays of the file are not ([Primer FASTA Format](Primer-FASTA-Format#annealing-temperature-optional)). To accept weaker sites, raise `--tm-margin`. The reaction (`--na`, `--mg`, `--dntp`, `--oligo-conc`) changes the Tm too. Why the Tm decides is on [Why Tm](Why-Tm).
 
@@ -167,7 +167,7 @@ The error gives the command that failed and the folder it ran in, `(in <folder>)
 
 ## A sample is missing from the report
 
-Since 0.13.0, look for `Warning:` lines at the start of the run and for the section **Input not analysed** at the top of the HTML report (also in `QAlog.txt`). A sample whose file is empty, damaged, cut short, malformed or not what its extension says is left out, with the file and the fault named, and the other samples are run. See [Input check](Running-Analyses#input-check).
+Since 0.13.0, look for `Warning:` lines at the start of the run and for the section **Input not analysed** at the top of the HTML report (also in `log.txt`). A sample whose file is empty, damaged, cut short, malformed or not what its extension says is left out, with the file and the fault named, and the other samples are run. See [Input check](Running-Analyses#input-check).
 
 Typical causes: a library that gave no read (an empty `.fastq.gz` of about 20 bytes), a download or copy that was interrupted (`the gzip stream ends early`, or `it ends inside read ...`), and two files of a pair that do not belong together or of which one is incomplete (`different numbers of reads`). Replace the files and run the sample again.
 
@@ -189,7 +189,7 @@ See [Amplicon Calling](Amplicon-Calling) for the rules.
 
 ## Missing positive results in mixed primer files
 
-Since version 0.8.0, standard PCR and qPCR/probe assays can be mixed in one primer FASTA file. If an assay that defines a `-P` probe has only rows with `ProbeDetected` `no` (since 3.0; up to 2.x it was missing from the report), the probe has no accepted site inside the amplicon: the assay is not detected, and `report_no_product.tsv` gives the probe's reason. In versions before 0.8.0, any `-P` primer switched the whole report to qPCR mode and silently dropped all probe-less assays; upgrade if you see that behavior.
+Since version 0.8.0, standard PCR and qPCR/probe assays can be mixed in one primer FASTA file. If an assay that defines a `-P` probe has only rows with `ProbeDetected` `no` (since 3.0; up to 2.x it was missing from the report), the probe has no accepted site inside the amplicon: the assay is not detected, and `no_product.tsv` gives the probe's reason. In versions before 0.8.0, any `-P` primer switched the whole report to qPCR mode and silently dropped all probe-less assays; upgrade if you see that behavior.
 
 ## CLI help
 
@@ -207,9 +207,9 @@ A mistake on the command line prints `Error: <what is wrong>` and `Run insilicoP
 
 Search the [issues](https://github.com/duceppemo/insilicoPCR/issues), and open a new one if yours is not there. Give:
 
-- the version (`run-insilicoPCR.sh --version`, or the first line of `QAlog.txt`) and the operating system;
-- the command, or the settings in the GUI (they are in `QAlog.txt`, under `Settings:`, with the tools' versions);
-- the messages of the run: the console, or `QAlog.txt`;
+- the version (`run-insilicoPCR.sh --version`, or the first line of `log.txt`) and the operating system;
+- the command, or the settings in the GUI (they are in `log.txt`, under `Settings:`, with the tools' versions);
+- the messages of the run: the console, or `log.txt`;
 - if you can, a small primer file and input that show the problem.
 
 Issues are public: do not attach sequences, sample names or paths you may not share. Leave them out, or rename them first.

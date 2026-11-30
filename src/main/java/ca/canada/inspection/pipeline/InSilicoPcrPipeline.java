@@ -21,16 +21,28 @@ import java.util.concurrent.TimeUnit;
  */
 public final class InSilicoPcrPipeline {
     private final PipelineConfig config;
-    private final RunMonitor monitor;
+    /** The run's monitor, which also keeps what the run says for its {@code log.txt}. */
+    private final RunLog monitor;
+    /**
+     * Whether the output folder's reports are this run's to write and to remove: from the start in a folder
+     * that held no run, and once the earlier run's files are removed in one that did ({@code --force}).
+     */
+    private boolean ownsFolder;
+    /** Whether the run wrote its record: it is finished, and nothing that fails afterwards undoes it. */
+    private boolean finished;
+    /** Whether the folder holds an earlier run that this one replaces, once its primers and input are read. */
+    private boolean replaces;
 
     public InSilicoPcrPipeline(PipelineConfig config, RunMonitor monitor) {
         this.config = Objects.requireNonNull(config, "config");
-        this.monitor = Objects.requireNonNull(monitor, "monitor");
+        this.monitor = new RunLog(Objects.requireNonNull(monitor, "monitor"));
     }
 
     /**
-     * Runs every step. {@code QAlog.txt} is written at the end, so a run that fails or is
-     * cancelled leaves the log of the last finished run in the folder, with the report it names.
+     * Runs every step, in a folder of its own: one that holds another run is refused, unless {@code --force}
+     * ({@link PipelineDirectories#claim}). The record of the run is written at the end, at the head of
+     * {@code log.txt}, and the run's messages after it; a run that fails or is cancelled leaves its messages there,
+     * no record, and no report. The working files are removed, however the run ends, unless they are kept.
      */
     public RunResult run() {
         long startTime = System.nanoTime();
@@ -43,10 +55,47 @@ public final class InSilicoPcrPipeline {
             throw new PipelineException(problem);
         }
         RuntimeDependencies dependencies = RuntimeDependencies.discover();
+        // Before the folder is taken, which makes the lock file: a run refused here leaves nothing it made.
+        java.nio.file.Path lockFile = config.output().resolve(OutputLock.FILE_NAME);
+        boolean leftNothing = !java.nio.file.Files.exists(config.output());
+        boolean lockWasThere = java.nio.file.Files.exists(lockFile, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         PipelineDirectories directories = PipelineDirectories.create(config.output());
         // One run at a time in an output folder, held until this run ends, however it ends.
         try (OutputLock ignored = OutputLock.take(directories.output(), monitor::warning)) {
-            return run(startTime, dependencies, directories);
+            // Refused here, with nothing written: the folder of another run, of a run of 2.x, or someone's own.
+            replaces = directories.claim(config.force(), config.input());
+            ownsFolder = !replaces;
+            try {
+                RunResult result = run(startTime, dependencies, directories);
+                monitor.addMessagesTo(directories.log());
+                return result;
+            } catch (RuntimeException | Error e) {
+                if (finished) {
+                    // After its record: the reports are whole, and the log keeps its record (a monitor that
+                    // failed on the run's last message made it a run that "wrote no report", its reports there).
+                    monitor.addMessagesTo(directories.log());
+                } else if (ownsFolder) {
+                    // No report: the tables of sites alone would be taken for a run's results.
+                    if (!config.keepWork()) {
+                        removeQuietly(directories::removeSites);
+                    }
+                    monitor.writeFailed(directories.log(), config, e);
+                }
+                throw e;
+            } finally {
+                if (!config.keepWork()) {
+                    removeQuietly(directories::removeWork);
+                }
+            }
+        } catch (OutputFolderHoldsARun e) {
+            // The lock is let go: the folder is as it was found.
+            if (!lockWasThere) {
+                ca.canada.inspection.util.OutputFiles.deleteQuietly(lockFile);
+            }
+            if (leftNothing) {
+                ca.canada.inspection.util.OutputFiles.deleteQuietly(config.output());
+            }
+            throw e;
         } finally {
             // The run's search ends with it: nothing searched afterwards is searched for its primers.
             SiteSearch.end();
@@ -60,15 +109,9 @@ public final class InSilicoPcrPipeline {
         WindowsPathLimit.check(directories, List.of());
         WindowsCodePage.check(config, dependencies, List.of());
 
-        // A folder with no report number left fails now, not after the run's work.
-        try {
-            ca.canada.inspection.report.ConsolidatedReport.checkRoomFor(directories.consolidated());
-        } catch (IllegalStateException e) {
-            throw new PipelineException(e.getMessage());
-        }
-
         // The primer file first: a mistake there is found at once, not after reading every input.
-        PrimerPanel primers = PrimerService.loadAndPrepare(config, directories, monitor::warning);
+        // Read only: nothing is written in the folder before the input is read too (an earlier run may be there).
+        PrimerPanel primers = PrimerService.load(config, monitor::warning);
         // The Tm rule judges the sites of an assay that declares ta= at its own annealing temperature.
         PipelineConfig settings = PrimerService.withAnnealTemps(config, primers);
         // Site Tms on the run's threads (-t), not every core.
@@ -87,10 +130,14 @@ public final class InSilicoPcrPipeline {
         Map<String, Sample> sampleMap = new LinkedHashMap<>(checked.samples());
         // A sample whose files' names would be too long for the file system stopped the run, every sample with
         // it (the reads of one hung it, BBDuk never ending): it is left out.
-        for (InputCheck.Issue issue : FileNameLimit.tooLong(directories, sampleMap.values())) {
-            sampleMap.remove(issue.sample());
-            issues.add(issue);
-            monitor.warning("Warning: " + issue.line());
+        List<InputCheck.Issue> named = new ArrayList<>(FileNameLimit.tooLong(directories, sampleMap.values()));
+        // And one whose folder of working files would be a file the run writes there itself.
+        named.addAll(directories.takenNames(sampleMap.values()));
+        for (InputCheck.Issue issue : named) {
+            if (sampleMap.remove(issue.sample()) != null) {
+                issues.add(issue);
+                monitor.warning("Warning: " + issue.line());
+            }
         }
         if (sampleMap.isEmpty()) {
             // Every file faulty: empty reports ending as if the run had worked would be read as a result
@@ -98,6 +145,19 @@ public final class InSilicoPcrPipeline {
             throw new PipelineException("No sample of " + config.input() + " can be analysed: every input file"
                     + " is faulty (each is named in a warning above)");
         }
+        // On Windows, the samples' paths, before anything of an earlier run is removed: a path too long fails
+        // every program, with an obscure error.
+        WindowsPathLimit.check(directories, sampleMap.values());
+        WindowsCodePage.check(config, dependencies, sampleMap.values());
+        // The primers and the input are read: the earlier run's files go now (--force), not before a mistake
+        // in either could be found. All of them, or none.
+        List<String> removed = directories.startWriting(replaces);
+        ownsFolder = true;
+        if (replaces) {
+            monitor.info("--force: the files of the run the output folder held are removed ("
+                    + String.join(", ", removed) + ")");
+        }
+        PrimerService.writeDatabase(directories, primers);
         PipelineContext context = new PipelineContext(settings, dependencies, directories, sampleMap, primers,
                 // The search for primer sites adds an assembly it cannot read (SiteSearchRunner).
                 ChildJavaMemory.budgetGiB(config.bbtoolsMemoryGiB()), issues, monitor);
@@ -105,13 +165,10 @@ public final class InSilicoPcrPipeline {
         // The run's search for primer sites.
         SiteSearch.begin(primers, settings.ampliconOptions());
         RunSettings.lines(settings, context.hasFastqSamples()).forEach(monitor::info);
-        // Worked out once, for the log and QAlog.txt: a degenerate panel can have thousands of sequences.
+        // Worked out once, for the messages and the record: a degenerate panel can have thousands of sequences.
         List<String> oligoTms = settings.ampliconOptions().tmGate().oligoLines(primers);
         oligoTms.forEach(monitor::info);
         monitor.info("  Tools: " + dependencies.versions());
-        // Before any program runs: on Windows, a path too long fails them all, with an obscure error.
-        WindowsPathLimit.check(directories, sampleMap.values());
-        WindowsCodePage.check(config, dependencies, sampleMap.values());
         done(Step.INPUT_CHECK);
 
         // FASTQ samples: baited and assembled into a mini-assembly, searched like an assembly.
@@ -142,7 +199,8 @@ public final class InSilicoPcrPipeline {
         done(Step.READ_EXTENSION);
 
         RunResult result = ReportGenerator.write(context, readEvidence, extension, oligoTms);
-        // QAlog.txt is written: the run is finished, whatever happens from here.
+        finished = true;
+        // The record is written (log.txt): the run is finished, whatever happens from here.
         monitor.stepDone(Step.REPORTS);
 
         long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startTime);
@@ -152,12 +210,21 @@ public final class InSilicoPcrPipeline {
 
     /**
      * Reports {@code step} done, then stops a cancelled run: no step after it starts, and a
-     * stopped run writes no report or QAlog.txt (a step may go on after a failed program).
+     * stopped run writes no report and no record (a step may go on after a failed program).
      */
     private void done(Step step) {
         monitor.stepDone(step);
         if (monitor.isCancelled()) {
             throw new CancellationException("The run was cancelled.");
+        }
+    }
+
+    /** A removal at the run's end, whose failure is clutter left behind, not the run's result. */
+    private static void removeQuietly(Runnable removal) {
+        try {
+            removal.run();
+        } catch (RuntimeException ignored) {
+            // left in the folder
         }
     }
 

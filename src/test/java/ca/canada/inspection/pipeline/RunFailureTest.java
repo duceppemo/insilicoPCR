@@ -37,9 +37,9 @@ class RunFailureTest {
 
     @Test
     void aCauseWithoutAMessageIsNamed() {
-        PipelineException error = new PipelineException("Could not write QA log: /data/QAlog.txt", new IOException());
+        PipelineException error = new PipelineException("Could not write the run's log: /data/log.txt", new IOException());
 
-        assertEquals(List.of("Error: Could not write QA log: /data/QAlog.txt", "  Cause: IOException"),
+        assertEquals(List.of("Error: Could not write the run's log: /data/log.txt", "  Cause: IOException"),
                 RunFailure.lines(error));
     }
 

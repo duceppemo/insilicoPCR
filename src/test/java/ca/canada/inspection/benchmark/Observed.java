@@ -43,9 +43,14 @@ final class Observed {
 
     /** Reads the reports of the run written into {@code output}. */
     static Observed of(Path output) throws IOException {
-        Path reports = output.resolve("consolidated_report");
-        return ofText(text(reports.resolve("report.tsv")), text(reports.resolve("report_no_product.tsv")),
-                text(output.resolve("QAlog.txt")), text(reports.resolve("report_fastq_diagnostics.tsv")));
+        Path before3 = output.resolve("consolidated_report");
+        if (Files.isDirectory(before3)) {
+            // A release of 2.x, compared with this version (--app): its files, under its names.
+            return ofText(text(before3.resolve("report.tsv")), text(before3.resolve("report_no_product.tsv")),
+                    text(output.resolve("QAlog.txt")), text(before3.resolve("report_fastq_diagnostics.tsv")));
+        }
+        return ofText(text(output.resolve("report.tsv")), text(output.resolve("no_product.tsv")),
+                text(output.resolve("log.txt")), text(output.resolve("fastq_diagnostics.tsv")));
     }
 
     /**
@@ -107,7 +112,7 @@ final class Observed {
     }
 
     /**
-     * A reason of {@code report_no_product.tsv} as a few words: the sentence up to its first number or detail, which
+     * A reason of {@code no_product.tsv} as a few words: the sentence up to its first number or detail, which
      * change from site to site.
      */
     static String reason(String text) {

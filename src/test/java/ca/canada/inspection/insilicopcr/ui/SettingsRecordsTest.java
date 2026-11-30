@@ -121,7 +121,11 @@ class SettingsRecordsTest {
         assertTrue(FastqSettingsDialog.summary(custom).contains("\nRead extension: unreported\n"));
         assertTrue(FastqSettingsDialog.summary(custom).endsWith("Memory for BBTools: automatic: three quarters of the"
                 + " memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own"
-                + " heap"), FastqSettingsDialog.summary(custom));
+                + " heap\nWorking files: removed when the run ends"), FastqSettingsDialog.summary(custom));
+        FastqSettings kept = FastqSettingsDialog.parse("31", "3", "2", "100", "0.2",
+                ca.canada.inspection.pcr.ReadExtensionCaller.Mode.DEFAULT, "", true);
+        assertTrue(kept.keepWork() && !kept.isDefault());
+        assertTrue(FastqSettingsDialog.summary(kept).endsWith("Working files: kept"));
 
         FastqSettings noExtension = new FastqSettings(TadpoleOptions.DEFAULTS, 0.3, ReadExtensionCaller.Mode.OFF, ca.canada.inspection.pipeline.PipelineConfig.AUTOMATIC_BBTOOLS_MEMORY);
         assertEquals(ReadExtensionCaller.Mode.UNREPORTED, FastqSettings.DEFAULTS.readExtension());

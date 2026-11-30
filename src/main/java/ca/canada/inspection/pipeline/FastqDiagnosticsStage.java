@@ -23,8 +23,8 @@ import java.util.TreeMap;
 
 /**
  * Explains, from the read-level evidence of FASTQ samples, the assays the mini-assembly did not
- * report ({@code <report>_fastq_diagnostics.tsv} next to the consolidated report, and lines for
- * the run's log and {@code QAlog.txt}). The rows called from reads are made by
+ * report ({@code fastq_diagnostics.tsv} next to the consolidated report, and lines for
+ * the run's messages and the record in {@code log.txt}). The rows called from reads are made by
  * {@link ReportGenerator}. A step of {@link InSilicoPcrPipeline}.
  */
 public final class FastqDiagnosticsStage {
@@ -183,7 +183,8 @@ public final class FastqDiagnosticsStage {
                         .thenComparing(Finding::sample)
                         .thenComparing(Finding::assay))
                 .toList();
-        Path file = ConsolidatedReport.sibling(consolidatedReport, "_fastq_diagnostics.tsv");
+        Path file = ca.canada.inspection.report.RunFiles.beside(consolidatedReport,
+                ca.canada.inspection.report.RunFiles.FASTQ_DIAGNOSTICS);
         FastqDiagnosticsReport.write(file, ordered);
         return new Result(file, ordered, List.copyOf(notes));
     }

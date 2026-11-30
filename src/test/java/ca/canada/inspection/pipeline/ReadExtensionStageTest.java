@@ -154,7 +154,7 @@ class ReadExtensionStageTest {
                 + " pair, against 14 for the median window", "");
         Finding repeat = new Finding("W", "long", Status.EXTENSION_THROUGH_UNRESOLVED_REPEAT, Assembly.NOT_ASSEMBLED,
                 new ReadsWithOligo(50, 50, 0), 480, "not reported: bases 228-827 are a repeat", "");
-        FastqDiagnosticsStage.Result result = new FastqDiagnosticsStage.Result(Path.of("report_fastq_diagnostics.tsv"),
+        FastqDiagnosticsStage.Result result = new FastqDiagnosticsStage.Result(Path.of("fastq_diagnostics.tsv"),
                 List.of(called, wrongTurn, repeat, notClosed),
                 List.of("read extension could not be run for sample U (boom)"));
 
@@ -163,7 +163,7 @@ class ReadExtensionStageTest {
                 + " called by extending reads (reads extended through the reads baited in rounds hold a product of 1074 bp"),
                 log.getFirst());
         assertTrue(log.contains("Note: 1 FASTQ-mode negative(s) have both primers in the reads, but neither a read nor"
-                + " the extended reads hold a complete amplicon; see report_fastq_diagnostics.tsv"), log.toString());
+                + " the extended reads hold a complete amplicon; see fastq_diagnostics.tsv"), log.toString());
         assertTrue(log.contains("Warning: read extension could not be run for sample U (boom)"));
         assertTrue(log.stream().anyMatch(line -> line.startsWith("Warning: sample V, assay long: extended reads join"
                 + " the primers, but read pairs do not support the product; not reported (extended reads hold a"
@@ -206,8 +206,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         Files.writeString(files.doubleTargetMatches(), "");
@@ -363,8 +362,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         seedFile[0] = files.extensionSeeds();
@@ -489,8 +487,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         sample.addFile(Files.writeString(dir.resolve("S.fastq"), "@r\nACGT\n+\nIIII\n"));
@@ -548,8 +545,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         sample.addFile(Files.writeString(dir.resolve("S.fastq"), "@r\nACGT\n+\nIIII\n"));
@@ -625,8 +621,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         sample.addFile(Files.writeString(dir.resolve("S.fastq"), "@r\nACGT\n+\nIIII\n"));
@@ -709,8 +704,7 @@ class ReadExtensionStageTest {
         };
         Sample sample = new Sample("S");
         sample.setFileType(Sample.FileType.FASTQ);
-        PipelineDirectories directories = new PipelineDirectories(dir, dir.resolve("detailed_report"),
-                dir.resolve(PipelineDirectories.CONSOLIDATED));
+        PipelineDirectories directories = PipelineDirectories.of(dir);
         SampleFiles files = directories.sample("S");
         Files.createDirectories(files.directory());
         sample.addFile(Files.writeString(dir.resolve("S.fastq"), "@r\nACGT\n+\nIIII\n"));

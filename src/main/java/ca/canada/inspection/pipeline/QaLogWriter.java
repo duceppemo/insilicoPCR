@@ -121,7 +121,8 @@ final class QaLogWriter {
         issues.forEach(issue -> bySample.computeIfAbsent(issue.sample(), ignored -> new ArrayList<>())
                 .add(issue.describe()));
         List<String> lines = new ArrayList<>();
-        lines.add("Input not analysed: a file of these samples is faulty, and nothing was run on them.");
+        lines.add("Input not analysed: a file of these samples is faulty, or holds long reads, and nothing was run on"
+                + " them.");
         bySample.forEach((sample, problems) -> {
             lines.add(NOT_ANALYSED_PREFIX + sample);
             problems.forEach(problem -> lines.add("  " + problem));

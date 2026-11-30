@@ -454,8 +454,9 @@ public final class HtmlReport {
             return;
         }
         html.append("<section>\n<h2>Input not analysed</h2>\n<p class=\"hint\">A file given for these samples is")
-                .append(" faulty. Nothing was run on them and they are not in the tables below: they are neither")
-                .append(" positive nor negative. Replace the files and run the samples again.</p>\n")
+                .append(" faulty, or holds long reads. Nothing was run on them and they are not in the tables below:")
+                .append(" they are neither positive nor negative. Replace the files (for long reads, give their")
+                .append(" assembly) and run the samples again.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>File</th>")
                 .append("<th>Problem</th><th>Detail</th></tr></thead>\n<tbody>\n");
         for (InputCheck.Issue issue : issues) {

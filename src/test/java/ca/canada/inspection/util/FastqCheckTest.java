@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -44,6 +45,21 @@ class FastqCheckTest {
         assertTrue(result.valid());
         assertEquals(2, result.records());
         assertEquals("", result.detail());
+    }
+
+    @Test
+    void theReadsLengthsAreCountedAsTheFileIsRead() throws IOException {
+        // Of the reads, those of more than 1,000 bases, and the longest: what tells a file of long reads.
+        String thousand = "@a\n" + "ACGT".repeat(250) + "\n+\n" + "I".repeat(1000) + "\n";
+        String longer = "@b\n" + "ACGT".repeat(300) + "A\n+\n" + "I".repeat(1201) + "\n";
+        Result result = check("long.fastq", READ_1 + thousand + longer + READ_2);
+        assertEquals(4, result.records());
+        assertEquals(1, result.longReads());
+        assertEquals(1201, result.longest());
+        // A last read without a line end counts too.
+        Result open = check("open.fastq", READ_1 + longer.stripTrailing());
+        assertEquals(List.of(2L, 1L, 1201L), List.of(open.records(), open.longReads(), (long) open.longest()));
+        assertEquals(0, check("short.fastq", READ_1 + READ_2).longReads());
     }
 
     @Test

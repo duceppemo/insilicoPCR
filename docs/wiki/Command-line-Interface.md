@@ -129,7 +129,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `--mg` | `3` | Reaction, for the Tm: Mg2+, mM |
 | `--dntp` | `0.8` | Reaction, for the Tm: dNTP, mM |
 | `--oligo-conc` | `250` | Reaction, for the Tm: concentration of each primer and probe, nM |
-| `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read only. A sample with a faulty file is left out with a warning. See [Input check](Running-Analyses#input-check) |
+| `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read only, and since 3.0 the lengths of the first 1,000 reads. A sample with a faulty file is left out with a warning, and so is a sample of long reads (since 3.0). See [Input check](Running-Analyses#input-check) |
 | `-g`, `--gel` | off | Also write the synthetic gel image as PNG (needs a graphical environment) |
 | `--tadpole-k` | `31` | FASTQ mode: Tadpole k-mer length |
 | `--tadpole-min-seed` | `2` | FASTQ mode: minimum k-mer count to seed a contig (Tadpole `mincountseed`) |

@@ -26,6 +26,31 @@ public class Sample {
 		UNKNOWN
 	}
 
+	/**
+	 * What kind of reads a sample of reads holds (since 3.0). A run analyses short reads; long reads are
+	 * recognised and their sample left out ({@code InputCheck}), until a mode of their own.
+	 */
+	public enum Library {
+		/** Reads of a short-read platform (Illumina, MGI, Element, Ion Torrent), single or paired. */
+		SHORT_READS,
+		/** Reads of a long-read platform (Nanopore, PacBio): not analysed in 3.0. */
+		LONG_READS,
+		/** Not reads, or not looked at yet. */
+		UNKNOWN
+	}
+
+	private Library library = Library.UNKNOWN;
+
+	/** The kind of reads the sample holds; {@link Library#UNKNOWN} for an assembly, or before the input check. */
+	public Library library() {
+		return library;
+	}
+
+	/** Sets the kind of reads the sample holds. */
+	public void setLibrary(Library library) {
+		this.library = java.util.Objects.requireNonNull(library, "library");
+	}
+
 	private final ArrayList<Path> sampleFiles = new ArrayList<>();
 	private final Hits hits = new Hits();
 	private final String name;

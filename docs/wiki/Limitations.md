@@ -24,6 +24,8 @@ The reads are baited and mini-assembled; an assay the mini-assembly misses is ca
 
 With `--read-extension off`, products longer than a read or merged pair (about 580 bp for 2 x 300 bp reads) are not looked for, and such an assay shows as `NOT_IN_READS`.
 
+**Long reads are not analysed** (since 3.0). A sample of Nanopore or PacBio reads is recognised by its read lengths and left out, as not analysed: neither positive nor negative ([Input check](Running-Analyses#input-check)). Give an assembly of the reads; a mode for long reads may come later.
+
 ## Both
 
 **6. Not simulated.** As above: a site's Tm, but no dimers or hairpins, no efficiency or yield, no multiplex competition, and no temperature profile beyond the one annealing temperature. A product the rules accept may still fail in the tube, and the synthetic gel is drawn from the report, not from a simulated reaction ([Synthetic Gel Visualizer](Synthetic-Gel-Visualizer#limitations)).

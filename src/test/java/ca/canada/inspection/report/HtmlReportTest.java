@@ -57,6 +57,27 @@ class HtmlReportTest {
     Path dir;
 
     @Test
+    void aMinorityProductIsListedAndIsNeitherAPositiveNorANegative() {
+        // Called from reads, in 3 of 12 of those that could hold it: the cell has a state of its own, with the
+        // product's size, and its hover text gives the share.
+        ReportRow few = product("its", 436).row().calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true), "reads");
+        Product minority = new Product(few, 20, 20, ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET);
+        Cell cell = HtmlReport.cell("its", List.of(minority), SIZES, null, null);
+        assertEquals(State.MINORITY, cell.state());
+        assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.WITHHELD, cell.state().kind().group());
+        assertEquals(HtmlReport.MINORITY_NOTE, cell.note());
+        assertEquals(List.of(436), cell.sizes());
+        String chip = HtmlReport.chip("s1", "its", cell);
+        assertTrue(chip.contains(">\u25d4 436<"), chip);
+        assertTrue(chip.contains("minority product, in 3 of 12 informative reads (25%)"), chip);
+        // Beside a product that counts, the sample is positive as before; the minority product is one more.
+        Cell both = HtmlReport.cell("its", List.of(minority, product("its", 520), product("its", 436)), SIZES, null,
+                null);
+        assertEquals(State.TARGET, both.state());
+        assertEquals(List.of(436), both.sizes());
+    }
+
+    @Test
     void aProductWithoutItsProbeDoesNotMakeItsAssayPositive() {
         // A product of the target size whose probe has no accepted site in it: listed, but the cell is not positive,
         // and says why.

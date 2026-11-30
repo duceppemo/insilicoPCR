@@ -57,6 +57,19 @@ public final class GelColors {
     static final Color NOT_DETECTED = Color.web("#4d4d4d");
     /** What the legend calls such products; listed only when the gel has one. */
     static final String NOT_DETECTED_NAME = "Probe not detected";
+    /**
+     * The colour of a minority product ({@link GelBand#minority}): a light grey, a faint band, which is no assay's
+     * colour and no size check's. The band is there, since some reads hold the product; the colour says they are
+     * a minority, and the assay neither positive nor negative.
+     */
+    static final Color MINORITY = Color.web("#a6a6a6");
+    /** What the legend calls such products; listed only when the gel has one. */
+    static final String MINORITY_NAME = "Minority product";
+
+    /** The name of the colour a band has for what it is, not for its assay or its size; {@code null} for none. */
+    static String apartName(GelBand band) {
+        return !band.detected() ? NOT_DETECTED_NAME : band.minority() ? MINORITY_NAME : null;
+    }
 
     /**
      * The name of a size check in the legend, as the HTML report names its outcome: "Amplified"
@@ -77,11 +90,11 @@ public final class GelColors {
         Map<String, Color> legend = new LinkedHashMap<>();
         // Of the detected products: one its probe does not detect has its own colour, whatever its size.
         for (ExpectedSizes.Label label : ExpectedSizes.Label.values()) {
-            if (bands.stream().anyMatch(band -> band.detected() && band.sizeCheck() == label)) {
+            if (bands.stream().anyMatch(band -> band.counted() && band.sizeCheck() == label)) {
                 legend.put(sizeCheckName(label), sizeCheck(label));
             }
         }
-        if (bands.stream().anyMatch(band -> band.detected() && band.sizeCheck() == null)) {
+        if (bands.stream().anyMatch(band -> band.counted() && band.sizeCheck() == null)) {
             legend.put(sizeCheckName(null), NO_SIZE_DECLARED);
         }
         return legend;
@@ -96,8 +109,8 @@ public final class GelColors {
     static Color of(GelColorMode mode, GelBand band, Map<String, Color> geneColors) {
         return switch (mode) {
             case BLACK -> null;
-            case GENE -> band.detected() ? geneColors.getOrDefault(band.geneName(), Color.BLACK) : NOT_DETECTED;
-            case SIZE_CHECK -> band.detected() ? sizeCheck(band.sizeCheck()) : NOT_DETECTED;
+            case GENE -> band.counted() ? geneColors.getOrDefault(band.geneName(), Color.BLACK) : apart(band);
+            case SIZE_CHECK -> band.counted() ? sizeCheck(band.sizeCheck()) : apart(band);
         };
     }
 
@@ -119,7 +132,7 @@ public final class GelColors {
             case BLACK -> {
             }
             case GENE -> geneColors.forEach((gene, color) -> {
-                if (bands.stream().anyMatch(band -> band.detected() && band.geneName().equals(gene))) {
+                if (bands.stream().anyMatch(band -> band.counted() && band.geneName().equals(gene))) {
                     legend.put(gene, color);
                 }
             });
@@ -128,7 +141,15 @@ public final class GelColors {
         if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> !band.detected())) {
             legend.put(NOT_DETECTED_NAME, NOT_DETECTED);
         }
+        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> band.detected() && band.minority())) {
+            legend.put(MINORITY_NAME, MINORITY);
+        }
         return legend;
+    }
+
+    /** The colour of a band that is not drawn in its assay's or its size check's. */
+    private static Color apart(GelBand band) {
+        return band.detected() ? MINORITY : NOT_DETECTED;
     }
 
     /** Assigns a stable palette color to each gene, in first-appearance order across lanes. */

@@ -184,10 +184,20 @@ class FastqDiagnosticsTest {
 
         Finding finding = assess(fastqSample(), evidence, Map.of()).getFirst();
 
-        assertEquals(Status.WEAK_READ_SUPPORT, finding.status());
-        assertEquals("complete amplicon in 16 of 63 informative read(s) (25%), size(s) 100 bp;"
+        // Enough reads to list the product, a minority of those that could hold it: reported, labelled (it was
+        // not reported, "seen in too few reads").
+        assertEquals(Status.MINORITY_PRODUCT, finding.status());
+        assertEquals("complete amplicon in 16 of 63 informative read(s) (25%), size(s) 100 bp, a minority product:"
                 + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads;"
                 + " 554 more read(s) carry a primer elsewhere in the genome", finding.readDetail());
+        // One read is not enough to list a product, whatever its share.
+        ReadCall one = new ReadCall("assay", 1, 2, 0, TestRows.any(), Set.of(100), 0.3);
+        Finding single = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(),
+                Map.of("assay", List.of(one)), evidence.checkableLength()), Map.of()).getFirst();
+        assertEquals(Status.WEAK_READ_SUPPORT, single.status());
+        assertEquals("complete amplicon in 1 of 2 informative read(s) (50%), size(s) 100 bp;"
+                + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads",
+                single.readDetail());
 
         // The same product in most reads without its probe: it is in the report, not detected. What too few reads
         // hold is the product with its probe, and the detail says which is which.
@@ -195,7 +205,7 @@ class FastqDiagnosticsTest {
                 TestRows.any().withProbe(ReportRow.Probe.notDetected("assay-P")), Set.of(100), 0.3);
         Finding both = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(), evidence.calls(),
                 evidence.checkableLength(), Map.of("assay", List.of(withoutProbe))), Map.of()).getFirst();
-        assertEquals(Status.WEAK_READ_SUPPORT, both.status());
+        assertEquals(Status.MINORITY_PRODUCT, both.status());
         assertTrue(both.readDetail().startsWith("with its probe, complete amplicon in 16 of 63 informative read(s)"),
                 both.readDetail());
         assertTrue(both.readDetail().endsWith("; reads hold a product of 100 bp (63 of 63 informative read(s) (100%)),"
@@ -211,7 +221,7 @@ class FastqDiagnosticsTest {
 
         assertEquals(Status.CALLED_FROM_READS, finding.status());
         assertEquals("complete amplicon in 1553 of 1799 informative read(s) (86%), size(s) 258,266,267 bp;"
-                + " also complete amplicon in 3 of 3924 informative read(s) (0%), size(s) 119 bp, not reported",
+                + " also complete amplicon in 3 of 3924 informative read(s) (0%), size(s) 119 bp, a minority product",
                 finding.readDetail());
     }
 

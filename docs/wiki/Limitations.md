@@ -20,7 +20,7 @@ The reads are baited and mini-assembled; an assay the mini-assembly misses is ca
 
 **4. Too few read pairs to confirm** (`EXTENSION_NOT_SUPPORTED_BY_PAIRS`). The extended reads hold a product, but some stretch of it lies inside no read pair, or the pairs are too few (about 20x and less). Withheld; confirm it on an assembly.
 
-**5. Product in few of the reads** (`WEAK_READ_SUPPORT`). Complete products are in the reads, but in fewer than 2 or under `--read-min-fraction` (default 30%) of the informative reads (reads carrying a primer at the product's locus): contamination, index hopping, a mixed sample, or a locus of which only some copies match the assay. Withheld and warned about; lower `--read-min-fraction` if the sample is known to be mixed.
+**5. Product in few of the reads** (`MINORITY_PRODUCT`). Complete products are in 2 reads or more, but under `--read-min-fraction` (default 30%) of the informative reads (reads carrying a primer at the product's locus): contamination, index hopping, a mixed sample, or a locus of which only some copies match the assay. Since 3.0 the product is listed, labelled a minority product, and warned about; the assay is neither positive nor negative. Lower `--read-min-fraction` if the sample is known to be mixed. A product in one read only is not reported (`WEAK_READ_SUPPORT`).
 
 With `--read-extension off`, products longer than a read or merged pair (about 580 bp for 2 x 300 bp reads) are not looked for, and such an assay shows as `NOT_IN_READS`.
 

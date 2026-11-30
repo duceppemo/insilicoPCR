@@ -78,7 +78,7 @@ public final class ReadLevelCaller {
      */
     public static List<ReadCall> missingFromAssembly(List<ReadCall> products, List<ReportRow> assembled) {
         return products.stream()
-                .filter(ReadCall::isReportable)
+                .filter(ReadCall::isListed)
                 .filter(product -> assembledAsWell(product, assembled).isEmpty())
                 .toList();
     }
@@ -196,6 +196,20 @@ public final class ReadLevelCaller {
         /** Whether the support is strong enough to report the product from reads. */
         public boolean isReportable() {
             return supportingReads >= MIN_SUPPORTING_READS && supportFraction() >= minSupportFraction;
+        }
+
+        /**
+         * Whether the product is listed in the report: enough reads hold it ({@link #MIN_SUPPORTING_READS}),
+         * whatever their share. The share labels a product, and never hides one (since 3.0; before, a product
+         * under the share was not reported).
+         */
+        public boolean isListed() {
+            return supportingReads >= MIN_SUPPORTING_READS;
+        }
+
+        /** Whether the product is listed as a minority product: enough reads, under the share a call needs. */
+        public boolean isMinority() {
+            return isListed() && !isReportable();
         }
 
         /** Whether an amplicon of {@code size} bp is this product, give or take a length variant. */
@@ -379,7 +393,7 @@ public final class ReadLevelCaller {
                 continue;
             }
             ReadCall product = call(assay, productRows, evidence);
-            if (product.isReportable()) {
+            if (product.isListed()) {
                 ReportRow shown = without.stream().min(ReportRow.BEST_BOUND.thenComparing(ReportRow::contig)
                         .thenComparing(ReportRow.VARIANT_ORDER)).orElseThrow();
                 products.add(new ReadCall(assay, product.supportingReads(), product.informativeReads(),
@@ -633,8 +647,11 @@ public final class ReadLevelCaller {
     static ReportRow reportRow(ReadCall call, boolean assembledLessWell) {
         String original = call.row().contigDescription();
         return call.row().calledFrom(
-                new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(), percent(call.supportFraction())),
+                new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
+                        percent(call.supportFraction()), call.isMinority()),
                 ROW_PREFIX + ": complete amplicon in " + call.supportSummary()
+                        + (call.isMinority() ? ", a minority product (under " + percent(call.minSupportFraction())
+                        + " of them)" : "")
                         + (assembledLessWell ? ", in the mini-assembly only with primer sites that pair less well"
                                 : ", not in the mini-assembly")
                         + (original.isEmpty() ? "" : "; representative read " + original));

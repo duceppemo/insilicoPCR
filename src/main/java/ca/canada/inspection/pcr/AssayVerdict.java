@@ -25,7 +25,12 @@ public record AssayVerdict(Kind kind, String note) {
         OTHER,
         /** Only a product of a size the primer file does not declare. */
         UNEXPECTED,
-        /** A complete amplicon in too few of the reads to be reported (FASTQ input). */
+        /**
+         * Products a minority of the reads holds, and none that counts (FASTQ input, since 3.0): listed, the assay
+         * is neither positive nor negative. Decided where the products are known ({@code HtmlReport.cell}).
+         */
+        MINORITY,
+        /** A complete amplicon in too few of the reads to be reported (FASTQ input): in one read. */
         INCONCLUSIVE,
         /** Extended reads join the primers, but read pairs do not confirm the product (FASTQ input). */
         UNCONFIRMED,
@@ -47,7 +52,7 @@ public record AssayVerdict(Kind kind, String note) {
             POSITIVE,
             /** Products, none of the target size. */
             OTHER_SIZE,
-            /** A product the evidence shows but that is not reported. */
+            /** A product the evidence shows that does not make the sample positive: not reported, or a minority's. */
             WITHHELD,
             /** No product reported or withheld. */
             NEGATIVE
@@ -57,7 +62,7 @@ public record AssayVerdict(Kind kind, String note) {
             return switch (this) {
                 case TARGET, AMPLIFIED -> Group.POSITIVE;
                 case OTHER, UNEXPECTED -> Group.OTHER_SIZE;
-                case INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
+                case MINORITY, INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
                 case ACROSS_ENDS, UNCHECKED, NOT_DETECTED, NONE -> Group.NEGATIVE;
             };
         }
@@ -126,6 +131,8 @@ public record AssayVerdict(Kind kind, String note) {
             case CALLED_FROM_READS, CALLED_BY_EXTENSION, PARTIAL_BAIT -> new AssayVerdict(Kind.NONE, "");
             // The product is in the report, marked: the cell says it is not detected (HtmlReport.NOT_DETECTED).
             case PRODUCT_NOT_DETECTED -> new AssayVerdict(Kind.NONE, "");
+            // Likewise a minority product: the cell is decided by the product, which the report lists.
+            case MINORITY_PRODUCT -> new AssayVerdict(Kind.NONE, "");
         };
     }
 

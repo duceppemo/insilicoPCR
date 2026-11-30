@@ -38,6 +38,9 @@ class SamplesReportTest {
                 TestRows.row("iso1", "toxA", 1, 312, "c1", ""), TestRows.row("iso1", "stxQ", 1, 118, "c1", ""),
                 TestRows.row("iso1", "stxQ", 1, 118, "c1", "the same product, shown again"),
                 TestRows.row("lib", "toxA", 1, 312, "contig_1", ""),
+                // A minority product of the reads: a product too, and no detection.
+                TestRows.row("lib", "its", 1, 400, "read_3", "").calledFrom(
+                        new ca.canada.inspection.pcr.ReportRow.Source.Reads(2, 10, "20%", true), "minority"),
                 // A product its probe does not detect: a product, not a detection.
                 TestRows.row("lib", "stxQ", 1, 118, "contig_2", "").withProbe(
                         ca.canada.inspection.pcr.ReportRow.Probe.notDetected("stxQ-P"))));
@@ -51,7 +54,7 @@ class SamplesReportTest {
                 "half\tnot-analysed\treads\thalf_R1.fq.gz; half_R2.fq.gz\t\t\tthe file is cut short",
                 "iso1\tanalysed\tassembly\tiso1.fasta\t2\t2\t",
                 "iso2\tanalysed\tassembly\tiso2.fasta\t0\t0\t",
-                "lib\tanalysed\treads\tlib_R1.fastq.gz; lib_R2.fastq.gz\t2\t1\t"), Files.readAllLines(written));
+                "lib\tanalysed\treads\tlib_R1.fastq.gz; lib_R2.fastq.gz\t3\t1\t"), Files.readAllLines(written));
     }
 
     private Sample sample(String name, Sample.FileType type, String... files) {

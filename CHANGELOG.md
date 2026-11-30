@@ -27,6 +27,28 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **A product a minority of the reads holds is listed, as a minority
+  product.** A product called straight from reads needed 2 reads and
+  `--read-min-fraction` (30%) of the informative reads; under that share it
+  was not reported (`WEAK_READ_SUPPORT`), and the report could not tell
+  "no product" from "a product in a fifth of the reads".
+  - Such a product, held by 2 reads or more, is now a row of `report.tsv`.
+    Three new last columns: `ReadsSupporting` and `ReadsInformative`, for
+    every product called from reads, and `Minority`, `yes` for these.
+    **A script that counts an assay's rows as its positives must read
+    `Minority`**, as it must read `ProbeDetected`.
+  - The assay is neither positive nor negative. HTML report: a state of its
+    own, **Minority product** (`◔`), with the product's size, its share in
+    the hover text, and a tile. Gel: the band is drawn in a light grey,
+    with the legend entry **Minority product**. `report_samples.tsv`:
+    counted in `Products`, not in `Detected`.
+  - Diagnostics: new status `MINORITY_PRODUCT`. `WEAK_READ_SUPPORT` is now
+    a product in one read only, still not reported.
+  - The share labels a product and never hides one, as a declared size
+    does. This step covers the products called from reads; those found by
+    read extension and on the contigs of the mini-assembly keep their own
+    rules for now.
+
 - **The best rejected site is the one most like the primer, and a site
   nearer to being accepted is named beside it.** `BestSite` in
   `report_no_product.tsv` is the site that differs least from the oligo;

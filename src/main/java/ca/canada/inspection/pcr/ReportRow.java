@@ -131,8 +131,15 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
          * @param supporting  reads or read pairs holding the amplicon
          * @param informative reads that could have held it
          * @param percent     their share, as the report writes it (e.g. {@code 63%})
+         * @param minority    whether that share is under the one a call needs ({@code --read-min-fraction}): the
+         *                    product is listed, labelled a minority product, and does not make its assay positive
+         *                    (since 3.0; before, it was not reported)
          */
-        record Reads(int supporting, int informative, String percent) implements Source {
+        record Reads(int supporting, int informative, String percent, boolean minority) implements Source {
+            /** A call the reads holding it are enough for: not a minority. */
+            public Reads(int supporting, int informative, String percent) {
+                this(supporting, informative, percent, false);
+            }
         }
 
         /**
@@ -319,6 +326,22 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     /** The same amplicon, called on {@code called}. */
     public ReportRow withSource(Source called) {
         return new ReportRow(sample, assay, site, forward, reverse, probe, called);
+    }
+
+    /**
+     * Whether the product is one a minority of the reads holds ({@link Source.Reads#minority}): listed with its
+     * support, it is neither a positive nor a negative of its assay.
+     */
+    public boolean minority() {
+        return source instanceof Source.Reads reads && reads.minority();
+    }
+
+    /**
+     * Whether the product makes its sample positive for its assay: its probe detects it (or the assay has none),
+     * and it is not a minority product.
+     */
+    public boolean counted() {
+        return detected() && !minority();
     }
 
     /** The same amplicon, confirmed by this probe. */

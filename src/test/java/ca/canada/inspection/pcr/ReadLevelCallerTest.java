@@ -77,15 +77,31 @@ class ReadLevelCallerTest {
         lengths.put("read_11", 40);
         reads.hits().add("assay-F", TestHits.plusHit("assay-F", "read_11", 11));
 
-        ReadCall call = TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS).products("assay").getFirst();
+        ReadEvidence evidence = TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS);
+        ReadCall call = evidence.products("assay").getFirst();
 
         assertEquals(2, call.supportingReads());
         assertEquals(10, call.informativeReads());
         assertTrue(!call.isReportable());
+        // Enough reads to list it, a minority of those that could hold it: the product is in the report,
+        // labelled, and does not make its assay positive (it was not reported at all).
+        assertTrue(call.isListed() && call.isMinority());
+        ReportRow row = ReadLevelCaller.reportRows(FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS, evidence)
+                .getFirst();
+        assertTrue(row.minority() && row.detected() && !row.counted());
+        assertEquals(new ReportRow.Source.Reads(2, 10, "20%", true), row.source());
+        assertTrue(row.contigDescription().startsWith("FASTQ read-level call: complete amplicon in 2 of 10"
+                + " informative read(s) (20%), a minority product (under 30% of them), not in the mini-assembly"),
+                row.contigDescription());
+        assertEquals(List.of("2", "10", "yes"), List.of(
+                ca.canada.inspection.report.ReportColumn.READS_SUPPORTING.value(row),
+                ca.canada.inspection.report.ReportColumn.READS_INFORMATIVE.value(row),
+                ca.canada.inspection.report.ReportColumn.MINORITY.value(row)));
 
         // The same 20% support passes a lower --read-min-fraction.
         ReadCall lenient = TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS, 0.2).products("assay").getFirst();
-        assertTrue(lenient.isReportable());
+        assertTrue(lenient.isReportable() && !lenient.isMinority());
+        assertEquals("", ca.canada.inspection.report.ReportColumn.MINORITY.value(ReadLevelCaller.reportRow(lenient)));
         assertEquals("at least 2 reads or read pairs and 20% of informative reads", lenient.thresholdSummary());
         assertThrows(IllegalArgumentException.class,
                 () -> TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS, 1.1));

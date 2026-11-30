@@ -10,15 +10,15 @@ enum GelColorMode {
      * Each band in its assay's colour, with a gene legend. A product its probe does not detect is drawn apart, in
      * the colour of such products ({@link GelColors#NOT_DETECTED}).
      */
-    GENE("By assay", "Assay legend", band -> band.detected() ? band.geneName()
-            : band.geneName() + " " + GelColors.NOT_DETECTED_NAME),
+    GENE("By assay", "Assay legend", band -> band.counted() ? band.geneName()
+            : band.geneName() + " " + GelColors.apartName(band)),
     /**
      * Each band by what its size is for its assay (the report's {@code SizeCheck}): target,
      * other known product, unexpected, or no size declared; with a legend of these. A product its probe does not
      * detect is none of them: it has the colour of such products.
      */
-    SIZE_CHECK("By size check", "Size check", band -> band.detected() ? GelColors.sizeCheckName(band.sizeCheck())
-            : GelColors.NOT_DETECTED_NAME);
+    SIZE_CHECK("By size check", "Size check", band -> band.counted() ? GelColors.sizeCheckName(band.sizeCheck())
+            : GelColors.apartName(band));
 
     private final String label;
     private final String legendTitle;

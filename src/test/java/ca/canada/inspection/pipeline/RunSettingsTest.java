@@ -42,7 +42,8 @@ class RunSettingsTest {
         List<RunDetails.Setting> settings = RunSettings.of(config().build(), true);
 
         assertEquals("k=31 mincountseed=2 mincov=1 mincontig=60", value(settings, "Tadpole assembly"));
-        assertEquals("at least 2 reads or read pairs and 30% of informative reads", value(settings, "Read-level calls"));
+        assertEquals("at least 2 reads or read pairs and 30% of informative reads (under that share, listed as a minority"
+                + " product)", value(settings, "Read-level calls"));
         String extension = value(settings, "Read extension");
         assertTrue(extension.startsWith("unreported: for assays in no contig and in no read, when reads carry both"
                 + " primers, up to 150 reads per primer"), extension);

@@ -124,7 +124,8 @@ final class GelText {
         return switch (source) {
             case ReportRow.Source.Assembly assembly -> assembly.mini()
                     ? "mini-assembly of the baited reads (Tadpole)" : "assembly";
-            case ReportRow.Source.Reads reads -> "reads, the whole amplicon in " + reads.supporting() + " of "
+            case ReportRow.Source.Reads reads -> (reads.minority() ? "a minority of the " : "")
+                    + "reads, the whole amplicon in " + reads.supporting() + " of "
                     + reads.informative() + " informative reads (" + reads.percent() + ")";
             case ReportRow.Source.Extension extension -> "extended reads, " + extension.forwardClosing() + " of "
                     + extension.forwardSeeds() + " forward-seeded and " + extension.reverseClosing() + " of "
@@ -145,7 +146,7 @@ final class GelText {
         int threePrime = row.forwardThreePrime() + row.reverseThreePrime();
         int unpaired = row.forwardUnpaired() + row.reverseUnpaired();
         // Said of each amplicon of a band of several: one its probe does not detect can run with one it does.
-        return (row.detected() ? "" : ", probe not detected")
+        return (row.detected() ? "" : ", probe not detected") + (row.minority() ? ", minority product" : "")
                 + (weakest == null ? "" : tm(weakest.tm(), ", weakest site "))
                 + (mismatches + threePrime + unpaired == 0 ? "" : ", " + differences(mismatches, threePrime, unpaired));
     }
@@ -203,7 +204,8 @@ final class GelText {
                 .map(gelBand -> gelBand.sampleName() + '\t' + gelBand.geneName() + '\t' + gelBand.ampliconSize() + " bp"
                         + (gelBand.sizeCheck() == null ? "" : "\t" + gelBand.sizeCheck().text())
                         + (gelBand.pairingTag().isEmpty() ? "" : "\t" + gelBand.pairingTag())
-                        + (gelBand.detected() ? "" : "\tprobe not detected"))
+                        + (gelBand.detected() ? "" : "\tprobe not detected")
+                        + (gelBand.minority() ? "\tminority product" : ""))
                 .collect(Collectors.joining("\n"));
     }
 
@@ -220,7 +222,8 @@ final class GelText {
                         + gelBand.row().reversePrimer() + (gelBand.row().probe() == null ? ""
                         : " " + gelBand.row().probeId()))
                         // Found by what the legend calls it; "detected" alone finds these too, as it reads.
-                        + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME))
+                        + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME)
+                        + (gelBand.minority() ? " " + GelColors.MINORITY_NAME : ""))
                 .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
     }

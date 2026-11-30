@@ -53,8 +53,12 @@ public final class HtmlReport {
         OTHER("Other known product", "Only a product declared as another known size (other=), not the target", "≈"),
         /** Only a product of a size the primer file does not declare. */
         UNEXPECTED("Unexpected size", "Only a product of a size the primer file does not declare", "!"),
+        /** Products a minority of the reads holds, and none that counts (FASTQ input): listed, not a positive. */
+        MINORITY("Minority product", "A product is in enough reads to be listed, but in a minority of those that"
+                + " could hold it: neither positive nor negative (a mixed or contaminated sample, or copies that"
+                + " differ)", "\u25d4"),
         /** A complete amplicon in too few of the reads to be reported (FASTQ input). */
-        INCONCLUSIVE("Seen in too few reads", "A complete amplicon is in some reads, too few to be reported", "?"),
+        INCONCLUSIVE("Seen in too few reads", "A complete amplicon is in one read only, too few to be reported", "?"),
         /** Extended reads join the primers, but read pairs do not confirm the product (FASTQ input). */
         UNCONFIRMED("Not confirmed by read pairs", "Extended reads hold a product, but the read"
                 + " pairs do not confirm it; not reported", "\u21c4"),
@@ -184,8 +188,14 @@ public final class HtmlReport {
     record Cell(State state, List<Product> products, String note) {
         /** Sizes of the products that decide the state, smallest first. */
         List<Integer> sizes() {
+            if (state == State.MINORITY) {
+                // The minority products are what the state says of the sample: their sizes are the ones shown.
+                return new ArrayList<>(products.stream()
+                        .filter(product -> product.row().detected() && product.row().minority())
+                        .map(Product::size).collect(Collectors.toCollection(TreeSet::new)));
+            }
             return new ArrayList<>(products.stream()
-                    .filter(product -> product.row().detected() && state.kind().decidedBy(product.label()))
+                    .filter(product -> product.row().counted() && state.kind().decidedBy(product.label()))
                     .map(Product::size)
                     .collect(Collectors.toCollection(TreeSet::new)));
         }
@@ -197,7 +207,8 @@ public final class HtmlReport {
         boolean partlyBound() {
             List<Integer> deciding = sizes();
             return !deciding.isEmpty() && products.stream()
-                    .filter(product -> product.row().detected() && deciding.contains(product.size()))
+                    .filter(product -> product.row().detected() && deciding.contains(product.size())
+                            && (product.row().counted() || state == State.MINORITY))
                     .allMatch(Product::partlyBound);
         }
     }
@@ -303,6 +314,10 @@ public final class HtmlReport {
     /** What a cell says of a sample whose only products of an assay lack their probe. */
     static final String NOT_DETECTED = "Not detected: a product was found, but its probe has no accepted site in it.";
 
+    /** What a cell says of a sample whose products of an assay are those a minority of the reads holds. */
+    static final String MINORITY_NOTE = "Minority product: enough reads hold it to list it, but a minority of those"
+            + " that could. Neither positive nor negative.";
+
     /**
      * Decides what a sample shows for an assay from its products and, without any, from the reads
      * ({@code finding}, its FASTQ diagnostics) or from {@code split}, where a product could span
@@ -310,11 +325,19 @@ public final class HtmlReport {
      */
     static Cell cell(String assay, List<Product> products, ExpectedSizes sizes, Finding finding,
                      SplitAcrossContigs.Split split) {
-        // A product without its probe is listed, but does not make the assay positive.
-        List<Product> detected = products.stream().filter(product -> product.row().detected()).toList();
+        // A product without its probe is listed, but does not make the assay positive; nor does one a minority of
+        // the reads holds.
+        List<Product> detected = products.stream().filter(product -> product.row().counted()).toList();
+        boolean minority = products.stream().anyMatch(product -> product.row().detected() && product.row().minority());
         Set<ExpectedSizes.Label> labels = detected.stream().map(Product::label).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
         AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
+        if (detected.isEmpty() && minority) {
+            // Its probe detects it (or it needs none), in a minority of the reads: said before a product of the
+            // same sample that its probe does not detect.
+            return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.MINORITY : State.of(verdict.kind()),
+                    products, MINORITY_NOTE + (verdict.note().isEmpty() ? "" : " " + verdict.note()));
+        }
         if (detected.isEmpty() && !products.isEmpty()) {
             String note = NOT_DETECTED + (verdict.note().isEmpty() ? "" : " " + verdict.note());
             // A state of its own, not "No product" beside a product; one the reads say more of keeps its own.
@@ -402,6 +425,9 @@ public final class HtmlReport {
         int otherSize = totals.getOrDefault(State.OTHER, 0) + totals.getOrDefault(State.UNEXPECTED, 0);
         if (anyDeclared) {
             tile(html, otherSize, "product of another size only", otherSize > 0 ? "unexpected" : "");
+        }
+        if (totals.getOrDefault(State.MINORITY, 0) > 0) {
+            tile(html, totals.get(State.MINORITY), "minority product, neither positive nor negative", "inconclusive");
         }
         if (totals.getOrDefault(State.INCONCLUSIVE, 0) > 0) {
             tile(html, totals.get(State.INCONCLUSIVE), "seen in too few reads, not reported", "inconclusive");
@@ -512,7 +538,8 @@ public final class HtmlReport {
         // The sizes that decide the state; for a cell whose products all lack their probe, those products' sizes
         // (it read "+1" with no size shown, on the cell and to a screen reader).
         List<Integer> sizes = state == State.NOT_DETECTED
-                ? cell.products().stream().map(Product::size).distinct().sorted().toList() : cell.sizes();
+                ? cell.products().stream().map(Product::size).distinct().sorted().toList()
+                : cell.sizes();
         StringBuilder text = new StringBuilder(state.glyph);
         if (!sizes.isEmpty()) {
             text.append(text.isEmpty() ? "" : " ").append(sizes.getFirst());
@@ -537,6 +564,10 @@ public final class HtmlReport {
             }
             if (!product.row().detected()) {
                 tip.append("; probe not detected");
+            }
+            if (product.row().source() instanceof ReportRow.Source.Reads held && held.minority()) {
+                tip.append("; minority product, in ").append(held.supporting()).append(" of ")
+                        .append(held.informative()).append(" informative reads (").append(held.percent()).append(")");
             }
             if (product.partlyBound()) {
                 tip.append("; ").append(product.binding());
@@ -757,7 +788,8 @@ public final class HtmlReport {
 
     private static void readSection(Page html, List<Finding> findings) {
         List<Finding> shown = findings.stream()
-                .filter(finding -> finding.status().isCalled() || finding.status().isWithheld())
+                .filter(finding -> finding.status().isCalled() || finding.status().isWithheld()
+                        || finding.status() == Status.MINORITY_PRODUCT)
                 .toList();
         long notInReads = findings.stream().filter(finding -> finding.status() == Status.NOT_IN_READS).count();
         long notClosed = findings.stream()
@@ -777,14 +809,16 @@ public final class HtmlReport {
                     .append("</th><th>What the reads show</th></tr></thead>\n<tbody>\n");
             for (Finding finding : shown) {
                 boolean called = finding.status().isCalled();
+                boolean listed = finding.status() == Status.MINORITY_PRODUCT;
                 // Marked as its grid cell is: "seen in too few reads" and "not confirmed by read pairs" differ.
-                State withheld = called ? null : State.of(AssayVerdict.of(finding.assay(), 0, Set.of(),
-                        ExpectedSizes.NONE, finding, null).kind());
+                State withheld = called ? null : listed ? State.MINORITY : State.of(AssayVerdict.of(finding.assay(), 0,
+                        Set.of(), ExpectedSizes.NONE, finding, null).kind());
                 html.append("<tr><td>").append(escape(finding.sample())).append("</td><td>")
                         .append(escape(finding.assay())).append("</td><td>")
                         .append(called ? "<span class=\"tag\">reads</span> reported"
                                 : "<span class=\"chip " + withheld.css() + "\" role=\"img\" aria-label=\""
-                                + escape(withheld.label) + "\">" + withheld.glyph + "</span> not reported")
+                                + escape(withheld.label) + "\">" + withheld.glyph + "</span>"
+                                + (listed ? " reported as a minority product" : " not reported"))
                         .append("</td><td class=\"wrap\">").append(escape(finding.readDetail())).append("</td></tr>\n");
             }
             html.append("</tbody></table></div>\n");

@@ -198,7 +198,8 @@ public final class Dispatcher {
         options.addOption(Option.builder().longOpt("read-min-fraction").hasArg().argName("0-1")
                 .desc("FASTQ mode: share of informative reads (carrying a primer at the product's locus and long"
                         + " enough) that must hold a complete amplicon to call a product the mini-assembly"
-                        + " missed from reads;"
+                        + " missed from reads; under it, a product at least 2 reads hold is listed as a"
+                        + " minority product;"
                         + " default: " + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION).build());
         options.addOption(Option.builder().longOpt("read-extension").hasArg().argName("mode")
                 .desc("FASTQ mode: which assays the reads carrying both primers are extended for, through the"

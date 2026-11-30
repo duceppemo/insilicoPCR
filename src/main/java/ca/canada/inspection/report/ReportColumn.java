@@ -66,7 +66,22 @@ public enum ReportColumn {
      * columns then give its best rejected site there, when one was found), empty for an assay without a probe. A
      * product with {@code no} does not make its assay positive: a script that counts rows must read this column.
      */
-    PROBE_DETECTED("ProbeDetected", row -> row.probe() == null ? "" : row.probe().detected() ? "yes" : "no");
+    PROBE_DETECTED("ProbeDetected", row -> row.probe() == null ? "" : row.probe().detected() ? "yes" : "no"),
+    /**
+     * For a product called from reads, the reads or read pairs that hold it (since 3.0; before, in the
+     * description's text only); empty for any other product.
+     */
+    READS_SUPPORTING("ReadsSupporting", row -> row.source() instanceof ReportRow.Source.Reads reads
+            ? String.valueOf(reads.supporting()) : ""),
+    /** For a product called from reads, the reads that could have held it; empty for any other product. */
+    READS_INFORMATIVE("ReadsInformative", row -> row.source() instanceof ReportRow.Source.Reads reads
+            ? String.valueOf(reads.informative()) : ""),
+    /**
+     * {@code yes} for a minority product: called from reads, by enough of them, but under the share of the
+     * informative reads a call needs ({@code --read-min-fraction}). Listed, it does not make its assay positive
+     * (since 3.0; before, such a product was not reported). Empty otherwise.
+     */
+    MINORITY("Minority", row -> row.minority() ? "yes" : "");
 
     /** Whether the row's probe has a site in the product, accepted or not. */
     private static boolean located(ReportRow row) {

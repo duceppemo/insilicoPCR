@@ -199,7 +199,14 @@ public final class ReportTsv {
                         fields.numberOrZero(ReportColumn.REVERSE_MISMATCHES),
                         fields.numberOrZero(ReportColumn.REVERSE_THREE_PRIME),
                         fields.numberOrZero(ReportColumn.REVERSE_UNPAIRED), fields.tm(ReportColumn.REVERSE_TM)),
-                probe, source(description, fields.text(ReportColumn.SOURCE)));
+                probe, minority(source(description, fields.text(ReportColumn.SOURCE)),
+                "yes".equals(fields.text(ReportColumn.MINORITY))));
+    }
+
+    /** {@code source} as a minority's, when the report labels the product one (since 3.0). */
+    private static ReportRow.Source minority(ReportRow.Source source, boolean minority) {
+        return minority && source instanceof ReportRow.Source.Reads reads
+                ? new ReportRow.Source.Reads(reads.supporting(), reads.informative(), reads.percent(), true) : source;
     }
 
     private static final Pattern READ_SUPPORT = Pattern.compile(Pattern.quote(ReadLevelCaller.ROW_PREFIX)

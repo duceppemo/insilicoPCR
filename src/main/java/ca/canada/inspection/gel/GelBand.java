@@ -38,6 +38,19 @@ public record GelBand(
         return row == null || row.detected();
     }
 
+    /**
+     * Whether the product is one a minority of the reads holds ({@link ReportRow#minority}): it has a band, drawn
+     * in a colour of its own. A band without its report row is none.
+     */
+    public boolean minority() {
+        return row != null && row.minority();
+    }
+
+    /** Whether the band is drawn in its assay's or its size check's colour: detected, and no minority product. */
+    public boolean counted() {
+        return detected() && !minority();
+    }
+
     /** The band of a report's row, its size checked as {@code sizeCheck} says. */
     public static GelBand of(ReportRow row, ExpectedSizes.Label sizeCheck) {
         return new GelBand(row.sample(), row.assay(), row.size(), sizeCheck, row.pairing(), row);

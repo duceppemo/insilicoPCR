@@ -157,8 +157,8 @@
 <text x="673" y="602" class="tag" text-anchor="start">hold the</text>
 <text x="673" y="618" class="tag" text-anchor="start">product</text>
 <rect x="429" y="652" width="321" height="48" rx="8" fill="#FFF1F2"/>
-<text x="441" y="672" class="verdict" text-anchor="start">Withheld</text>
-<text x="441" y="691" class="code" text-anchor="start">WEAK_READ_SUPPORT</text>
+<text x="441" y="672" class="verdict" text-anchor="start">Listed as a minority</text>
+<text x="441" y="691" class="code" text-anchor="start">MINORITY_PRODUCT</text>
 <text x="433" y="724" class="small" text-anchor="start">Under 30% of the informative reads: a mixed or</text>
 <text x="433" y="743" class="small" text-anchor="start">contaminated sample, or copies that differ.</text>
 <text x="433" y="762" class="small" text-anchor="start">Known mixed sample: lower --read-min-fraction.</text>

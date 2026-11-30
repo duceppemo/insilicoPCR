@@ -60,7 +60,9 @@ public final class FastqSettingsDialog {
                         + ReadLevelCaller.MIN_SUPPORTING_READS + " reads (the two reads of a pair count once), and at "
                         + "least this share of the reads that "
                         + "carry one of its primers at the same locus and are long enough, hold a complete amplicon "
-                        + "(--read-min-fraction). Default " + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION + ".");
+                        + "(--read-min-fraction). Under this share the product is listed as a minority product,"
+                        + " neither positive nor negative. Default " + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION
+                        + ".");
         dialog.section("Read extension");
         ChoiceBox<ReadExtensionCaller.Mode> readExtension = dialog.choice("Extend reads for",
                 List.of(ReadExtensionCaller.Mode.values()), current.readExtension(),

@@ -53,7 +53,7 @@ class ConsolidatedReportTest {
         // Every column, though no assay has a probe or a size (1.0): the header is the format.
         assertEquals(ConsolidatedReport.HEADER, lines.get(0));
         // The Tm columns after the size check, empty without the Tm gate.
-        assertTrue(lines.get(1).endsWith("\t\t\t\t\t0\t0\tdesigned\tassembly\t\t\t\t\t"), lines.get(1));
+        assertTrue(lines.get(1).endsWith("\t\t\t\t\t0\t0\tdesigned\tassembly\t\t\t\t\t\t\t\t"), lines.get(1));
 
         String[] row = lines.get(1).split("\t", -1);
         assertEquals("sampleA", row[0]);
@@ -129,7 +129,7 @@ class ConsolidatedReportTest {
 
         String[] pcrRow = lines.get(1).split("\t", -1);
         assertEquals("assay", pcrRow[1]);
-        assertEquals(26, pcrRow.length, "every column, the probe ones empty for probe-less assays");
+        assertEquals(29, pcrRow.length, "every column, the probe ones empty for probe-less assays");
         assertEquals("", pcrRow[25], "ProbeDetected, empty for an assay without a probe");
         assertEquals("", pcrRow[13]);
         assertEquals("0", pcrRow[17], "the 5' columns follow the probe columns");
@@ -153,7 +153,7 @@ class ConsolidatedReportTest {
         List<ReportRow> rows = Products.ofRun(samples, primers, DEFAULTS, Map.of());
         Path report = ConsolidatedReport.write(tempDir, rows, primers);
         assertEquals(2, Files.readAllLines(report).size());
-        assertTrue(Files.readAllLines(report).get(1).endsWith("\tno"));
+        assertTrue(Files.readAllLines(report).get(1).endsWith("\tno\t\t\t"));
         assertEquals(List.of("assay"), ca.canada.inspection.pcr.NoProduct.of(samples, primers, DEFAULTS, rows)
                 .stream().map(ca.canada.inspection.pcr.NoProduct::assay).toList());
     }
@@ -258,12 +258,13 @@ class ConsolidatedReportTest {
                 ConsolidatedReport.write(tempDir, Products.ofRun(samples, PrimerPanel.of(primers.sequences(), sizes), DEFAULTS, Map.of()), PrimerPanel.of(primers.sequences(), sizes)));
 
         assertEquals(4, lines.size(), "header + three rows expected, got: " + lines);
-        assertTrue(lines.get(0).endsWith("Pairing\tSource\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected"),
+        assertTrue(lines.get(0).endsWith("Pairing\tSource\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected"
+                        + "\tReadsSupporting\tReadsInformative\tMinority"),
                 lines.get(0));
         Map<String, String> labelBySize = new HashMap<>();
         for (String line : lines.subList(1, lines.size())) {
             String[] row = line.split("\t", -1);
-            assertEquals(26, row.length, line);
+            assertEquals(29, row.length, line);
             labelBySize.put(row[1] + ":" + row[3], row[ReportColumn.BEFORE_SIZE_CHECK.size()]);
         }
         assertEquals(Map.of("assay:500", "target", "assay:60", "unexpected", "plain:200", ""), labelBySize);
@@ -318,8 +319,11 @@ class ConsolidatedReportTest {
 
         assertEquals(ConsolidatedReport.HEADER, lines.get(0));
         assertEquals(3, lines.size());
-        assertTrue(lines.get(1).endsWith("\tassay-P\t300-319\t20\t0\t0\t0\tdesigned\tassembly\tother\t\t\t\tyes"), lines.get(1));
-        assertTrue(lines.get(2).endsWith("\tassay-P\t35-54\t20\t0\t0\t0\tdesigned\treads\ttarget\t\t\t\tyes"), lines.get(2));
+        assertTrue(lines.get(1).endsWith("\tassay-P\t300-319\t20\t0\t0\t0\tdesigned\tassembly\tother\t\t\t\tyes\t\t\t"),
+                lines.get(1));
+        // A row called from reads gives the reads that hold the product, and those that could; no minority here.
+        assertTrue(lines.get(2).endsWith("\tassay-P\t35-54\t20\t0\t0\t0\tdesigned\treads\ttarget\t\t\t\tyes\t3\t4\t"),
+                lines.get(2));
     }
 
     @org.junit.jupiter.api.Test

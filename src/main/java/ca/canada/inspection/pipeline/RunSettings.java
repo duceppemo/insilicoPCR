@@ -115,7 +115,8 @@ public final class RunSettings {
     /** What a read-level call needs, with this share of informative reads. */
     public static String readLevelCalls(double readMinFraction) {
         return "at least " + ReadLevelCaller.MIN_SUPPORTING_READS + " reads or read pairs and "
-                + Math.round(100 * readMinFraction) + "% of informative reads";
+                + Math.round(100 * readMinFraction) + "% of informative reads (under that share, listed as a"
+                + " minority product)";
     }
 
     /** What the read extension does in {@code mode}. */

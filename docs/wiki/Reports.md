@@ -40,7 +40,7 @@ for that assay. The genomes, the primer file and the report of this run are in t
 | Samples by assay | One row per sample, one column per assay, and in each cell the outcome with the product size in bp. Samples without any product are listed too. Each column head gives the number of positive samples. Click a cell to list its amplicons |
 | By assay | Per assay: the sizes it declares, how many samples are positive, and their names |
 | All amplicons | Every row of the TSV, with a filter box. Since 2.0 it shows each primer's Tm on its site (`Tm F/R (°C)`) and the probe's (`Probe Tm (°C)`) |
-| Read-level evidence | FASTQ input only: products called from reads (whole or extended) and products seen in too few reads to be reported |
+| Read-level evidence | FASTQ input only: products called from reads (whole or extended), minority products, and products seen in too few reads to be reported |
 | Why no product | Since 2.0, only when an assay gave no product in a sample: the oligo without an accepted site, its best site, its Tm, and the rule it fails, as in [`report_no_product.tsv`](#assays-without-a-product) |
 | Primers at contig ends | FASTA input only (since 0.15.0): assays with no product whose primers point off the ends of two contigs, or both ends of one, with the smallest product joining them would give. See [Limitations](Limitations#assemblies-fasta) |
 | Run details | Version, date, input, primer file, the assays sharing a reaction (`mix=`), every setting that decides the results, and the versions of the tools used (`Tools`), as in `QAlog.txt` |
@@ -53,7 +53,8 @@ The outcome of a sample for an assay uses the [product sizes declared in the pri
 | Solid blue | Amplified | A product of an assay that declares no size: the PCR is positive, and the size is for you to check |
 | Amber outline, `≈` | Other known product | Only a product declared as another known size (`other=`) |
 | Red dashed outline, `!` | Unexpected size | Only a product of a size the primer file does not declare |
-| Dotted outline, `?` | Seen in too few reads | FASTQ input: a complete amplicon is in some reads, too few to report (`WEAK_READ_SUPPORT`) |
+| Dotted outline, `◔` | Minority product | FASTQ input, since 3.0: enough reads hold the product to list it (2 or more), but they are a minority of the reads that could hold it, under `--read-min-fraction` (`MINORITY_PRODUCT`). The product is in the amplicon table with its support, and the cell shows its size; the assay is neither positive nor negative: a mixed or contaminated sample, or a locus of which only some copies match the assay. Up to 2.x such a product was not reported |
+| Dotted outline, `?` | Seen in too few reads | FASTQ input: a complete amplicon is in one read only, too few to report (`WEAK_READ_SUPPORT`) |
 | Dashed outline, `⇄` | Not confirmed by read pairs | FASTQ input: extended reads hold a product, but the read pairs do not confirm it; not reported (`EXTENSION_NOT_SUPPORTED_BY_PAIRS`, `EXTENSION_THROUGH_UNRESOLVED_REPEAT`) |
 | `◇` | Primers at contig ends | FASTA input: no contig holds a product, but the primers point off the ends of two contigs, or both ends of one, and joined they would give one within `--max-length`. Neither positive nor negative: the assembly may break inside the product, or the sequence may be circular. Check with a more complete assembly, or with the reads |
 | `○` | Not checkable from reads | FASTQ input: both primers are in the reads and no product was found, but the reads could not have shown one: with `--read-extension off`, a product of the declared size is longer than a read or merged pair could hold; or the reads extended from the primers loop in a tandem repeat on the way to the product (`EXTENSION_IN_TANDEM_REPEAT`, since 0.15.3). Not a reliable negative; rerun with the [read extension](#read-extension-products-longer-than-a-read) on, or confirm on an assembly (of long reads, for a repeat) or by PCR |
@@ -77,7 +78,7 @@ The consolidated report is the primary summary table: one row per predicted ampl
 Since 1.0, every report has every column, in one order, whatever the primer file holds; a column that does not apply to a row is empty. The header line is the format:
 
 ```text
-Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm	ProbeDetected
+Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm	ProbeDetected	ReadsSupporting	ReadsInformative	Minority
 ```
 
 Before 1.0, the probe columns were there only when an assay of the primer file had a probe, and `SizeCheck` only when an assay declared a size, so the columns after them moved from one primer file to the next. Columns renamed in 1.0:
@@ -134,6 +135,9 @@ Since 3.0, last in the file (the columns before it keep their places):
 | Column | Meaning |
 |---|---|
 | `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
+| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Empty for any other product |
+| `ReadsInformative` | Since 3.0, for a product called from reads: the reads that could have held it (see [Read-level calls](#read-level-calls)). Empty for any other product |
+| `Minority` | Since 3.0: `yes` for a minority product, one called from reads that at least 2 reads hold, but under `--read-min-fraction` of the informative reads. It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
 
 **A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`report_no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
@@ -305,8 +309,8 @@ and the same hit filters, amplicon rules and probe check apply (a product its pr
 `ProbeDetected` `no`: [Probe detection column](#probe-detection-column)). A read only counts when it holds the
 **whole** product, both primers included.
 
-A product the assembly did not report is reported from reads when at least **2 reads** (the two reads of one pair count once) hold a complete amplicon
-**and** they make up at least **30% of the informative reads**: reads that carry the assay's forward or reverse
+A product the assembly did not report is reported from reads when at least **2 reads** (the two reads of one pair count once) hold a complete amplicon.
+It makes its assay positive when they make up at least **30% of the informative reads**; under that share it is a **minority product**: listed all the same, with its support (`ReadsSupporting`, `ReadsInformative`) and `Minority` `yes`, the assay being neither positive nor negative (since 3.0; up to 2.x a product under the share was not reported, `WEAK_READ_SUPPORT`). The share labels a product and never hides one, as a declared size does. The informative reads are those that carry the assay's forward or reverse
 primer **at the product's locus** and reach far enough from it to have shown the amplicon. A real target shows in most informative reads
 (not all: a sequencing error in a primer or probe can lower a site's Tm below the minimum), while a few
 contaminating or index-hopped reads from another library show in few of them. The 30% default comes from the
@@ -328,8 +332,8 @@ than 10 (a product less than 10 bases longer than the primer), every read carryi
 informative.
 
 A low share can also be real biology rather than contamination: in a pooled or outbred sample, or for a
-multi-copy gene, only some copies of the locus may match the primers and probe well enough. Such an assay
-stays at `WEAK_READ_SUPPORT` under the default; its `ReadDetail` gives the counts to judge by.
+multi-copy gene, only some copies of the locus may match the primers and probe well enough. Such a product
+is listed as a minority product under the default; its row and its `ReadDetail` give the counts to judge by.
 
 **One assay, several products.** When the primers of an assay give amplicons of different sizes in the reads
 (the target, and another place where both primers happen to land), each product is called on its own support
@@ -435,8 +439,8 @@ as two close sizes (1072 and 1074 bp for a field population), reported as one pr
 
 What the extension does not do:
 
-- It does not overrule the read-level rules. A product seen in too few reads to report (`WEAK_READ_SUPPORT`)
-  stays unreported: the assay is not extended for it, and if the extended reads hold it, it is not added.
+- It does not overrule the read-level rules. A product the reads hold as a minority product, or in one read
+  only (`WEAK_READ_SUPPORT`), keeps that standing: if the extended reads hold it too, it is not added again.
 - It does not weigh the product against the rest of the sample as the 30% rule does. A product needs 2 extended
   reads seeded from one primer, whatever share of the seeds they are; the counts are in the row for you to judge. A primer
   that also matches elsewhere in the genome gives seeds that never reach the product, which lowers the share
@@ -498,7 +502,8 @@ and `_extensionReads.fastq.gz`.
 | `CALLED_BY_EXTENSION` | A product that no contig and no read holds, but at least 2 reads extended from one of its primers do, and that the read pairs support: reported in `report.tsv` (`FASTQ read-extension call`). `ReadDetail` gives the size and the extended reads holding it per side, then any product withheld or held by too few extended reads. With `--read-extension target` the assay can show other products too (`Assembly` is then `OTHER_PRODUCT_ONLY`) |
 | `EXTENSION_NOT_SUPPORTED_BY_PAIRS` | Extended reads hold a product, but read pairs do not span one of its windows, or are too few to verify it. **Not reported, and warned about**: this is what a wrong turn through a repeat looks like. So too for a product without an accepted site of its probe (`ReadDetail` says so): the reads have not settled the assay, since a wrong turn says nothing of the real product. `ReadDetail` gives the weakest window, its position and the median |
 | `EXTENSION_THROUGH_UNRESOLVED_REPEAT` | Extended reads hold a product that passes through a repeat with another copy in the sample, longer than the read pairs can bridge. **Not reported, and warned about**: a real product and a wrong turn look the same there. `ReadDetail` gives the repeat's position |
-| `WEAK_READ_SUPPORT` | Complete amplicons in reads, but fewer than 2 or under `--read-min-fraction` (default 30%) of informative reads. **Not reported, and warned about**: contamination, index hopping, a mixed sample, or a locus of which only some copies match the assay. Inspect the reads before trusting either answer |
+| `MINORITY_PRODUCT` | Since 3.0: at least 2 reads hold a complete amplicon, but under `--read-min-fraction` (default 30%) of the informative reads. **Reported as a minority product, and warned about** (`Minority` `yes` in `report.tsv`): contamination, index hopping, a mixed sample, or a locus of which only some copies match the assay. The assay is neither positive nor negative. Up to 2.x this was `WEAK_READ_SUPPORT`, not reported |
+| `WEAK_READ_SUPPORT` | A complete amplicon in one read only (two reads of one pair count once). **Not reported, and warned about**. Up to 2.x, also a product in 2 reads or more under `--read-min-fraction` of the informative reads, which is now `MINORITY_PRODUCT` |
 | `NOT_IN_READS` | Both primers are in the reads, but no read holds a complete amplicon, and the reads were not extended (`--read-extension off`). Conclusive only for amplicons up to `CheckableLength`; a longer amplicon cannot be ruled out |
 | `NOT_CLOSED_BY_EXTENSION` | Both primers are in the reads, no read holds a complete amplicon, and extending the reads did not join the primers (at least 2 extended reads of one primer holding a product). `ReadDetail` gives the number of reads extended and anything seen too few times. A negative, weaker than one on an assembly, especially when few reads carry the primers |
 | `EXTENSION_IN_TANDEM_REPEAT` | As `NOT_CLOSED_BY_EXTENSION`, but most of the extended reads end in a tandem repeat ((AT)n, (CAG)n, a VNTR), which they loop in: the extension follows the better-supported branch, and in a repeat longer than a k-mer the repeat's own k-mers outnumber the way out. **Inconclusive**, since 0.15.3 (before, a plain negative): a product through the repeat is neither shown nor ruled out; confirm it on an assembly of long reads, or by PCR. `ReadDetail` names the repeat's unit |

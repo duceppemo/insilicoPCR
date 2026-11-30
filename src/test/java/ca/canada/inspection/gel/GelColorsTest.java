@@ -71,6 +71,38 @@ class GelColorsTest {
     }
 
     @Test
+    void aMinorityProductHasAColourOfItsOwnAndTheLegendSaysSoWhenThereIsOne() {
+        ca.canada.inspection.pcr.ReportRow row = ca.canada.inspection.pcr.TestRows.row("S", "q", 11, 210, "c1", "");
+        GelBand counted = GelBand.of(row, ExpectedSizes.Label.TARGET);
+        GelBand minority = GelBand.of(row.calledFrom(new ca.canada.inspection.pcr.ReportRow.Source.Reads(3, 12, "25%",
+                true), "reads"), ExpectedSizes.Label.TARGET);
+        Map<String, Color> genes = GelColors.assignGeneColors(Map.of("S", List.of(counted, minority)));
+        assertTrue(minority.minority() && minority.detected() && !minority.counted() && counted.counted());
+
+        // A light grey by assay and by size check, apart from the same product where it counts; black on a black
+        // gel. No assay's colour, and not that of a product its probe does not detect.
+        assertEquals(GelColors.MINORITY, GelColors.of(GelColorMode.GENE, minority, genes));
+        assertEquals(GelColors.MINORITY, GelColors.of(GelColorMode.SIZE_CHECK, minority, genes));
+        assertEquals(null, GelColors.of(GelColorMode.BLACK, minority, genes));
+        assertEquals(genes.get("q"), GelColors.of(GelColorMode.GENE, counted, genes));
+        assertTrue(!GelColors.MINORITY.equals(GelColors.NOT_DETECTED));
+        for (int assay = 0; assay < 40; assay++) {
+            assertTrue(!GelColors.color(assay).equals(GelColors.MINORITY), "assay " + assay);
+        }
+        assertTrue(!GelColorMode.GENE.group(counted).equals(GelColorMode.GENE.group(minority)));
+
+        // The legend names it last, and only when the gel has such a product.
+        assertEquals(List.of("q", GelColors.MINORITY_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted, minority), genes).keySet()));
+        assertEquals(List.of("q"), List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted), genes).keySet()));
+        // Its tooltip says what it is, and the search finds it by the legend's words.
+        assertTrue(GelText.tooltip(List.of(minority)).contains("Called on: a minority of the reads, the whole"
+                + " amplicon in 3 of 12 informative reads (25%)"), GelText.tooltip(List.of(minority)));
+        assertTrue(GelText.tooltip(List.of(counted, minority)).contains(", minority product"));
+        assertTrue(GelText.searchText(List.of(minority)).contains("minority product"));
+    }
+
+    @Test
     void aProductItsProbeDoesNotDetectHasAColourOfItsOwnAndTheLegendSaysSoWhenThereIsOne() {
         ca.canada.inspection.pcr.ReportRow row = ca.canada.inspection.pcr.TestRows.row("S", "q", 11, 210, "c1", "");
         GelBand detected = GelBand.of(row.withProbe(new ca.canada.inspection.pcr.ReportRow.Probe("q-P", 50, 69, 0)),

@@ -86,7 +86,9 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
                                  (carrying a primer at the product's locus
                                  and long enough) that must hold a
                                  complete amplicon to call a product the
-                                 mini-assembly missed from reads; default:
+                                 mini-assembly missed from reads; under
+                                 it, a product at least 2 reads hold is
+                                 listed as a minority product; default:
                                  0.3
  -t,--threads <n>                Number of worker threads; default:
                                  available processors
@@ -133,7 +135,7 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
 | `--tadpole-min-seed` | `2` | FASTQ mode: minimum k-mer count to seed a contig (Tadpole `mincountseed`) |
 | `--tadpole-min-cov` | `1` | FASTQ mode: minimum average contig coverage (Tadpole `mincov`) |
 | `--tadpole-min-contig` | `60` | FASTQ mode: minimum contig length kept (Tadpole `mincontig`); keep it below the shortest amplicon you expect |
-| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for a read-level call; see [Read-level calls](Reports#read-level-calls) |
+| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for a read-level call. Since 3.0 a product at least 2 reads hold under that share is listed as a minority product, not left out; see [Read-level calls](Reports#read-level-calls) |
 | `--read-extension` | `unreported` | FASTQ mode: which assays the reads carrying both primers are extended for, to find products longer than a read or merged pair. `unreported`: assays found in no contig and in no read. `target`: those, and assays that declare `size=` and show no product of that size yet. `off`: none. See [Read extension](Reports#read-extension-products-longer-than-a-read) |
 | `--memory <GB>` | automatic | Memory the BBTools programs running at once share in FASTQ mode, each at most 64 GB; it also limits how many samples are searched for the primers at once, for assemblies too (since 0.15.3); fewer samples run at once rather than any getting under 4 GB. Set it on a computer shared with others; automatic is three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap (since 0.15.2). Named `--bbtools-memory` before 1.0; that name is still accepted, and giving both is an error |
 | `-v`, `--version` | | Print version |

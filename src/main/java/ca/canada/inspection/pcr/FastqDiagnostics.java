@@ -42,6 +42,11 @@ public final class FastqDiagnostics {
          * same locus and could have shown it: possibly contamination, index hopping or
          * a mixed sample. Not reported.
          */
+        /**
+         * Enough reads hold a complete amplicon, but they are a minority of the informative reads (since 3.0): the
+         * product is in the report, labelled a minority product; the assay is neither positive nor negative.
+         */
+        MINORITY_PRODUCT("complete amplicon in a minority of the informative reads; reported as a minority product"),
         WEAK_READ_SUPPORT("complete amplicon in too few of the informative reads; not reported"),
         /** Both primers are in the reads, but no read holds a complete amplicon. */
         NOT_IN_READS("primers found in reads, but no read holds a complete amplicon"),
@@ -238,7 +243,8 @@ public final class FastqDiagnostics {
             if (!products.isEmpty()) {
                 // Reads hold a product; the extension can only have added one of another size.
                 if (products.getFirst().isReportable() || added.isEmpty()) {
-                    status = products.getFirst().isReportable() ? Status.CALLED_FROM_READS : Status.WEAK_READ_SUPPORT;
+                    status = products.getFirst().isReportable() ? Status.CALLED_FROM_READS
+                            : products.getFirst().isListed() ? Status.MINORITY_PRODUCT : Status.WEAK_READ_SUPPORT;
                     readDetail = describe(products) + (extended.isEmpty() ? "" : "; " + extended);
                 } else {
                     status = Status.CALLED_BY_EXTENSION;
@@ -292,7 +298,8 @@ public final class FastqDiagnostics {
                 // product reported without it. (A product withheld by the read pairs is named in its own clause,
                 // after what the reads hold.)
                 readDetail = negative ? withoutProbe
-                        : (status == Status.WEAK_READ_SUPPORT ? "with its probe, " : "") + readDetail + "; "
+                        : (status == Status.WEAK_READ_SUPPORT || status == Status.MINORITY_PRODUCT
+                        ? "with its probe, " : "") + readDetail + "; "
                         + withoutProbe;
                 status = negative ? Status.PRODUCT_NOT_DETECTED : status;
             }
@@ -367,6 +374,7 @@ public final class FastqDiagnostics {
     private static List<ReadCall> byStrength(List<ReadCall> products) {
         return products.stream()
                 .sorted(Comparator.comparing((ReadCall product) -> !product.isReportable())
+                        .thenComparing(product -> !product.isListed())
                         .thenComparing(Comparator.comparingInt(ReadCall::supportingReads).reversed())
                         .thenComparing(ReadCall::sizeSummary))
                 .toList();
@@ -383,7 +391,11 @@ public final class FastqDiagnostics {
             StringBuilder part = new StringBuilder(parts.isEmpty() ? "" : "also ")
                     .append("complete amplicon in ").append(product.supportSummary())
                     .append(", size(s) ").append(product.sizeSummary()).append(" bp");
-            if (!product.isReportable()) {
+            if (product.isMinority()) {
+                // Listed, labelled: the share a call needs is said once.
+                part.append(parts.isEmpty() ? ", a minority product: a read-level call needs "
+                        + product.thresholdSummary() : ", a minority product");
+            } else if (!product.isReportable()) {
                 part.append(parts.isEmpty() ? "; a read-level call needs " + product.thresholdSummary()
                         : ", not reported");
             }

@@ -52,10 +52,11 @@ public final class SamplesReport {
         Map<String, Integer> products = new TreeMap<>();
         rows.stream().map(row -> List.of(row.sample(), row.assay(), row.contig(), String.valueOf(row.start()),
                 String.valueOf(row.end()))).distinct().forEach(product -> products.merge(product.getFirst(), 1, Integer::sum));
-        // Those of them that count for their assay: the probe detects them, or the assay has none (since 3.0, when
-        // a product without its probe is a product too: a sample with only such products is negative).
+        // Those of them that count for their assay: the probe detects them, or the assay has none, and they are no
+        // minority products (since 3.0, when a product without its probe, and one a minority of the reads holds,
+        // are products too: a sample with only such products is positive for no assay).
         Map<String, Integer> detected = new TreeMap<>();
-        rows.stream().filter(ReportRow::detected).map(row -> List.of(row.sample(), row.assay(), row.contig(),
+        rows.stream().filter(ReportRow::counted).map(row -> List.of(row.sample(), row.assay(), row.contig(),
                 String.valueOf(row.start()), String.valueOf(row.end()))).distinct()
                 .forEach(product -> detected.merge(product.getFirst(), 1, Integer::sum));
         Map<String, List<String>> lines = new TreeMap<>();

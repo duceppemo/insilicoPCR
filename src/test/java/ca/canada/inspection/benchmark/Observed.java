@@ -60,6 +60,10 @@ final class Observed {
             if ("no".equals(row.get("ProbeDetected"))) {
                 continue;
             }
+            // Likewise a minority product: listed since 3.0, labelled, it makes no assay positive.
+            if ("yes".equals(row.get("Minority"))) {
+                continue;
+            }
             observed.products.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new ArrayList<>())
                     .add(new Product(Integer.parseInt(row.get("AmpliconSize")), row.getOrDefault("Source", ""),
                             row.getOrDefault("Pairing", "")));

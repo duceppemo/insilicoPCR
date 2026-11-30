@@ -35,7 +35,8 @@ class ReportColumnTest {
                 ReportColumn.BEFORE_SIZE_CHECK.stream().map(ReportColumn::header).toList());
         // The Tm columns of 2.0 after the size check: the columns of 1.x keep their places.
         assertEquals(String.join("\t", ReportColumn.BEFORE_SIZE_CHECK.stream().map(ReportColumn::header).toList())
-                + "\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected", ConsolidatedReport.HEADER);
+                + "\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected\tReadsSupporting\tReadsInformative\tMinority",
+                ConsolidatedReport.HEADER);
         assertEquals(ReportColumn.ALL.size() + 1, ConsolidatedReport.COLUMNS.size());
     }
 
@@ -54,7 +55,18 @@ class ReportColumnTest {
         Path report = ConsolidatedReport.write(tmp, List.of(gated), ca.canada.inspection.pcr.PrimerPanel.of(
                 java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         String line = Files.readAllLines(report).get(1);
-        assertTrue(line.endsWith("\tdesigned\tassembly\t\t51.5\t59.4\t61.0\tyes"), line);
+        assertTrue(line.endsWith("\tdesigned\tassembly\t\t51.5\t59.4\t61.0\tyes\t\t\t"), line);
+        // A minority product called from reads keeps its counts and its label when the report is read back.
+        ReportRow minority = WITH_PROBE.calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true),
+                ca.canada.inspection.pcr.ReadLevelCaller.ROW_PREFIX + ": complete amplicon in 3 of 12 informative"
+                        + " read(s) (25%), a minority product (under 30% of them), not in the mini-assembly");
+        Path minorityReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("minority")),
+                List.of(minority),
+                ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
+        assertTrue(Files.readAllLines(minorityReport).get(1).endsWith("\t3\t12\tyes"));
+        ReportRow read = ReportTsv.read(minorityReport).getFirst();
+        assertTrue(read.minority() && !read.counted());
+        assertEquals(new ReportRow.Source.Reads(3, 12, "25%", true), read.source());
         ReportRow back = ReportTsv.read(report).getFirst();
         assertEquals(51.5, back.forwardTm());
         assertEquals(59.4, back.reverseTm());

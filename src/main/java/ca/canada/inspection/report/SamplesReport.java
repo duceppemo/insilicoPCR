@@ -46,6 +46,11 @@ public final class SamplesReport {
      */
     public static Path write(Path report, Collection<Sample> samples, List<InputCheck.Issue> issues,
                              List<ReportRow> rows) {
+        return write(report, table(samples, issues, rows));
+    }
+
+    /** The samples of a run as a table, sorted by name: see {@link #write}. */
+    public static Table table(Collection<Sample> samples, List<InputCheck.Issue> issues, List<ReportRow> rows) {
         // Products, not rows: one product is one assay at one place, whatever rows show it.
         Map<String, Integer> products = new TreeMap<>();
         rows.stream().map(row -> List.of(row.sample(), row.assay(), row.contig(), String.valueOf(row.start()),
@@ -57,10 +62,12 @@ public final class SamplesReport {
         rows.stream().filter(ReportRow::counted).map(row -> List.of(row.sample(), row.assay(), row.contig(),
                 String.valueOf(row.start()), String.valueOf(row.end()))).distinct()
                 .forEach(product -> detected.merge(product.getFirst(), 1, Integer::sum));
-        Map<String, List<String>> lines = new TreeMap<>();
+        // A sample's files as the list they are: joined for the TSV cell, where a name that holds "; " reads as
+        // two, and kept apart in results.json.
+        Map<String, List<Object>> lines = new TreeMap<>();
         for (Sample sample : samples) {
             lines.put(sample.getName(), List.of(sample.getName(), ANALYSED, input(sample.getFileType()),
-                    String.join("; ", sample.files().stream().map(file -> file.getFileName().toString()).toList()),
+                    sample.files().stream().map(file -> file.getFileName().toString()).toList(),
                     String.valueOf(products.getOrDefault(sample.getName(), 0)),
                     String.valueOf(detected.getOrDefault(sample.getName(), 0)), ""));
         }
@@ -69,20 +76,19 @@ public final class SamplesReport {
         leftOut.forEach((name, problems) -> lines.putIfAbsent(name, List.of(name, NOT_ANALYSED,
                 problems.stream().flatMap(issue -> issue.files().stream()).anyMatch(SamplesReport::reads) ? "reads"
                         : "assembly",
-                String.join("; ", problems.stream().flatMap(issue -> issue.sampleFiles().stream()).distinct().toList()), "",
+                problems.stream().flatMap(issue -> issue.sampleFiles().stream()).distinct().toList(), "",
                 "", String.join("; ", problems.stream().map(issue -> issue.problem()
                         + (issue.detail().isEmpty() ? "" : " (" + issue.detail() + ")")).toList()))));
 
+        return new Table(List.of(HEADER.split("\t")), List.copyOf(lines.values()));
+    }
+
+    /** Writes {@code table}, the samples of a run ({@link #table}), beside {@code report}, and returns the file. */
+    public static Path write(Path report, Table table) {
         Path file = RunFiles.beside(report, RunFiles.SAMPLES);
-        try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            writer.write(HEADER);
-            writer.write('\n');
-            for (List<String> line : lines.values()) {
-                writer.write(String.join("\t", line.stream().map(ReportColumn::cell).toList()));
-                writer.write('\n');
-            }
+        try {
+            table.writeTsv(file);
         } catch (IOException e) {
-            ca.canada.inspection.util.OutputFiles.deleteQuietly(file); // cut short, it would be read as whole
             throw new UncheckedIOException("Unable to write the samples of the report: " + file, e);
         }
         return file;

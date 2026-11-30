@@ -11,6 +11,10 @@ public final class RunFiles {
     private RunFiles() {
     }
 
+    /** The results as one document, for a program to read: the contract ({@link ResultsFile}). */
+    public static final String RESULTS = "results.json";
+    /** The manifest of the run: what it was run on, with what, and the files it wrote. */
+    public static final String MANIFEST = "run.json";
     /** One row per product. */
     public static final String REPORT = "report.tsv";
     /** Every sample, analysed or not. */

@@ -81,6 +81,7 @@ A typical run creates output files such as:
 - `samples.tsv`: every sample, analysed or left out, with its number of products and how many of them are detected
 - `no_product.tsv`: each assay without a product in a sample, and why
 - `fastq_diagnostics.tsv`, for FASTQ input
+- `results.json`: the tables above as one document, for a program to read, with the call of each sample for each assay; `run.json`: the manifest of the run (settings, tools, input files, the files written with their checksums)
 - each sample's accepted primer and probe sites under `sites/`
 - `log.txt`, the quality/runtime log
 

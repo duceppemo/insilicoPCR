@@ -97,6 +97,8 @@ The run takes well under a minute on a desktop machine (13 seconds here). It wri
 | `fastq_diagnostics.tsv` | For the read sets: assays not reported although their primers are in the reads (none in this run; without `ta=55`, one: see [section 5](#5-the-consolidated-report)) |
 | `gel.png` | The gel image asked for with `--gel` |
 | `sites/<sample>.tsv` | The primer and probe sites behind each sample's products |
+| `results.json` | The same results as one document, for a program to read ([the file from this run](https://github.com/duceppemo/insilicoPCR/blob/master/docs/examples/tutorial/results.json)) |
+| `run.json` | The manifest: settings, tools, input files, and the files written with their checksums |
 | `log.txt` | The record of the run (version, inputs and settings), then every message it gave |
 
 ## 4. The HTML report

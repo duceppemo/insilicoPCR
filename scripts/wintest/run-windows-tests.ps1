@@ -526,12 +526,12 @@ Check-Run 'rerun-2' $r $out 'none' 2 'already holds a run' | Out-Null
 $r = Run-Case 'rerun-forced' $Java (App-Args @('-i', "$DataPlain\genomes", '-p', "$DataPlain\primers.fasta", '-o', $out, '-t', '2', '--force'))
 Check-Run 'rerun-forced' $r $out 'genomes' | Out-Null
 $left = @(Get-ChildItem $out -Force | ForEach-Object Name | Sort-Object) -join ', '
-Record 'rerun-forced-files' $(if ($left -eq '.insilicoPCR.lock, log.txt, no_product.tsv, report.html, report.tsv, samples.tsv, sites') { 'PASS' } else { 'FAIL' }) '' 0 "the folder holds: $left"
+Record 'rerun-forced-files' $(if ($left -eq '.insilicoPCR.lock, log.txt, no_product.tsv, report.html, report.tsv, results.json, run.json, samples.tsv, sites') { 'PASS' } else { 'FAIL' }) '' 0 "the folder holds: $left"
 
 # A file of the run the folder holds, held open as Excel holds a TSV it shows: a --force run cannot remove it,
 # stops naming it, and leaves that run whole (removed file by file, its other reports and its log were gone).
 function Test-RunWhole([string]$Folder) {
-    foreach ($name in @('report.tsv', 'report.html', 'samples.tsv', 'no_product.tsv', 'log.txt', 'sites\isolate_01.tsv')) {
+    foreach ($name in @('report.tsv', 'report.html', 'samples.tsv', 'no_product.tsv', 'results.json', 'run.json', 'log.txt', 'sites\isolate_01.tsv')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Folder $name))) { return "missing: $name" }
     }
     $aside = @(Get-ChildItem $Folder -Force | Where-Object { $_.Name -like '.insilicoPCR-replaced-*' }).Count

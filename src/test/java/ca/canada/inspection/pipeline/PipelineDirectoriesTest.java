@@ -346,11 +346,39 @@ class PipelineDirectoriesTest {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), run.earlierRun(), "nor one without a table");
         java.nio.file.Files.writeString(run.sample("s").sitesTable(), "sites");
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("sites"), run.earlierRun());
+        java.nio.file.Files.writeString(run.sites().resolve("s.tsv.part"), "cut short");
 
         org.junit.jupiter.api.Assertions.assertTrue(run.removeSites());
 
         org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(run.sample("s").sitesTable()));
+        org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(run.sites().resolve("s.tsv.part")));
         org.junit.jupiter.api.Assertions.assertEquals("the system's", java.nio.file.Files.readString(notes));
+    }
+
+    @org.junit.jupiter.api.Test
+    void theDocumentsOfARunAreItsFilesAsItsReportsAre(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        // results.json and run.json (3.0): names a run writes. Held, they make a folder hold a run; forced, they
+        // go with the rest; someone's own, where no run was made, they are never removed.
+        PipelineDirectories run = finishedRun(dir.resolve("run"));
+        for (String name : java.util.List.of("results.json", "run.json", "results.json.part")) {
+            java.nio.file.Files.writeString(run.output().resolve(name), "{}");
+            org.junit.jupiter.api.Assertions.assertTrue(PipelineDirectories.written(name, false), name);
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(run.earlierRun().containsAll(java.util.List.of("results.json",
+                "run.json", "results.json.part")));
+        org.junit.jupiter.api.Assertions.assertTrue(run.claim(true, INPUT));
+        org.junit.jupiter.api.Assertions.assertTrue(run.startWriting(true).containsAll(java.util.List.of(
+                "results.json", "run.json", "results.json.part")));
+        org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(run.output().resolve("run.json")));
+
+        PipelineDirectories project = PipelineDirectories.create(dir.resolve("project"));
+        java.nio.file.Path theirs = java.nio.file.Files.writeString(project.output().resolve("run.json"), "another tool's");
+        OutputFolderHoldsARun refused = org.junit.jupiter.api.Assertions.assertThrows(OutputFolderHoldsARun.class,
+                () -> project.claim(true, INPUT));
+        org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().contains("holds files under names a run"
+                + " writes (run.json), and is not the folder of a run"), refused.getMessage());
+        org.junit.jupiter.api.Assertions.assertEquals("another tool's", java.nio.file.Files.readString(theirs));
     }
 
     @org.junit.jupiter.api.Test

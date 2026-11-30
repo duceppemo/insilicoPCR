@@ -251,8 +251,9 @@ public record TmGate(double annealTemp, double margin, double monovalentMm, doub
             double[] range = perfectRange(bases);
             double minimum = minimumTm(oligo);
             long count = Iupac.sequences(bases);
-            String tm = count == 1 ? String.format(java.util.Locale.ROOT, "%.1f °C", range[0])
-                    : String.format(java.util.Locale.ROOT, "%.1f to %.1f °C (%d sequences)", range[0], range[1], count);
+            String tm = count == 1 ? ca.canada.inspection.util.Numbers.tenth(range[0]) + " °C"
+                    : String.format(java.util.Locale.ROOT, "%s to %s °C (%d sequences)",
+                    ca.canada.inspection.util.Numbers.tenth(range[0]), ca.canada.inspection.util.Numbers.tenth(range[1]), count);
             String verdict = range[1] < minimum ? ": below the minimum, unlikely to anneal anywhere"
                     : range[0] < minimum ? ": some of its sequences below the minimum" : "";
             lines.add("  " + oligo + " " + tm + (own ? " (needs " + Numbers.plain(minimum) + ")" : "") + verdict);

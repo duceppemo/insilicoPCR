@@ -10,10 +10,12 @@ insilicoPCR produces report files that summarize primer hits, predicted amplicon
 - the samples of the run (`samples.tsv`, since 1.0): every sample, analysed or left out, with its number of products and how many of them are detected; see [Samples file](#samples-file)
 - the assays without a product (`no_product.tsv`, since 2.0): for each sample, each assay that gave no product, and why; see [Assays without a product](#assays-without-a-product)
 - HTML report (`report.html`): the same results as a page to read; see [HTML report](#html-report)
+- the results as one document (`results.json`, since 3.0): the tables of `report.tsv`, `samples.tsv`, `no_product.tsv` and `fastq_diagnostics.tsv` with their values typed, and the call of each sample for each assay, for a program to read; see [Results as one document](#results-as-one-document)
+- the manifest of the run (`run.json`, since 3.0): the version, settings, tools, input files and the files written; see [Manifest](#manifest)
 - FASTQ-mode diagnostics (`fastq_diagnostics.tsv`), when any input is FASTQ
 - with `--gel`, the synthetic gel as `gel.png`; in the application, from its gel viewer
 
-Since 3.0, **a folder holds one run**, and every file has one name, at the top of the folder: a script reads `report.tsv` without looking for the latest. A run into a folder that already holds a run is refused (exit code 2), unless `--force` is given, which replaces that run's files; the application gives each run a folder of its own in the folder chosen. Up to 2.x a folder held run after run (`report(1).tsv`, `QAlog(1).txt`, and so on) in `consolidated_report/` and `detailed_report/`: see [Outputs](Running-Analyses#outputs) for the names of each version side by side.
+Since 3.0, **a folder holds one run**, and every file has one name, at the top of the folder: a script reads `results.json`, or `report.tsv`, without looking for the latest. A run into a folder that already holds a run is refused (exit code 2), unless `--force` is given, which replaces that run's files; the application gives each run a folder of its own in the folder chosen. Up to 2.x a folder held run after run (`report(1).tsv`, `QAlog(1).txt`, and so on) in `consolidated_report/` and `detailed_report/`: see [Outputs](Running-Analyses#outputs) for the names of each version side by side.
 
 ## HTML report
 
@@ -141,7 +143,7 @@ Since 3.0, last in the file (the columns before it keep their places):
 
 **A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`no_product.tsv`](#assays-without-a-product) with the probe's reason, and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
-- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection. The `Products` count of [`samples.tsv`](#samples-file) includes these products too.
+- **A script that counts the rows of an assay as its positives must read this column**: a row with `no` is a product, not a detection. The [calls](#the-calls) of `results.json` give the answer for each sample and assay without counting rows. The `Products` count of [`samples.tsv`](#samples-file) includes these products too.
 - On a `no` row, `Probe`, `ProbeLocation`, `ProbeSize`, `ProbeMismatches` and `ProbeTm` give the probe's best rejected site within the product, the one that melts highest. The search keeps the probe's best place in each stretch between two primer sites that face each other, and the best few of the sample; when none of them lies whole in this product, `Probe` names the probe and the other four are empty.
 - **From reads.** A product called straight from the reads of a read set ([read-level calls](#read-level-calls)) is detected (`yes`) when the reads that hold it with an accepted probe site are enough for a call on their own: at least 2 reads or read pairs and `--read-min-fraction` of the informative reads. When they are not, but the reads that hold the product are, with the probe or without, the product is reported with `no`, on the support of all of them; its row is that of a read without the probe, and gives the probe's best place in that read. The mini-assembly's row is kept when it reports the product already.
 - **By read extension.** A product found by [read extension](#read-extension-products-longer-than-a-read) is detected (`yes`) when the extended reads that hold it with an accepted probe site are enough to close it (2 seeded from one primer). When they are not, but those that hold it are, with the probe or without, it is the product all the same: closed, checked against the read pairs, and reported with `no`; its row, that of an extended read, gives the probe's best place in it. It is not added when the mini-assembly or the reads report the product without its probe already.
@@ -216,12 +218,12 @@ The mini-assembly builds its contigs on one thread, since 0.15.3: built on sever
 
 ## Samples file
 
-Since 1.0, every report has beside it `samples.tsv` (`report_samples.tsv` up to 2.x): one line per sample of the run, analysed or left out. A sample with no product has no row in `report.tsv`; this file is where a script finds it, as a negative. Before 1.0 only `QAlog.txt` listed the samples.
+Since 1.0, every report has beside it `samples.tsv` (`report_samples.tsv` up to 2.x): one line per sample of the run, analysed or left out. A sample with no product has no row in `report.tsv`; this file, or the `samples` and `calls` of [`results.json`](#results-as-one-document), is where a script finds it, as a negative. Before 1.0 only `QAlog.txt` listed the samples.
 
 | Column | Meaning |
 |---|---|
 | `Sample` | Sample name |
-| `Status` | `analysed`, or `not-analysed`: a sample left out for a faulty input file (see [Input check](Running-Analyses#input-check)) |
+| `Status` | `analysed`, or `not-analysed`: a sample left out (a faulty input file, long reads, a name shared with another sample; `Reason` says which; see [Input check](Running-Analyses#input-check)) |
 | `Input` | `assembly` or `reads` |
 | `Files` | The sample's file names (not their folders), joined with `; ` |
 | `Products` | The number of products the sample has in `report.tsv` (rows of one assay at one place count once), those their probe does not detect included (`ProbeDetected` `no`, since 3.0): `0` for an analysed sample with no product. Empty for a sample not analysed, which is neither positive nor negative |
@@ -273,6 +275,128 @@ isolate_03  stxQ   stxQ-R  no site reaches 55 °C; the best melts at 10.2 °C (4
 The probe has no row: it is looked for only between primer sites that face each other, and `isolate_03` has none.
 
 The file is written as `report.tsv` is ([File format](#file-format)). To accept weaker sites, lower `--anneal-temp` (or the assay's `ta=`) or raise `--tm-margin`.
+
+## Results as one document
+
+Since 3.0, every run that finishes writes `results.json` beside its reports: the run's results in one file, for a program to read. **It is the contract.** Each of its lists but `calls` is the table of a TSV file, and the two are written from one table by the same code, so a script that reads `results.json` gets what the reports hold, without parsing a TSV cell or joining three files.
+
+```json
+{
+  "schema": "insilicoPCR/results/1",
+  "run": { "version": "3.0.0", "date": "2026-11-30T19:15:02Z", "settings": { "Threads (-t)": "8", "...": "..." } },
+  "samples":  [ { "Sample": "isolate_01", "Status": "analysed", "Input": "assembly",
+                  "Files": ["isolate_01.fasta"], "Products": 2, "Detected": 2, "Reason": null } ],
+  "calls":    [ { "Sample": "isolate_01", "Assay": "stxQ", "Call": "target", "Group": "positive",
+                  "Positive": true, "Products": 1, "Sizes": [118], "Note": null } ],
+  "products": [ { "Sample": "isolate_01", "Assay": "stxQ", "AmpliconSize": 118, "ForwardTm": 59.6,
+                  "ProbeDetected": true, "Minority": false, "...": "..." } ],
+  "no_product":        [ ],
+  "fastq_diagnostics": [ ]
+}
+```
+
+| Member | What it holds |
+|---|---|
+| `schema` | The layout's name and number; see [what it promises](#what-the-schema-promises) |
+| `run` | `version`: the version that made the run. `date`: when its reports were written, UTC to the second. `settings`: the settings the HTML report lists under **Run details**, label and value, both text. They are for people: their labels and wording may change, and which are there depends on the run (those of reads only with reads). The first three are the full paths of the input, the primer file and the output folder |
+| `samples` | The rows of [`samples.tsv`](#samples-file), sorted by sample (as text is compared character by character: upper case before lower case) |
+| `calls` | One row for each sample and assay of the primer file: what the sample shows for the assay. In no TSV file; see [the calls](#the-calls) |
+| `products` | The rows of [`report.tsv`](#consolidated-report), in its order |
+| `no_product` | The rows of [`no_product.tsv`](#assays-without-a-product): by sample, then assay, then oligo (forward, reverse, probe) |
+| `fastq_diagnostics` | The rows of [`fastq_diagnostics.tsv`](#diagnostics-file), in its order: by status (`CALLED_FROM_READS`, `CALLED_BY_EXTENSION`, `MINORITY_PRODUCT`, `WEAK_READ_SUPPORT`, `NOT_IN_READS`, `NOT_CLOSED_BY_EXTENSION`, `EXTENSION_IN_TANDEM_REPEAT`, `EXTENSION_NOT_SUPPORTED_BY_PAIRS`, `EXTENSION_THROUGH_UNRESOLVED_REPEAT`, `PARTIAL_BAIT`, `PRODUCT_NOT_DETECTED`), then sample, then assay. Empty for a run without reads |
+
+The file is UTF-8 without a byte order mark, its lines end in LF, and characters outside ASCII are written as they are (`°C`): open it as UTF-8 (`open(path, encoding="utf-8")` in Python, where Windows would otherwise guess another encoding).
+
+**Which runs write it.** Only a run that finishes. One that fails, or is stopped from the application, leaves no `results.json` and no reports; one that is killed (Ctrl-C, `kill`, a scheduler) leaves what it had written, which may be reports without `results.json`, or a `results.json.part` cut short. It is written just before [`run.json`](#manifest), and both just before the record at the head of `log.txt`, which is what marks a run finished. A folder that holds `results.json` and no `log.txt` with a line starting `Consolidated report:` is that of a run killed as it ended, and is not to be read.
+
+**Fields and values.** In the four lists that are TSV files, a row is an object whose fields are the TSV columns, under the same names and in the same order: the columns documented on this page are the fields. The values are typed:
+
+| In the TSV file | In `results.json` |
+|---|---|
+| A count or a size: `AmpliconSize`, `ForwardMismatches`, `ReverseMismatches`, `Forward3PrimeMismatches`, `Reverse3PrimeMismatches`, `ProbeSize`, `ProbeMismatches`, `Forward5PrimeUnpaired`, `Reverse5PrimeUnpaired`, `ReadsSupporting`, `ReadsInformative` (`report.tsv`); `Products`, `Detected` (`samples.tsv`); `ReadsWithForward`, `ReadsWithReverse`, `ReadsWithProbe`, `CheckableLength` (`fastq_diagnostics.tsv`) | A whole number, or `null` where the cell is empty (`ReadsSupporting` of a product of an assembly, `ProbeSize` without a probe, `Products` of a sample not analysed) |
+| A temperature, in °C: `ForwardTm`, `ReverseTm`, `ProbeTm` (`report.tsv`); `BestSiteTm`, `NeededTm` (`no_product.tsv`) | A number, as written (`59.6`, `55.0`), or `null` where the cell is empty |
+| `ProbeDetected`: `yes`, `no`, or empty for an assay without a probe | `true`, `false`, or `null` |
+| `Minority`: `yes` or empty | `true` or `false` |
+| `Files`: the sample's files, joined with `; ` | A list of the names, each whole (a name that itself holds `; ` reads as two in the TSV cell, and is one here) |
+| Every other column, places among them (`GenomeLocation`, `ProbeLocation`, `BestSite`) | Text; an empty cell is `null` |
+
+The text is the run's own, not a TSV cell's: a name a spreadsheet would take for a formula has no apostrophe before it, a text between quotes is not quoted again, and a tab or a line break in a contig's description is kept, where the TSV cell has a space.
+
+### The calls
+
+`calls` answers "what does this sample show for this assay?" for every sample and every assay of the primer file, the negatives and the samples left out too. For a sample analysed, a row is the cell of the grid of the [HTML report](#html-report). The rows are sorted by sample, then assay (as text is compared character by character: upper case before lower case).
+
+| Field | What it holds |
+|---|---|
+| `Sample`, `Assay` | The pair |
+| `Call` | What the sample shows for the assay, one of the values below |
+| `Group` | How the call counts: `positive`, `other-size`, `withheld`, `undetermined`, `negative`, or `not-analysed` |
+| `Positive` | The plain answer, where there is one: `true` for a call of the group `positive`, `false` for one of the group `negative`, `null` for every other, which is neither |
+| `Products` | How many products the sample has for the assay, whatever they count for: one product is one place, as [`samples.tsv`](#samples-file) counts. `null` for a sample not analysed |
+| `Sizes` | Every size behind the grid's cell, each once, smallest first: the sizes of the products that decide the call (for `not-detected`, those of the products without their probe). The cell itself shows two at most. Empty when no product decides the call; `null` for a sample not analysed |
+| `Note` | What the grid's cell adds (why a product is withheld, what the reads show), or `null` |
+
+| `Call` | `Group` | Meaning | In the grid |
+|---|---|---|---|
+| `target` | `positive` | A product of the size the assay declares as its target | Target size |
+| `amplified` | `positive` | A product of an assay that declares no size | Amplified |
+| `other` | `other-size` | Only a product declared as another known size (`other=`) | Other known product |
+| `unexpected` | `other-size` | Only a product of a size the primer file does not declare | Unexpected size |
+| `minority` | `withheld` | Products that a minority of the reads hold, and none that counts | Minority product |
+| `inconclusive` | `withheld` | A complete amplicon in one read only, not reported | Seen in too few reads |
+| `unconfirmed` | `withheld` | Extended reads hold a product that read pairs do not confirm, not reported | Not confirmed by read pairs |
+| `across-ends` | `undetermined` | No product on any one contig, but the primers point off contig ends: one could span them | Primers at contig ends |
+| `unchecked` | `undetermined` | No product, and the reads could not have shown one: one of the declared size is longer than they can hold, or the extended reads loop in a tandem repeat | Not checkable from reads |
+| `not-detected` | `negative` | Products, none of which its probe detects | Probe not detected |
+| `none` | `negative` | No product | No product |
+| `not-analysed` | `not-analysed` | The sample was left out of the run (a faulty file, long reads, a name shared with another sample): nothing was run on it | not in the grid |
+
+A script that needs a yes or a no reads `Positive`, and treats `null` as no answer. `false` means that no product was found (`none`), or only products their probe does not detect (`not-detected`). One that needs more reads `Group`, or `Call`: `withheld` is a product seen and not counted, `undetermined` a product the run could not have shown, `other-size` a product of another size than the target's.
+
+**Products of two assays.** When the primers of two assays of one reaction (`mix=`) make a product together, the grid of the HTML report has a column for it (`A+B`). That is no assay of the primer file, and `calls` has no row for it: the product is in `products`, with [`Pairing`](#pairing-and-source-columns) `two-assays` and the two names joined in `Assay`, and it counts for neither assay's call. `samples.tsv` does count it among the sample's products, so the `Products` of a sample's calls can add up to fewer than its `Products` there.
+
+```python
+import json
+with open("results/results.json", encoding="utf-8") as file:
+    results = json.load(file)
+assert results["schema"] == "insilicoPCR/results/1"
+for call in results["calls"]:
+    print(call["Sample"], call["Assay"], call["Call"], call["Positive"], sep="\t")
+```
+
+With pandas, `pandas.DataFrame(results["calls"]).pivot(index="Sample", columns="Assay", values="Call")` gives the grid as a table.
+
+### What the schema promises
+
+`insilicoPCR/results/1` names the layout. Under the same number:
+
+- a field, a list or a member may be **added**: a script ignores those it does not know;
+- a **value** may be added to a field that holds one of a few (`Call`, `Group`, `Status`, `Input`, `Pairing`, `Source`, `SizeCheck`, the `Status` and `Assembly` of the diagnostics): a script takes a `Call` it does not know by its `Group`, a `Group` it does not know as no answer, and any other value it does not know as one it has no rule for, not as an error;
+- the **wording** of what is written for people may change: `Reason`, `Note`, `ReadDetail`, `AssemblyDetail`, `ContigDescription`, and the labels and values of `run.settings`.
+
+A field renamed, removed or given another meaning, the type of a value changed, or the order of a list's rows changed, changes the number. Compare `schema` as a whole (`insilicoPCR/results/1`).
+
+**What is not in it.** The assays themselves (their primers' sequences, their declared sizes, their reactions) are in the primer file, whose checksum [`run.json`](#manifest) gives; a product's `SizeCheck` says what its size is for its assay. Each oligo's Tm on a perfect match, and the run's warnings, are in `log.txt`.
+
+## Manifest
+
+Since 3.0, every run that finishes writes `run.json` beside its reports: what the run was made on, with what, and the files it wrote. It describes the run; the program decides nothing from it.
+
+| Member | What it holds |
+|---|---|
+| `schema` | `insilicoPCR/run/1`, with the same promise as that of `results.json`: members and values of `status` may be added under the same number, and `settings` and `tools` are text for people |
+| `version`, `date` | The version that made the run, and when its reports were written: the same `date` as in `results.json` |
+| `command` | The arguments of the command line, a list, as they were given (relative paths as typed, without the program's own name); `null` for a run of the application |
+| `settings` | The run's settings, as in `results.json`: for people |
+| `tools` | The programs the run used and their versions, as one text (`BBTools 40.05, Java 25.0.5.1+2-LTS (Eclipse Adoptium)`) |
+| `primers` | The primer file: its full `path`, its `size` in bytes, when it was last `modified`, and its `sha256` (lower-case hexadecimal, of the file's bytes: of the compressed file when it is gzipped), all taken as the run read it. The primer file decides every result: its checksum says which one a run used, whatever became of the file since |
+| `input` | The input given (`-i`), as a full path |
+| `samples` | Each sample: its `name`, its `status` (`analysed` or `not-analysed`), and its `files`, each with its full `path`, its `size` and when it was last `modified`. They are as the files were when the run ended, not when it read them. No checksum: a set of reads is tens of gigabytes, and reading it once more would cost minutes a sample. The samples analysed come first, in the order they were run, then those left out |
+| `outputs` | The files the run wrote, in the order it wrote them (its reports, its gel pictures, `results.json`, then its tables of sites), each by its `path` in the run's folder (with `/`), its `size` and its `sha256`: a copy of the folder can be checked against it. `log.txt` is listed last with `size` and `sha256` `null`, since the run's messages are added to it as the run ends; a script that checks the folder skips it. Not listed: `run.json` itself, the working files kept with `--keep-work`, and the lock file |
+
+Times are in UTC, to the second (`2026-11-30T19:15:02Z`). The `size` and `modified` of a file that is gone are `null`. The file is UTF-8 without a byte order mark.
+
+`run.json` holds full paths of your input files and the command line as you typed it. That is what makes it a record of the run. `results.json` and `report.html` hold the full paths of the input, the primer file and the output folder among the run's settings, and `log.txt` those and the name of the user who ran it. Look at them before you pass a results folder on.
 
 ## Detailed per-sample reports
 
@@ -495,21 +619,6 @@ reads' (`LESS_PAIRED_SITES`), is listed in
 `fastq_diagnostics.tsv` (`report_fastq_diagnostics.tsv` up to 2.x),
 summarized in `log.txt`, and noted on the console or in the GUI log.
 
-### Working files
-
-A run works with these files under `work/<sample>/` in its output folder, and removes them when it ends (since 3.0; up to 2.x they stayed, in `detailed_report/<sample>/`, tens to hundreds of megabytes a sample). `--keep-work` (in the application, **Working files, After the run: Kept in the run's folder** in the FASTQ settings) keeps them, for checking a call by hand: `_targetMatches.fastq.gz` (the first baiting: reads sharing a k-mer with a primer),
-`_baitAnchors.fastq.gz` (those of them holding a primer site the rules accept, with their mates, since 0.15.3),
-`_baitAnchorsTrimmed.fastq.gz` (the anchors with adapter read-through and poly-G tails cut off, each mate on its own:
-what the second baiting baits from, since 0.15.3; one anchor ending in a TruSeq adapter baited every adapter dimer of
-a library),
-`_doubleTargetMatches.fastq.gz` (the second baiting: reads overlapping the anchors), `_assembly.fasta` (the
-mini-assembly, searched like an assembly, its sites in `sites/<sample>.tsv`), `_merged.fastq.gz` / `_unmerged.fastq.gz` (BBMerge output, paired-end input only), `_baitedReads.fasta`
-(the reads searched, renamed `read_<n>` with the original name as description) and `_baitedReads.blast.txt`
-(their primer and probe sites the rules accept, the file named as when BLAST found them: since 0.15.3, as in the sample's own table; before, every alignment, half a
-million lines for one sample), and, when reads were extended, `_extensionSeeds.fasta`, `_extendedReads.fasta`,
-`_extendedReads.blast.txt`, `_extensionCandidates.fasta`, `_extensionCandidateReads.fastq.gz`, `_extensionEnds.fasta`
-and `_extensionReads.fastq.gz`.
-
 | Column | Meaning |
 |---|---|
 | `Sample` / `Assay` | Sample and assay (`Assay` was named `Gene` before 1.0) |
@@ -547,6 +656,21 @@ and `_extensionReads.fastq.gz`.
 the mini-assembly; the defaults
 (`k=31 mincountseed=2 mincov=1 mincontig=60`) are less strict than Tadpole's own (`mincountseed=3
 mincontig=500`), which drops contigs spanning short amplicons.
+
+### Working files
+
+A run works with these files under `work/<sample>/` in its output folder, and removes them when it ends (since 3.0; up to 2.x they stayed, in `detailed_report/<sample>/`, tens to hundreds of megabytes a sample). `--keep-work` (in the application, **Working files, After the run: Kept in the run's folder** in the FASTQ settings) keeps them, for checking a call by hand: `_targetMatches.fastq.gz` (the first baiting: reads sharing a k-mer with a primer),
+`_baitAnchors.fastq.gz` (those of them holding a primer site the rules accept, with their mates, since 0.15.3),
+`_baitAnchorsTrimmed.fastq.gz` (the anchors with adapter read-through and poly-G tails cut off, each mate on its own:
+what the second baiting baits from, since 0.15.3; one anchor ending in a TruSeq adapter baited every adapter dimer of
+a library),
+`_doubleTargetMatches.fastq.gz` (the second baiting: reads overlapping the anchors), `_assembly.fasta` (the
+mini-assembly, searched like an assembly, its sites in `sites/<sample>.tsv`), `_merged.fastq.gz` / `_unmerged.fastq.gz` (BBMerge output, paired-end input only), `_baitedReads.fasta`
+(the reads searched, renamed `read_<n>` with the original name as description) and `_baitedReads.blast.txt`
+(their primer and probe sites the rules accept, the file named as when BLAST found them: since 0.15.3, as in the sample's own table; before, every alignment, half a
+million lines for one sample), and, when reads were extended, `_extensionSeeds.fasta`, `_extendedReads.fasta`,
+`_extendedReads.blast.txt`, `_extensionCandidates.fasta`, `_extensionCandidateReads.fastq.gz`, `_extensionEnds.fasta`
+and `_extensionReads.fastq.gz`.
 
 ## Mode behavior
 

@@ -27,10 +27,34 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **`results.json`: the results as one document, for a program to read.**
+  Every run that finishes writes it beside its reports. Its lists are the
+  tables of the TSV files (`samples`, `products`, `no_product`,
+  `fastq_diagnostics`), their fields named as the TSV columns are and
+  their values typed (a number as a number, yes or no as `true` or
+  `false`, a sample's files as a list, an empty cell as `null`), plus one
+  list that is in no TSV file: `calls`, a row for each sample and assay of
+  the primer file with what the sample shows for it (`target`,
+  `not-detected`, `minority`, `none`, `not-analysed`, ...), how that
+  counts (`Group`) and the plain answer where there is one (`Positive`:
+  `true`, `false`, or `null` for a call that is neither, such as a product
+  withheld or one the run could not have shown), as the HTML report's
+  grid shows it. `schema` names the layout (`insilicoPCR/results/1`); the
+  Reports page says what may change under that number. Each list and its
+  TSV file are written from one table by the same code: **a TSV column
+  renamed is now a change of the schema**.
+- **`run.json`: the manifest of a run.** The version, the command line,
+  the settings, the tools, the primer file with its SHA-256 as the run
+  read it, each input file with its size and time of last change, and the
+  reports and tables the run wrote with their sizes and SHA-256. It holds
+  full paths and the command line as typed.
+- A Tm that rounds to zero from below is written `0.0`, not `-0.0`, in
+  `report.tsv`, `no_product.tsv` (its reasons too) and `results.json`.
+
 - **One run, one folder, under fixed names.** Every file a run writes has
-  one name, at the top of its output folder: `report.tsv`, `samples.tsv`,
-  `no_product.tsv`, `fastq_diagnostics.tsv`, `report.html`, `gel.png`,
-  `log.txt`, and `sites/<sample>.tsv`. `consolidated_report/`,
+  one name, at the top of its output folder: `results.json`, `run.json`,
+  `report.tsv`, `samples.tsv`, `no_product.tsv`, `fastq_diagnostics.tsv`,
+  `report.html`, `gel.png`, `log.txt`, and `sites/<sample>.tsv`. `consolidated_report/`,
   `detailed_report/`, `QAlog.txt` and the numbered files of a second run
   (`report(1).tsv`) are no more: a script reads `report.tsv` without
   looking for the latest. **This breaks every path a script read in a 2.x
@@ -43,7 +67,7 @@
     read its primers and checked its input. Refused all the same: a folder
     of a run of 2.x, one with a `work` folder that is not a run's, and one
     holding files under names a run writes (`samples.tsv`, `report.html`,
-    `log.txt` are common names) that no run wrote.
+    `log.txt`, `run.json` are common names) that no run wrote.
   - The application gives each run a folder of its own in the folder
     chosen (`insilicoPCR_2026-11-30_141502`).
   - The working files of FASTQ input (baited and merged reads, the

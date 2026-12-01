@@ -97,7 +97,7 @@ insilicoPCR --version
 insilicoPCR -i assemblies/ -p primers.fasta -o results/
 ```
 
-`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's bot updates it after each release, so it can be a release behind for a few days. conda chooses the newest Java (25 or later) and BBTools (40.x) the channels have (the package of 2.x also installs BLAST+, which 3.0 does not use); `log.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
+`insilicoPCR` (or `insilicopcr`) takes the same options as the launcher of a ZIP and, without any, opens the window. The package is made from the ZIP without a runtime (below); Bioconda's package is updated after each release, and an update that changes the recipe waits for a review by Bioconda's maintainers: the package can be behind the latest release, by more than one. `conda search -c bioconda insilicopcr` lists the versions it has, and `insilicoPCR --version` says which is installed. When it is behind, the latest release runs in a conda environment from the ZIP without a runtime (below). conda chooses the newest Java (25 or later) and BBTools (40.x) the channels have (the package of 2.x also installs BLAST+, which 3.0 does not use); `log.txt` names those a run used. If conda says the package is not available, its copy of the channel index may be older than the package: `conda clean --index-cache`, then create the environment again.
 
 ## Without the bundled programs (package managers, containers)
 

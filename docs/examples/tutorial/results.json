@@ -2,7 +2,7 @@
   "schema": "insilicoPCR/results/1",
   "run": {
     "version": "3.0.0",
-    "date": "2026-12-01T05:05:06Z",
+    "date": "2026-12-01T23:17:34Z",
     "settings": {
       "Input": "/data/tutorial/tutorial_input",
       "Primer file": "/data/tutorial/listeria_assays.fasta",
@@ -14,7 +14,7 @@
       "Threads (-t)": "8",
       "Input check (--input-check)": "full",
       "Tadpole assembly (FASTQ, --tadpole-...)": "k=31 mincountseed=2 mincov=1 mincontig=60",
-      "Read-level calls (FASTQ, --read-min-fraction)": "at least 2 reads or read pairs and 30% of informative reads (under that share, listed as a minority product)",
+      "Read-level calls (FASTQ, --read-min-fraction)": "at least 2 reads or read pairs and 30% of informative reads (under that share, listed as a minority product; so is a product of the mini-assembly that a read or a merged pair holds whole)",
       "Read extension (FASTQ, --read-extension)": "unreported: for assays in no contig and in no read, when reads carry both primers, up to 150 reads per primer are extended through the reads baited in rounds (Tadpole mode=extend k=31 branchmult1=1 branchmult2=1 mincountextend=2); a product needs at least 2 extended reads seeded from one primer, and read pairs holding each of its windows (the largest window of 100, 150, ... bases whose median is held by 10 pairs; none held by fewer than 2 or 10% of the median), and no repeat that long with another copy in the sample",
       "Memory (--memory)": "automatic: three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap",
       "Tools": "BBTools 40.05, Java 25.0.5.1+2-LTS (Eclipse Adoptium)"

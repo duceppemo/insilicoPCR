@@ -69,7 +69,7 @@ Here both assays declare their product size. Green cells are products of that si
 
 **1. Download** the portable ZIP for your system from the [Releases](https://github.com/duceppemo/insilicoPCR/releases) page and extract it. Nothing else needs to be installed.
 
-Or, on Linux, install it with conda, then run `insilicoPCR` in place of the launcher (with no option, it opens the window):
+Or, on Linux, install it with conda, then run `insilicoPCR` in place of the launcher (with no option, it opens the window). Bioconda's package can be behind the latest release: `insilicoPCR --version` says which one you have ([Installation](https://github.com/duceppemo/insilicoPCR/wiki/Installation#with-conda-bioconda)).
 
 ```bash
 conda create -n insilicopcr -c conda-forge -c bioconda insilicopcr

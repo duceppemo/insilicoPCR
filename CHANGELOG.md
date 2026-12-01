@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 (2026-12-01)
 
-### Towards 3.0
+The summary of this release, and what to change when coming from 2.1.1, is
+in `docs/release-notes/3.0.0.md`. The entries below are the record of the
+work, newest first: a later entry can change what an earlier one says.
+
+### Changes (3.0)
 
 - **Minority products, after a review of the three entries on them
   below** (on simulated mixes of two versions of a product; none of this

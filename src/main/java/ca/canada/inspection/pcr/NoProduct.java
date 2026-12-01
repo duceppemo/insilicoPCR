@@ -69,6 +69,10 @@ public record NoProduct(String sample, String assay, String oligo, String reason
      * As {@link #of(Map, PrimerPanel, AmpliconOptions, List, Map)}, with the assays whose product a FASTQ sample's
      * reads hold without its probe, reported under another assay of their reaction: by sample
      * ({@link Products#readRowsOncePerReaction(List, PrimerPanel, Map, Set)}). Their probe was looked for.
+     *
+     * <p>A minority product ({@link ReportRow#minority}) is no product of its assay here when the sample also
+     * holds the assay's product without its probe, not as a minority: the assay keeps its row, with the probe's
+     * reason for that product. An assay whose only products are minority products stays out.</p>
      */
     public static List<NoProduct> of(Map<String, Sample> samples, PrimerPanel primers, AmpliconOptions options,
                                      List<ReportRow> rows, Map<String, Map<String, String>> readsReportedUnder,
@@ -96,10 +100,31 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             withoutProbe.add(List.of(sample, assay));
             heldByReads.add(List.of(sample, assay));
         }));
+        // Of those, the assays whose product without its probe is not a minority product: the product the sample
+        // mostly holds, or as much as a call needs. (One the reads list under another assay's row counts as one.)
+        Set<List<String>> mainlyWithoutProbe = new HashSet<>();
+        rows.stream().filter(row -> !row.detected() && row.pairing() == ReportRow.Pairing.DESIGNED && !row.minority())
+                .forEach(row -> mainlyWithoutProbe.add(List.of(row.sample(), row.assay())));
+        readsWithoutProbe.forEach((sample, assays) -> assays.forEach(assay -> mainlyWithoutProbe.add(
+                List.of(sample, assay))));
+        // The assays whose probe's accepted sites are in a minority product that does not count here (below).
+        Set<List<String>> probeInMinority = new HashSet<>();
         // A product without its probe is no product of its assay: the assay is listed here, with the probe's reason.
-        rows.stream().filter(ReportRow::detected)
-                .forEach(row -> (row.pairing() == ReportRow.Pairing.DESIGNED ? made : onePrimer)
-                        .add(List.of(row.sample(), row.assay())));
+        // A minority product beside it does not take the assay out: it is neither a positive nor a negative, and
+        // the product the sample mostly holds is the one without its probe (since 3.0 a minority's row, detected,
+        // made the assay one with a product, and the probe's reason was lost: a quarter of the copies with the
+        // probe's site, and no word on why the others are not detected). An assay whose only products are
+        // minority products has no product without its probe to give a reason for, and stays out, as before:
+        // a minority product without the probe beside one with it is no such product (it took the assay in,
+        // the two versions each a minority).
+        rows.stream().filter(ReportRow::detected).forEach(row -> {
+            List<String> key = List.of(row.sample(), row.assay());
+            if (row.minority() && mainlyWithoutProbe.contains(key)) {
+                probeInMinority.add(key);
+            } else {
+                (row.pairing() == ReportRow.Pairing.DESIGNED ? made : onePrimer).add(key);
+            }
+        });
         TmGate gate = options.tmGate();
         List<NoProduct> found = new ArrayList<>();
         for (Sample sample : new TreeMap<>(samples).values()) {
@@ -137,8 +162,13 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 // mini-assembly holds of them.
                 boolean inReads = heldByReads.contains(key);
                 for (List<String> role : roles) {
-                    if (role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of()).isEmpty())
-                            || inReads && !(group.hasProbe() && role == group.probe())) {
+                    boolean probe = group.hasProbe() && role == group.probe();
+                    // The probe's accepted sites in a minority product, the version of the product that keeps them,
+                    // are not "elsewhere": it is given its reason for the product without it, as in a sample
+                    // without that version (it read "its accepted sites lie elsewhere", without its best site).
+                    boolean acceptedInMinorityOnly = probe && probeInMinority.contains(key);
+                    if (!acceptedInMinorityOnly && role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of())
+                            .isEmpty()) || inReads && !probe) {
                         continue;
                     }
                     // A probe is looked for between its primers' sites: where no two of them face each other it was
@@ -152,9 +182,10 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                         continue;
                     }
                     everyOligoHasASite = false;
-                    if (inReads && role.stream().noneMatch(misses::containsKey)) {
+                    if (inReads && (acceptedInMinorityOnly || role.stream().noneMatch(misses::containsKey))) {
                         // The product is one the reads hold, not the mini-assembly: what the mini-assembly
-                        // holds of the probe is not what decides.
+                        // holds of the probe is not what decides. (Where the mini-assembly holds the version with
+                        // the probe, its best rejected site is a place beside that one, not in this product.)
                         found.add(inProductOfReads(sample.getName(), assay, rowsOfReads.get(key), role.getFirst(),
                                 gate, alone));
                         continue;

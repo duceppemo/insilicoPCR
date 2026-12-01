@@ -170,7 +170,8 @@ public final class ResultsFile {
         List<HtmlReport.Product> products = HtmlReport.products(input.rows(), input.primers());
         List<String> assays = List.copyOf(new TreeSet<>(input.primers().assays().keySet()));
         ReportGrid grid = ReportGrid.of(products, input.sampleNames(), assays, input.primers().expectedSizes(),
-                input.findings(), input.splits(), input.listedUnder(), input.primers()::length);
+                input.findings(), input.splits(), input.listedUnder(), input.primers()::length,
+                input.readMinFraction());
         // Every sample, in one order: those of the grid, and those left out, which the grid does not have.
         Set<String> all = new TreeSet<>(grid.samples());
         input.inputIssues().forEach(issue -> all.add(issue.sample()));

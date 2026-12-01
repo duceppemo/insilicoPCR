@@ -31,6 +31,11 @@ final class Scorecard {
         WRONG(false),
         /** A product where none is expected. */
         UNEXPECTED(false),
+        /**
+         * The run finished and left the sample out (a faulty file, long reads): neither a product nor none. Not
+         * right, whatever the case expects: a sample not analysed is no negative.
+         */
+        NOT_ANALYSED(false),
         /** The run did not finish. */
         FAILED(false);
 
@@ -65,6 +70,20 @@ final class Scorecard {
         return lines;
     }
 
+    /** Whether a run did not finish. */
+    boolean runFailed() {
+        return lines.stream().anyMatch(line -> line.result() == Result.FAILED);
+    }
+
+    /**
+     * Whether the scenarios' benchmark ends with a failing exit status, whatever the baseline: a run did not finish,
+     * or left a sample out, which no scenario means to (a run that left one out ended with exit status 0 without a
+     * baseline).
+     */
+    boolean failing() {
+        return runFailed() || lines.stream().anyMatch(line -> line.result() == Result.NOT_ANALYSED);
+    }
+
     List<Timing> timings() {
         return timings;
     }
@@ -80,7 +99,8 @@ final class Scorecard {
             expected.add(key);
             List<Integer> sizes = observed == null ? List.of()
                     : observed.products(key).stream().map(Observed.Product::size).toList();
-            Result result = observed == null ? Result.FAILED : result(expectation.sizes(), sizes, reads);
+            Result result = observed == null ? Result.FAILED : observed.notAnalysed(expectation.sample())
+                    ? Result.NOT_ANALYSED : result(expectation.sizes(), sizes, reads);
             add(new Line(scenario.suite + "/" + expectation.caseId(), scenario.suite, scenario.name,
                     expectation.category(), expectation.sample(), expectation.assay(), sizes(expectation.sizes()),
                     sizes(sizes), result, expectation.scored(), observed == null ? "run failed, exit "

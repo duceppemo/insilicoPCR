@@ -104,7 +104,7 @@ public record SampleFiles(Path sites, Path directory, String name) {
     }
 
     /**
-     * The seeds extended through the reads baited in rounds. Each is the best-supported path
+     * The seeds extended through the reads baited in rounds. Each is one path through the reads
      * from one read, not an assembled consensus.
      */
     Path extendedReads() {
@@ -113,7 +113,7 @@ public record SampleFiles(Path sites, Path directory, String name) {
 
     /**
      * The products that extended reads hold, before the read pairs have
-     * confirmed them or not: best-supported paths, not assembled consensus sequences.
+     * confirmed them or not: paths the extended reads agree on, not assembled consensus sequences.
      */
     Path extensionCandidates() {
         return directory.resolve(name + "_extensionCandidates.fasta");

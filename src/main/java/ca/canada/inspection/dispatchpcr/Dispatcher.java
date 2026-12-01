@@ -98,11 +98,7 @@ public final class Dispatcher {
             if (result.partial() && !allowPartial) {
                 // The reports are written, for the samples analysed: a script must not take the run for a
                 // complete one. Each sample left out was named, with why, when it was.
-                int left = result.notAnalysed().size();
-                err.println(left + (left == 1 ? " sample was" : " samples were") + " not analysed ("
-                        + String.join(", ", result.notAnalysed().stream().map(ca.canada.inspection.util.InputCheck::visible)
-                        .toList()) + "): the reports hold the " + result.samples().size() + " analysed. Exit code "
-                        + PARTIAL + "; give --" + ALLOW_PARTIAL + " for 0.");
+                err.println(result.leftOut() + ". Exit code " + PARTIAL + "; give --" + ALLOW_PARTIAL + " for 0.");
                 return PARTIAL;
             }
             return 0;
@@ -223,9 +219,10 @@ public final class Dispatcher {
                         + " amplicons you expect; default: " + TadpoleOptions.DEFAULT_MIN_CONTIG).build());
         options.addOption(Option.builder().longOpt("read-min-fraction").hasArg().argName("0-1")
                 .desc("FASTQ mode: share of informative reads (carrying a primer at the product's locus and long"
-                        + " enough) that must hold a complete amplicon to call a product the mini-assembly"
-                        + " missed from reads; under it, a product at least 2 reads hold is listed as a"
-                        + " minority product;"
+                        + " enough) that must hold a complete amplicon for the product to count. It applies to a"
+                        + " product called from reads (one the mini-assembly missed, which at least 2 reads hold)"
+                        + " and to a product of the mini-assembly that fits in a read; under it, the product is"
+                        + " listed as a minority product;"
                         + " default: " + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION).build());
         options.addOption(Option.builder().longOpt("read-extension").hasArg().argName("mode")
                 .desc("FASTQ mode: which assays the reads carrying both primers are extended for, through the"
@@ -251,8 +248,9 @@ public final class Dispatcher {
                         + " without it, such a run writes its reports and exits with code " + PARTIAL).build());
         options.addOption(Option.builder().longOpt("input-check").hasArg().argName("full|quick")
                 .desc("How the input files are checked before the run. full: every read of every FASTQ file"
-                        + " is read, and the two files of a pair must hold the same number of reads. quick: the"
-                        + " first read only, faster on large files but blind to a file cut short. A sample with"
+                        + " is read, and the two files of a pair must hold the same number of reads. quick: "
+                        + ca.canada.inspection.util.InputCheck.QUICK_READS + "; faster on large files but blind"
+                        + " to a file cut short. A sample with"
                         + " a faulty file is left out with a warning and the others are run; default: "
                         + PipelineConfig.DEFAULT_INPUT_CHECK.option()).build());
         options.addOption(Option.builder("g").longOpt("gel").desc("Also write the synthetic gel image as PNG"

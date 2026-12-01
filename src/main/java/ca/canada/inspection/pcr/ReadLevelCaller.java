@@ -124,13 +124,15 @@ public final class ReadLevelCaller {
                 missingFromAssembly(products, assembled.get(assay)).stream()
                         .map(product -> reportRow(product, assembledAtItsSize(product, assembled.get(assay))))
                         .forEach(rows::add));
-        // The products the reads hold without their probe (every one reportable), unless the mini-assembly
-        // reports the product at that size already, detected or not.
+        // The products the reads hold without their probe (each in 2 reads or more, a minority or not), unless
+        // the mini-assembly reports that version at that size already: its contig's row then has the reads' counts
+        // of it (#withReadSupport). A contig with the probe does not stand for the version without it: the two are
+        // listed each by its own reads, as two contigs list them (the reads listed one where the contigs listed
+        // both, and a version most reads hold without the probe had no row beside a contig with it).
         Map<String, List<ReportRow>> assembledWithoutProbe = Products.undetected(sample, primers, options);
         new TreeMap<>(reads.undetected()).forEach((assay, products) -> {
-            List<Integer> assembledSizes = new ArrayList<>();
-            assembled.getOrDefault(assay, List.of()).forEach(row -> assembledSizes.add(row.size()));
-            assembledWithoutProbe.getOrDefault(assay, List.of()).forEach(row -> assembledSizes.add(row.size()));
+            List<Integer> assembledSizes = assembledWithoutProbe.getOrDefault(assay, List.of()).stream()
+                    .map(ReportRow::size).toList();
             products.stream().filter(product -> !product.matchesAny(assembledSizes))
                     .map(product -> reportRow(product, false)).forEach(rows::add);
         });
@@ -144,22 +146,54 @@ public final class ReadLevelCaller {
      * product, as one called from reads is ({@link ReadCall#isMinority}), whatever the number of reads: a contig's
      * product is listed in any case. A contig is built of the reads of every version of a locus; a sample where a
      * fifth of the copies keep the probe's site gave a contig with it and one without, and was detected with
-     * nothing to say on how few reads (since 3.0). A product no read holds whole (longer than a read) has no such
-     * count, and keeps its row as it is.
+     * nothing to say on how few reads (since 3.0).
+     *
+     * <p>A version no read holds, of a product that 2 reads or more hold in its other version (with the probe
+     * where the contig lacks it, or the reverse: as many as list a product from reads, {@link ReadCall#isListed}),
+     * is held by 0 of the reads that could hold that one: a minority product too (decided 2026-12; a contig with
+     * the probe's site, built where a tenth of the copies keep it and no one read holds the product whole with
+     * it, had no counts, and made the sample positive). A product of which the reads hold neither version (longer
+     * than a read), or the other version in one read only, has no such count, and keeps its row as it is (one
+     * read was enough: a sample of one version, whose contig no read held whole with the probe's site for a
+     * sequencing error, was labelled "0 of 2, minority" on one read that lacked it).</p>
      */
     public static List<ReportRow> withReadSupport(List<ReportRow> rows, ReadEvidence reads) {
         List<ReportRow> labelled = new ArrayList<>(rows.size());
         for (ReportRow row : rows) {
-            ReadCall call = !(row.source() instanceof ReportRow.Source.Assembly assembly) || !assembly.mini()
-                    || row.pairing() != ReportRow.Pairing.DESIGNED ? null
-                    : (row.detected() ? reads.products(row.assay())
-                    : reads.withoutProbe().getOrDefault(row.assay(), List.of())).stream()
-                    .filter(product -> product.matches(row.size())).findFirst().orElse(null);
-            labelled.add(call == null ? row : row.withSource(new ReportRow.Source.Assembly(true,
-                    new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
-                            percent(call.supportFraction()), call.supportFraction() < call.minSupportFraction()))));
+            ReportRow.Source.Reads support = !(row.source() instanceof ReportRow.Source.Assembly assembly)
+                    || !assembly.mini() || row.pairing() != ReportRow.Pairing.DESIGNED ? null
+                    : supportOfVersion(row, reads);
+            labelled.add(support == null ? row : row.withSource(new ReportRow.Source.Assembly(true, support)));
         }
         return labelled;
+    }
+
+    /**
+     * The reads' counts of the version of a product that {@code row}, of a contig, holds (with an accepted site of
+     * its probe, or without); {@code null} when the reads hold the product in neither version, or only the other
+     * version in a single read. A minority's share is written so that it does not read as reaching the threshold
+     * ({@link #minorityShare}).
+     */
+    private static ReportRow.Source.Reads supportOfVersion(ReportRow row, ReadEvidence reads) {
+        List<ReadCall> withProbe = reads.products(row.assay());
+        List<ReadCall> without = reads.withoutProbe().getOrDefault(row.assay(), List.of());
+        ReadCall call = ofSize(row.detected() ? withProbe : without, row.size());
+        if (call != null) {
+            boolean minority = call.supportFraction() < call.minSupportFraction();
+            return new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
+                    minority ? minorityShare(call.supportFraction()) : percent(call.supportFraction()), minority);
+        }
+        // No read holds this version; those that hold the other one could have, when there are enough of them to
+        // list that one (its informative reads, among which they are, are then 2 or more). Under any share but 0,
+        // where nothing is a minority.
+        ReadCall other = ofSize(row.detected() ? without : withProbe, row.size());
+        return other == null || !other.isListed() ? null
+                : new ReportRow.Source.Reads(0, other.informativeReads(), percent(0), other.minSupportFraction() > 0);
+    }
+
+    /** The first of {@code products} that an amplicon of {@code size} bp is, or {@code null}. */
+    private static ReadCall ofSize(List<ReadCall> products, int size) {
+        return products.stream().filter(product -> product.matches(size)).findFirst().orElse(null);
     }
 
     /**
@@ -204,7 +238,8 @@ public final class ReadLevelCaller {
      *                         hold the amplicon. The supporting reads are among them.
      * @param elsewhereReads   distinct reads (likewise) long enough too, but carrying the primer
      *                         at another place in the genome; they say nothing about this product
-     * @param row              report row on the best-matching representative read
+     * @param row              report row on a representative read: one of the size most supporting reads hold (of
+     *                         two sizes held alike, the smaller), and among those the best-matching
      * @param sizes            amplicon sizes observed across the supporting reads
      * @param minSupportFraction share of informative reads required to report the call
      */
@@ -249,13 +284,21 @@ public final class ReadLevelCaller {
 
         /** The reporting threshold, for messages. */
         public String thresholdSummary() {
-            return "at least " + MIN_SUPPORTING_READS + " reads or read pairs and " + percent(minSupportFraction)
+            return "at least " + MIN_SUPPORTING_READS + " reads or read pairs and " + threshold(minSupportFraction)
                     + " of informative reads";
         }
 
         public String supportSummary() {
-            return supportingReads + " of " + informativeReads + " informative read(s) ("
-                    + percentBelow(supportFraction(), minSupportFraction) + ")";
+            return supportingReads + " of " + informativeReads + " informative read(s) (" + share() + ")";
+        }
+
+        /**
+         * The share of the informative reads that hold the product, as text: a minority's to a tenth, rounded down
+         * ({@link #minorityShare}); any other as {@link #percentBelow} gives it. Under the threshold, it does not
+         * read as reaching it.
+         */
+        public String share() {
+            return isMinority() ? minorityShare(supportFraction()) : percentBelow(supportFraction(), minSupportFraction);
         }
 
         /** The observed sizes, e.g. {@code 131,132}. */
@@ -274,12 +317,14 @@ public final class ReadLevelCaller {
      * @param checkableLength  per assay, the longest amplicon a read carrying one of
      *                         its primers could have held: from the primer's 5' end to
      *                         the read end in the primer's extension direction
-     * @param undetected       per assay with a probe, the products the reads hold that the probe does not
-     *                         detect ({@link ReadLevelCaller#evaluate}): each reportable, and none of them a call
-     *                         of the assay, which stays not detected
+     * @param undetected       per assay with a probe, the products of {@code withoutProbe} that are listed: held
+     *                         without an accepted site of the probe by {@link #MIN_SUPPORTING_READS} reads or
+     *                         more, and counted on those reads alone. A minority under the share like any product,
+     *                         and listed whether or not the reads call the same product with its probe
+     *                         ({@code calls}); none of them is a call of the assay
      * @param withoutProbe     per assay with a probe, each product by the reads that hold it without an accepted
-     *                         site of the probe, and those alone: the share of that version of the product, for
-     *                         a contig of the mini-assembly that holds it
+     *                         site of the probe, and those alone, however few: the share of that version of the
+     *                         product, for a contig of the mini-assembly that holds it
      */
     public record ReadEvidence(Map<String, Set<String>> readsWithOligo, Map<String, List<ReadCall>> calls,
                                Map<String, Integer> checkableLength, Map<String, List<ReadCall>> undetected,
@@ -385,17 +430,6 @@ public final class ReadLevelCaller {
             }
             calls.put(assay, products);
         });
-        Map<String, List<ReadCall>> undetected = new LinkedHashMap<>();
-        withoutProbe.forEach((assay, rows) -> {
-            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
-                    readSequences, minSupportFraction);
-            List<ReadCall> products = undetected(assay, rows, rowsByAssay.getOrDefault(assay, List.of()),
-                    calls.getOrDefault(assay, List.of()), evidence);
-            if (!products.isEmpty()) {
-                undetected.put(assay, products);
-            }
-        });
-
         // Each product by the reads that hold it without the probe, and those alone.
         Map<String, List<ReadCall>> lacking = new LinkedHashMap<>();
         withoutProbe.forEach((assay, rows) -> {
@@ -406,6 +440,17 @@ public final class ReadLevelCaller {
                 products.add(call(assay, productRows, evidence));
             }
             lacking.put(assay, products);
+        });
+        // Those of them to list: in 2 reads or more, as any product called from reads, and whatever the reads say
+        // of the same product with its probe. (Up to 3.0's review the row counted the reads with the probe too,
+        // beside the row of that version: 6 reads with the probe and 1 without read "7 of 21, not detected"; and
+        // it was left out where the version with the probe was called, which a contig of it never was.)
+        Map<String, List<ReadCall>> undetected = new LinkedHashMap<>();
+        lacking.forEach((assay, products) -> {
+            List<ReadCall> listed = products.stream().filter(ReadCall::isListed).toList();
+            if (!listed.isEmpty()) {
+                undetected.put(assay, listed);
+            }
         });
 
         Map<String, Integer> checkable = new HashMap<>();
@@ -419,38 +464,6 @@ public final class ReadLevelCaller {
             }
         }
         return new ReadEvidence(readsWithOligo, calls, checkable, undetected, lacking);
-    }
-
-    /**
-     * The products of an assay with a probe that the reads hold but the probe does not detect: of a size at which
-     * the reads holding the product with an accepted probe site are not enough for a call
-     * ({@link ReadCall#isReportable}), while the reads holding it, with the probe or without, are. The same
-     * support rule, asked of the product whatever the probe; the row is one of a read without the probe.
-     *
-     * @param withoutProbe the assay's products on reads without an accepted probe site, a row a read
-     * @param detected     its products on reads with one
-     * @param calls        the calls made of {@code detected}
-     */
-    private static List<ReadCall> undetected(String assay, List<ReportRow> withoutProbe, List<ReportRow> detected,
-                                             List<ReadCall> calls, Evidence evidence) {
-        List<ReportRow> all = new ArrayList<>(detected);
-        all.addAll(withoutProbe);
-        List<ReadCall> products = new ArrayList<>();
-        for (List<ReportRow> productRows : ProductSizes.splitBySize(all)) {
-            List<ReportRow> without = productRows.stream().filter(row -> !row.detected()).toList();
-            List<Integer> sizes = productRows.stream().map(ReportRow::size).toList();
-            if (without.isEmpty() || calls.stream().anyMatch(call -> call.isReportable() && call.matchesAny(sizes))) {
-                continue;
-            }
-            ReadCall product = call(assay, productRows, evidence);
-            if (product.isListed()) {
-                ReportRow shown = without.stream().min(ReportRow.BEST_BOUND.thenComparing(ReportRow::contig)
-                        .thenComparing(ReportRow.VARIANT_ORDER)).orElseThrow();
-                products.add(new ReadCall(assay, product.supportingReads(), product.informativeReads(),
-                        product.elsewhereReads(), shown, product.sizes(), product.minSupportFraction()));
-            }
-        }
-        return products;
     }
 
     /** Everything about one assay's reads that calling a product needs. */
@@ -498,16 +511,46 @@ public final class ReadLevelCaller {
         return fraction;
     }
 
+    /** {@code fraction} as a whole percent: the share of a product that is not a minority. */
     public static String percent(double fraction) {
         return Math.round(100 * fraction) + "%";
     }
 
     /**
+     * A threshold ({@code --read-min-fraction}) as shown everywhere: to a tenth of a percent, rounded up, without a
+     * trailing ".0" (0.3: {@code 30%}; 0.8914: {@code 89.2%}). A minority's share, rounded down to a tenth
+     * ({@link #minorityShare}), is then always shown below it. (Rounded to a whole percent, a threshold of 0.8914
+     * read "89%", and a share of 41 of 46 reads, 89.1%, under it, read as reaching it.)
+     */
+    public static String threshold(double fraction) {
+        return tenths(fraction, java.math.RoundingMode.CEILING);
+    }
+
+    /**
+     * The share of a minority product, under the threshold, as shown everywhere: to a tenth of a percent, rounded
+     * down, without a trailing ".0" (6 of 44: {@code 13.6%}; 1 of 4: {@code 25%}; 0 of 39: {@code 0%}). Below the
+     * threshold, it stays below it in print ({@link #threshold}). One rule, so that the report's rows, its HTML
+     * page and a report read back show the same share (13.6% on one, 14% on the other).
+     */
+    public static String minorityShare(double fraction) {
+        return tenths(fraction, java.math.RoundingMode.FLOOR);
+    }
+
+    /** {@code fraction} as a percent to a tenth, rounded by {@code mode}, without a trailing ".0". */
+    private static String tenths(double fraction, java.math.RoundingMode mode) {
+        // From its shortest decimal text: in binary, 0.57 is 0.56999..., which rounded down read 56.9%.
+        return new java.math.BigDecimal(Double.toString(fraction)).movePointRight(2).setScale(1, mode)
+                .stripTrailingZeros().toPlainString() + "%";
+    }
+
+    /**
      * {@code fraction} as a percentage that does not read as reaching {@code threshold} when it
      * does not: 89 of 300 reads (29.67%) against 30% is {@code 29.6%}, not {@code 30%}. Any other
-     * share is rounded to a whole percent, as {@link #percent} does.
+     * share is rounded to a whole percent, as {@link #percent} does. For a share that is not a minority's (one at
+     * or over the threshold, or one read's); a minority's is {@link #minorityShare}. A whole percent it gives under
+     * the threshold is under the threshold as shown too ({@link #threshold}).
      */
-    static String percentBelow(double fraction, double threshold) {
+    public static String percentBelow(double fraction, double threshold) {
         if (fraction >= threshold || Math.round(100 * fraction) < Math.round(100 * threshold)) {
             return percent(fraction);
         }
@@ -518,14 +561,15 @@ public final class ReadLevelCaller {
     private static ReadCall call(String assay, List<ReportRow> rows, Evidence evidence) {
         // Evidence is counted per fragment: two unmerged mates of one pair are one molecule.
         Set<String> supporting = new HashSet<>();
-        Set<Integer> sizes = new TreeSet<>();
+        Map<Integer, Set<String>> fragmentsBySize = new TreeMap<>();
         Map<String, int[]> spans = new HashMap<>();
         for (ReportRow row : rows) {
             String read = row.contig();
             supporting.add(evidence.fragment(read));
-            sizes.add(row.size());
+            fragmentsBySize.computeIfAbsent(row.size(), ignored -> new HashSet<>()).add(evidence.fragment(read));
             spans.putIfAbsent(read, new int[]{row.start(), row.end()});
         }
+        Set<Integer> sizes = fragmentsBySize.keySet();
         int shortest = sizes.iterator().next();
         Map<PrimerId.Role, List<String>> flanks = productFlanks(spans, evidence, shortest);
 
@@ -550,10 +594,21 @@ public final class ReadLevelCaller {
         }
         elsewhere.removeAll(informative);
 
-        // Representative: fewest primer mismatches, then fewest probe mismatches (of the
-        // sequences of a degenerate probe found on a read, the one that matches best), then
+        // The size shown is the one most reads hold; of two held alike, the smaller. Sizes within GAP are one
+        // product with one row, and the row is the size the sample mostly has (it was that of whichever read
+        // sorted first: 118 bp for a sample with 10% of 118 and 90% of 125).
+        int shown = shortest;
+        for (Map.Entry<Integer, Set<String>> entry : fragmentsBySize.entrySet()) {
+            if (entry.getValue().size() > fragmentsBySize.get(shown).size()) {
+                shown = entry.getKey();
+            }
+        }
+        int size = shown;
+        // Representative, among the reads of that size: fewest primer mismatches, then fewest probe mismatches
+        // (of the sequences of a degenerate probe found on a read, the one that matches best), then
         // a stable order of reads and of probes.
         ReportRow best = rows.stream()
+                .filter(row -> row.size() == size)
                 .min(ReportRow.BEST_BOUND
                         .thenComparing(ReportRow::contig)
                         .thenComparing(ReportRow.VARIANT_ORDER))
@@ -697,10 +752,11 @@ public final class ReadLevelCaller {
     static ReportRow reportRow(ReadCall call, boolean assembledLessWell) {
         String original = call.row().contigDescription();
         return call.row().calledFrom(
-                new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
-                        percent(call.supportFraction()), call.isMinority()),
+                // The share as the description gives it: under the threshold, it does not read as reaching it.
+                new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(), call.share(),
+                        call.isMinority()),
                 ROW_PREFIX + ": complete amplicon in " + call.supportSummary()
-                        + (call.isMinority() ? ", a minority product (under " + percent(call.minSupportFraction())
+                        + (call.isMinority() ? ", a minority product (under " + threshold(call.minSupportFraction())
                         + " of them)" : "")
                         + (assembledLessWell ? ", in the mini-assembly only with primer sites that pair less well"
                                 : ", not in the mini-assembly")

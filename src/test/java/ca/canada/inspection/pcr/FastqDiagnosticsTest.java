@@ -187,29 +187,58 @@ class FastqDiagnosticsTest {
         // Enough reads to list the product, a minority of those that could hold it: reported, labelled (it was
         // not reported, "seen in too few reads").
         assertEquals(Status.MINORITY_PRODUCT, finding.status());
-        assertEquals("complete amplicon in 16 of 63 informative read(s) (25%), size(s) 100 bp, a minority product:"
+        assertEquals("complete amplicon in 16 of 63 informative read(s) (25.3%), size(s) 100 bp, a minority product:"
                 + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads;"
-                + " 554 more read(s) carry a primer elsewhere in the genome", finding.readDetail());
+                + " 554 more read(s) carry a primer elsewhere in the genome; the reads were not extended for"
+                + " it: a longer product was not looked for (--read-extension target looks for a size declared"
+                + " with size=)", finding.readDetail());
+        // The default mode extends no assay whose product a read holds, a minority or not: said, with the way to
+        // look for the size an assay declares. Not said where the reads were extended, nor where they hold the
+        // declared size.
+        assertTrue(FastqDiagnostics.assess(fastqSample(), PRIMERS, DEFAULTS, evidence, Map.of(),
+                Map.of("assay", extensionOutcome())).getFirst().readDetail().endsWith("elsewhere in the genome"));
+        assertEquals("; the reads were not extended for it: a longer product was not looked for"
+                + " (--read-extension target looks for the declared size)", FastqDiagnostics.notExtended("assay",
+                List.of(weak), ExpectedSizes.fromHeaders(Map.of("assay-F", "size=1074"))));
+        assertEquals("", FastqDiagnostics.notExtended("assay", List.of(weak),
+                ExpectedSizes.fromHeaders(Map.of("assay-F", "size=100"))));
         // One read is not enough to list a product, whatever its share.
         ReadCall one = new ReadCall("assay", 1, 2, 0, TestRows.any(), Set.of(100), 0.3);
         Finding single = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(),
                 Map.of("assay", List.of(one)), evidence.checkableLength()), Map.of()).getFirst();
         assertEquals(Status.WEAK_READ_SUPPORT, single.status());
         assertEquals("complete amplicon in 1 of 2 informative read(s) (50%), size(s) 100 bp;"
-                + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads",
-                single.readDetail());
+                + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads; the reads"
+                + " were not extended for it: a longer product was not looked for (--read-extension"
+                + " target looks for a size declared with size=)", single.readDetail());
 
         // The same product in most reads without its probe: it is in the report, not detected. What too few reads
         // hold is the product with its probe, and the detail says which is which.
-        ReadCall withoutProbe = new ReadCall("assay", 63, 63, 554,
+        ReadCall withoutProbe = new ReadCall("assay", 47, 63, 554,
                 TestRows.any().withProbe(ReportRow.Probe.notDetected("assay-P")), Set.of(100), 0.3);
         Finding both = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(), evidence.calls(),
                 evidence.checkableLength(), Map.of("assay", List.of(withoutProbe))), Map.of()).getFirst();
         assertEquals(Status.MINORITY_PRODUCT, both.status());
         assertTrue(both.readDetail().startsWith("with its probe, complete amplicon in 16 of 63 informative read(s)"),
                 both.readDetail());
-        assertTrue(both.readDetail().endsWith("; reads hold a product of 100 bp (63 of 63 informative read(s) (100%)),"
-                + " without an accepted site of its probe: not detected"), both.readDetail());
+        assertTrue(both.readDetail().endsWith("; reads hold a product of 100 bp (47 of 63 informative read(s) (75%)),"
+                + " without an accepted site of its probe: not detected; the reads were not extended for it: a"
+                + " longer product was not looked for (--read-extension target looks for a size declared with"
+                + " size=)"), both.readDetail());
+
+        // The other way round (M6): most reads hold the product with its probe, which is called, and a few hold
+        // it without. Those few are listed, a minority product, and do not make the assay "not detected": the
+        // status stays the call's, and the detail says which version is which.
+        ReadCall called = new ReadCall("assay", 17, 21, 0, TestRows.any(), Set.of(100), 0.3);
+        ReadCall fewWithout = new ReadCall("assay", 4, 21, 0,
+                TestRows.any().withProbe(ReportRow.Probe.notDetected("assay-P")), Set.of(100), 0.3);
+        Finding positive = assess(fastqSample(), new ReadEvidence(evidence.readsWithOligo(),
+                Map.of("assay", List.of(called)), evidence.checkableLength(), Map.of("assay", List.of(fewWithout))),
+                Map.of()).getFirst();
+        assertEquals(Status.CALLED_FROM_READS, positive.status());
+        assertEquals("with its probe, complete amplicon in 17 of 21 informative read(s) (81%), size(s) 100 bp; reads"
+                + " hold a product of 100 bp (4 of 21 informative read(s) (19%)), a minority product, without an"
+                + " accepted site of its probe: not detected", positive.readDetail());
 
         // A reportable product comes first; a weak one is listed after it.
         ReadCall strong = new ReadCall("assay", 1553, 1799, 0, TestRows.any(), Set.of(258, 266, 267), 0.3);

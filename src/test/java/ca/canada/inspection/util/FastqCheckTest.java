@@ -225,6 +225,19 @@ class FastqCheckTest {
     }
 
     @Test
+    void aFileWithAFaultKeepsTheLengthsOfTheReadsBeforeIt() throws IOException {
+        // The quick check tells long reads by the reads before a fault it does not report (it read the file a
+        // second time for them).
+        String longRead = "@long\n" + "ACGT".repeat(300) + "\n+\n" + "I".repeat(1200) + "\n";
+        Result result = check("faultlater.fastq", READ_1 + longRead + "@r3\nGGCC\n+\nI\n");
+
+        assertEquals(Fault.MALFORMED, result.fault());
+        assertEquals(2, result.records());
+        assertEquals(1, result.longReads());
+        assertEquals(1200, result.longest());
+    }
+
+    @Test
     void aFileCutInsideItsLastQualityLineIsIncompleteNotMalformed() throws IOException {
         Result result = check("cutquality.fastq", READ_1 + "@r2\nGGCC\n+\nII");
 

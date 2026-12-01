@@ -65,6 +65,11 @@ final class PcrPipelineTask extends Task<RunResult> {
         try {
             RunResult result = new InSilicoPcrPipeline(config, new WindowMonitor()).run();
             finished = result;
+            if (result.partial()) {
+                // The last lines shown: the warnings that named each sample left out have scrolled away by now,
+                // and the run ended in the window exactly as a complete one.
+                append("\n" + leftOutNote(result) + "\n");
+            }
             if (isCancelled()) {
                 // Stopped after it wrote its log: the run is finished, and its log says so.
                 append("\nThe run was stopped after it had finished: its reports and its log.txt are complete.\n");
@@ -80,6 +85,16 @@ final class PcrPipelineTask extends Task<RunResult> {
             }
             throw e;
         }
+    }
+
+    /**
+     * What the window says at the end of a run that left samples out: the command line's last line
+     * ({@link RunResult#leftOut}), without the exit code, and where the reports list those samples.
+     */
+    static String leftOutNote(RunResult result) {
+        boolean one = result.notAnalysed().size() == 1;
+        return result.leftOut() + ". The reports list " + (one ? "it" : "them") + ", with the reason: the HTML"
+                + " report under Input not analysed, and samples.tsv.";
     }
 
     /**

@@ -44,7 +44,7 @@ insilicoPCR performs in silico PCR analysis against genome assemblies and sequen
 Supported input types include:
 
 - genome assemblies: `.fasta`, `.fa`, `.fna`, `.ffn`, `.fsa`, plain or (since 0.12.1) gzipped
-- sequencing reads: `.fastq`, `.fq`, plain or gzipped (`.fastq.gz`, `.fq.gz`)
+- sequencing reads: `.fastq`, `.fq`, plain or gzipped (`.fastq.gz`, `.fq.gz`): short reads (Illumina, MGI, Element, Ion Torrent), single or paired. Long reads (Nanopore, PacBio) are not analysed since 3.0: give their assembly
 - directories containing multiple FASTA or FASTQ files
 
 The application supports both:

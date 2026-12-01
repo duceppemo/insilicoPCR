@@ -31,7 +31,10 @@ public final class SamplesReport {
 
     /** A sample analysed. */
     public static final String ANALYSED = "analysed";
-    /** A sample left out for a faulty input file (named in a warning and in QAlog.txt). */
+    /**
+     * A sample left out (named in a warning and in log.txt): for a faulty input file, files that share its name
+     * or whose names differ only in case, a file name that makes no sample name, or long reads.
+     */
     public static final String NOT_ANALYSED = "not-analysed";
 
     private SamplesReport() {

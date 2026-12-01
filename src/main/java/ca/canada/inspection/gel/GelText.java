@@ -128,9 +128,10 @@ final class GelText {
                     + assembly.support().supporting() + " of " + assembly.support().informative()
                     + " informative reads (" + assembly.support().percent() + ")"
                     + (assembly.support().minority() ? ", a minority" : ""));
-            case ReportRow.Source.Reads reads -> (reads.minority() ? "a minority of the " : "")
-                    + "reads, the whole amplicon in " + reads.supporting() + " of "
-                    + reads.informative() + " informative reads (" + reads.percent() + ")";
+            // Not "a minority of the reads": with --read-min-fraction above a half, most of them can hold it.
+            case ReportRow.Source.Reads reads -> "reads, the whole amplicon in " + reads.supporting() + " of "
+                    + reads.informative() + " informative reads (" + reads.percent() + ")"
+                    + (reads.minority() ? ", under the share a call needs (--read-min-fraction)" : "");
             case ReportRow.Source.Extension extension -> "extended reads, " + extension.forwardClosing() + " of "
                     + extension.forwardSeeds() + " forward-seeded and " + extension.reverseClosing() + " of "
                     + extension.reverseSeeds() + " reverse-seeded reaching the other primer";

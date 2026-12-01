@@ -378,7 +378,7 @@ $d = Join-Path $Work 'data\all-faulty'
 New-Item -ItemType Directory -Force $d | Out-Null
 Set-Content -Encoding ASCII "$d\headers.fasta" ">c1`n>c2`n"
 $r = Run-Case 'all-inputs-faulty' $Java (App-Args @('-i', $d, '-p', "$DataPlain\primers.fasta", '-o', "$d\out", '-t', '2'))
-Check-Run 'all-inputs-faulty' $r "$d\out" 'none' 1 'every input file is faulty' | Out-Null
+Check-Run 'all-inputs-faulty' $r "$d\out" 'none' 1 'every sample is left out' | Out-Null
 
 # Plain data, awkward output folders.
 foreach ($o in @('out\Données (résultats)', 'out\数据 Δ result', 'out\R&D 100% !bang')) {

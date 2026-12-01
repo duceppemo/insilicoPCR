@@ -101,7 +101,7 @@ These cases remain negative by design (see also the figure on [Limitations](Limi
 - **Extended reads hold the product, but the read pairs do not confirm it.** The diagnostics say `EXTENSION_NOT_SUPPORTED_BY_PAIRS` (some stretch of the product lies inside no read pair, or the pairs are too few: about 20x and less) or `EXTENSION_THROUGH_UNRESOLVED_REPEAT` (the product passes through a repeat longer than the read pairs, where a real product and a wrong turn of the extension look the same). The product is withheld on purpose; the HTML report marks the sample "not confirmed by read pairs". Confirm on an assembly, of long reads for the repeat case.
 - **The extended reads end in a tandem repeat** ((AT)n, (CAG)n, a VNTR) **and loop in it** (`EXTENSION_IN_TANDEM_REPEAT`, since 0.15.3). The extension cannot cross a repeat longer than its k-mers, so a product through it is neither shown nor ruled out: the HTML report marks the sample "not checkable from reads", and `ReadDetail` names the repeat's unit. Confirm on an assembly of long reads, or by PCR.
 - **The run used `--read-extension off`.** The diagnostics then say `NOT_IN_READS` with the longest amplicon the reads could have held, and when the primer file declares a size longer than the reads could hold, the HTML report marks the sample "not checkable from reads" instead of negative.
-- **`MINORITY_PRODUCT`** (since 3.0; `WEAK_READ_SUPPORT` up to 2.x): complete amplicons are in the reads, but in under `--read-min-fraction` (default 30%) of the reads covering the locus. The product is in the report, labelled a minority product (`Minority` `yes`), and the assay is neither positive nor negative. This is the signature of contamination, and also of a locus of which only some copies match the primers and probe. Read the counts in the row or in `ReadDetail`, and lower `--read-min-fraction` if the sample is known to be mixed. `WEAK_READ_SUPPORT` is now a product in one read only, which is not reported.
+- **`MINORITY_PRODUCT`** (since 3.0; `WEAK_READ_SUPPORT` up to 2.x): complete amplicons are in the reads, but in under `--read-min-fraction` (default 30%) of the reads covering the locus. The product is in the report, labelled a minority product (`Minority` `yes`), and the assay is neither positive nor negative. This is the signature of contamination, and also of a locus of which only some copies match the primers and probe. Read the counts in the row or in `ReadDetail`, and lower `--read-min-fraction` if the sample is known to be mixed. The share is a rough guide, not an allele fraction: read errors in a primer or probe site lower it, and so does a second version of the product ([Read-level calls](Reports#read-level-calls)). `WEAK_READ_SUPPORT` is now a product in one read only, which is not reported.
 
 A `--tadpole-k` longer than a sample's reads leaves its mini-assembly empty: Tadpole builds no contig from reads shorter than its k-mers. Since 1.0 the run says so, `Warning: --tadpole-k 200 is longer than the reads of sample <name> (150 bases at most): its mini-assembly is empty, and its products are looked for in the reads only` (before, only blastn's `Query is Empty` showed it). Use a k shorter than the reads; the default is 31.
 
@@ -172,6 +172,22 @@ Since 0.13.0, look for `Warning:` lines at the start of the run and for the sect
 Typical causes: a library that gave no read (an empty `.fastq.gz` of about 20 bytes), a download or copy that was interrupted (`the gzip stream ends early`, or `it ends inside read ...`), and two files of a pair that do not belong together or of which one is incomplete (`different numbers of reads`). Replace the files and run the sample again.
 
 Releases before 0.13.0 did not say anything: an empty file was skipped silently, so the sample was simply absent from the report, and a damaged one stopped the whole run in the first baiting step (`truncated or corrupt input`).
+
+## A FASTQ sample is refused as long reads
+
+```text
+Warning: sample.fastq.gz: long reads, which are not analysed: assemble them and give the assembly; give sequences that are already assembled as FASTA (193 of 300 reads are longer than 1,000 bases, the longest 15,302). Sample sample is not analysed.
+```
+
+Since 3.0, a FASTQ sample is taken for long reads (Nanopore, PacBio) when more than 1 in 100 of its reads is longer than 1,000 bases. Reads are baited, assembled and called by rules made for short reads. On long reads their answer would be worth nothing, a negative most of all. So the sample is left out: it is not analysed, which is neither positive nor negative. The other samples are run, and the run ends with exit code 3 (see [Exit codes](Command-line-Interface#exit-codes-and-stopping-a-run)).
+
+What to do:
+
+- **Nanopore or PacBio reads:** assemble them, and give the assembly as FASTA.
+- **Sequences that are already assembled, saved as FASTQ** (contigs, a reference): they need no assembly. Convert the file to FASTA and give that. Sequences already assembled and saved as FASTQ (contigs, a reference) are refused the same way when they are longer than 1,000 bases: give them as FASTA. Shorter ones, such as most Sanger reads, are run as short reads, which they are not.
+- **Short reads with a stray long record:** up to 1 read in 100 may be longer than 1,000 bases. A sample of fewer than 100 reads is refused for a single long record.
+
+The rule looks at the lengths of the reads and at nothing else. A long-read library whose reads are short (amplicons under 1 kb sequenced on a Nanopore or PacBio instrument) is not recognised: it is run as short reads, by rules that were not made for it. Read its results with that in mind, or give its assembly instead. With `--input-check quick`, only the first 1,000 reads of each file are measured, and the message says so (`999 of the first 1,000 reads ...`). See [Input check](Running-Analyses#input-check).
 
 ## Run fails with `BLAST query error` on a gzipped assembly (releases before 0.12.1)
 

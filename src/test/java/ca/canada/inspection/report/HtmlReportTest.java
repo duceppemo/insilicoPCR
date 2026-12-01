@@ -66,11 +66,34 @@ class HtmlReportTest {
         Cell cell = HtmlReport.cell("its", List.of(minority), SIZES, null, null);
         assertEquals(State.MINORITY, cell.state());
         assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.WITHHELD, cell.state().kind().group());
-        assertEquals(HtmlReport.MINORITY_NOTE, cell.note());
+        assertEquals("Minority product: held by under the share a call needs (--read-min-fraction) of the reads"
+                + " that could hold it. Neither positive nor negative.", cell.note());
         assertEquals(List.of(436), cell.sizes());
         String chip = HtmlReport.chip("s1", "its", cell);
         assertTrue(chip.contains(">\u25d4 436<"), chip);
         assertTrue(chip.contains("minority product, in 3 of 12 informative reads (25%)"), chip);
+        // A run's page names the share of the run: with --read-min-fraction 0.9 a product in 8 of 10 reads is one
+        // too, and "a minority of those that could" was untrue of it. Nor is "enough reads hold it to list it"
+        // said: a product of a mini-assembly is listed whatever the number of reads that hold it.
+        ReportRow most = product("its", 436).row().calledFrom(new ReportRow.Source.Reads(8, 10, "80%", true), "reads");
+        Cell high = HtmlReport.cell("its", List.of(new Product(most, 20, 20, null)), SIZES, null, null, 0.9);
+        assertEquals("Minority product: held by under 90% (--read-min-fraction) of the reads that could hold it."
+                + " Neither positive nor negative.", high.note());
+        assertTrue(!high.note().contains("a minority of"), high.note());
+        // The threshold to a tenth, rounded up: a share under it, shown rounded down, is shown under it.
+        assertEquals("Minority product: held by under 89.2% (--read-min-fraction) of the reads that could hold it."
+                + " Neither positive nor negative.", HtmlReport.minorityNote(1, 0.8914));
+        // The state's own description says the same, not "a minority of the reads".
+        assertTrue(State.MINORITY.description().startsWith("A product is listed, but fewer of the reads that could"
+                + " hold it do so than a call needs (--read-min-fraction): neither positive nor negative"),
+                State.MINORITY.description());
+        // Two minority products in one cell: said of each.
+        ReportRow second = product("its", 575).row().withSource(new ReportRow.Source.Assembly(true,
+                new ReportRow.Source.Reads(0, 12, "0%", true)));
+        Cell two = HtmlReport.cell("its", List.of(minority, new Product(second, 20, 20, null)), SIZES, null, null, 0.3);
+        assertEquals("Minority products: each is held by under 30% (--read-min-fraction) of the reads that could"
+                + " hold it. Neither positive nor negative.", two.note());
+        assertEquals(State.MINORITY, two.state());
         // Beside a product that counts, the sample is positive as before; the minority product is one more.
         Cell both = HtmlReport.cell("its", List.of(minority, product("its", 520), product("its", 436)), SIZES, null,
                 null);
@@ -708,8 +731,23 @@ class HtmlReportTest {
                 List.of(), DETAILS, issues, List.of())));
 
         assertTrue(page.contains("<h2>Input not analysed</h2>"));
-        assertTrue(page.contains("<span class=\"n\">2</span><span class=\"l\">samples not analysed: faulty input files</span>"),
+        // No reason on the tile: it said "faulty input files" of samples of long reads, and of a name clash.
+        assertTrue(page.contains("<span class=\"n\">2</span><span class=\"l\">samples not analysed</span>"),
                 "two samples, three problems");
+
+        String one = Files.readString(HtmlReport.write(new HtmlReport.Input(tsv, ReportTsv.read(tsv), List.of("a"), Set.of(),
+                panel(List.of("its-F", "its-R"), SIZES), List.of(), DETAILS, List.of(new InputCheck.Issue("nanopore",
+                List.of("nanopore.fastq.gz"), InputCheck.LONG_READS, "10 of 20 reads are longer than 1,000 bases")),
+                List.of())));
+        assertTrue(one.contains("<span class=\"n\">1</span><span class=\"l\">sample not analysed</span>"), "one sample");
+        assertFalse(one.contains("faulty input file"), "a file of long reads is not a faulty file");
+        // The section's hint names each kind of issue with its own advice: it called every file "faulty", also
+        // files that only share a sample name, and said to replace them.
+        assertTrue(one.contains("A sample is left out when a file given for it is faulty (replace the file), when its"
+                + " files share a sample name with others or their names differ only in case, or when a file's name"
+                + " makes no sample name (rename the files), or when it holds long reads (assemble them, or give"
+                + " sequences already assembled as FASTA)."), one);
+        assertTrue(one.contains("<td class=\"wrap\">" + InputCheck.LONG_READS + "</td>"), "the section gives the reason");
         assertTrue(page.contains("<td>failed</td><td>failed_R1.fastq.gz</td><td class=\"wrap\">the file holds no read</td>"
                 + "<td class=\"wrap\">the file is empty</td>"));
         assertTrue(page.contains("<td>odd &lt;b&gt;</td><td>odd_R1.fastq, odd_R2.fastq</td>"), "escaped, both mates named");

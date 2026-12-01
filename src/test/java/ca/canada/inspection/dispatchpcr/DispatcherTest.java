@@ -173,17 +173,79 @@ class DispatcherTest {
         // exit code (it was 0: a script took such a run for a complete one).
         assertEquals(3, run("-i", input.toString(), "-o", output.toString(), "-p",
                 example.resolve("primers.fasta").toString(), "-t", "2"), err());
-        assertTrue(err().contains("1 sample was not analysed (empty): the reports hold the 1 analysed. Exit code 3;"
-                + " give --allow-partial for 0."), err());
+        assertTrue(err().contains("1 sample was not analysed (empty): the reports hold the 1 sample analysed. Exit"
+                + " code 3; give --allow-partial for 0."), err());
         assertTrue(Files.readString(output.resolve("samples.tsv"))
                 .contains("empty\tnot-analysed"));
         assertTrue(Files.readAllLines(output.resolve("report.tsv")).size() > 1);
 
         // Asked for, a run with samples left out is a run done.
         err.reset();
-        assertEquals(0, run("-i", input.toString(), "-o", directory.resolve("allowed").toString(), "-p",
+        Path allowed = directory.resolve("allowed");
+        assertEquals(0, run("-i", input.toString(), "-o", allowed.toString(), "-p",
                 example.resolve("primers.fasta").toString(), "-t", "2", "--allow-partial"), err());
         assertTrue(!err().contains("Exit code 3"), err());
+        // The option changes the exit code and nothing else: the same reports, in full, the sample left out in them.
+        for (String table : java.util.List.of("report.tsv", "samples.tsv", "no_product.tsv")) {
+            assertEquals(Files.readString(output.resolve(table)), Files.readString(allowed.resolve(table)), table);
+        }
+        for (String file : java.util.List.of("report.html", "results.json", "run.json", "log.txt")) {
+            assertTrue(Files.size(allowed.resolve(file)) > 0, file);
+        }
+        assertTrue(Files.readString(allowed.resolve("results.json")).contains("not-analysed"));
+        assertTrue(Files.readString(allowed.resolve("log.txt")).contains("Warning: empty.fasta: the file holds no"
+                + " sequence (the file is empty). Sample empty is not analysed."));
+    }
+
+    @Test
+    @Tag("end-to-end")
+    void aSampleOfLongReadsIsLeftOutOfARunThatExitsThree() throws IOException {
+        try {
+            AppPaths.discover();
+        } catch (RuntimeException e) {
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
+            return;
+        }
+        Path example = Path.of("docs", "examples", "five-isolates").toAbsolutePath();
+        Path input = Files.createDirectories(directory.resolve("input"));
+        Files.copy(example.resolve("genomes").resolve("isolate_01.fasta"), input.resolve("isolate_01.fasta"));
+        // A Nanopore library: reads of 3,000 bases. Not a faulty file, and not a negative.
+        StringBuilder nanopore = new StringBuilder();
+        for (int i = 0; i < 50; i++) {
+            nanopore.append("@n").append(i).append('\n').append("ACGT".repeat(750)).append("\n+\n")
+                    .append("I".repeat(3000)).append('\n');
+        }
+        Files.writeString(input.resolve("nanopore.fastq"), nanopore);
+        Path output = directory.resolve("long");
+
+        assertEquals(3, run("-i", input.toString(), "-o", output.toString(), "-p",
+                example.resolve("primers.fasta").toString(), "-t", "2"), err());
+
+        String reason = ca.canada.inspection.util.InputCheck.LONG_READS;
+        // The run's own messages go to the console; its log keeps them.
+        String log = Files.readString(output.resolve("log.txt"));
+        assertTrue(log.contains("Warning: nanopore.fastq: " + reason + " (50 of 50 reads are longer than 1,000 bases,"
+                + " the longest 3,000). Sample nanopore is not analysed."), log);
+        assertTrue(err().strip().endsWith("1 sample was not analysed (nanopore): the reports hold the 1 sample"
+                + " analysed. Exit code 3; give --allow-partial for 0."), err());
+        String samples = Files.readString(output.resolve("samples.tsv"));
+        assertTrue(samples.contains("nanopore\tnot-analysed") && samples.contains(reason), samples);
+        assertTrue(samples.contains("isolate_01\tanalysed"), samples);
+        // The other sample's products are reported, and the sample of long reads has none: no row, no negative.
+        java.util.List<String> report = Files.readAllLines(output.resolve("report.tsv"));
+        assertTrue(report.size() > 1 && report.stream().skip(1).allMatch(row -> row.startsWith("isolate_01\t")),
+                report.toString());
+        assertFalse(Files.readString(output.resolve("no_product.tsv")).contains("nanopore"));
+        assertTrue(Files.readString(output.resolve("results.json")).contains(reason));
+        assertTrue(Files.readString(output.resolve("report.html")).contains("<span class=\"l\">sample not analysed</span>"));
+
+        // Alone, there is no sample to analyse: a failed run, and the message does not call the file faulty.
+        err.reset();
+        assertEquals(1, run("-i", input.resolve("nanopore.fastq").toString(), "-o", directory.resolve("alone").toString(),
+                "-p", example.resolve("primers.fasta").toString(), "-t", "2"), err());
+        assertTrue(err().contains("Error: No sample of " + input.resolve("nanopore.fastq") + " can be analysed: every"
+                + " sample is left out (each is named in a warning above)"), err());
+        assertFalse(err().contains("faulty"), err());
     }
 
     @Test
@@ -237,6 +299,7 @@ class DispatcherTest {
     @Test
     void anInputWithoutASequenceFileIsAFailedRun() throws IOException {
         // A mistyped -i must not end as a run that worked: a workflow manager reads exit code 0.
+        toolsOrSkip();
         Path input = Files.createDirectories(directory.resolve("empty"));
         Files.writeString(input.resolve("notes.txt"), "not a sequence");
         Path primers = Files.writeString(directory.resolve("primers.fasta"),
@@ -244,12 +307,22 @@ class DispatcherTest {
 
         assertEquals(1, run("-i", input.toString(), "-o", directory.resolve("out").toString(),
                 "-p", primers.toString(), "-t", "1"));
-        assertTrue(err().contains("No FASTA or FASTQ file in " + input + ": nothing to analyse")
-                || err().contains("Missing"), err());
+        // The message itself: "Missing" (the tools not found) let this pass whatever the input check said.
+        assertTrue(err().contains("No FASTA or FASTQ file in " + input + ": nothing to analyse"), err());
+    }
+
+    /** Skips a test of what the run says of its input: it is checked once the tools are found. */
+    private static void toolsOrSkip() {
+        try {
+            AppPaths.discover();
+        } catch (RuntimeException e) {
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
+        }
     }
 
     @Test
     void anInputWhoseFilesAreAllInSubfoldersSaysSo() throws IOException {
+        toolsOrSkip();
         Path input = Files.createDirectories(directory.resolve("run").resolve("S1"));
         Files.writeString(input.resolve("S1.fasta"), ">c1\nACGTACGTACGTACGTACGT\n");
         Path primers = Files.writeString(directory.resolve("primers.fasta"),
@@ -258,11 +331,19 @@ class DispatcherTest {
         assertEquals(1, run("-i", input.getParent().toString(), "-o", directory.resolve("out").toString(),
                 "-p", primers.toString(), "-t", "1"));
         assertTrue(err().contains("No FASTA or FASTQ file directly in " + input.getParent() + ": its subfolders S1"
-                + " hold some, but subfolders are not read") || err().contains("Missing"), err());
+                + " hold some, but subfolders are not read"), err());
     }
 
     @Test
     void anInputWhoseEveryFileIsFaultyIsAFailedRun() throws IOException {
+        // The input is checked once the tools are found: without them the run fails for that, and this test
+        // passed on "Missing" in the message, asserting nothing of what it is named for.
+        try {
+            AppPaths.discover();
+        } catch (RuntimeException e) {
+            assumeTrue(false, "the tools are not in runtime/: " + e.getMessage());
+            return;
+        }
         // One job per sample, given one cut-short file: empty reports and exit code 0 read as a result.
         Path input = Files.createDirectories(directory.resolve("faulty"));
         Files.writeString(input.resolve("headers.fasta"), ">c1\n>c2\n");
@@ -270,9 +351,14 @@ class DispatcherTest {
                 ">a-F\nACGTACGTACGTACGTAC\n>a-R\nACGTACGTACGTACGTAC\n");
 
         assertEquals(1, run("-i", input.toString(), "-o", directory.resolve("out").toString(),
-                "-p", primers.toString(), "-t", "1"));
-        assertTrue(err().contains("No sample of " + input + " can be analysed: every input file is faulty")
-                || err().contains("Missing"), err());
+                "-p", primers.toString(), "-t", "1"), err());
+        assertEquals("Error: No sample of " + input + " can be analysed: every sample is left out (each is named in a"
+                + " warning above)", err().strip());
+        // The warning that names the file is the run's own message, on the console; its log keeps it.
+        Path out = directory.resolve("out");
+        assertTrue(Files.readString(out.resolve("log.txt")).contains("Warning: headers.fasta: the file holds no"
+                + " sequence (header lines only). Sample headers is not analysed."));
+        assertFalse(Files.exists(out.resolve("report.tsv")), "no report");
     }
 
     @Test

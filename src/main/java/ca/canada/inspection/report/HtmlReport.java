@@ -7,6 +7,7 @@ import ca.canada.inspection.pcr.FastqDiagnostics.Finding;
 import ca.canada.inspection.pcr.FastqDiagnostics.Status;
 import ca.canada.inspection.pcr.PrimerPanel;
 import ca.canada.inspection.pcr.Products;
+import ca.canada.inspection.pcr.ReadLevelCaller;
 import ca.canada.inspection.pcr.NoProduct;
 import ca.canada.inspection.pcr.ReportRow;
 import ca.canada.inspection.pcr.SplitAcrossContigs;
@@ -58,10 +59,14 @@ public final class HtmlReport {
         ONE_PRIMER("One primer alone", "Only a product that the assay's forward primer makes without its reverse"
                 + " primer, or the reverse without the forward: not the product of its primer pair, and not a"
                 + " positive", "\u2460"),
-        /** Products a minority of the reads holds, and none that counts (FASTQ input): listed, not a positive. */
-        MINORITY("Minority product", "A product is in enough reads to be listed, but in a minority of those that"
-                + " could hold it: neither positive nor negative (a mixed or contaminated sample, or copies that"
-                + " differ)", "\u25d4"),
+        /**
+         * Minority products, and none that counts (FASTQ input): listed, not a positive. Said by the share a call
+         * needs, not as "a minority of the reads": with a share above a half, most reads can hold such a product,
+         * and one of a mini-assembly is listed whatever the number of reads that hold it.
+         */
+        MINORITY("Minority product", "A product is listed, but fewer of the reads that could hold it do so than a"
+                + " call needs (--read-min-fraction): neither positive nor negative (a mixed or contaminated sample,"
+                + " or copies that differ)", "\u25d4"),
         /** A complete amplicon in too few of the reads to be reported (FASTQ input). */
         INCONCLUSIVE("Seen in too few reads", "A complete amplicon is in one read only, too few to be reported", "?"),
         /** Extended reads join the primers, but read pairs do not confirm the product (FASTQ input). */
@@ -106,6 +111,11 @@ public final class HtmlReport {
 
         public String label() {
             return label;
+        }
+
+        /** What the state means, as the legend's hover text gives it. */
+        String description() {
+            return description;
         }
 
         /** The mark in a grid cell and the legend; none for {@link #AMPLIFIED}, a plain coloured chip. */
@@ -265,12 +275,35 @@ public final class HtmlReport {
      * @param maxListed    the most rows "All amplicons" lists ({@link #MAX_LISTED})
      * @param listedUnder  by sample, then by assay: the products of the assay that {@code rows} lists under
      *                     another assay of its reaction ({@link Products#listedUnderAnother})
+     * @param readMinFraction the share of the informative reads a call from reads needs
+     *                     ({@code --read-min-fraction}), which a minority product is under: a cell of minority
+     *                     products names it; {@code NaN} for a page made without the run's setting
      */
     public record Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
                         PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
                         List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
                         List<NoProduct> noProducts, int maxListed,
-                        Map<String, Map<String, List<Products.Shared>>> listedUnder) {
+                        Map<String, Map<String, List<Products.Shared>>> listedUnder, double readMinFraction) {
+
+        /** A run's page whose cells of minority products do not name the share a call needs. */
+        public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
+                     PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
+                     List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
+                     List<NoProduct> noProducts, int maxListed,
+                     Map<String, Map<String, List<Products.Shared>>> listedUnder) {
+            this(reportTsv, rows, sampleNames, fastqSamples, primers, findings, runDetails, inputIssues, splits,
+                    noProducts, maxListed, listedUnder, Double.NaN);
+        }
+
+        /** A run's page, listing at most {@link #MAX_LISTED} amplicons, with the share a call from reads needs. */
+        public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
+                     PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
+                     List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
+                     List<NoProduct> noProducts, Map<String, Map<String, List<Products.Shared>>> listedUnder,
+                     double readMinFraction) {
+            this(reportTsv, rows, sampleNames, fastqSamples, primers, findings, runDetails, inputIssues, splits,
+                    noProducts, MAX_LISTED, listedUnder, readMinFraction);
+        }
 
         /** A run's page without a product that an assay shares with another of its reaction. */
         public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
@@ -333,7 +366,8 @@ public final class HtmlReport {
                 Page page = new Page(out);
                 List<Product> products = products(input.rows(), primers);
                 ReportGrid grid = ReportGrid.of(products, input.sampleNames(), List.copyOf(primers.assays().keySet()),
-                        primers.expectedSizes(), input.findings(), input.splits(), input.listedUnder(), primers::length);
+                        primers.expectedSizes(), input.findings(), input.splits(), input.listedUnder(), primers::length,
+                        input.readMinFraction());
                 render(page, input, products, grid);
                 page.flush();
             }
@@ -405,9 +439,19 @@ public final class HtmlReport {
                 : shared + (shared == 1 ? " more product is" : " more products are") + " reported under " + names + ".";
     }
 
-    /** What a cell says of a sample whose products of an assay are those a minority of the reads holds. */
-    static final String MINORITY_NOTE = "Minority product: enough reads hold it to list it, but a minority of those"
-            + " that could. Neither positive nor negative.";
+    /**
+     * What a cell says of a sample whose products of an assay are minority products: {@code products} of them,
+     * each held by under {@code readMinFraction} of the reads that could hold it ({@code NaN}: a share not
+     * known, and not named). It said "enough reads hold it to list it, but a minority of those that could": with
+     * {@code --read-min-fraction} above a half, most reads can hold such a product; a product of a mini-assembly
+     * is listed whatever the number of reads that hold it; and a cell can have several.
+     */
+    static String minorityNote(long products, double readMinFraction) {
+        String share = Double.isNaN(readMinFraction) ? "the share a call needs"
+                : ReadLevelCaller.threshold(readMinFraction);
+        return (products > 1 ? "Minority products: each is held by under " : "Minority product: held by under ")
+                + share + " (--read-min-fraction) of the reads that could hold it. Neither positive nor negative.";
+    }
 
     /**
      * Decides what a sample shows for an assay from its products and, without any, from the reads
@@ -416,6 +460,15 @@ public final class HtmlReport {
      */
     static Cell cell(String assay, List<Product> products, ExpectedSizes sizes, Finding finding,
                      SplitAcrossContigs.Split split) {
+        return cell(assay, products, sizes, finding, split, Double.NaN);
+    }
+
+    /**
+     * As {@link #cell(String, List, ExpectedSizes, Finding, SplitAcrossContigs.Split)}, naming the share of the
+     * reads a minority product is under ({@code --read-min-fraction}; {@code NaN} when it is not known).
+     */
+    static Cell cell(String assay, List<Product> products, ExpectedSizes sizes, Finding finding,
+                     SplitAcrossContigs.Split split, double readMinFraction) {
         // A product without its probe is listed, but does not make the assay positive; nor does one a minority of
         // the reads holds, nor one that a primer makes alone: the products of the assay's pair decide.
         List<Product> detected = products.stream().filter(product -> product.row().counted()).toList();
@@ -423,8 +476,9 @@ public final class HtmlReport {
         // One the assay's probe detects, or of an assay without a probe: a reaction would show it. One its probe
         // does not detect gives no signal: the assay is not detected, as with a product of its pair.
         boolean onePrimerShown = onlyOnePrimer && products.stream().anyMatch(product -> product.row().detected());
-        boolean minority = products.stream().anyMatch(product -> product.row().detected() && product.row().minority()
-                && !Cell.onePrimer(product));
+        long minorities = products.stream().filter(product -> product.row().detected() && product.row().minority()
+                && !Cell.onePrimer(product)).count();
+        boolean minority = minorities > 0;
         Set<ExpectedSizes.Label> labels = detected.stream().map(Product::label).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
         AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
@@ -438,7 +492,8 @@ public final class HtmlReport {
             // Its probe detects it (or it needs none), in a minority of the reads: said before a product of the
             // same sample that its probe does not detect.
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.MINORITY : State.of(verdict.kind()),
-                    products, MINORITY_NOTE + (verdict.note().isEmpty() ? "" : " " + verdict.note()));
+                    products, minorityNote(minorities, readMinFraction)
+                    + (verdict.note().isEmpty() ? "" : " " + verdict.note()));
         }
         if (detected.isEmpty() && !products.isEmpty()) {
             String note = NOT_DETECTED + (onlyOnePrimer ? NOT_DETECTED_ONE_PRIMER : "")
@@ -516,8 +571,9 @@ public final class HtmlReport {
         html.append("<section class=\"tiles\" aria-label=\"Summary\">\n");
         tile(html, samples, samples == 1 ? "sample" : "samples", "");
         if (notAnalysed > 0) {
-            tile(html, notAnalysed, notAnalysed == 1 ? "sample not analysed: faulty input file"
-                    : "samples not analysed: faulty input files", "unexpected");
+            // No reason on the tile: it said "faulty input file" of a sample of long reads, and of two samples
+            // with one name. The section "Input not analysed" gives each sample's reason.
+            tile(html, notAnalysed, notAnalysed == 1 ? "sample not analysed" : "samples not analysed", "unexpected");
         }
         tile(html, assays, assays == 1 ? "assay" : "assays", "");
         if (anyDeclared) {
@@ -560,10 +616,14 @@ public final class HtmlReport {
         if (issues.isEmpty()) {
             return;
         }
-        html.append("<section>\n<h2>Input not analysed</h2>\n<p class=\"hint\">A file given for these samples is")
-                .append(" faulty, or holds long reads. Nothing was run on them and they are not in the tables below:")
-                .append(" they are neither positive nor negative. Replace the files (for long reads, give their")
-                .append(" assembly) and run the samples again.</p>\n")
+        // Each kind of issue with its own advice: "faulty" was said of every sample left out, also of one whose
+        // files are sound but share its name with others.
+        html.append("<section>\n<h2>Input not analysed</h2>\n<p class=\"hint\">Nothing was run on these samples")
+                .append(" and they are not in the tables below: they are neither positive nor negative. A sample is")
+                .append(" left out when a file given for it is faulty (replace the file), when its files share a")
+                .append(" sample name with others or their names differ only in case, or when a file's name makes")
+                .append(" no sample name (rename the files), or when it holds long reads (assemble them, or give")
+                .append(" sequences already assembled as FASTA). Then run the samples again.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>File</th>")
                 .append("<th>Problem</th><th>Detail</th></tr></thead>\n<tbody>\n");
         for (InputCheck.Issue issue : issues) {

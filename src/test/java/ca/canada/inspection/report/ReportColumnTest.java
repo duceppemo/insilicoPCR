@@ -67,9 +67,10 @@ class ReportColumnTest {
         ReportRow read = ReportTsv.read(minorityReport).getFirst();
         assertTrue(read.minority() && !read.counted());
         assertEquals(new ReportRow.Source.Reads(3, 12, "25%", true), read.source());
-        // So does a product of the mini-assembly that carries the reads' counts of its version.
+        // So does a product of the mini-assembly that carries the reads' counts of its version, its share as the
+        // run shows it: a minority's to a tenth, rounded down.
         ReportRow contig = WITH_PROBE.withSource(new ReportRow.Source.Assembly(true,
-                new ReportRow.Source.Reads(1, 7, "14%", true)));
+                new ReportRow.Source.Reads(1, 7, "14.2%", true)));
         Path contigReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("contig")).resolve("report.tsv"), List.of(contig),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         assertTrue(Files.readAllLines(contigReport).get(1).contains("\tmini-assembly\t"));

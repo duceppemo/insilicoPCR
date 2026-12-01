@@ -55,11 +55,12 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
                                  the run. full: every read of every FASTQ
                                  file is read, and the two files of a pair
                                  must hold the same number of reads.
-                                 quick: the first read only, faster on
-                                 large files but blind to a file cut
-                                 short. A sample with a faulty file is
-                                 left out with a warning and the others
-                                 are run; default: full
+                                 quick: the first read of each file for
+                                 its format, and the lengths of the first
+                                 1,000 reads; faster on large files but
+                                 blind to a file cut short. A sample with
+                                 a faulty file is left out with a warning
+                                 and the others are run; default: full
     --keep-work                  Keep the run's working files (FASTQ
                                  input: the baited and merged reads, the
                                  mini-assembly, the extended reads) under
@@ -100,11 +101,13 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
     --read-min-fraction <0-1>    FASTQ mode: share of informative reads
                                  (carrying a primer at the product's locus
                                  and long enough) that must hold a
-                                 complete amplicon to call a product the
-                                 mini-assembly missed from reads; under
-                                 it, a product at least 2 reads hold is
-                                 listed as a minority product; default:
-                                 0.3
+                                 complete amplicon for the product to
+                                 count. It applies to a product called
+                                 from reads (one the mini-assembly missed,
+                                 which at least 2 reads hold) and to a
+                                 product of the mini-assembly that fits in
+                                 a read; under it, the product is listed
+                                 as a minority product; default: 0.3
  -t,--threads <n>                Number of worker threads; default:
                                  available processors
     --tadpole-k <n>              FASTQ mode: Tadpole k-mer length;
@@ -147,14 +150,14 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
 | `--force` | off | Since 3.0: replace the files of the run the output folder already holds. Without it, a folder that holds a run is refused (exit code 2): one run, one folder. Only files a run writes are removed (its reports, `results.json` and `run.json`, gel pictures, log, `sites/*.tsv`, its own `work/`), all of them or none, once the new run has read its primers and checked its input. A folder of a run of 2.x, one holding a `work` folder that is not a run's, or one holding files named as a run's that no run wrote, is refused all the same: see [Outputs](Running-Analyses#outputs) |
 | `--keep-work` | off | Since 3.0: keep the run's working files under `work/` in the output folder (FASTQ input: the baited and merged reads, the mini-assembly, the extended reads; tens to hundreds of megabytes a sample). Without it they are removed when the run ends, however it ends. Up to 2.x they were always kept, in `detailed_report/<sample>/` |
 | `--allow-partial` | off | Since 3.0: exit with code `0` when the run finishes with samples left out; without it such a run writes its reports and exits with code `3`. See [Exit codes](#exit-codes-and-stopping-a-run) |
-| `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read only, and since 3.0 the lengths of the first 1,000 reads. A sample with a faulty file is left out with a warning, and so is a sample of long reads (since 3.0). See [Input check](Running-Analyses#input-check) |
+| `--input-check` | `full` | How the input files are checked before the run: `full` reads every read of every FASTQ file and compares the read counts of the two files of a pair; `quick` reads the first read of each file for its format, and since 3.0 the lengths of the first 1,000 reads; it does not see a file cut short further on. A sample with a faulty file is left out with a warning, and so is a sample of long reads (since 3.0). See [Input check](Running-Analyses#input-check) |
 | `-g`, `--gel` | off | Also write the synthetic gel image as PNG (needs a graphical environment) |
 | `--tadpole-k` | `31` | FASTQ mode: Tadpole k-mer length |
 | `--tadpole-min-seed` | `2` | FASTQ mode: minimum k-mer count to seed a contig (Tadpole `mincountseed`) |
 | `--tadpole-min-cov` | `1` | FASTQ mode: minimum average contig coverage (Tadpole `mincov`) |
 | `--tadpole-min-contig` | `60` | FASTQ mode: minimum contig length kept (Tadpole `mincontig`); keep it below the shortest amplicon you expect |
-| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for a read-level call. Since 3.0 a product at least 2 reads hold under that share is listed as a minority product, not left out; see [Read-level calls](Reports#read-level-calls) |
-| `--read-extension` | `unreported` | FASTQ mode: which assays the reads carrying both primers are extended for, to find products longer than a read or merged pair. `unreported`: assays found in no contig and in no read. `target`: those, and assays that declare `size=` and show no product of that size yet. `off`: none. See [Read extension](Reports#read-extension-products-longer-than-a-read) |
+| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for the product to count. It applies to a product called from reads (one the mini-assembly missed, which at least 2 reads hold) and, since 3.0, to a product of the mini-assembly that fits in a read. Under that share the product is listed as a minority product, not left out (since 3.0). A high value therefore labels the mini-assembly's products of a pure sample too. See [Read-level calls](Reports#read-level-calls) |
+| `--read-extension` | `unreported` | FASTQ mode: which assays the reads carrying both primers are extended for, to find products longer than a read or merged pair. `unreported`: assays found in no contig and in no read (any product in the reads, a minority product or one in a single read too, keeps an assay out). `target`: those, and assays that declare `size=` and show no product of that size yet. `off`: none. See [Read extension](Reports#read-extension-products-longer-than-a-read) |
 | `--memory <GB>` | automatic | Memory the BBTools programs running at once share in FASTQ mode, each at most 64 GB; it also limits how many samples are searched for the primers at once, for assemblies too (since 0.15.3); fewer samples run at once rather than any getting under 4 GB. Set it on a computer shared with others; automatic is three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap (since 0.15.2). Named `--bbtools-memory` before 1.0; that name is still accepted, and giving both is an error |
 | `-v`, `--version` | | Print version |
 | `-h`, `--help` | | Print help |
@@ -266,6 +269,6 @@ Before 1.0 it printed the message, then the whole help on standard output.
 |---|---|
 | `0` | The run finished with every sample analysed: its reports and `log.txt` are written. A `--gel` that cannot draw the picture (no graphical environment) is a warning, and the run still ends with `0`. With `--allow-partial`, also a run that left samples out |
 | `3` | Since 3.0: the run finished and wrote its reports and `log.txt` in full, but left samples out (a faulty file, long reads; each named in a warning, in `log.txt` and in `samples.tsv`). The reports hold the samples analysed; the last line on standard error names those left out. Up to 2.x such a run ended with `0`, and a script could not tell it from a complete one without reading its reports. `--allow-partial` gives `0` |
-| `1` | The run started and failed, and the message says why: a primer file refused for what it holds, no sample that can be analysed, an output folder in use, a file of the earlier run that `--force` cannot remove, a program that failed, a run cancelled. Since 3.0 the run leaves `log.txt` in its folder, with its messages and how it ended |
+| `1` | The run could not be done, and the message says why: a primer file refused for what it holds, an input with no FASTA or FASTQ file, an input folder that cannot be read, no sample that can be analysed (every sample left out), an output folder in use, a file of the earlier run that `--force` cannot remove, a program that failed. Since 3.0 a run that fails once it has started leaves `log.txt` in its folder, with its messages and how it ended. A run refused before it starts leaves nothing, no folder and no `log.txt`: a primer file refused, an input with no FASTA or FASTQ file, an input folder that cannot be read |
 | `2` | The command line cannot be used as given: an unknown option, an option given twice (`-v -v` and `-h -h` too, since 1.0), a wrong value, a path that does not exist, an output folder that is the input folder or a file (since 1.0; before, a file exited with `1`), and since 3.0 an output folder that already holds a run (`--force` replaces it), a run of 2.x, or files of your own under names a run writes. Nothing is started, and nothing is written |
-| `130`, `143` | Stopped by Ctrl-C or `kill`: the external programs are stopped, the program prints `insilicoPCR was stopped before the run ended: its programs are stopped, and its reports are missing or incomplete (log.txt is written only by a run that ends), and its working files are left in the output folder (work/): the next run into it needs --force`, and no `log.txt` is written for the run |
+| `130`, `143` | Stopped by Ctrl-C (`130`) or `kill` (`143`), as a scheduler or a workflow manager stops a job; a run stopped this way does not end with `1`. The external programs are stopped, the program prints `insilicoPCR was stopped before the run ended: its programs are stopped, and its reports are missing or incomplete (log.txt is written only by a run that ends), and its working files are left in the output folder (work/): the next run into it needs --force`, and no `log.txt` is written for the run. `work/` and `sites/` stay in the folder, and the next run into it is refused (exit code `2`) until `--force` |

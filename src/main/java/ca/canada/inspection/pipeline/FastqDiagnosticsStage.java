@@ -65,13 +65,14 @@ public final class FastqDiagnosticsStage {
                     + "' in the report):", true),
             new QaGroup(List.of(Status.CALLED_BY_EXTENSION), n -> "FASTQ mode: " + n + " assay(s) have a product in"
                     + " no contig and in no read, called by extending reads (rows marked '"
-                    + ReadExtensionCaller.ROW_PREFIX + "' in the report; the extended read is the best-supported"
-                    + " path, not an assembled consensus):", true),
+                    + ReadExtensionCaller.ROW_PREFIX + "' in the report; the extended read is "
+                    + ReadExtensionCaller.PATH_NOT_CONSENSUS + "):", true),
             new QaGroup(List.of(Status.PRODUCT_NOT_DETECTED), n -> "FASTQ mode: " + n + " assay(s) have a product"
                     + " that their probe does not detect (rows with ProbeDetected 'no' in the report); the assay is"
                     + " not detected:", true),
             new QaGroup(List.of(Status.MINORITY_PRODUCT), n -> "FASTQ mode WARNING: " + n + " assay(s) have a"
-                    + " complete amplicon in a minority of the informative reads, reported as a minority product"
+                    + " complete amplicon in under the share of the informative reads a call needs"
+                    + " (--read-min-fraction), reported as a minority product"
                     + " (rows with Minority 'yes' in the report; contamination or mixed sample?):", true),
             new QaGroup(List.of(Status.WEAK_READ_SUPPORT), n -> "FASTQ mode WARNING: " + n + " assay(s) have a"
                     + " complete amplicon in too few of the informative reads and are NOT reported (contamination or"

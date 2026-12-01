@@ -199,27 +199,57 @@ public final class ReportTsv {
                         fields.numberOrZero(ReportColumn.REVERSE_MISMATCHES),
                         fields.numberOrZero(ReportColumn.REVERSE_THREE_PRIME),
                         fields.numberOrZero(ReportColumn.REVERSE_UNPAIRED), fields.tm(ReportColumn.REVERSE_TM)),
-                probe, minority(supported(source(description, fields.text(ReportColumn.SOURCE)),
-                        fields.text(ReportColumn.READS_SUPPORTING), fields.text(ReportColumn.READS_INFORMATIVE)),
+                probe, source(description, fields.text(ReportColumn.SOURCE),
+                fields.text(ReportColumn.READS_SUPPORTING), fields.text(ReportColumn.READS_INFORMATIVE),
                 "yes".equals(fields.text(ReportColumn.MINORITY))));
     }
 
     /**
-     * {@code source} with the reads' counts the report gives a product of the mini-assembly (since 3.0): a contig's
-     * row has them in its columns alone.
+     * Where a row read back from a report was called, from its {@code Contig Description}, its {@code Source}
+     * column and its read counts, with the minority label the report gives it.
      */
-    private static ReportRow.Source supported(ReportRow.Source source, String supporting, String informative) {
+    static ReportRow.Source source(String description, String written, String supporting, String informative,
+                                   boolean minority) {
+        return minority(supported(source(description, written), written, supporting, informative, minority),
+                minority);
+    }
+
+    /**
+     * {@code source} with the reads' counts the report gives a product of the mini-assembly (since 3.0): a contig's
+     * row has them in its columns alone. A row the {@code Source} column says was called from reads, whose
+     * description did not say so in words this release reads, is a call from reads with those counts: read as a
+     * contig's, the window said "Called on: assembly" of it, with read counts.
+     *
+     * @param written  the row's {@code Source} column
+     * @param minority whether the report labels the product a minority product: its share is then written so
+     *                 that it does not read as reaching the threshold it is under ({@link #share})
+     */
+    private static ReportRow.Source supported(ReportRow.Source source, String written, String supporting,
+                                              String informative, boolean minority) {
         if (!(source instanceof ReportRow.Source.Assembly assembly) || supporting.isEmpty() || informative.isEmpty()) {
             return source;
         }
         try {
-            int held = Integer.parseInt(supporting);
-            int could = Integer.parseInt(informative);
-            return new ReportRow.Source.Assembly(assembly.mini(), new ReportRow.Source.Reads(held, could,
-                    ReadLevelCaller.percent(could == 0 ? 0 : (double) held / could)));
+            int held = Integer.parseInt(supporting.strip());
+            int could = Integer.parseInt(informative.strip());
+            ReportRow.Source.Reads counts = new ReportRow.Source.Reads(held, could, share(held, could, minority));
+            return ReportColumn.READS.equals(written.strip()) ? counts
+                    : new ReportRow.Source.Assembly(assembly.mini(), counts);
         } catch (NumberFormatException e) {
             return source; // a report edited by hand: the product stays, without its counts
         }
+    }
+
+    /**
+     * The share of {@code held} in {@code could}, as text, as the run that wrote the report showed it: a minority's
+     * to a tenth, rounded down ({@link ReadLevelCaller#minorityShare}), so that it does not read as reaching the
+     * threshold it is under (8 of 27, 29.6%, read "30%" beside "minority", under 30%); any other to a whole percent.
+     * (A report does not hold its run's threshold: a minority's share was rounded against the nearest whole percent
+     * above it, and 6 of 44 read 13.6% here and 14% in the run's own HTML report.)
+     */
+    static String share(int held, int could, boolean minority) {
+        double fraction = could == 0 ? 0 : (double) held / could;
+        return minority ? ReadLevelCaller.minorityShare(fraction) : ReadLevelCaller.percent(fraction);
     }
 
     /** {@code source} as a minority's, when the report labels the product one (since 3.0). */
@@ -238,8 +268,13 @@ public final class ReportTsv {
         };
     }
 
+    /**
+     * The support of a call from reads, as its description gives it. The share is a whole percent, or one to a
+     * tenth (a minority's, 13.6%; one just under the threshold, 29.6%), which was not read: the row was taken for a
+     * contig's.
+     */
     private static final Pattern READ_SUPPORT = Pattern.compile(Pattern.quote(ReadLevelCaller.ROW_PREFIX)
-            + ": complete amplicon in (\\d+) of (\\d+) informative read\\(s\\) \\((\\d+%)\\)");
+            + ": complete amplicon in (\\d+) of (\\d+) informative read\\(s\\) \\((\\d+(?:\\.\\d+)?%)\\)");
     private static final Pattern EXTENSION_SUPPORT = Pattern.compile(Pattern.quote(ReadExtensionCaller.ROW_PREFIX)
             + ".*?(\\d+) of (\\d+) forward-seeded and (\\d+) of (\\d+) reverse-seeded reads");
 

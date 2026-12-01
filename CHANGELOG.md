@@ -4,6 +4,100 @@
 
 ### Towards 3.0
 
+- **Minority products, after a review of the three entries on them
+  below** (on simulated mixes of two versions of a product; none of this
+  is in a release).
+  - `no_product.tsv` keeps the probe's reason. Where most reads hold a
+    product without its probe and a minority hold it with the probe, the
+    minority product's row took the assay out of the file. The assay is
+    listed again, with why its probe does not detect the product: on
+    contigs too, with its best site and Tm there (it read "its accepted
+    sites lie elsewhere", with no site, when the minority version was a
+    contig: those sites are in that version). An assay whose only
+    products are minority products is not listed, as before, also when
+    its product without the probe is a minority product too.
+  - A product without its probe, called from reads, is counted on the
+    reads that hold it without the probe, and those alone. It counted the
+    reads with the probe too, beside the row of that version: 6 reads with
+    the probe and 15 without, of 21, read `yes` 6 of 21 and `no` 21 of 21.
+    They now read 6 of 21 and 15 of 21. Such a product needs 2 reads to be
+    listed, like any product called from reads: 6 reads with the probe and
+    1 without (a sequencing error) no longer give a `no` row.
+  - The reads list each version of a product that 2 reads or more hold,
+    as the contigs do, with the same counts. The version without the probe
+    was left out of the read-level rows whenever the version with the
+    probe was called; in a reaction of several assays (`mix=`) it was
+    merged into the version with the probe, whatever their counts. Each
+    version is now listed by its own reads: 17 reads with the probe and 4
+    without, of 21, give a `yes` row that counts and a `no` row labelled a
+    minority product, from reads as on contigs. The assay stays positive,
+    with status `CALLED_FROM_READS`. A contig with the probe no longer
+    stands for the reads without it. The contigs list more: a contig is
+    listed whatever the number of reads that hold it, 0 or 1 included,
+    and the reads never list a version 0 or 1 read holds.
+  - A product of the mini-assembly that no read holds is "0 of N", a
+    minority product, when 2 reads or more hold its other version. Where a
+    tenth of the copies keep a probe's site, Tadpole can build a contig
+    with the site though no single read holds the product whole with it.
+    That row had no counts, and made the sample positive. It now has
+    `ReadsSupporting` 0, `ReadsInformative` from the reads that could hold
+    it, and `Minority` `yes`. With one read of the other version, as many
+    as a sequencing error gives, the row is left as it was: a pure sample
+    with 3% of read errors read "0 of 2, minority", no longer positive. A
+    product longer than a read stays without counts.
+  - Sizes within 10 bp are one product, as before, and its row now shows
+    the size most reads hold (the smaller, of two held alike), on a read
+    of that size. It showed the size of the read that sorted first: 118 bp
+    for a sample with 10% of 118 bp and 90% of 125 bp.
+  - A share shown beside a minority label is always under the threshold
+    shown. The threshold is shown to a tenth of a percent, rounded up
+    (`--read-min-fraction 0.8914` reads 89.2%; it read 89%, under which
+    41 of 46 reads, 89.1%, read as reaching it), and a minority's share to
+    a tenth, rounded down (6 of 44 reads 13.6%; 8 of 27, 29.6%, not "30%";
+    199 of 200 under a share of 1, 99.5%, not "100%"). Whole numbers lose
+    their ".0" (30%, 25%). The rows, the HTML report, the gel and a report
+    read back show the same share: it read 14% in the HTML report and
+    13.6% read back. A share that is not a minority's is a whole percent,
+    as before.
+  - A minority product whose share has a decimal reads back from
+    `report.tsv` as a call from reads. The window's gel showed it as
+    "Called on: assembly", with read counts.
+  - Wording. The log, the HTML report, the gel's hover text and the
+    diagnostics say "under 30% (--read-min-fraction) of the reads that
+    could hold it", or "under the share a call needs", not "a minority of
+    the reads", which is untrue with a share above 0.5; one product is "1
+    product"; each contig row is counted, and the row without its probe
+    is named as such. A read-extension row no longer says the extended
+    read is "the best-supported path": see the entry on read extension
+    below.
+  - `--read-min-fraction`: its help, the window's tooltip and the settings
+    in `log.txt` say that the share also labels the mini-assembly's own
+    products that fit in a read. A run with a high share has them
+    labelled in a pure sample too, by design.
+  - The read extension is unchanged: in the default mode, any product of
+    an assay in the reads or on a contig, a minority product or one in a
+    single read too, stops the extension for that assay, and a longer
+    product of it is not looked for. The diagnostics say so for such an
+    assay, with the way to look for the size it declares:
+    `--read-extension target`.
+  - `--read-extension target` no longer ends its rounds on a product the
+    sample already shows. A short product in the reads, closed again by
+    the extended reads in round 1, settled the assay, and the declared
+    target, which more rounds would have reached, was never looked for
+    (in 2.x too). With 85% or 90% of a 3,214 bp target and the rest a
+    354 bp version in the reads, it now reports both (3 rounds, where it
+    took 1). Where no read holds the short version whole, the extended
+    reads still close it first, as a new product, and the rounds end
+    there: one simulated read set of 90/10 still gives the 354 bp product
+    alone. The rounds still end when the reads stop growing towards the
+    product, and after the last round. The default mode is unchanged: its
+    assays show no product.
+  - Known limits, now in the wiki and to be revisited after 3.0: the share
+    is a rough guide, not an allele fraction. The shares of two versions
+    add up to less than 1 (0.83 to 0.96 in simulated mixes), a true 50/50
+    mix can show one version under 30%, and 3% of read errors put the
+    product of a pure sample under 30%.
+
 - **An oligo of more than 100 bases is refused** when the primer file is
   read, with a message that names it: its melting temperature cannot be
   worked out reliably (the calculation, Primer3's, holds for duplexes of up
@@ -140,46 +234,75 @@
 
 - **A run that leaves samples out exits with code 3.** The run finishes
   and writes its reports in full for the samples analysed; samples left
-  out (a faulty file, long reads) are named as before, and on the last
-  line of standard error. The exit code was 0, and a script could not tell
-  such a run from a complete one without reading its reports.
-  `--allow-partial` gives 0. A run with no sample to analyse still fails
-  with code 1.
+  out (a faulty file, names that clash, long reads) are named as before, and on the last
+  line of standard error ("1 sample was not analysed (isolate_02): the
+  reports hold the 3 samples analysed. Exit code 3; give --allow-partial
+  for 0."). The application ends its output area with the same count and
+  names. The exit code was 0, and a script could not tell such a run
+  from a complete one without reading its reports. `--allow-partial`
+  gives 0. A run with no sample to analyse still fails with code 1; its
+  message reads "every sample is left out", where it read "every input
+  file is faulty" (a file of long reads is not faulty). The benchmark
+  takes exit code 3 for a finished run, and scores the cases of a sample
+  left out as `NOT_ANALYSED`: not right, and no negative. No scenario
+  means a sample to be left out: such a case fails the benchmark's exit
+  status, as a run that did not finish does, with a baseline or without
+  (a concordance, whose samples are the user's, is not failed for it).
 
 - **Long reads are refused.** A FASTQ sample where more than 1 read in
   100 is longer than 1,000 bases (Nanopore, PacBio) is left out by the
   input check as not analysed, with what it found ("193 of 300 reads are
   longer than 1,000 bases, the longest 15,302"): neither positive nor
-  negative, in `report_samples.tsv`, the log, `QAlog.txt` and the HTML
-  report as any sample left out. It was baited, assembled and called by
-  rules made for short reads, and its negatives were worth nothing. Give
-  an assembly of the reads. One stray long record in a file of short reads
-  does not refuse a sample. The sample model has a library kind (short or
-  long reads), for a mode of their own later.
+  negative, in the run's warnings, `log.txt`, `samples.tsv`,
+  `results.json`, `run.json` and the HTML report as any sample left out.
+  It was baited, assembled and called by rules made for short reads, and
+  its negatives were worth nothing. Give an assembly of the reads.
+  Sequences already assembled and saved as FASTQ (contigs, a reference)
+  are refused the same way when they are longer than 1,000 bases: give
+  them as FASTA. Shorter ones, such as most Sanger reads, are run as
+  short reads, which they are not. In a sample of 100 reads or more, one
+  stray long record does not refuse the sample. `--input-check quick`
+  judges a sample by the first 1,000 reads of each file, and its message
+  says which reads it looked at ("999 of the first 1,000 reads are longer
+  ...", "49 of the 59 reads before a fault in the file ...", or for a
+  pair what it looked at in each file). The HTML report's tile for
+  samples left out reads "samples not analysed" (it added "faulty input
+  files", which a file of long reads is not), and the hint of its "Input
+  not analysed" section, like `log.txt`, names each reason a sample is
+  left out with its own advice: replace a faulty file, rename files whose
+  names clash or make no sample name, assemble long reads. The sample
+  model has a library kind (short or long reads), for a mode of their own
+  later.
 
 - **A product of the mini-assembly takes the reads' counts, and can be a
   minority product too.** A contig is built of the reads of every version
   of a locus: in a sample where a fifth of the copies keep a probe's site,
   Tadpole builds a contig with the site and one without, and the sample
   was detected with nothing to say on how few reads. A product of the
-  mini-assembly that reads hold whole now has `ReadsSupporting` and
+  mini-assembly that fits in a read now has `ReadsSupporting` and
   `ReadsInformative` (the reads that hold that version of it, and those
   that could) and `Minority` `yes` under `--read-min-fraction`. The
-  product is listed in any case. The log and `QAlog.txt` warn of each.
-  A product no read holds whole (longer than a read) has no count and no
-  label. On the benchmark's read cases, 44 contig products carry counts,
-  the lowest share 80%, none a minority; verdicts unchanged.
+  product is listed in any case, whatever the number of reads that hold
+  it whole (none or one included): the rule of 2 reads is for products
+  called from reads. The run's messages and `log.txt` warn of each. A
+  product longer than a read has no count and no label. On the
+  benchmark's read cases, 44 contig products carry counts, the lowest
+  share 80%, none a minority; verdicts unchanged.
 
 - **Read-extension products get no minority label**, by decision: the
   share of extended reads that hold a product is not a share of the
-  sample. The extension follows the best-supported path, so of two
-  versions of a product longer than a read it reports one (mixes of a
-  4,000 bp product with a 4,300 bp allele at 50/50, 80/20 and 90/10 each
-  give the 4,000 bp product alone, in every extended read), and a single
-  product whose primers have other sites in the genome is held by a small
-  share of the extended reads (15% with 5 other sites each). This is now
-  a known gap in the Limitations page; the rule for extension products is
-  unchanged.
+  sample. Of two versions of a product longer than a read, the extension
+  usually reports one, sometimes both, and not necessarily the commoner
+  one. Mixes of a 4,000 bp product with a 4,300 bp allele at 50/50, 80/20
+  and 90/10 each gave the 4,000 bp product alone, in every extended read;
+  with 80% of a 3,514 bp version and 20% of a 3,214 bp one, two of three
+  read sets gave the 20% version alone and one gave both. (This entry
+  said that the extension follows the best-supported path, and so did
+  each extension row of the report; the rows now say "a path the reads
+  extended from a primer agree on".) A single product whose primers have
+  other sites in the genome is held by a small share of the extended
+  reads (15% with 5 other sites each). This is now a known gap in the
+  Limitations page; the rule for extension products is unchanged.
 
 - **A product a minority of the reads holds is listed, as a minority
   product.** A product called straight from reads needed 2 reads and
@@ -194,18 +317,18 @@
   - The assay is neither positive nor negative. HTML report: a state of its
     own, **Minority product** (`◔`), with the product's size, its share in
     the hover text, and a tile. Gel: the band is drawn in a light grey,
-    with the legend entry **Minority product**. `report_samples.tsv`:
+    with the legend entry **Minority product**. `samples.tsv`:
     counted in `Products`, not in `Detected`.
   - Diagnostics: new status `MINORITY_PRODUCT`. `WEAK_READ_SUPPORT` is now
     a product in one read only, still not reported.
   - The share labels a product and never hides one, as a declared size
-    does. This step covers the products called from reads; those found by
-    read extension and on the contigs of the mini-assembly keep their own
-    rules for now.
+    does. This entry covers the products called from reads. The products
+    on the contigs of the mini-assembly take the same label, and those
+    found by read extension take none: see the two entries above.
 
 - **The best rejected site is the one most like the primer, and a site
   nearer to being accepted is named beside it.** `BestSite` in
-  `report_no_product.tsv` is the site that differs least from the oligo;
+  `no_product.tsv` is the site that differs least from the oligo;
   when a site of another place passes the 3' rule and melts within 5 °C
   of the Tm needed, the reason adds "another site comes nearer to being
   accepted: it melts at 49.9 °C (...)". The two are different questions,
@@ -227,7 +350,7 @@
   without its probe called from reads, or by read extension, now gives
   the probe's best place in its row (`ProbeLocation`, `ProbeSize`,
   `ProbeMismatches`, `ProbeTm` were empty), and
-  `report_no_product.tsv` names it. A probe place cut by the end of a
+  `no_product.tsv` names it. A probe place cut by the end of a
   read is not shown: part of it lies outside the product.
 
 - **In a reaction of several assays (`mix=`), assays with different probes
@@ -259,16 +382,16 @@
     its own, **Probe not detected** (`⊘`), with a tile and a legend entry.
     It read "No product" beside "a product was found". Negative as before.
     A product its probe does not detect is marked in a cell's hover text.
-  - `report_no_product.tsv`: for a product called from reads, or by read
+  - `no_product.tsv`: for a product called from reads, or by read
     extension, without its probe, the probe is said to have no accepted
     site in the product the reads hold (it said "none was found in the
     mini-assembly"), and the primers of such a product are no longer
     listed as without a site.
-  - `report_no_product.tsv`: a probe's reason says where it was looked
+  - `no_product.tsv`: a probe's reason says where it was looked
     for, "no site between its primers' sites reaches 55 °C": it read "no
     site reaches 55 °C" for a probe with a perfect site elsewhere in the
     sequence, where a probe is not looked for.
-  - `report_no_product.tsv`: a probe with accepted sites, none of them in
+  - `no_product.tsv`: a probe with accepted sites, none of them in
     the product, is named with that reason (the row had no oligo). In a
     `mix=` reaction, an assay whose read product without its probe is
     reported under another assay gets the probe's reason too.
@@ -288,7 +411,7 @@
     default rule accepts it. And a site cut by the end of a linear
     sequence keeps to the length limit too (it could have one base more
     deleted than a site may).
-  - `QAlog.txt` counted an assay whose product is in the report, not
+  - `log.txt` counted an assay whose product is in the report, not
     detected, among those with "no product": it is counted apart, as "a
     product its probe does not detect". The "Why no product" section of
     the HTML report says it lists those assays too.
@@ -311,7 +434,7 @@
   - Read extension goes on for an assay whose only closed product lacks
     its probe while some extended read holds the product with the probe:
     later rounds may close it with the probe.
-  - `report_no_product.tsv`: an oligo's best rejected site no longer
+  - `no_product.tsv`: an oligo's best rejected site no longer
     depends on the order the sites are met in (three sites could each be
     "closer" than the next); the order is the one of the entry above. An
     assay whose product is reported without its probe gets the probe's
@@ -329,7 +452,7 @@
     probe or without, it is closed all the same, checked against the read
     pairs, and reported with `ProbeDetected` `no`; not a second time when
     the mini-assembly or the reads report it without its probe already.
-  - New status in `report_fastq_diagnostics.tsv`, `PRODUCT_NOT_DETECTED`:
+  - New status in `fastq_diagnostics.tsv`, `PRODUCT_NOT_DETECTED`:
     the sample holds the product (in the mini-assembly, in reads or in
     extended reads) but its probe does not detect it. Such an assay read
     as `NOT_IN_READS` or `NOT_CLOSED_BY_EXTENSION`, "no complete
@@ -342,11 +465,16 @@
   - A product is detected when the reads that hold it with an accepted
     probe site are enough for a call on their own, as before (at least 2
     reads or pairs, and `--read-min-fraction` of the informative reads).
-  - When they are not, but the reads that hold the product are, with the
-    probe or without, the product is reported with `ProbeDetected` `no`,
-    on the support of all of them. The assay stays not detected (its
-    diagnostics status, `PRODUCT_NOT_DETECTED`, is in the entry above).
-  - Nothing is added when the mini-assembly reports the product already.
+  - A product that at least 2 reads hold without an accepted probe site
+    is reported with `ProbeDetected` `no`, on the support of those reads,
+    whether or not the product is also called with its probe (changed in
+    the review of the minority products, at the top of this list: it was
+    reported on the support of all the reads that hold the product, and
+    only when those with the probe were too few for a call). An assay
+    with no product its probe detects stays not detected (its diagnostics
+    status, `PRODUCT_NOT_DETECTED`, is in the entry above).
+  - Nothing is added when the mini-assembly reports the product without
+    its probe already.
 
 - **A product without its probe is reported, as not detected.** For an
   assay with a probe, a product in which the probe has no accepted site had
@@ -359,7 +487,7 @@
   - On a `no` row the probe columns give the probe's best rejected site
     within the product (the highest-melting), when the search kept one
     there; otherwise only the probe's name.
-  - The assay stays not detected: it is still in `report_no_product.tsv`,
+  - The assay stays not detected: it is still in `no_product.tsv`,
     the HTML report does not count it as positive (its cell says why, and
     the products table tags the probe "not detected"), and the steps that
     ask whether an assay has its product are told it has none.
@@ -377,7 +505,7 @@
   search only.
   - **Breaking:** the reports name it by its own ID: `ForwardPrimer`,
     `ReversePrimer` and `Probe` in `report.tsv`, `Oligo` in
-    `report_no_product.tsv`, and the HTML report say `toxA-F` where 2.x said
+    `no_product.tsv`, and the HTML report say `toxA-F` where 2.x said
     `toxA-F_3`. A sample's table of sites and `primer_tmp.fasta` still name
     the sequence.
   - Nothing changes in which sites are accepted: every sequence the oligo
@@ -389,12 +517,12 @@
     site in 20 (up to 2.5 °C lower), and some sites near the minimum were
     no longer accepted.
   - The HTML report's run details list the degenerate oligos with the
-    number of sequences each stands for; the log and `QAlog.txt` already
-    gave it with each oligo's Tm.
+    number of sequences each stands for; `log.txt` already gave it with
+    each oligo's Tm.
   - A primer named like a sequence of a degenerate one (`X-F_1` beside a
     degenerate `X-F`) no longer stops the run: the two are two primers of
     one role.
-  - In `report_no_product.tsv` a degenerate oligo has one best site, the
+  - In `no_product.tsv` a degenerate oligo has one best site, the
     closest of those of its sequences.
 
 - **A site in place of a BLAST hit.** Inside the program a primer or probe
@@ -420,8 +548,7 @@
   search find its own alignment of an oligo on the bases under a site, is
   removed: only a run with BLAST used it. A site's Tm is that of the oligo
   where its alignment puts it, and so is an oligo's own Tm, on its perfect
-  complement (the Tms in the log and `QAlog.txt`, and the "unlikely to
-  anneal" notes).
+  complement (the Tms in `log.txt`, and the "unlikely to anneal" notes).
   - Nothing changes in the results: every benchmark case is the same as its
     baseline. The two calculations give an oligo of 7 to 60 bases the same
     Tm on its complement (checked on 20,000, repeats and palindromes among
@@ -429,7 +556,7 @@
   - An oligo longer than 60 bases has the Tm of the whole of it in the log,
     as its sites already had; 2.x gave that of its 3'-most 60 (half a degree
     apart at most on the cases tested).
-  - `report_no_product.tsv` names a probe only where it was looked for,
+  - `no_product.tsv` names a probe only where it was looked for,
     between two sites of its primers that face each other, whatever built
     the run's options (a test that built them as 2.x did still named one
     looked for nowhere).
@@ -451,13 +578,13 @@
     `BLAST+` line. The ZIP without a runtime, and so the conda package,
     needs Java and BBTools only (the Bioconda recipe still lists `blast`
     until it is updated for 3.0).
-  - `QAlog.txt` has no `BLAST Location` line; `Tools:` names BBTools and
+  - `log.txt` has no `BLAST Location` line; `Tools:` names BBTools and
     Java; the run's settings say
     `Search for primer sites: the program's own`. The environment variable
     `INSILICOPCR_FINDER` and the property `insilicopcr.finder`, which chose
     the search for one unreleased day, are no longer read.
   - What is kept from BLAST is the shape of the per-sample table
-    (`detailed_report/<sample>/<sample>.tsv`, the columns 2.x asked of
+    (`sites/<sample>.tsv`, the columns 2.x asked of
     blastn), and with it the names of the classes that read it. The 2.x way
     of working out a site's Tm, which only a run with BLAST used, was still
     in the code after this change; the entry above removes it.
@@ -495,11 +622,11 @@
     - `-e` changes nothing (a run given one says so): the search has no
       such cut-off.
   - What a run says: `Search for primer sites: the program's own` among its
-    settings (log, `QAlog.txt`, the HTML report's run details), in place of
+    settings (`log.txt`, the HTML report's run details), in place of
     the e-value; `Tools:` no longer names BLAST+, which is not started, and
     no primer database is made (`primer_tmp.fasta.n*`);
     `Completed the search for primer sites` in place of `Completed BLAST`;
-    `no site: none was found` in `report_no_product.tsv`.
+    `no site: none was found` in `no_product.tsv`.
   - The benchmark judges by 3.0's rule: the oligo's Tm where it differs
     least from the planted site (2 for a mismatch, 3 for each base of an
     indel), found by a small alignment of the benchmark's own, on the bases
@@ -549,7 +676,7 @@
   - The rest of the genome is not searched for probes: on a 3.3 Mb assembly
     with 300 probe assays, 6 s instead of 88 s, and the same probe site in
     each product.
-  - `report_no_product.tsv` names a probe only where it was looked for,
+  - `no_product.tsv` names a probe only where it was looked for,
     between primer sites that face each other, with its best site there;
     otherwise the line is about the primers.
   - On reads a probe is also looked up along each read, as before: reads
@@ -584,14 +711,14 @@
     ordinary primer's last bases have their Tm worked out, where the fitted
     score let 2.8% through (0.12% instead of 12% for primers melting above
     66 °C).
-  - An oligo's best site, which `report_no_product.tsv` names when none is
+  - An oligo's best site, which `no_product.tsv` names when none is
     accepted, is now the highest-melting of all the places that hold the
     primer's last bases: the three highest-melting places that do not pass
     are kept for each oligo, found with the same limit at a lower
     temperature, and no longer its three best-scoring alignments. For a
     primer under the default 3' rule, as many are kept of the places where
     its last bases do not pair.
-  - A sample's table of sites (`detailed_report/<sample>/<sample>.tsv`)
+  - A sample's table of sites (`sites/<sample>.tsv`)
     holds fewer rejected sites: those that could have melted at the minimum,
     and those kept for each oligo's best site.
   - A structure whose enthalpy is not negative is no duplex for the Tm rule
@@ -611,7 +738,7 @@
     sequence does not end, is no longer reported as a site cut by a sequence
     end.
 
-- `report_no_product.tsv`, with BLAST as with the finder: of two places that
+- `no_product.tsv`, with BLAST as with the finder: of two places that
   both look like an oligo's site, one failing the 3' rule and one melting
   within 10 °C of the minimum, the one that differs less from the oligo is
   named as its best site (2 for a mismatch, 3 for each base of an indel); it

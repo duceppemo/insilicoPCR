@@ -71,6 +71,20 @@ record ReportGrid(Set<String> samples, Set<String> assays, Map<String, Map<Strin
                          ExpectedSizes sizes, List<Finding> findings, List<SplitAcrossContigs.Split> splits,
                          Map<String, Map<String, List<Products.Shared>>> listedUnder,
                          java.util.function.ToIntFunction<String> primerLength) {
+        return of(products, sampleNames, assays, sizes, findings, splits, listedUnder, primerLength, Double.NaN);
+    }
+
+    /**
+     * As {@link #of(List, Collection, List, ExpectedSizes, List, List, Map, java.util.function.ToIntFunction)}.
+     *
+     * @param readMinFraction the share of the informative reads a call from reads needs
+     *                        ({@code --read-min-fraction}), which a cell of minority products names; {@code NaN}
+     *                        when it is not known
+     */
+    static ReportGrid of(List<HtmlReport.Product> products, Collection<String> sampleNames, List<String> assays,
+                         ExpectedSizes sizes, List<Finding> findings, List<SplitAcrossContigs.Split> splits,
+                         Map<String, Map<String, List<Products.Shared>>> listedUnder,
+                         java.util.function.ToIntFunction<String> primerLength, double readMinFraction) {
         Set<String> samples = new TreeSet<>(sampleNames);
         Set<String> assayOrder = new TreeSet<>(assays);
         Map<String, List<HtmlReport.Product>> byPair = new HashMap<>();
@@ -130,12 +144,13 @@ record ReportGrid(Set<String> samples, Set<String> assays, Map<String, Map<Strin
                 }
                 HtmlReport.Cell cell;
                 if (shared.isEmpty()) {
-                    cell = HtmlReport.cell(assay, own, sizes, findingByPair.get(key), splitByPair.get(key));
+                    cell = HtmlReport.cell(assay, own, sizes, findingByPair.get(key), splitByPair.get(key),
+                            readMinFraction);
                 } else {
                     List<HtmlReport.Product> all = new ArrayList<>(own);
                     all.addAll(shared);
                     HtmlReport.Cell decided = HtmlReport.cell(assay, all, sizes, findingByPair.get(key),
-                            splitByPair.get(key));
+                            splitByPair.get(key), readMinFraction);
                     // Before what the cell says, when the products listed elsewhere are all it has; after it,
                     // when it has products under its own name too, which may be the ones that decide it.
                     boolean only = own.isEmpty();

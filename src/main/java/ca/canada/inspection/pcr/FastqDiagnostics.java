@@ -38,15 +38,17 @@ public final class FastqDiagnostics {
          */
         CALLED_BY_EXTENSION("product in no contig and in no read, called by extending reads"),
         /**
+         * Enough reads hold a complete amplicon, but under the share of the informative reads a call needs (since
+         * 3.0): the product is in the report, labelled a minority product; the assay is neither positive nor
+         * negative. (It said "a minority of the informative reads", untrue with --read-min-fraction above a half.)
+         */
+        MINORITY_PRODUCT("complete amplicon in enough reads to list it, but under the share of the informative"
+                + " reads a call needs (--read-min-fraction); reported as a minority product"),
+        /**
          * Some reads hold a complete amplicon, but too few of the reads that cover the
          * same locus and could have shown it: possibly contamination, index hopping or
          * a mixed sample. Not reported.
          */
-        /**
-         * Enough reads hold a complete amplicon, but they are a minority of the informative reads (since 3.0): the
-         * product is in the report, labelled a minority product; the assay is neither positive nor negative.
-         */
-        MINORITY_PRODUCT("complete amplicon in a minority of the informative reads; reported as a minority product"),
         WEAK_READ_SUPPORT("complete amplicon in too few of the informative reads; not reported"),
         /** Both primers are in the reads, but no read holds a complete amplicon. */
         NOT_IN_READS("primers found in reads, but no read holds a complete amplicon"),
@@ -296,12 +298,19 @@ public final class FastqDiagnostics {
                                 readDetail, ""), null).kind() == AssayVerdict.Kind.NONE);
                 // What "seen in too few reads" counts is the product with its probe: said, beside the same
                 // product reported without it. (A product withheld by the read pairs is named in its own clause,
-                // after what the reads hold.)
+                // after what the reads hold.) Said too of a product called from reads, beside what other reads
+                // hold without its probe: each version is counted on its own reads, and the status stays the
+                // call's (a few reads that lack the probe do not make the assay "not detected").
+                boolean besideReads = status == Status.CALLED_FROM_READS
+                        && !reads.undetected().getOrDefault(assay, List.of()).isEmpty();
                 readDetail = negative ? withoutProbe
-                        : (status == Status.WEAK_READ_SUPPORT || status == Status.MINORITY_PRODUCT
+                        : (status == Status.WEAK_READ_SUPPORT || status == Status.MINORITY_PRODUCT || besideReads
                         ? "with its probe, " : "") + readDetail + "; "
                         + withoutProbe;
                 status = negative ? Status.PRODUCT_NOT_DETECTED : status;
+            }
+            if ((status == Status.MINORITY_PRODUCT || status == Status.WEAK_READ_SUPPORT) && outcome == null) {
+                readDetail += notExtended(assay, products, primers.expectedSizes());
             }
             List<ReportRow> assembledWithoutProbe = withoutProbeAssembled.getOrDefault(assay, List.of());
             AssemblyFinding assembly = assembledWithoutProbe.isEmpty() ? classifyAssembly(group, sample, contigLengths)
@@ -368,6 +377,24 @@ public final class FastqDiagnostics {
             parts.add(withheldByPairs(unconfirmed));
         }
         return String.join("; ", parts);
+    }
+
+    /**
+     * Said of an assay whose only products in the reads are a minority product, or one in a single read, that the
+     * reads were not extended for: a product of it longer than a read was not looked for (the default mode extends
+     * the reads of no assay that a read holds a product of, a minority or not), and how to look for the size it
+     * declares. Empty when the reads hold the size it declares (that one was found).
+     */
+    static String notExtended(String assay, List<ReadCall> products, ExpectedSizes sizes) {
+        boolean targetHeld = products.stream().anyMatch(product -> product.sizes().stream()
+                .anyMatch(size -> sizes.label(assay, size) == ExpectedSizes.Label.TARGET));
+        if (targetHeld) {
+            return "";
+        }
+        // Not "as they hold a product": with --read-extension off no assay is extended, and this is all it knows.
+        return "; the reads were not extended for it: a longer product was not looked for (--read-extension target"
+                + " looks for " + (sizes.smallestTarget(assay).isPresent() ? "the declared size)"
+                : "a size declared with size=)");
     }
 
     /** Reportable products first, then by decreasing support. */
@@ -487,8 +514,10 @@ public final class FastqDiagnostics {
     /** E.g. {@code reads extended through the reads baited in rounds hold a product of 1074 bp (…)}. */
     /**
      * Where the sample holds a product of the assay that its probe does not detect, e.g. {@code reads hold a product
-     * of 131 bp (5 of 5 informative read(s) (100%)), without an accepted site of its probe: reported as not
-     * detected}; empty when it holds none.
+     * of 131 bp (5 of 5 informative read(s) (100%)), without an accepted site of its probe: not detected}; empty
+     * when it holds none. The reads' counts are of the reads that hold the product without the probe
+     * ({@code inReads}: {@link ReadEvidence#undetected}); under the share a call needs it is said to be a minority
+     * product, as its row is labelled.
      */
     private static String withoutProbe(List<ReportRow> assembled, List<ReadCall> inReads,
                                        List<ReadExtensionCaller.Product> extended) {
@@ -499,7 +528,8 @@ public final class FastqDiagnostics {
             clauses.add("the mini-assembly holds a product of " + join(sizes) + " bp");
         }
         for (ReadCall product : inReads) {
-            clauses.add("reads hold a product of " + product.sizeSummary() + " bp (" + product.supportSummary() + ")");
+            clauses.add("reads hold a product of " + product.sizeSummary() + " bp (" + product.supportSummary() + ")"
+                    + (product.isMinority() ? ", a minority product" : ""));
         }
         if (!extended.isEmpty()) {
             clauses.add(calledByExtension(extended));

@@ -119,8 +119,9 @@ final class Concordance {
                 onAssemblies.seconds(), onAssemblies.exitCode()));
         scorecard.timings().add(new Scorecard.Timing("concordance", "reads", samples.size(), assays.size(),
                 onReads.seconds(), onReads.exitCode()));
-        boolean failed = onAssemblies.exitCode() != 0 || onReads.exitCode() != 0;
-        Observed reference = onAssemblies.exitCode() == 0 ? Observed.of(onAssemblies.output()) : null;
+        // A run that left samples out (exit 3) is a finished run: the cases of those samples say so, below.
+        boolean failed = !onAssemblies.finished() || !onReads.finished();
+        Observed reference = onAssemblies.finished() ? Observed.of(onAssemblies.output()) : null;
         Observed observed = failed ? null : Observed.of(onReads.output());
 
         // Every assay of the panel in every sample, and any product reported under another name (two assays).
@@ -139,7 +140,14 @@ final class Concordance {
             String category = "the panel's assays";
             String note = "";
             boolean scored = true;
-            if (cut != null) {
+            // A sample left out of a run is not analysed, which is no negative: without its assembly there is no
+            // reference to score its reads by; without its reads, the case is not right, and says why.
+            boolean noReference = !failed && reference.notAnalysed(key.sample());
+            boolean noReads = !failed && observed.notAnalysed(key.sample());
+            if (noReference) {
+                scored = false;
+                note = "its assembly was not analysed: no reference";
+            } else if (cut != null) {
                 boolean own = designedFor.get(key.assay()).equals(key.sample());
                 category = own ? "designed, " + cut.size() + " bp" : "designed for another sample";
                 // Scored where it was cut only when the assembly gives its product and no other.
@@ -148,7 +156,8 @@ final class Concordance {
             }
             scorecard.add(new Scorecard.Line("concordance/" + key.sample() + ":" + key.assay(), "concordance", "reads",
                     category, key.sample(), key.assay(), Scorecard.sizes(expected), Scorecard.sizes(got),
-                    failed ? Scorecard.Result.FAILED : Scorecard.result(expected, got, true), scored,
+                    failed ? Scorecard.Result.FAILED : noReference || noReads ? Scorecard.Result.NOT_ANALYSED
+                            : Scorecard.result(expected, got, true), scored,
                     failed ? "run failed" : observed.said(key), note));
         }
     }

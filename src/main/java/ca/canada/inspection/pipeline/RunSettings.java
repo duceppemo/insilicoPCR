@@ -113,11 +113,15 @@ public final class RunSettings {
                 : "automatic: " + ChildJavaMemory.automatic();
     }
 
-    /** What a read-level call needs, with this share of informative reads. */
+    /**
+     * What a read-level call needs, with this share of informative reads; and that the share labels the
+     * mini-assembly's own products too, those that fit in a read (since 3.0: a run with a high share has them
+     * labelled, by design, and the setting said nothing of them).
+     */
     public static String readLevelCalls(double readMinFraction) {
         return "at least " + ReadLevelCaller.MIN_SUPPORTING_READS + " reads or read pairs and "
-                + Math.round(100 * readMinFraction) + "% of informative reads (under that share, listed as a"
-                + " minority product)";
+                + ReadLevelCaller.threshold(readMinFraction) + " of informative reads (under that share, listed as a"
+                + " minority product; so is a product of the mini-assembly that fits in a read)";
     }
 
     /** What the read extension does in {@code mode}. */

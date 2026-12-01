@@ -27,6 +27,59 @@ class ScorecardTest {
     }
 
     @Test
+    void aRunThatLeftSamplesOutIsAFinishedRun() {
+        // Exit code 3 (since 3.0) counted as a failed run: one sample left out failed every case of a scenario,
+        // and of a whole concordance.
+        assertTrue(new App.Run(0, 1, Path.of("output"), Path.of("log")).finished());
+        assertTrue(new App.Run(3, 1, Path.of("output"), Path.of("log")).finished());
+        for (int failed : List.of(1, 2, 130, 143, -1)) {
+            assertTrue(!new App.Run(failed, 1, Path.of("output"), Path.of("log")).finished(), "exit " + failed);
+        }
+    }
+
+    @Test
+    void aSampleTheRunLeftOutIsNotScoredAsANegative() {
+        // Such a sample has no product in the report, as a negative has: its cases that expect none must not
+        // count as right, nor those that expect a product as plainly missed.
+        Scenario scenario = new Scenario("suite", "scenario", 1);
+        scenario.assembly("kept", List.of());
+        scenario.assembly("left", List.of());
+        scenario.expect("found", "category", "kept", "a", "", 100);
+        scenario.expect("none", "category", "kept", "b", "");
+        scenario.expect("product", "category", "left", "a", "", 100);
+        scenario.expect("nothing", "category", "left", "b", "");
+        Observed observed = Observed.ofText("Sample\tAssay\tAmpliconSize\nkept\ta\t100\n", "", "", "",
+                "Sample\tStatus\tInput\nkept\tanalysed\tFASTA\nleft\tnot-analysed\tFASTQ\n");
+        Scorecard scorecard = new Scorecard();
+
+        scorecard.add(scenario, new App.Run(3, 1, Path.of("output"), Path.of("log")), observed);
+
+        Map<String, Scorecard.Result> results = new java.util.TreeMap<>();
+        scorecard.lines().forEach(line -> results.put(line.key(), line.result()));
+        assertEquals(Map.of("suite/found", Scorecard.Result.FOUND, "suite/none", Scorecard.Result.ABSENT,
+                "suite/product", Scorecard.Result.NOT_ANALYSED, "suite/nothing", Scorecard.Result.NOT_ANALYSED), results);
+        assertTrue(!Scorecard.Result.NOT_ANALYSED.correct);
+        assertEquals(List.of(Observed.NOT_ANALYSED, Observed.NOT_ANALYSED), scorecard.lines().stream()
+                .filter(line -> line.sample().equals("left")).map(Scorecard.Line::said).toList());
+        assertTrue(scorecard.summary().contains("Scored cases: 4, correct: 2, not: 2."), scorecard.summary());
+        assertTrue(scorecard.compare(Scorecard.readBaselineText(scorecard.baseline())).none());
+        // No scenario means a sample to be left out: the benchmark fails, as for a run that did not finish (it
+        // ended with exit status 0 when run without a baseline).
+        assertTrue(scorecard.failing());
+        assertTrue(!scorecard.runFailed(), "the run finished: a concordance is not failed for it");
+        Scorecard kept = new Scorecard();
+        Scenario sound = new Scenario("suite", "sound", 1);
+        sound.assembly("kept", List.of());
+        sound.expect("found", "category", "kept", "a", "", 100);
+        kept.add(sound, new App.Run(0, 1, Path.of("output"), Path.of("log")), Observed.ofText(
+                "Sample\tAssay\tAmpliconSize\nkept\ta\t100\n", "", "", "", "Sample\tStatus\tInput\nkept\tanalysed\tFASTA\n"));
+        assertTrue(!kept.failing());
+        Scorecard failed = new Scorecard();
+        failed.add(sound, new App.Run(1, 1, Path.of("output"), Path.of("log")), null);
+        assertTrue(failed.failing());
+    }
+
+    @Test
     void aBaselineIsComparedCaseByCase() {
         Scorecard scorecard = scored(Map.of("kept", List.of(100), "lost", List.of(), "gained", List.of(100),
                 "still", List.of(), "extra", List.of(100, 200)), "now said");

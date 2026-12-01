@@ -8,9 +8,14 @@ import ca.canada.inspection.util.InputCheck;
 import java.nio.file.Path;
 import java.util.Objects;
 
-/** Immutable runtime-independent pipeline configuration. */
+/**
+ * Immutable runtime-independent pipeline configuration.
+ *
+ * @param inputs the files and folders of sequence files to analyse, one or more (several since 3.0), in the order
+ *               given: a sample is the files of one name in one of them
+ */
 public record PipelineConfig(
-        Path input,
+        java.util.List<Path> inputs,
         Path output,
         Path primers,
         int threads,
@@ -25,11 +30,20 @@ public record PipelineConfig(
         boolean force,
         java.util.List<String> command
 ) {
+    /** The inputs as one text, for a message or a line of a log: one path, or the paths with a comma between. */
+    public String inputsText() {
+        return inputs.stream().map(Path::toString).collect(java.util.stream.Collectors.joining(", "));
+    }
+
     /** {@link #bbtoolsMemoryGiB} for the budget {@link ChildJavaMemory} works out from the computer. */
     public static final int AUTOMATIC_BBTOOLS_MEMORY = 0;
 
     public PipelineConfig {
-        input = Objects.requireNonNull(input, "input").toAbsolutePath().normalize();
+        inputs = Objects.requireNonNull(inputs, "inputs").stream()
+                .map(input -> Objects.requireNonNull(input, "input").toAbsolutePath().normalize()).toList();
+        if (inputs.isEmpty()) {
+            throw new IllegalArgumentException("No input: give a file or a folder of sequence files");
+        }
         output = Objects.requireNonNull(output, "output").toAbsolutePath().normalize();
         primers = Objects.requireNonNull(primers, "primers").toAbsolutePath().normalize();
         Objects.requireNonNull(ampliconOptions, "ampliconOptions");
@@ -45,27 +59,48 @@ public record PipelineConfig(
             throw new IllegalArgumentException("--memory must be a number of GB, or 0 for automatic, got: "
                     + bbtoolsMemoryGiB);
         }
-        if (sameFolder(output, input)) {
-            // The run writes its reports there: a report of an earlier run would be taken for a sample's file.
-            throw new IllegalArgumentException("The output folder must not be the input folder: " + output);
+        for (int at = 0; at < inputs.size(); at++) {
+            Path input = inputs.get(at);
+            if (sameFolder(output, input)) {
+                // The run writes its reports there: a report of an earlier run would be taken for a sample's file.
+                throw new IllegalArgumentException("The output folder must not be the input folder: " + output);
+            }
+            for (Path other : inputs.subList(0, at)) {
+                // Its files would be found twice, and its samples left out as two files of one name.
+                if (sameFolder(other, input)) {
+                    throw new IllegalArgumentException("The input " + input + " is given twice");
+                }
+                Path file = inFolder(input, other) ? input : inFolder(other, input) ? other : null;
+                if (file != null) {
+                    throw new IllegalArgumentException("The input file " + file + " is in the folder "
+                            + file.getParent() + ", which is given too: give one of the two");
+                }
+            }
         }
+    }
+
+    /** Whether {@code file} is a file directly in {@code folder}, both given as inputs: read with the folder. */
+    private static boolean inFolder(Path file, Path folder) {
+        Path parent = file.getParent();
+        return parent != null && java.nio.file.Files.isDirectory(folder) && !java.nio.file.Files.isDirectory(file)
+                && sameFolder(parent, folder);
     }
 
     /** These settings with {@code options} for the primer sites and products. */
     public PipelineConfig withAmpliconOptions(AmpliconOptions options) {
-        return new PipelineConfig(input, output, primers, threads, options, gel, tadpole, readMinFraction,
+        return new PipelineConfig(inputs, output, primers, threads, options, gel, tadpole, readMinFraction,
                 readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
     }
 
     /** These settings, started with the arguments {@code command} (the command line's), for the run's manifest. */
     public PipelineConfig withCommand(java.util.List<String> command) {
-        return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
+        return new PipelineConfig(inputs, output, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
                 readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
     }
 
     /** These settings for a run into {@code folder}. */
     public PipelineConfig withOutput(Path folder) {
-        return new PipelineConfig(input, folder, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
+        return new PipelineConfig(inputs, folder, primers, threads, ampliconOptions, gel, tadpole, readMinFraction,
                 readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, command);
     }
 
@@ -90,12 +125,17 @@ public record PipelineConfig(
      * the application and the tests.
      */
     public static Builder builder(Path input, Path output, Path primers) {
-        return new Builder(input, output, primers);
+        return new Builder(java.util.List.of(input), output, primers);
+    }
+
+    /** As {@link #builder(Path, Path, Path)}, of several inputs: files, folders, or both. */
+    public static Builder builder(java.util.List<Path> inputs, Path output, Path primers) {
+        return new Builder(inputs, output, primers);
     }
 
     /** Settings of a run, at their defaults until set; {@link #build()} checks them. */
     public static final class Builder {
-        private final Path input;
+        private final java.util.List<Path> inputs;
         private final Path output;
         private final Path primers;
         private int threads = Runtime.getRuntime().availableProcessors();
@@ -109,8 +149,8 @@ public record PipelineConfig(
         private boolean keepWork;
         private boolean force;
 
-        private Builder(Path input, Path output, Path primers) {
-            this.input = input;
+        private Builder(java.util.List<Path> inputs, Path output, Path primers) {
+            this.inputs = inputs;
             this.output = output;
             this.primers = primers;
         }
@@ -183,7 +223,7 @@ public record PipelineConfig(
 
         /** @throws IllegalArgumentException when a setting is out of range */
         public PipelineConfig build() {
-            return new PipelineConfig(input, output, primers, threads, ampliconOptions, gel, tadpole,
+            return new PipelineConfig(inputs, output, primers, threads, ampliconOptions, gel, tadpole,
                     readMinFraction, readExtension, inputCheck, bbtoolsMemoryGiB, keepWork, force, java.util.List.of());
         }
     }

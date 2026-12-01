@@ -189,7 +189,7 @@ public final class FastqProcessor {
             context.monitor().warning("Warning: " + issue.line());
         });
         if (context.samples().isEmpty()) {
-            throw new PipelineException("No sample of " + context.config().input() + " can be analysed: every input"
+            throw new PipelineException("No sample of " + context.config().inputsText() + " can be analysed: every input"
                     + " file is faulty (each is named in a warning above)");
         }
     }

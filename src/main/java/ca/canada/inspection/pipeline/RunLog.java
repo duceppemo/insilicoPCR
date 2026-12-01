@@ -168,7 +168,7 @@ final class RunLog implements RunMonitor {
         try (BufferedWriter writer = Files.newBufferedWriter(log, StandardCharsets.UTF_8)) {
             for (String line : List.of(PipelineDirectories.LOG_START + Version.VERSION,
                     "Date run: " + QaLogWriter.QA_DATE_FORMAT.format(LocalDateTime.now()),
-                    "Input: " + config.input(), "Primer File: " + config.primers(),
+                    "Input: " + config.inputsText(), "Primer File: " + config.primers(),
                     "Output Folder: " + config.output(),
                     "The run did not finish: it wrote no report (" + RunFiles.REPORT + ").")) {
                 writer.write(line);

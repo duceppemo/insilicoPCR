@@ -267,7 +267,7 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
      * under them in a folder that is not a run's ({@link #isARuns}) are someone's own, and are never removed,
      * with {@code force} either.</p>
      *
-     * @param input the run's input, which must not be among the files a forced run removes
+     * @param inputs the run's inputs, none of which may be among the files a forced run removes
      * @return whether the folder holds an earlier run, which this one is to replace
      * @throws OutputFolderHoldsARun when the folder holds a run and {@code force} is not given; a run of 2.x or
      *                               earlier, a {@code work} folder that is not a run's, files named as a run's
@@ -275,6 +275,11 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
      *                               where a file goes), whatever {@code force}
      */
     boolean claim(boolean force, Path input) {
+        return claim(force, List.of(input));
+    }
+
+    /** As {@link #claim(boolean, Path)}, for the inputs of a run (several since 3.0). */
+    boolean claim(boolean force, List<Path> inputs) {
         List<String> before3 = BEFORE_3.stream().filter(name -> Files.exists(output.resolve(name),
                 java.nio.file.LinkOption.NOFOLLOW_LINKS)).toList();
         if (!before3.isEmpty()) {
@@ -319,11 +324,13 @@ public record PipelineDirectories(Path output, Path sites, Path work) {
                     + "): each run has a folder of its own. Choose another output folder, or give --force to"
                     + " replace that run's files.");
         }
-        Path given = input.toAbsolutePath().normalize();
-        for (Path removed : List.of(work, sites)) {
-            if (given.startsWith(removed.toAbsolutePath().normalize())) {
-                throw new OutputFolderHoldsARun("The input " + input + " is among the files of the run that --force"
-                        + " would remove from " + output + ": copy it elsewhere, or choose another output folder.");
+        for (Path input : inputs) {
+            Path given = input.toAbsolutePath().normalize();
+            for (Path removed : List.of(work, sites)) {
+                if (given.startsWith(removed.toAbsolutePath().normalize())) {
+                    throw new OutputFolderHoldsARun("The input " + input + " is among the files of the run that --force"
+                            + " would remove from " + output + ": copy it elsewhere, or choose another output folder.");
+                }
             }
         }
         return true;

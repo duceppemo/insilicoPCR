@@ -42,7 +42,7 @@ class InputValidatorTest {
     @Test
     void nullsAreReported() throws IOException {
         Path primers = primers();
-        assertTrue(InputValidator.validate(null, dir, primers).contains("Please choose"));
+        assertTrue(InputValidator.validate((Path) null, dir, primers).contains("Please choose"));
         assertTrue(InputValidator.validate(primers, dir, null).contains("Please choose"));
     }
 
@@ -80,6 +80,22 @@ class InputValidatorTest {
         Path primers = Files.writeString(dir.resolve("probe_only.fasta"), ">assay-P\nACGTACGT\n");
         assertTrue(InputValidator.validate(input, dir, primers).contains("assay-F, assay-R are missing"),
                 InputValidator.validate(input, dir, primers));
+    }
+
+    @Test
+    void eachOfSeveralInputsMustBeThereAndHoldInputFiles() throws IOException {
+        Path primers = primers();
+        Path good = Files.writeString(dir.resolve("s.fasta"), ">c\nACGT\n");
+        Path empty = Files.createDirectory(dir.resolve("none"));
+        Path out = dir.resolve("out");
+
+        assertEquals("", InputValidator.validate(java.util.List.of(good), out, primers));
+        assertEquals("Input does not exist: " + dir.resolve("gone"),
+                InputValidator.validate(java.util.List.of(good, dir.resolve("gone")), out, primers));
+        // One that holds nothing to analyse is most likely mistyped, among others as alone.
+        assertTrue(InputValidator.validate(java.util.List.of(good, empty), out, primers)
+                .startsWith("No FASTA or FASTQ file in " + empty), "the empty one is named");
+        assertTrue(InputValidator.validate(java.util.List.of(), out, primers).contains("Please choose"));
     }
 
     @Test

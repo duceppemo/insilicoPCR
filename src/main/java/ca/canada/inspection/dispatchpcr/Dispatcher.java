@@ -73,11 +73,10 @@ public final class Dispatcher {
             // "C:\my data\" -p ...: the backslash kept the quote, and -i took the rest of the line.
             CliConfig.checkQuotes(cmd);
             if (!cmd.getArgList().isEmpty()) {
-                // A shell pattern (-i reads/*.fastq.gz) gives -i its first file and leaves the
-                // others here: run, the run would quietly analyse one file.
+                // What follows -i is its files and folders (several since 3.0); a word after another option's
+                // value is none of them: an unquoted path with a space, or files listed in the wrong place.
                 throw new IllegalArgumentException("Unexpected argument(s): " + String.join(" ", cmd.getArgList())
-                        + ". -i takes one file or one folder: give the folder that holds the files, and quote a"
-                        + " path with spaces.");
+                        + ". Give the files and folders to analyse right after -i, and quote a path with spaces.");
             }
             config = CliConfig.from(cmd).withCommand(java.util.List.of(args));
             allowPartial = cmd.hasOption(ALLOW_PARTIAL);
@@ -172,8 +171,9 @@ public final class Dispatcher {
     /** Package-private for unit tests. */
     static Options options() {
         Options options = new Options();
-        options.addOption(Option.builder("i").longOpt("input").hasArg().argName("path")
-                .desc("Input file, or folder of .fasta/.fastq files (the files directly in it: subfolders are not read)").build());
+        options.addOption(Option.builder("i").longOpt("input").hasArgs().argName("path ...")
+                .desc("Input: one or more files or folders of .fasta/.fastq files (the files directly in a folder:"
+                        + " subfolders are not read)").build());
         options.addOption(Option.builder("o").longOpt("output").hasArg().argName("dir")
                 .desc("Directory for output files: the run's own (one that holds a run is refused, see --force)").build());
         options.addOption(Option.builder("p").longOpt("primers").hasArg().argName("file")
@@ -266,7 +266,7 @@ public final class Dispatcher {
         HelpFormatter formatter = new HelpFormatter();
         PrintWriter writer = new PrintWriter(out);
         formatter.printHelp(writer, formatter.getWidth(),
-                "java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t n] [--anneal-temp °C] [-l bp]",
+                "java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers> [-t n] [--anneal-temp °C] [-l bp]",
                 null, options, formatter.getLeftPadding(), formatter.getDescPadding(), null);
         writer.flush();
     }

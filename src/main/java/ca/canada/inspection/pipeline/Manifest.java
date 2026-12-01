@@ -83,7 +83,8 @@ final class Manifest {
         // checksum of another file, or failed the run at its last step.
         FileStamp read = context.primers().source();
         document.put("primers", entry(read != null ? read : FileStamp.withChecksum(config.primers()), true));
-        document.put("input", config.input().toString());
+        // A list, of one path or more (several inputs, since 3.0), in the order given.
+        document.put("inputs", config.inputs().stream().map(Path::toString).toList());
 
         List<Map<String, Object>> samples = new ArrayList<>();
         for (Sample sample : context.samples().values()) {
@@ -96,10 +97,13 @@ final class Manifest {
                 leftOut.computeIfAbsent(issue.sample(), name -> new LinkedHashSet<>()).addAll(issue.sampleFiles());
             }
         }
-        Path folder = Files.isDirectory(config.input()) ? config.input() : config.input().getParent();
+        // The folders the inputs are read from: a file left out is named by its name, in the one that holds it
+        // (by its path, when the files of its sample are in two of them).
+        List<Path> folders = config.inputs().stream().map(input -> Files.isDirectory(input) ? input : input.getParent())
+                .filter(java.util.Objects::nonNull).distinct().toList();
         leftOut.forEach((name, files) -> samples.add(sample(name,
                 ca.canada.inspection.report.SamplesReport.NOT_ANALYSED,
-                files.stream().map(file -> folder == null ? Path.of(file) : folder.resolve(file)).toList())));
+                files.stream().map(file -> inFolder(folders, file)).toList())));
         document.put("samples", samples);
 
         List<Path> outputs = new ArrayList<>(written);
@@ -126,6 +130,17 @@ final class Manifest {
         files.add(log);
         document.put("outputs", files);
         return document;
+    }
+
+    /** The file {@code name} of the input: its path as given, or in the first of {@code folders} that holds it. */
+    static Path inFolder(List<Path> folders, String name) {
+        Path file = Path.of(name);
+        if (file.isAbsolute() || folders.isEmpty()) {
+            return file;
+        }
+        return folders.stream().map(folder -> folder.resolve(file))
+                .filter(path -> Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)).findFirst()
+                .orElse(folders.getFirst().resolve(file));
     }
 
     private static Map<String, Object> sample(String name, String status, List<Path> files) {

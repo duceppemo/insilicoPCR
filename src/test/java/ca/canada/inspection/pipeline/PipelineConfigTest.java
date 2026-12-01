@@ -19,7 +19,7 @@ class PipelineConfigTest {
     void pathsAreNormalizedToAbsolute() {
         AmpliconOptions options = AmpliconOptions.builder().maxLength(1000).build();
         PipelineConfig config = PipelineConfig.builder(IN, OUT, PRIMERS).ampliconOptions(options).gel(true).build();
-        assertTrue(config.input().isAbsolute());
+        assertTrue(config.inputs().getFirst().isAbsolute());
         assertTrue(config.output().isAbsolute());
         assertTrue(config.primers().isAbsolute());
         assertEquals(options, config.ampliconOptions());
@@ -42,11 +42,41 @@ class PipelineConfigTest {
     void invalidArgumentsAreRejected() {
         AmpliconOptions options = AmpliconOptions.defaults();
         assertThrows(IllegalArgumentException.class, () -> PipelineConfig.builder(IN, OUT, PRIMERS).threads(0).build());
-        assertThrows(NullPointerException.class, () -> PipelineConfig.builder(null, OUT, PRIMERS).build());
+        assertThrows(NullPointerException.class, () -> PipelineConfig.builder((Path) null, OUT, PRIMERS).build());
         assertThrows(NullPointerException.class,
                 () -> PipelineConfig.builder(IN, OUT, PRIMERS).ampliconOptions(null).build());
         assertThrows(IllegalArgumentException.class,
                 () -> PipelineConfig.builder(IN, OUT, PRIMERS).readMinFraction(1.5).build());
+    }
+
+    @Test
+    void aRunHasOneInputOrSeveral(@org.junit.jupiter.api.io.TempDir Path dir) throws java.io.IOException {
+        Path folder = java.nio.file.Files.createDirectory(dir.resolve("reads"));
+        Path inside = java.nio.file.Files.writeString(folder.resolve("a.fasta"), ">c\nACGT\n");
+        Path other = java.nio.file.Files.writeString(dir.resolve("b.fasta"), ">c\nACGT\n");
+        Path mate = java.nio.file.Files.writeString(dir.resolve("c.fasta"), ">c\nACGT\n");
+
+        PipelineConfig config = PipelineConfig.builder(java.util.List.of(folder, other, mate), OUT, PRIMERS).build();
+        assertEquals(java.util.List.of(folder, other, mate), config.inputs());
+        assertEquals(folder + ", " + other + ", " + mate, config.inputsText());
+        // Two files of one folder are two inputs: what a shell pattern gives.
+        assertEquals(1, PipelineConfig.builder(IN, OUT, PRIMERS).build().inputs().size());
+
+        assertEquals("No input: give a file or a folder of sequence files", assertThrows(IllegalArgumentException.class,
+                () -> PipelineConfig.builder(java.util.List.of(), OUT, PRIMERS).build()).getMessage());
+        // Given twice, or a file with the folder that holds it: its samples would be found twice, and left out
+        // as two files of one name.
+        assertEquals("The input " + folder + " is given twice", assertThrows(IllegalArgumentException.class,
+                () -> PipelineConfig.builder(java.util.List.of(folder, other, folder), OUT, PRIMERS).build()).getMessage());
+        for (java.util.List<Path> both : java.util.List.of(java.util.List.of(folder, inside), java.util.List.of(inside, folder))) {
+            assertEquals("The input file " + inside + " is in the folder " + folder + ", which is given too: give one"
+                    + " of the two", assertThrows(IllegalArgumentException.class,
+                    () -> PipelineConfig.builder(both, OUT, PRIMERS).build()).getMessage());
+        }
+        // The output folder is none of them.
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> PipelineConfig.builder(
+                java.util.List.of(other, folder), folder, PRIMERS).build()).getMessage()
+                .startsWith("The output folder must not be the input folder"));
     }
 
     @Test

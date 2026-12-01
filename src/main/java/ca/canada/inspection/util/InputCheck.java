@@ -114,13 +114,13 @@ public final class InputCheck {
     /**
      * @param samples the samples to run, in name order; none of their files has an issue
      * @param issues  what was left out, in file order
-     * @param input   the file or folder that was scanned
+     * @param inputs  the files and folders that were scanned
      * @param files   how many files with a sequence file extension were looked at
      * @param subfoldersNotRead the folder's subfolders that hold sequence files, which are not read
      * @param namesNotRead the names of the folder's files named like sequence files of a kind not read
      *                     ({@code x.fas}, {@code x.fasta.bz2})
      */
-    public record Result(Map<String, Sample> samples, List<Issue> issues, Path input, int files,
+    public record Result(Map<String, Sample> samples, List<Issue> issues, List<Path> inputs, int files,
                          List<Path> subfoldersNotRead, List<String> namesNotRead) {
 
         /** The names of the samples left out. */
@@ -145,8 +145,8 @@ public final class InputCheck {
             });
             // A sample in a per-sample folder (as sequencers' software writes them) was left out without a word.
             subfoldersNotRead.forEach(folder -> lines.add("the folder " + folder + " holds sequence files, which are"
-                    + " not read: only the files directly in " + input + " are. Give that folder as an input of its own,"
-                    + " or move its files up."));
+                    + " not read: only the files directly in " + folder.getParent() + " are. Give that folder as an"
+                    + " input too, or move its files up."));
             // x.fas or x.fasta.bz2 beside the other inputs was left out without a word.
             namesNotRead.forEach(name -> lines.add(name + " is not read: input files are named "
                     + String.join(", ", SequenceFileUtils.ACCEPTED_EXTENSIONS)));
@@ -171,19 +171,37 @@ public final class InputCheck {
      * input folder) not taken for a subfolder of inputs: its primer file made it one, with a misleading warning.
      */
     public static Result scan(Path input, Depth depth, int threads, Path output) {
-        List<Path> files = candidates(input);
+        return scan(List.of(input), depth, threads, output);
+    }
+
+    /**
+     * Scans {@code inputs}, each a sequence file or a folder of them (several since 3.0): the samples of all of
+     * them, a sample being the files of one name in one folder.
+     *
+     * @param threads files are checked this many at a time
+     * @param output  the run's output folder, which may lie in an input folder: not taken for a subfolder of inputs
+     */
+    public static Result scan(List<Path> inputs, Depth depth, int threads, Path output) {
+        // In name order, as the files of one folder are: the samples are in name order whatever their folders.
+        List<Path> files = inputs.stream().flatMap(input -> candidates(input).stream()).distinct()
+                .sorted(Comparator.comparing((Path file) -> file.getFileName().toString())
+                        .thenComparing(Path::toString)).toList();
         Map<Path, FileFault> faults = check(files, depth, threads);
 
         Map<String, Sample> samples = SequenceFileUtils.sampleMapOf(files);
         List<Issue> issues = new ArrayList<>();
         Set<String> rejected = new LinkedHashSet<>();
+        // First: its files are named by their paths in every issue of such a sample, since their names are the same.
+        rejectSamplesOfTwoFolders(samples, issues, rejected);
         // A link to a file that is not there: left out without a word, its sample with it.
-        for (Path entry : namedLikeInputs(input)) {
-            if (!Files.isRegularFile(entry)) {
-                String sample = SequenceFileUtils.sampleName(entry);
-                issues.add(new Issue(sample, List.of(entry.getFileName().toString()), "the file cannot be read",
-                        Files.isSymbolicLink(entry) ? "a link to a file that does not exist" : "not a file"));
-                rejected.add(sample);
+        for (Path input : inputs) {
+            for (Path entry : namedLikeInputs(input)) {
+                if (!Files.isRegularFile(entry)) {
+                    String sample = SequenceFileUtils.sampleName(entry);
+                    issues.add(new Issue(sample, List.of(entry.getFileName().toString()), "the file cannot be read",
+                            Files.isSymbolicLink(entry) ? "a link to a file that does not exist" : "not a file"));
+                    rejected.add(sample);
+                }
             }
         }
         for (Path file : files) {
@@ -191,8 +209,10 @@ public final class InputCheck {
             if (fault.problem() != null) {
                 String sample = SequenceFileUtils.sampleName(file);
                 Sample all = samples.get(sample);
-                issues.add(new Issue(sample, List.of(file.getFileName().toString()), fault.problem(), fault.detail(),
-                        all == null ? List.of(file.getFileName().toString()) : fileNames(all.files())));
+                List<String> its = all == null ? List.of(file.getFileName().toString()) : fileNames(all.files());
+                // The file by the name its sample's files are listed under: its path, when they are in two folders.
+                String name = all == null ? its.getFirst() : its.get(all.files().indexOf(file));
+                issues.add(new Issue(sample, List.of(name), fault.problem(), fault.detail(), its));
                 rejected.add(sample);
             }
         }
@@ -221,8 +241,37 @@ public final class InputCheck {
         rejectLongReads(samples, faults, issues, rejected);
         Map<String, Sample> kept = new LinkedHashMap<>(samples);
         kept.keySet().removeAll(rejected);
-        return new Result(kept, List.copyOf(issues), input, files.size(), subfoldersWithSequenceFiles(input, output),
-                namesNotRead(input));
+        // A subfolder that is given as an input is read: no word of it.
+        Set<Path> given = inputs.stream().map(input -> input.toAbsolutePath().normalize())
+                .collect(java.util.stream.Collectors.toSet());
+        List<Path> subfolders = inputs.stream().flatMap(input -> subfoldersWithSequenceFiles(input, output).stream())
+                .filter(folder -> !given.contains(folder)).distinct().toList();
+        return new Result(kept, List.copyOf(issues), List.copyOf(inputs), files.size(), subfolders,
+                inputs.stream().flatMap(input -> namesNotRead(input).stream()).toList());
+    }
+
+    /** What is said of a sample whose files are in two of the inputs, in a few words: the problem of its issue. */
+    public static final String TWO_FOLDERS = "files of two folders have the same sample name";
+
+    /**
+     * Leaves out a sample whose files are not in one folder (several inputs, since 3.0): {@code runA/s.fasta}
+     * and {@code runB/s.fasta}, or the two mates of a pair in two folders. Two samples of one name would write
+     * to the same files; nothing says they are one sample. Its files are named by their paths.
+     */
+    private static void rejectSamplesOfTwoFolders(Map<String, Sample> samples, List<Issue> issues,
+                                                  Set<String> rejected) {
+        samples.forEach((name, sample) -> {
+            if (!oneFolder(sample.files())) {
+                issues.add(new Issue(name, fileNames(sample.files()), TWO_FOLDERS,
+                        "a sample is the files of one name in one folder; rename the files of one, or analyse the"
+                                + " folders in two runs"));
+                rejected.add(name);
+            }
+        });
+    }
+
+    private static boolean oneFolder(List<Path> files) {
+        return files.stream().map(Path::getParent).distinct().count() <= 1;
     }
 
     /** What is said of a sample of long reads, in a few words: the problem of its issue. */
@@ -421,8 +470,9 @@ public final class InputCheck {
         });
     }
 
+    /** The names of a sample's files; their paths when they are in two folders, where the names say too little. */
     private static List<String> fileNames(List<Path> files) {
-        return files.stream().map(file -> file.getFileName().toString()).toList();
+        return files.stream().map(file -> oneFolder(files) ? file.getFileName().toString() : file.toString()).toList();
     }
 
     /**

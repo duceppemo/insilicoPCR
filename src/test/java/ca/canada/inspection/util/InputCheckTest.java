@@ -429,6 +429,70 @@ class InputCheckTest {
     }
 
     @Test
+    void severalInputsAreScannedTogetherAndASampleIsOfOneFolder() throws IOException {
+        // Since 3.0: files, folders, or both. A sample is the files of one name in one folder.
+        Path first = Files.createDirectories(dir.resolve("runA"));
+        Path second = Files.createDirectories(dir.resolve("runB"));
+        Files.writeString(first.resolve("a.fasta"), ">c1\nACGT\n");
+        Files.writeString(first.resolve("p_R1.fastq"), READ);
+        Files.writeString(first.resolve("p_R2.fastq"), READ);
+        Files.writeString(first.resolve("same.fasta"), ">c1\nACGT\n");
+        Files.writeString(first.resolve("split_R1.fastq"), READ);
+        Files.writeString(second.resolve("b.fasta"), ">c1\nACGT\n");
+        Files.writeString(second.resolve("same.fasta"), ">c1\nACGT\n");
+        Files.writeString(second.resolve("split_R2.fastq"), READ);
+        Path alone = Files.writeString(dir.resolve("c.fasta"), ">c1\nACGT\n");
+
+        Result result = InputCheck.scan(List.of(first, second, alone), Depth.FULL, 2, null);
+
+        assertEquals(List.of("a", "b", "c", "p"), List.copyOf(result.samples().keySet()));
+        assertTrue(result.samples().get("p").isPaired());
+        assertEquals(List.of(first, second, alone), result.inputs());
+        assertEquals(9, result.files());
+        // One name in two folders: two assemblies, or the two mates of a pair. Left out, their files named by
+        // their paths, since the names are the same or say too little.
+        assertEquals(List.of("same", "split"), result.issues().stream().map(Issue::sample).toList());
+        Issue same = result.issues().getFirst();
+        assertEquals(InputCheck.TWO_FOLDERS, same.problem());
+        assertEquals(List.of(first.resolve("same.fasta").toString(), second.resolve("same.fasta").toString()), same.files());
+        assertEquals(same.files(), same.sampleFiles());
+        assertEquals(List.of(first.resolve("split_R1.fastq").toString(), second.resolve("split_R2.fastq").toString()),
+                result.issues().get(1).files());
+
+        // The two files of a pair given each as an input, as a shell pattern gives them: one sample.
+        Result pattern = InputCheck.scan(List.of(first.resolve("p_R1.fastq"), first.resolve("p_R2.fastq")), Depth.FULL,
+                1, null);
+        assertEquals(List.of("p"), List.copyOf(pattern.samples().keySet()));
+        assertTrue(pattern.samples().get("p").isPaired() && pattern.issues().isEmpty());
+        // One input, as before.
+        assertEquals(List.of(first), InputCheck.scan(first, Depth.FULL, 1).inputs());
+    }
+
+    @Test
+    void aFaultyFileOfASampleInTwoFoldersIsNamedByItsPathAndASubfolderGivenIsNoWarning() throws IOException {
+        Path first = Files.createDirectories(dir.resolve("runA"));
+        Path inner = Files.createDirectories(first.resolve("lane2"));
+        Files.writeString(first.resolve("x.fasta"), "");
+        Files.writeString(inner.resolve("x.fasta"), ">c1\nACGT\n");
+        Files.writeString(inner.resolve("y.fasta"), ">c1\nACGT\n");
+
+        Result result = InputCheck.scan(List.of(first, inner), Depth.FULL, 1, null);
+
+        assertEquals(List.of("y"), List.copyOf(result.samples().keySet()));
+        // Both issues of the sample name its files by their paths.
+        assertEquals(List.of(InputCheck.TWO_FOLDERS, "the file holds no sequence"),
+                result.issues().stream().map(Issue::problem).toList());
+        assertEquals(List.of(first.resolve("x.fasta").toString()), result.issues().get(1).files());
+        assertEquals(result.issues().getFirst().files(), result.issues().get(1).sampleFiles());
+        // The subfolder is read, being given: nothing to say of it. Not given, it is named.
+        assertEquals(List.of(), result.subfoldersNotRead());
+        Result alone = InputCheck.scan(List.of(first), Depth.FULL, 1, null);
+        assertEquals(List.of(inner), alone.subfoldersNotRead());
+        assertTrue(alone.warnings().stream().anyMatch(line -> line.contains("only the files directly in " + first
+                + " are. Give that folder as an input too")), alone.warnings().toString());
+    }
+
+    @Test
     void namesWindowsCannotGiveAFolderAreNamed() {
         assertEquals("the sample name ends with a space", InputCheck.windowsFolderProblem("Sample 1 "));
         assertEquals("the sample name ends with a dot", InputCheck.windowsFolderProblem("iso."));

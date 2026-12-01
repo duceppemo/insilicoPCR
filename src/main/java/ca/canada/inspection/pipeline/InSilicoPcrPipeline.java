@@ -50,7 +50,7 @@ public final class InSilicoPcrPipeline {
         // The window's checks of the three paths, before the output folder is made: on the command line, a
         // primer file with a mistake, or an input that is not there, left an empty output folder behind, and an
         // output that is a file failed as "Unable to create directory".
-        String problem = InputValidator.validate(config.input(), config.output(), config.primers());
+        String problem = InputValidator.validate(config.inputs(), config.output(), config.primers());
         if (!problem.isEmpty()) {
             throw new PipelineException(problem);
         }
@@ -63,7 +63,7 @@ public final class InSilicoPcrPipeline {
         // One run at a time in an output folder, held until this run ends, however it ends.
         try (OutputLock ignored = OutputLock.take(directories.output(), monitor::warning)) {
             // Refused here, with nothing written: the folder of another run, of a run of 2.x, or someone's own.
-            replaces = directories.claim(config.force(), config.input());
+            replaces = directories.claim(config.force(), config.inputs());
             ownsFolder = !replaces;
             try {
                 RunResult result = run(startTime, dependencies, directories);
@@ -121,9 +121,9 @@ public final class InSilicoPcrPipeline {
         monitor.info("Checking the input files (" + (config.inputCheck() == InputCheck.Depth.FULL
                 ? "every read; on the command line, --input-check quick reads the first one only"
                 : "first read only") + ")");
-        InputCheck.Result checked = InputCheck.scan(config.input(), config.inputCheck(), config.threads(), config.output());
+        InputCheck.Result checked = InputCheck.scan(config.inputs(), config.inputCheck(), config.threads(), config.output());
         if (checked.files() == 0) {
-            throw new PipelineException(InputCheck.noInputFiles(config.input()));
+            throw new PipelineException(InputCheck.noInputFiles(config.inputs().getFirst()));
         }
         checked.warnings().forEach(line -> monitor.warning("Warning: " + line));
         List<InputCheck.Issue> issues = new ArrayList<>(checked.issues());
@@ -142,7 +142,7 @@ public final class InSilicoPcrPipeline {
         if (sampleMap.isEmpty()) {
             // Every file faulty: empty reports ending as if the run had worked would be read as a result
             // (a workflow manager running one job per sample, given one truncated file, saw exit code 0).
-            throw new PipelineException("No sample of " + config.input() + " can be analysed: every input file"
+            throw new PipelineException("No sample of " + config.inputsText() + " can be analysed: every input file"
                     + " is faulty (each is named in a warning above)");
         }
         // On Windows, the samples' paths, before anything of an earlier run is removed: a path too long fails

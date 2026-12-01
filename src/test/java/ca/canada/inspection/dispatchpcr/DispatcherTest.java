@@ -48,7 +48,7 @@ class DispatcherTest {
     @Test
     void helpListsTheOptions() {
         assertEquals(0, run("-h"));
-        assertTrue(out().startsWith("usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers>"), out());
+        assertTrue(out().startsWith("usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>"), out());
         assertTrue(out().contains("--input-check <full|quick>"), out());
     }
 
@@ -200,13 +200,38 @@ class DispatcherTest {
 
     @Test
     void argumentsLeftOverAreAWrongCommandLine() throws IOException {
-        // -i reads/*.fastq.gz, expanded by the shell: -i gets the first file, the others are left over.
+        // A word that follows another option's value is no input: a path with a space, not quoted, say.
         Path primers = Files.writeString(directory.resolve("primers.fasta"), ">a-F\nACGT\n>a-R\nACGT\n");
         Path first = Files.writeString(directory.resolve("a_R1.fastq"), "@r\nACGT\n+\nIIII\n");
 
-        assertEquals(2, run("-i", first.toString(), directory.resolve("a_R2.fastq").toString(),
-                "-o", directory.resolve("out").toString(), "-p", primers.toString()));
-        assertTrue(err().startsWith("Error: Unexpected argument(s): " + directory.resolve("a_R2.fastq")), err());
+        assertEquals(2, run("-i", first.toString(), "-o", directory.resolve("out").toString(), "stray",
+                "-p", primers.toString()));
+        assertTrue(err().startsWith("Error: Unexpected argument(s): stray. Give the files and folders to analyse"
+                + " right after -i"), err());
+    }
+
+    @Test
+    void severalInputsFollowTheOneOption() throws IOException {
+        // -i reads/*.fastq.gz, expanded by the shell: each file is an input (the first one alone was run, then
+        // the others were refused as left over). Each must be there, and -i is given once.
+        Path primers = Files.writeString(directory.resolve("primers.fasta"), ">a-F\nACGT\n>a-R\nACGT\n");
+        Path first = Files.writeString(directory.resolve("a_R1.fastq"), "@r\nACGT\n+\nIIII\n");
+        Path missing = directory.resolve("a_R2.fastq");
+
+        assertEquals(2, run("-i", first.toString(), missing.toString(), "-o", directory.resolve("out").toString(),
+                "-p", primers.toString()));
+        assertTrue(err().startsWith("Error: Input does not exist: " + missing), err());
+        assertEquals(2, run("-i", first.toString(), "-i", first.toString(), "-o", directory.resolve("out").toString(),
+                "-p", primers.toString()));
+        assertTrue(err().contains("--input is given 2 times: give it once, with every file and folder to analyse"
+                + " after it"), err());
+        assertEquals(2, run("-i", first.toString(), first.toString(), "-o", directory.resolve("out").toString(),
+                "-p", primers.toString()));
+        assertTrue(err().contains("Error: The input " + first + " is given twice"), err());
+        assertEquals(2, run("-i", directory.toString(), first.toString(), "-o", directory.resolve("out").toString(),
+                "-p", primers.toString()));
+        assertTrue(err().contains("Error: The input file " + first + " is in the folder " + directory
+                + ", which is given too"), err());
     }
 
     @Test

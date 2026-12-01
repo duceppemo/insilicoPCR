@@ -298,7 +298,7 @@ Since 3.0, every run that finishes writes `results.json` beside its reports: the
 | Member | What it holds |
 |---|---|
 | `schema` | The layout's name and number; see [what it promises](#what-the-schema-promises) |
-| `run` | `version`: the version that made the run. `date`: when its reports were written, UTC to the second. `settings`: the settings the HTML report lists under **Run details**, label and value, both text. They are for people: their labels and wording may change, and which are there depends on the run (those of reads only with reads). The first three are the full paths of the input, the primer file and the output folder |
+| `run` | `version`: the version that made the run. `date`: when its reports were written, UTC to the second. `settings`: the settings the HTML report lists under **Run details**, label and value, both text. They are for people: their labels and wording may change, and which are there depends on the run (those of reads only with reads). The first three are the full paths of the input (the paths, a comma between, when several are given), the primer file and the output folder |
 | `samples` | The rows of [`samples.tsv`](#samples-file), sorted by sample (as text is compared character by character: upper case before lower case) |
 | `calls` | One row for each sample and assay of the primer file: what the sample shows for the assay. In no TSV file; see [the calls](#the-calls) |
 | `products` | The rows of [`report.tsv`](#consolidated-report), in its order |
@@ -405,7 +405,7 @@ Since 3.0, every run that finishes writes `run.json` beside its reports: what th
 | `settings` | The run's settings, as in `results.json`: for people |
 | `tools` | The programs the run used and their versions, as one text (`BBTools 40.05, Java 25.0.5.1+2-LTS (Eclipse Adoptium)`) |
 | `primers` | The primer file: its full `path`, its `size` in bytes, when it was last `modified`, and its `sha256` (lower-case hexadecimal, of the file's bytes: of the compressed file when it is gzipped), all taken as the run read it. The primer file decides every result: its checksum says which one a run used, whatever became of the file since |
-| `input` | The input given (`-i`), as a full path |
+| `inputs` | The inputs given (`-i`), as full paths: a list, of one or more (several since 3.0), in the order given |
 | `samples` | Each sample: its `name`, its `status` (`analysed` or `not-analysed`), and its `files`, each with its full `path`, its `size` and when it was last `modified`. They are as the files were when the run ended, not when it read them. No checksum: a set of reads is tens of gigabytes, and reading it once more would cost minutes a sample. The samples analysed come first, in the order they were run, then those left out |
 | `outputs` | The files the run wrote, in the order it wrote them (its reports, its gel pictures, `results.json`, then its tables of sites), each by its `path` in the run's folder (with `/`), its `size` and its `sha256`: a copy of the folder can be checked against it. `log.txt` is listed last with `size` and `sha256` `null`, since the run's messages are added to it as the run ends; a script that checks the folder skips it. Not listed: `run.json` itself, the working files kept with `--keep-work`, and the lock file |
 

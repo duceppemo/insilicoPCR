@@ -18,8 +18,8 @@ cd insilicoPCR-linux-x64
 Expected help output:
 
 ```text
-usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
-            n] [--anneal-temp °C] [-l bp]
+usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
+            [-t n] [--anneal-temp °C] [-l bp]
     --3p-penalty <score>         Maximum weighted 3'-end penalty
                                  (mismatch: 3 at terminus, 2 at -1/-2, 1
                                  beyond; +1 if a G/C pair is broken near
@@ -48,9 +48,9 @@ usage: java -jar insilicoPCR.jar -i <input> -o <output> -p <primers> [-t
  -g,--gel                        Also write the synthetic gel image as PNG
                                  (requires a graphical environment)
  -h,--help                       Print help and usage
- -i,--input <path>               Input file, or folder of .fasta/.fastq
-                                 files (the files directly in it:
-                                 subfolders are not read)
+ -i,--input <path ...>           Input: one or more files or folders of
+                                 .fasta/.fastq files (the files directly
+                                 in a folder: subfolders are not read)
     --input-check <full|quick>   How the input files are checked before
                                  the run. full: every read of every FASTQ
                                  file is read, and the two files of a pair

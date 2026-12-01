@@ -31,12 +31,14 @@ public final class CliConfig {
 
     /** @throws IllegalArgumentException for a wrong command line, with a message saying what is wrong */
     public static PipelineConfig from(CommandLine cmd) {
-        Path input = requiredPath(cmd, "input");
+        List<Path> inputs = requiredPaths(cmd, "input");
         Path output = requiredPath(cmd, "output");
         Path primers = requiredPath(cmd, "primers");
 
-        if (!Files.exists(input)) {
-            throw new IllegalArgumentException("Input does not exist: " + input);
+        for (Path input : inputs) {
+            if (!Files.exists(input)) {
+                throw new IllegalArgumentException("Input does not exist: " + input);
+            }
         }
         if (!Files.isRegularFile(primers)) {
             throw new IllegalArgumentException("Primer file does not exist or is not a regular file: " + primers);
@@ -55,7 +57,7 @@ public final class CliConfig {
         ifGiven(cmd, "max-length", amplicon::maxLength);
         amplicon.tmGate(tmGate(cmd));
 
-        PipelineConfig.Builder config = PipelineConfig.builder(input, output, primers)
+        PipelineConfig.Builder config = PipelineConfig.builder(inputs, output, primers)
                 .ampliconOptions(amplicon.build())
                 .gel(cmd.hasOption("gel"))
                 .keepWork(cmd.hasOption("keep-work"))
@@ -177,7 +179,19 @@ public final class CliConfig {
     }
 
     private static Path requiredPath(CommandLine cmd, String option) {
-        String value = cmd.getOptionValue(option);
+        return path(option, cmd.getOptionValue(option));
+    }
+
+    /** The paths given to {@code --option}, one or more (the input: files, folders, what a shell pattern gives). */
+    private static List<Path> requiredPaths(CommandLine cmd, String option) {
+        String[] values = cmd.getOptionValues(option);
+        if (values == null || values.length == 0) {
+            throw new IllegalArgumentException("Missing required option: --" + option);
+        }
+        return java.util.Arrays.stream(values).map(value -> path(option, value)).toList();
+    }
+
+    private static Path path(String option, String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Missing required option: --" + option);
         }
@@ -215,9 +229,11 @@ public final class CliConfig {
             return;
         }
         for (String option : List.of("input", "output", "primers")) {
-            String value = cmd.getOptionValue(option);
-            if (value != null && value.indexOf('"') >= 0) {
-                throw new IllegalArgumentException(notAPath(option, value));
+            String[] values = cmd.getOptionValues(option);
+            for (String value : values == null ? new String[0] : values) {
+                if (value.indexOf('"') >= 0) {
+                    throw new IllegalArgumentException(notAPath(option, value));
+                }
             }
         }
     }
@@ -234,7 +250,8 @@ public final class CliConfig {
         }
         times.forEach((option, count) -> {
             if (count > 1) {
-                throw new IllegalArgumentException("--" + option + " is given " + count + " times: give it once");
+                throw new IllegalArgumentException("--" + option + " is given " + count + " times: give it once"
+                        + ("input".equals(option) ? ", with every file and folder to analyse after it" : ""));
             }
         });
     }

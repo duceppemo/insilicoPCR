@@ -27,6 +27,17 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **Several inputs in one run.** `-i` takes one or more files or folders
+  (`-i runA/ runB/ extra.fasta`, or what a shell pattern gives,
+  `-i reads/*.fastq.gz`); before, one file or one folder, and anything
+  more was refused. The samples of all of them make one run. A sample is
+  the files of one name in one folder: a name that two folders hold is
+  left out as not analysed, its files named by their paths. An input
+  given twice, or a file given with the folder that holds it, is
+  refused. `run.json` lists the inputs (`inputs`, a list; it was
+  `input`, one path). The window takes one file or one folder, as
+  before.
+
 - **Two kinds of grid cell no longer mislead**, in the HTML report and in
   the calls of `results.json`.
   - **A product of one primer alone is not a positive.** One primer on

@@ -74,7 +74,8 @@ public final class RunSettings {
                               java.util.Map<String, java.util.Set<String>> reactions,
                               java.util.Map<String, Long> degenerate) {
         List<Setting> settings = new ArrayList<>();
-        settings.add(new Setting("Input", String.valueOf(config.input())));
+        // One path, or the paths of several inputs (since 3.0), a comma between: for people; run.json lists them.
+        settings.add(new Setting("Input", config.inputsText()));
         settings.add(new Setting("Primer file", String.valueOf(config.primers())));
         settings.add(new Setting("Output folder", String.valueOf(config.output())));
         if (!reactions.isEmpty()) {

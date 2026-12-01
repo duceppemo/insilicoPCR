@@ -810,7 +810,7 @@ class EndToEndTest {
 
         Map<String, Object> manifest = ca.canada.inspection.util.Json.parseObject(
                 Files.readString(output.resolve("run.json")));
-        assertEquals(List.of("schema", "version", "date", "command", "settings", "tools", "primers", "input",
+        assertEquals(List.of("schema", "version", "date", "command", "settings", "tools", "primers", "inputs",
                 "samples", "outputs"), List.copyOf(manifest.keySet()));
         assertEquals("insilicoPCR/run/1", manifest.get("schema"));
         assertEquals(null, manifest.get("command"), "a run that was not started from the command line");
@@ -822,7 +822,7 @@ class EndToEndTest {
         assertEquals(List.of("path", "size", "modified", "sha256"), List.copyOf(primers.keySet()));
         assertEquals(sha256(PRIMERS), primers.get("sha256"));
         assertTrue(String.valueOf(manifest.get("date")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"));
-        assertEquals(genomes.toString(), manifest.get("input"));
+        assertEquals(List.of(genomes.toString()), manifest.get("inputs"));
         List<Map<String, Object>> samples = (List<Map<String, Object>>) manifest.get("samples");
         assertEquals(5, samples.size());
         Map<String, Object> file = ((List<Map<String, Object>>) samples.getFirst().get("files")).getFirst();
@@ -880,6 +880,54 @@ class EndToEndTest {
         // Sorted by sample, then assay.
         assertEquals(calls.stream().map(call -> call.get("Sample") + " " + call.get("Assay")).sorted().toList(),
                 calls.stream().map(call -> call.get("Sample") + " " + call.get("Assay")).toList());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void severalInputsAreOneRunAndASampleIsTheFilesOfOneNameInOneFolder() throws IOException {
+        // Two folders and a file (since 3.0): the samples of all of them. A name that two folders hold is left
+        // out, as two files of one name in a folder are: nothing says the two are one sample.
+        Path genomes = EXAMPLE.resolve("genomes");
+        Path first = Files.createDirectory(directory.resolve("runA"));
+        Path second = Files.createDirectory(directory.resolve("runB"));
+        Path alone = Files.createDirectory(directory.resolve("elsewhere")).resolve("isolate_04.fasta");
+        Files.copy(genomes.resolve("isolate_01.fasta"), first.resolve("isolate_01.fasta"));
+        Files.copy(genomes.resolve("isolate_02.fasta"), first.resolve("twice.fasta"));
+        Files.copy(genomes.resolve("isolate_03.fasta"), second.resolve("isolate_03.fasta"));
+        Files.copy(genomes.resolve("isolate_02.fasta"), second.resolve("twice.fasta"));
+        Files.copy(genomes.resolve("isolate_04.fasta"), alone);
+        Path output = directory.resolve("several-out");
+        Recorder monitor = new Recorder();
+
+        RunResult result = pipeline(PipelineConfig.builder(List.of(first, second, alone), output, PRIMERS).threads(2)
+                .build(), monitor).run();
+
+        assertEquals(List.of("twice"), result.notAnalysed());
+        assertEquals(List.of("isolate_01", "isolate_03", "isolate_04"),
+                products(report(output)).stream().map(line -> line.split(" ")[0]).distinct().toList());
+        String twoFolders = first.resolve("twice.fasta") + " and " + second.resolve("twice.fasta")
+                + ": files of two folders have the same sample name";
+        assertTrue(monitor.warnings.stream().anyMatch(line -> line.startsWith("Warning: " + twoFolders)),
+                monitor.warnings.toString());
+        // The manifest lists the inputs as given, and each sample's files where they are.
+        Map<String, Object> manifest = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("run.json")));
+        assertEquals(List.of(first.toString(), second.toString(), alone.toString()), manifest.get("inputs"));
+        Map<String, List<String>> files = new java.util.TreeMap<>();
+        for (Map<String, Object> sample : (List<Map<String, Object>>) manifest.get("samples")) {
+            files.put(sample.get("name") + " " + sample.get("status"), ((List<Map<String, Object>>) sample.get("files"))
+                    .stream().map(file -> String.valueOf(file.get("path"))).toList());
+        }
+        assertEquals(Map.of("isolate_01 analysed", List.of(first.resolve("isolate_01.fasta").toString()),
+                "isolate_03 analysed", List.of(second.resolve("isolate_03.fasta").toString()),
+                "isolate_04 analysed", List.of(alone.toString()),
+                "twice not-analysed", List.of(first.resolve("twice.fasta").toString(),
+                        second.resolve("twice.fasta").toString())), files);
+        // The run's settings name them all, for people.
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        assertEquals(first + ", " + second + ", " + alone,
+                ((Map<String, Object>) ((Map<String, Object>) results.get("run")).get("settings")).get("Input"));
     }
 
     @Test

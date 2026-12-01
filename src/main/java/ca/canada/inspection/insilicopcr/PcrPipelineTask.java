@@ -61,7 +61,7 @@ final class PcrPipelineTask extends Task<RunResult> {
     protected RunResult call() {
         // Which run this is: the window shows run after run.
         append("Run of " + java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "\nInput: "
-                + config.input() + "\nPrimers: " + config.primers() + "\nOutput: " + config.output() + "\n");
+                + config.inputsText() + "\nPrimers: " + config.primers() + "\nOutput: " + config.output() + "\n");
         try {
             RunResult result = new InSilicoPcrPipeline(config, new WindowMonitor()).run();
             finished = result;

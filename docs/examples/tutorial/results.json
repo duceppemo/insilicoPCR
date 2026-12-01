@@ -2,7 +2,7 @@
   "schema": "insilicoPCR/results/1",
   "run": {
     "version": "3.0.0",
-    "date": "2026-11-30T20:39:23Z",
+    "date": "2026-12-01T05:05:06Z",
     "settings": {
       "Input": "/data/tutorial/tutorial_input",
       "Primer file": "/data/tutorial/listeria_assays.fasta",

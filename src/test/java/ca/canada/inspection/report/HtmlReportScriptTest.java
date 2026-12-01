@@ -115,6 +115,33 @@ class HtmlReportScriptTest {
     }
 
     @Test
+    void aClickOnACellListsItsOwnRowsAndThoseListedUnderAnotherAssayThatItsAssayMakesToo() throws Exception {
+        // Assays a and b of one reaction make the same product, listed once, under a; b has a product of its own.
+        // A click on b's cell listed a's rows only, and hid the row that decides the cell.
+        ReportRow kept = TestRows.row("S1", "a", 11, 310, "c1", "");
+        ReportRow aAlone = TestRows.row("S1", "a", 1011, 1410, "c1", "");
+        ReportRow own = TestRows.row("S1", "b", 2011, 2510, "c1", "");
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", "ACGTACGTACGTACGTACGT", "a-R", "ACGTACGTACGTACGTACGT",
+                "b-F", "ACGTACGTACGTACGTACGT", "b-R", "ACGTACGTACGTACGTACGT"));
+        Path page = HtmlReport.write(new HtmlReport.Input(Files.writeString(dir.resolve("report.tsv"), ""),
+                List.of(kept, aAlone, own), List.of("S1"), Set.of(), primers, List.of(),
+                new RunDetails("2026-11-15 12:00", "9.9.9", List.of()), List.of(), List.of(), List.of(),
+                Map.of("S1", Map.of("b", List.of(new ca.canada.inspection.pcr.Products.Shared(
+                        TestRows.row("S1", "b", 11, 310, "c1", ""), kept))))));
+
+        String out = run(page, """
+                  document.querySelector('#grid button.chip[data-s="S1"][data-a="b"]').click();
+                  out.push(shown());
+                  out.push(document.getElementById('rowCount').textContent);
+                  document.querySelector('#grid button.chip[data-s="S1"][data-a="a"]').click();
+                  out.push(shown());
+                """);
+
+        // b: the shared row and its own; not a's other product. a: its two rows.
+        assertEquals("S1/a,S1/b|S1 · b: 2 of 3 shown|S1/a,S1/a", out);
+    }
+
+    @Test
     void aCellOfASampleBeyondTheRowsListedSaysWhereItsRowsAre() throws Exception {
         // The page lists the first 10,000 amplicons (here 100, the same code): a click on a later sample's cell
         // found none, and said "0 of 50000 shown" as if it had none.
@@ -141,6 +168,39 @@ class HtmlReportScriptTest {
                 """);
 
         assertEquals("Zlast · 16S: not among the amplicons listed here; report.tsv has them|S7 · 16S: 2 of 100 shown", out);
+    }
+
+    @Test
+    void aCellWhoseRowsAreListedUnderAnotherAssayBeyondTheRowsListedSaysSo() throws Exception {
+        // The file has the rows under the other assay's name: a search there for this assay finds none.
+        int listed = 100;
+        List<ReportRow> rows = new ArrayList<>();
+        for (int i = 0; i < listed; i++) {
+            rows.add(TestRows.row("S" + (i % 50), "a", 1, 1500, "c" + i, ""));
+        }
+        ReportRow kept = TestRows.row("Zlast", "a", 11, 310, "z", "");
+        rows.add(kept);
+        List<String> samples = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            samples.add("S" + i);
+        }
+        samples.add("Zlast");
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", "ACGTACGTACGTACGTACGT", "a-R", "ACGTACGTACGTACGTACGT",
+                "b-F", "ACGTACGTACGTACGTACGT", "b-R", "ACGTACGTACGTACGTACGT"));
+        Path page = HtmlReport.write(new HtmlReport.Input(Files.writeString(dir.resolve("report.tsv"), ""), rows, samples,
+                Set.of(), primers, List.of(), new RunDetails("2026-11-30 12:00", "9.9.9", List.of()), List.of(), List.of(),
+                List.of(), listed, Map.of("Zlast", Map.of("b", List.of(new ca.canada.inspection.pcr.Products.Shared(
+                        TestRows.row("Zlast", "b", 11, 310, "z", ""), kept))))));
+
+        String out = run(page, """
+                  document.querySelector('#grid button.chip[data-s="Zlast"][data-a="b"]').click();
+                  out.push(document.getElementById('rowCount').textContent);
+                  document.querySelector('#grid button.chip[data-s="Zlast"][data-a="a"]').click();
+                  out.push(document.getElementById('rowCount').textContent);
+                """);
+
+        assertEquals("Zlast · b: not among the amplicons listed here; report.tsv has them, under the assay its cell names"
+                + "|Zlast · a: not among the amplicons listed here; report.tsv has them", out);
     }
 
     @Test

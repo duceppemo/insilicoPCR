@@ -46,9 +46,20 @@ public record GelBand(
         return row != null && row.minority();
     }
 
-    /** Whether the band is drawn in its assay's or its size check's colour: detected, and no minority product. */
+    /**
+     * Whether the product is one that a primer makes alone ({@link ReportRow.Pairing#ONE_PRIMER}): it has a band,
+     * since a tube would give it, drawn in a colour of its own, since it is not its assay's product.
+     */
+    public boolean onePrimer() {
+        return pairing == ReportRow.Pairing.ONE_PRIMER;
+    }
+
+    /**
+     * Whether the band is drawn in its assay's or its size check's colour: detected, no minority product, and
+     * not the product of one primer alone (as the report counts a product for its assay).
+     */
     public boolean counted() {
-        return detected() && !minority();
+        return detected() && !minority() && !onePrimer();
     }
 
     /** The band of a report's row, its size checked as {@code sizeCheck} says. */

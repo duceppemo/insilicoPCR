@@ -6,6 +6,7 @@ import ca.canada.inspection.pcr.FastqDiagnostics.Finding;
 import ca.canada.inspection.pcr.FastqDiagnostics.ReadsWithOligo;
 import ca.canada.inspection.pcr.FastqDiagnostics.Status;
 import ca.canada.inspection.pcr.PrimerPanel;
+import ca.canada.inspection.pcr.Products;
 import ca.canada.inspection.pcr.ReportRow;
 import ca.canada.inspection.pcr.TestRows;
 import ca.canada.inspection.report.HtmlReport.Cell;
@@ -114,6 +115,301 @@ class HtmlReportTest {
                 null, null);
         assertEquals(State.AMPLIFIED, mixed.state());
         assertEquals(List.of(100), mixed.sizes());
+    }
+
+    /** A product of the forward primer of {@code assay} alone, binding in both directions. */
+    private static Product ofOnePrimer(String assay, int size) {
+        return new Product(TestRows.of("S", assay, 11, 10 + size, size, "c1", "", assay + "-F", assay + "-F", 0, 0, 0,
+                0, '+', null, 0, 0), 0, 0, SIZES.label(assay, size));
+    }
+
+    @Test
+    void aProductOfOnePrimerAloneDoesNotMakeItsAssayPositive() {
+        // One primer binding in both directions makes a product of the target size: listed, with "one-primer" in
+        // its row; it read "Target size", a positive, beside the reason why the assay's own pair gave no product.
+        Product alone = ofOnePrimer("its", 436);
+        assertEquals(ReportRow.Pairing.ONE_PRIMER, alone.row().pairing());
+        assertFalse(alone.row().counted(), "it does not count for its assay");
+
+        Cell cell = HtmlReport.cell("its", List.of(alone), SIZES, null, null);
+
+        assertEquals(State.ONE_PRIMER, cell.state());
+        assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.OTHER_SIZE, cell.state().kind().group());
+        assertFalse(cell.state().kind().isPositive());
+        assertEquals(HtmlReport.ONE_PRIMER, cell.note());
+        // Its size is shown beside the mark, as that of a product its probe does not detect is.
+        assertEquals(List.of(436), cell.shownSizes());
+        String chip = HtmlReport.chip("s1", "its", cell);
+        assertTrue(chip.contains("class=\"chip one_primer\"") && chip.contains(">\u2460 436<"), chip);
+        assertTrue(chip.contains("aria-label=\"s1 · its: One primer alone \u2460 436."), chip);
+        assertTrue(!chip.contains("<sup>"), chip);
+
+        // Beside a product of the assay's pair, the pair's products decide: one of an unexpected size is not made
+        // a positive by a product of one primer alone that happens to have the target's.
+        Cell both = HtmlReport.cell("its", List.of(alone, product("its", 90)), SIZES, null, null);
+        assertEquals(State.UNEXPECTED, both.state());
+        assertEquals(List.of(90), both.sizes());
+        assertTrue(HtmlReport.chip("s1", "its", both).contains("<sup>+1</sup>"), "the other product stays in sight");
+        Cell positive = HtmlReport.cell("its", List.of(ofOnePrimer("its", 90), product("its", 436)), SIZES, null, null);
+        assertEquals(State.TARGET, positive.state());
+        assertEquals("", positive.note());
+        // An assay that declares no size: the same.
+        assertEquals(State.ONE_PRIMER, HtmlReport.cell("plain", List.of(ofOnePrimer("plain", 200)), SIZES, null, null)
+                .state());
+    }
+
+    /** The product {@code kept} lists, as {@code assay} of its reaction makes it too: its own row, and the row kept. */
+    private static Products.Shared sharedBy(String assay, Product kept) {
+        ReportRow row = kept.row();
+        boolean alone = row.pairing() == ReportRow.Pairing.ONE_PRIMER;
+        return new Products.Shared(TestRows.of("S", assay, row.start(), row.end(), row.size(), row.contig(), "",
+                assay + "-F", assay + (alone ? "-F" : "-R"), 0, 0, 0, 0, '+', null, 0, 0), row);
+    }
+
+
+    @Test
+    void anAssayWhoseProductIsListedUnderAnotherOfItsReactionIsJudgedOnThatProductByItsOwnSizes() {
+        // Two assays of one reaction (mix=) with the same primers: the product is listed once, under the first.
+        // The second showed "No product", a negative, for an assay that amplified.
+        Product kept = product("its", 436);
+        Product itsAlone = product("its", 300);
+        List<Product> products = List.of(kept, itsAlone);
+        Map<String, Map<String, List<Products.Shared>>> listedUnder = Map.of("S", Map.of(
+                "plain", List.of(sharedBy("plain", kept)), "big", List.of(sharedBy("big", kept))));
+        ExpectedSizes sizes = ExpectedSizes.fromHeaders(Map.of("its-F", "size=434 other=575", "big-F", "size=900"));
+
+        ReportGrid grid = ReportGrid.of(products, List.of("S", "T"), List.of("its", "plain", "big"), sizes, List.of(),
+                List.of(), listedUnder);
+
+        Cell first = grid.cells().get("S").get("its");
+        assertEquals(State.TARGET, first.state());
+        assertEquals("", first.note());
+        assertEquals(2, first.products().size());
+        // By its own declared sizes, not the first assay's: one that declares none amplified, one that declares
+        // another size has a product of an unexpected size. Copied from the first assay's cell, both read
+        // "Target size".
+        Cell undeclared = grid.cells().get("S").get("plain");
+        assertEquals(State.AMPLIFIED, undeclared.state());
+        Cell other = grid.cells().get("S").get("big");
+        assertEquals(State.UNEXPECTED, other.state());
+        assertEquals(List.of(436), other.sizes());
+        // Only the product they make, not another product of the first assay; as they make it, with their primers.
+        assertEquals(List.of("plain 436 plain-F plain-R"), undeclared.products().stream().map(product ->
+                product.assay() + " " + product.size() + " " + product.row().forwardPrimer() + " "
+                        + product.row().reversePrimer()).toList());
+        // Where it is, in a few words: the page says once why (each cell saying it, the page of a large run was
+        // several times as large).
+        assertEquals("Reported under its.", undeclared.note());
+        // A click on a cell lists the rows of its assay and the rows that say they are its assay's too: the row
+        // kept says so, and no other row of the first assay.
+        assertEquals(Map.of(kept, List.of("big", "plain")), grid.alsoOf());
+        assertTrue(grid.alsoOf().keySet().iterator().next() == kept);
+        String chip = HtmlReport.chip("S", "plain", undeclared);
+        assertTrue(chip.contains("data-s=\"S\" data-a=\"plain\"") && chip.contains("aria-label=\"S · plain: Amplified"),
+                chip);
+        // A sample without the product, and a grid made without what is shared: each cell its own.
+        assertEquals(State.NONE, grid.cells().get("T").get("plain").state());
+        assertEquals(1, grid.total(State.TARGET));
+        assertEquals(1, grid.total(State.AMPLIFIED));
+        assertEquals(1, grid.total(State.UNEXPECTED));
+        ReportGrid plain = ReportGrid.of(products, List.of("S", "T"), List.of("its", "plain"), sizes, List.of(), List.of());
+        assertEquals(State.NONE, plain.cells().get("S").get("plain").state());
+        assertEquals(Map.of(), plain.alsoOf());
+
+        // Its own product decides its cell, and a product more is listed elsewhere: said after what the cell
+        // says, not as what decides it (the note started "Reported under", and a click hid the assay's own row).
+        Product own = new Product(TestRows.row("S", "big", 2011, 2910, "c1", ""), 0, 0, sizes.label("big", 900));
+        ReportGrid both = ReportGrid.of(List.of(kept, own), List.of("S"), List.of("its", "plain", "big"), sizes,
+                List.of(), List.of(), listedUnder);
+        Cell decidedByItsOwn = both.cells().get("S").get("big");
+        assertEquals(2, decidedByItsOwn.products().size());
+        assertEquals(State.TARGET, decidedByItsOwn.state());
+        assertEquals("1 more product is reported under its.", decidedByItsOwn.note());
+        assertTrue(HtmlReport.chip("S", "big", decidedByItsOwn).contains("data-a=\"big\""));
+        // With a note of its own, that one first.
+        Cell aloneAndShared = ReportGrid.of(List.of(kept, ofOnePrimer("plain", 200)), List.of("S"), List.of("its", "plain"),
+                sizes, List.of(), List.of(), listedUnder).cells().get("S").get("plain");
+        assertEquals(State.AMPLIFIED, aloneAndShared.state());
+        assertEquals("1 more product is reported under its.", aloneAndShared.note());
+        // A product the list does not hold (it lists no row of the kind), and one listed under the assay's own
+        // name, add nothing to its cell.
+        ReportGrid none = ReportGrid.of(List.of(kept), List.of("S"), List.of("its", "plain"), sizes, List.of(),
+                List.of(), Map.of("S", Map.of("plain", List.of(sharedBy("plain", product("its", 999))),
+                        "its", List.of(sharedBy("its", kept)))));
+        assertEquals(State.NONE, none.cells().get("S").get("plain").state());
+        assertEquals("", none.cells().get("S").get("its").note());
+        assertEquals(Map.of(), none.alsoOf());
+        // Two products shared with one assay: both in the cell, the assay named once. Shared with two assays:
+        // both named, and each row says whose it is too.
+        Product keptToo = product("its", 575);
+        Cell two = ReportGrid.of(List.of(kept, keptToo), List.of("S"), List.of("its", "plain"), sizes, List.of(),
+                List.of(), Map.of("S", Map.of("plain", List.of(sharedBy("plain", kept), sharedBy("plain", keptToo)))))
+                .cells().get("S").get("plain");
+        assertEquals(2, two.products().size());
+        assertEquals("Reported under its.", two.note());
+        Product ofBig = product("big", 700);
+        ReportGrid twoAssays = ReportGrid.of(List.of(kept, ofBig), List.of("S"), List.of("its", "plain", "big"), sizes,
+                List.of(), List.of(), Map.of("S", Map.of("plain", List.of(sharedBy("plain", kept), sharedBy("plain", ofBig)))));
+        // In the order of their names, joined by a word that no name holds a blank to be taken for.
+        assertEquals("Reported under big and its.", twoAssays.cells().get("S").get("plain").note());
+        // With a product of its own, how many are elsewhere: one, or several.
+        assertEquals("2 more products are reported under big and its.", ReportGrid.of(List.of(kept, ofBig,
+                new Product(TestRows.row("S", "plain", 5011, 5110, "c1", ""), 0, 0, null)), List.of("S"),
+                List.of("its", "plain", "big"), sizes, List.of(), List.of(), Map.of("S", Map.of("plain",
+                        List.of(sharedBy("plain", kept), sharedBy("plain", ofBig))))).cells().get("S").get("plain").note());
+        assertEquals(List.of("plain"), twoAssays.alsoOf().get(ofBig));
+
+        // A product of one primer alone that two assays share: the same for the second, not "No product".
+        Product alone = ofOnePrimer("its", 250);
+        ReportGrid sharedAlone = ReportGrid.of(List.of(alone), List.of("S"), List.of("its", "plain"), sizes, List.of(),
+                List.of(), Map.of("S", Map.of("plain", List.of(sharedBy("plain", alone)))));
+        assertEquals(State.ONE_PRIMER, sharedAlone.cells().get("S").get("its").state());
+        Cell second = sharedAlone.cells().get("S").get("plain");
+        assertEquals(State.ONE_PRIMER, second.state());
+        assertEquals("Reported under its. " + HtmlReport.ONE_PRIMER, second.note());
+        // With a product of one primer alone under its own name too: what the cell says first, then where the
+        // other product is.
+        Cell twoAlone = ReportGrid.of(List.of(alone, ofOnePrimer("plain", 200)), List.of("S"), List.of("its", "plain"),
+                sizes, List.of(), List.of(), Map.of("S", Map.of("plain", List.of(sharedBy("plain", alone)))))
+                .cells().get("S").get("plain");
+        assertEquals(State.ONE_PRIMER, twoAlone.state());
+        assertEquals(List.of(200, 250), twoAlone.shownSizes());
+        assertEquals(HtmlReport.ONE_PRIMER + " 1 more product is reported under its.", twoAlone.note());
+        // It is listed once whatever the assays' probes: what the second assay's own probe says of it decides
+        // its cell, not the probe of the assay it is listed under (it read "One primer alone" for an assay whose
+        // probe has no site in the product, beside the reason saying so).
+        Products.Shared silent = new Products.Shared(sharedBy("plain", alone).own()
+                .withProbe(ReportRow.Probe.notDetected("plain-P")), alone.row());
+        Cell notDetected = ReportGrid.of(List.of(alone), List.of("S"), List.of("its", "plain"), sizes, List.of(),
+                List.of(), Map.of("S", Map.of("plain", List.of(silent)))).cells().get("S").get("plain");
+        assertEquals(State.NOT_DETECTED, notDetected.state());
+        assertEquals("Reported under its. " + HtmlReport.NOT_DETECTED
+                + HtmlReport.NOT_DETECTED_ONE_PRIMER, notDetected.note());
+        // The reads that hold the row listed are those of the molecule: a minority there is one here.
+        Product few = new Product(kept.row().calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true), "reads"), 0, 0,
+                ExpectedSizes.Label.TARGET);
+        Cell minority = ReportGrid.of(List.of(few), List.of("S"), List.of("its", "plain"), sizes, List.of(), List.of(),
+                Map.of("S", Map.of("plain", List.of(sharedBy("plain", few))))).cells().get("S").get("plain");
+        assertEquals(State.MINORITY, minority.state());
+    }
+
+    @Test
+    void aSharedRowSaysWhoseItIsTooAndTheCellsSayWhyOnce() throws IOException {
+        // A click on the cell of an assay lists the rows of another assay that are its own too, under the other
+        // assay's name and with its size check: the row says whose else it is.
+        assertEquals("", HtmlReport.alsoTag(null));
+        assertEquals("", HtmlReport.alsoTag(List.of()));
+        assertTrue(HtmlReport.alsoTag(List.of("b")).endsWith("\">also b</span>"), HtmlReport.alsoTag(List.of("b")));
+        String many = HtmlReport.alsoTag(List.of("b", "c", "d", "e<", "f"));
+        assertTrue(many.endsWith("\">also b, c, d +2</span>") && many.contains("of b, c, d, e&lt;, f make too"), many);
+
+        Product kept = product("its", 436);
+        Path report = Files.writeString(dir.resolve("report.tsv"), "");
+        String page = Files.readString(HtmlReport.write(new HtmlReport.Input(report, List.of(kept.row()), List.of("S"),
+                java.util.Set.of(), PrimerPanel.of(PRIMERS.stream().collect(java.util.stream.Collectors.toMap(id -> id,
+                        id -> "ACGTACGTACGTACGTACGT"))), List.of(),
+                new RunDetails("2026-11-30 12:00", "9.9.9", List.of()), List.of(), List.of(), List.of(),
+                Map.of("S", Map.of("plain", List.of(sharedBy("plain", kept)))))));
+        assertTrue(page.contains("<tr data-s=\"S\" data-a=\"its\" data-also=\"[&quot;plain&quot;]\"><td>S</td><td>its <span"
+                + " class=\"tag\" title=\"The same product, which the primers of plain make too: listed once, under"
+                + " this assay\">also plain</span></td>"), "the row's tag");
+        // The cell says where, the page says why, once; a page without such a cell does not.
+        assertEquals(1, count(page, "assays of one reaction (mix=) whose primers make the same product have it listed"));
+        assertTrue(page.contains("S · plain: Amplified&#10;436 bp&#10;Reported under its.\""), "the cell's hover text");
+        String plain = Files.readString(HtmlReport.write(new HtmlReport.Input(report, List.of(kept.row()), List.of("S"),
+                java.util.Set.of(), PrimerPanel.of(Map.of("its-F", "ACGTACGTACGTACGTACGT", "its-R",
+                        "ACGTACGTACGTACGTACGT")), List.of(), new RunDetails("2026-11-30 12:00", "9.9.9", List.of()),
+                List.of(), List.of())));
+        assertEquals(0, count(plain, "have it listed once") + count(plain, " data-also=") + count(plain, ">also "));
+    }
+
+    @Test
+    void aCellOfManyProductsListsTheFirstInItsHoverTextAndSaysHowManyMore() {
+        // A contig of repeats gives one assay thousands of products: each cell that shares them had them all in
+        // its hover text, a megabyte a cell.
+        List<Product> products = new java.util.ArrayList<>();
+        for (int i = 0; i < HtmlReport.MAX_TIP_PRODUCTS + 5; i++) {
+            products.add(new Product(TestRows.row("S", "plain", 1 + 1_000 * i, 200 + 1_000 * i + i, "c1", ""), 0, 0, null));
+        }
+        String chip = HtmlReport.chip("S", "plain", HtmlReport.cell("plain", products, SIZES, null, null));
+        assertEquals(HtmlReport.MAX_TIP_PRODUCTS, count(chip, " bp&#10;") + count(chip, " bp\""), chip);
+        assertTrue(chip.contains("&#10;and 5 more: click the cell to list them\""), chip);
+        String few = HtmlReport.chip("S", "plain", HtmlReport.cell("plain", products.subList(0, HtmlReport.MAX_TIP_PRODUCTS),
+                SIZES, null, null));
+        assertFalse(few.contains(" more: click"), few);
+    }
+
+    @Test
+    void aProductOfOnePrimerAloneThatItsProbeDoesNotDetectIsNotDetected() {
+        // A reaction shows nothing of it: negative, as a product of the pair without its probe is, and as before
+        // products of one primer alone had a state of their own.
+        Product silent = new Product(ofOnePrimer("its", 436).row().withProbe(ReportRow.Probe.notDetected("its-P")), 0, 0,
+                ExpectedSizes.Label.TARGET);
+        Cell cell = HtmlReport.cell("its", List.of(silent), SIZES, null, null);
+        assertEquals(State.NOT_DETECTED, cell.state());
+        assertEquals(HtmlReport.NOT_DETECTED + HtmlReport.NOT_DETECTED_ONE_PRIMER, cell.note());
+        assertEquals(List.of(436), cell.shownSizes());
+        // One its probe detects is "One primer alone": a reaction would show it.
+        Product seen = new Product(ofOnePrimer("its", 436).row().withProbe(new ReportRow.Probe("its-P", 150, 169, 0,
+                20, 61.0, true)), 0, 0, ExpectedSizes.Label.TARGET);
+        assertEquals(State.ONE_PRIMER, HtmlReport.cell("its", List.of(seen), SIZES, null, null).state());
+        // Beside a product of the pair that its probe does not detect, the pair's product decides, and its size
+        // alone is shown: the other is an extra (it showed "90/436", both as not detected).
+        Product pairSilent = new Product(product("its", 436).row().withProbe(ReportRow.Probe.notDetected("its-P")), 0, 0,
+                ExpectedSizes.Label.TARGET);
+        Product extra = new Product(ofOnePrimer("its", 90).row().withProbe(new ReportRow.Probe("its-P", 30, 49, 0, 20,
+                61.0, true)), 0, 0, ExpectedSizes.Label.UNEXPECTED);
+        Cell mixed = HtmlReport.cell("its", List.of(pairSilent, extra), SIZES, null, null);
+        assertEquals(State.NOT_DETECTED, mixed.state());
+        assertEquals(HtmlReport.NOT_DETECTED, mixed.note());
+        assertEquals(List.of(436), mixed.shownSizes());
+        String chip = HtmlReport.chip("s1", "its", mixed);
+        assertTrue(chip.contains(">\u2298 436<sup>+1</sup><"), chip);
+        // Two of one primer alone, one that the probe detects and one that it does not: "One primer alone" for the
+        // first, and its size alone (it showed both, the second as if a reaction would show it).
+        Product seenToo = new Product(ofOnePrimer("its", 260).row().withProbe(new ReportRow.Probe("its-P", 150, 169, 0,
+                20, 61.0, true)), 0, 0, ExpectedSizes.Label.UNEXPECTED);
+        Cell seenAndSilent = HtmlReport.cell("its", List.of(seenToo, silent), SIZES, null, null);
+        assertEquals(State.ONE_PRIMER, seenAndSilent.state());
+        assertEquals(List.of(260), seenAndSilent.shownSizes());
+        // Where the primers of its pair point off contig ends, that state, with both notes: a product of the
+        // pair could span the contigs, and the cell says what was found as it is.
+        ca.canada.inspection.pcr.SplitAcrossContigs.Split split = new ca.canada.inspection.pcr.SplitAcrossContigs.Split(
+                "S", "its", ca.canada.inspection.pcr.TestHits.plusHit("its-F", "c3", 981), 0,
+                ca.canada.inspection.pcr.TestHits.minusHit("its-R", "c4", 20), 0, 100, false, false);
+        Cell atEnds = HtmlReport.cell("its", List.of(seen), SIZES, null, split);
+        assertEquals(State.ACROSS_ENDS, atEnds.state());
+        assertTrue(atEnds.note().startsWith(HtmlReport.ONE_PRIMER + HtmlReport.OF_THE_PAIR + "No product, but"),
+                atEnds.note());
+        // Two that their probe does not detect, one of the pair: the pair's size alone.
+        Product extraSilent = new Product(ofOnePrimer("its", 90).row().withProbe(ReportRow.Probe.notDetected("its-P")),
+                0, 0, ExpectedSizes.Label.UNEXPECTED);
+        assertEquals(List.of(436), HtmlReport.cell("its", List.of(pairSilent, extraSilent), SIZES, null, null)
+                .shownSizes());
+        // One primer alone, where the reads say more of the assay's own product: that state, with both notes.
+        Finding finding = finding(Status.WEAK_READ_SUPPORT, 500);
+        Cell withReads = HtmlReport.cell("its", List.of(seen), SIZES, finding, null);
+        assertTrue(withReads.state() != State.ONE_PRIMER && withReads.note().startsWith(HtmlReport.ONE_PRIMER
+                + HtmlReport.OF_THE_PAIR), withReads.state() + " " + withReads.note());
+        Cell silentWithReads = HtmlReport.cell("its", List.of(silent), SIZES, finding, null);
+        assertTrue(silentWithReads.state() == withReads.state() && silentWithReads.note().startsWith(
+                HtmlReport.NOT_DETECTED + HtmlReport.NOT_DETECTED_ONE_PRIMER + " "), silentWithReads.note());
+        // In a minority of the reads, and a product of one primer alone: one primer alone, which says what it is;
+        // beside a minority product of the pair, the pair's is the one shown.
+        Product fewAlone = new Product(ofOnePrimer("its", 90).row().calledFrom(new ReportRow.Source.Reads(3, 12, "25%",
+                true), "reads"), 0, 0, ExpectedSizes.Label.UNEXPECTED);
+        assertEquals(State.ONE_PRIMER, HtmlReport.cell("its", List.of(fewAlone), SIZES, null, null).state());
+        Product fewPair = new Product(product("its", 436).row().calledFrom(new ReportRow.Source.Reads(3, 12, "25%",
+                true), "reads"), 0, 0, ExpectedSizes.Label.TARGET);
+        Cell fewBoth = HtmlReport.cell("its", List.of(fewPair, fewAlone), SIZES, null, null);
+        assertEquals(State.MINORITY, fewBoth.state());
+        assertEquals(List.of(436), fewBoth.sizes());
+        // Whatever else is beside it: a product its probe does not detect, a product of one primer alone.
+        Product silentOther = new Product(product("its", 520).row().withProbe(ReportRow.Probe.notDetected("its-P")), 0,
+                0, ExpectedSizes.Label.UNEXPECTED);
+        Cell fewAmongOthers = HtmlReport.cell("its", List.of(fewPair, silentOther, extra, fewAlone), SIZES, null, null);
+        assertEquals(State.MINORITY, fewAmongOthers.state());
+        assertEquals(List.of(436), fewAmongOthers.sizes());
     }
 
     private static Product product(String assay, int size) {

@@ -7,15 +7,16 @@ enum GelColorMode {
     /** Black bands, as on a stained gel: amplicons of one size are one band. */
     BLACK("Black", null, band -> ""),
     /**
-     * Each band in its assay's colour, with a gene legend. A product its probe does not detect is drawn apart, in
-     * the colour of such products ({@link GelColors#NOT_DETECTED}).
+     * Each band in its assay's colour, with a gene legend. A product that does not count for its assay
+     * ({@link GelBand#counted}) is drawn apart, in the colour of its kind ({@link GelColors#apartName}): not
+     * detected by its probe, made by one primer alone, or held by a minority of the reads.
      */
     GENE("By assay", "Assay legend", band -> band.counted() ? band.geneName()
             : band.geneName() + " " + GelColors.apartName(band)),
     /**
      * Each band by what its size is for its assay (the report's {@code SizeCheck}): target,
-     * other known product, unexpected, or no size declared; with a legend of these. A product its probe does not
-     * detect is none of them: it has the colour of such products.
+     * other known product, unexpected, or no size declared; with a legend of these. A product that does not count
+     * for its assay ({@link GelBand#counted}) is none of them: it has the colour of its kind.
      */
     SIZE_CHECK("By size check", "Size check", band -> band.counted() ? GelColors.sizeCheckName(band.sizeCheck())
             : GelColors.apartName(band));

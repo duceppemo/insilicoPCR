@@ -144,4 +144,63 @@ class GelColorsTest {
         assertTrue(!GelColorMode.SIZE_CHECK.group(not).equals(GelColorMode.SIZE_CHECK.group(detected)));
         assertEquals(GelColorMode.BLACK.group(not), GelColorMode.BLACK.group(detected));
     }
+
+    @org.junit.jupiter.api.Test
+    void aProductOfOnePrimerAloneHasAColourOfItsOwn() {
+        // A tube would give the band, so it is drawn; it is not its assay's product, so not in its assay's colour,
+        // nor in "Target size" green by size check, the report's name for a positive (it was, beside a report
+        // whose grid says "One primer alone").
+        ca.canada.inspection.pcr.ReportRow alone = ca.canada.inspection.pcr.TestRows.of("S", "q", 1, 300, 300, "c1", "",
+                "q-F", "q-F", 0, 0, 0, 0, '+', null, 0, 0);
+        GelBand onePrimer = GelBand.of(alone, ExpectedSizes.Label.TARGET);
+        GelBand pair = GelBand.of(ca.canada.inspection.pcr.TestRows.row("S", "q", 1, 300, "c2", ""),
+                ExpectedSizes.Label.TARGET);
+        Map<String, Color> genes = GelColors.assignGeneColors(Map.of("S", List.of(onePrimer, pair)));
+        assertTrue(onePrimer.onePrimer() && !onePrimer.counted() && pair.counted());
+
+        assertEquals(GelColors.ONE_PRIMER, GelColors.of(GelColorMode.GENE, onePrimer, genes));
+        assertEquals(GelColors.ONE_PRIMER, GelColors.of(GelColorMode.SIZE_CHECK, onePrimer, genes));
+        assertEquals(null, GelColors.of(GelColorMode.BLACK, onePrimer, genes));
+        assertEquals(genes.get("q"), GelColors.of(GelColorMode.GENE, pair, genes));
+        assertEquals(GelColors.ONE_PRIMER_NAME, GelColors.apartName(onePrimer));
+        assertEquals(null, GelColors.apartName(pair));
+        // Found in the gel's search by what the legend calls it.
+        assertTrue(GelText.searchText(List.of(onePrimer)).contains("one primer alone")
+                && !GelText.searchText(List.of(pair)).contains("one primer alone"));
+        // No assay's colour, and neither of the two other greys.
+        assertTrue(!genes.containsValue(GelColors.ONE_PRIMER) && !GelColors.ONE_PRIMER.equals(GelColors.MINORITY)
+                && !GelColors.ONE_PRIMER.equals(GelColors.NOT_DETECTED));
+        for (int assay = 0; assay < 40; assay++) {
+            assertTrue(!GelColors.color(assay).equals(GelColors.ONE_PRIMER), "assay " + assay);
+        }
+        // The legend names it, and only when the gel has such a product.
+        assertEquals(List.of("q", GelColors.ONE_PRIMER_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(onePrimer, pair), genes).keySet()));
+        assertTrue(!GelColors.legend(GelColorMode.GENE, List.of(pair), genes).containsKey(GelColors.ONE_PRIMER_NAME));
+        assertTrue(GelColors.legend(GelColorMode.SIZE_CHECK, List.of(onePrimer), genes)
+                .containsKey(GelColors.ONE_PRIMER_NAME));
+        // One its probe does not detect is said so first, as any such product.
+        GelBand silent = GelBand.of(alone.withProbe(ca.canada.inspection.pcr.ReportRow.Probe.notDetected("q-P")),
+                ExpectedSizes.Label.TARGET);
+        assertEquals(GelColors.NOT_DETECTED, GelColors.of(GelColorMode.GENE, silent, genes));
+        assertEquals(List.of(GelColors.NOT_DETECTED_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(silent), genes).keySet()));
+        // One that a minority of the reads holds is still, first, a product of one primer alone, as in the
+        // report's grid (the gel said "Minority product" where the grid said "One primer alone"). A black gel
+        // names no colour.
+        GelBand few = GelBand.of(alone.calledFrom(new ca.canada.inspection.pcr.ReportRow.Source.Reads(3, 12, "25%",
+                true), "reads"), ExpectedSizes.Label.TARGET);
+        assertEquals(GelColors.ONE_PRIMER, GelColors.of(GelColorMode.GENE, few, genes));
+        assertEquals(List.of(GelColors.ONE_PRIMER_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(few), genes).keySet()));
+        // The three kinds together: dark, mid, light.
+        GelBand fewPair = GelBand.of(ca.canada.inspection.pcr.TestRows.row("S", "q", 1, 300, "c2", "").calledFrom(
+                new ca.canada.inspection.pcr.ReportRow.Source.Reads(3, 12, "25%", true), "reads"),
+                ExpectedSizes.Label.TARGET);
+        assertEquals(List.of(GelColors.NOT_DETECTED_NAME, GelColors.ONE_PRIMER_NAME, GelColors.MINORITY_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.SIZE_CHECK, List.of(fewPair, onePrimer, silent), genes)
+                        .keySet()));
+        assertTrue(!GelColors.legend(GelColorMode.BLACK, List.of(onePrimer), genes)
+                .containsKey(GelColors.ONE_PRIMER_NAME));
+    }
 }

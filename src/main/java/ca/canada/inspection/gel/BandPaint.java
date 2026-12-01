@@ -12,6 +12,8 @@ final class BandPaint {
     static final Color SELECTED = Color.rgb(255, 140, 0);
     static final Color SEARCH_MATCH = Color.rgb(60, 180, 75);
     static final Color BAND = Color.rgb(8, 8, 8);
+    /** The width of the outline of a band drawn hollow ({@link GelColors#hollow}). */
+    static final double HOLLOW_STROKE = 1.0;
 
     private BandPaint() {
     }
@@ -70,7 +72,10 @@ final class BandPaint {
         static State of(boolean hovered, boolean selected, boolean searching, boolean searchMatch,
                         boolean colored, Color bandColor, double intensity) {
             Color color = colored ? bandColor : BAND;
-            Color bandFill = body(color, intensity);
+            // A band drawn hollow has no fill and no halo of its own: its outline is its colour, until the
+            // outline says more (selected, pointed at, found).
+            boolean hollow = colored && GelColors.hollow(bandColor);
+            Color bandFill = hollow ? Color.TRANSPARENT : body(color, intensity);
             double opacity = searchMatch ? 1.0 : 0.18;
             if (selected) {
                 return new State(opacity, bandFill, SELECTED, 2.0, Color.rgb(255, 140, 0, 0.28));
@@ -81,7 +86,8 @@ final class BandPaint {
             if (searching && searchMatch) {
                 return new State(opacity, bandFill, SEARCH_MATCH, 1.25, Color.rgb(60, 180, 75, 0.20));
             }
-            return new State(opacity, bandFill, null, 0, BandPaint.halo(color, intensity));
+            return hollow ? new State(opacity, bandFill, color, HOLLOW_STROKE, Color.TRANSPARENT)
+                    : new State(opacity, bandFill, null, 0, BandPaint.halo(color, intensity));
         }
     }
 }

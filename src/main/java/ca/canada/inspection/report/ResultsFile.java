@@ -115,6 +115,7 @@ public final class ResultsFile {
             case AMPLIFIED -> "amplified";
             case OTHER -> "other";
             case UNEXPECTED -> "unexpected";
+            case ONE_PRIMER -> "one-primer";
             case MINORITY -> "minority";
             case INCONCLUSIVE -> "inconclusive";
             case UNCONFIRMED -> "unconfirmed";
@@ -136,7 +137,7 @@ public final class ResultsFile {
     static String group(HtmlReport.State state) {
         return switch (state) {
             case TARGET, AMPLIFIED -> "positive";
-            case OTHER, UNEXPECTED -> "other-size";
+            case OTHER, UNEXPECTED, ONE_PRIMER -> "other-size";
             case MINORITY, INCONCLUSIVE, UNCONFIRMED -> "withheld";
             case ACROSS_ENDS, UNCHECKED -> UNDETERMINED;
             case NOT_DETECTED, NONE -> "negative";
@@ -169,7 +170,7 @@ public final class ResultsFile {
         List<HtmlReport.Product> products = HtmlReport.products(input.rows(), input.primers());
         List<String> assays = List.copyOf(new TreeSet<>(input.primers().assays().keySet()));
         ReportGrid grid = ReportGrid.of(products, input.sampleNames(), assays, input.primers().expectedSizes(),
-                input.findings(), input.splits());
+                input.findings(), input.splits(), input.listedUnder(), input.primers()::length);
         // Every sample, in one order: those of the grid, and those left out, which the grid does not have.
         Set<String> all = new TreeSet<>(grid.samples());
         input.inputIssues().forEach(issue -> all.add(issue.sample()));

@@ -27,6 +27,44 @@
   sequences were reported twice. Each product now carries, internally,
   the sequence each primer was found as (`report.tsv` is unchanged).
 
+- **Two kinds of grid cell no longer mislead**, in the HTML report and in
+  the calls of `results.json`.
+  - **A product of one primer alone is not a positive.** One primer on
+    both strands (its site repeated inverted) makes a product, which the
+    report lists with `Pairing` `one-primer`. Before, it decided its
+    assay's cell by its size, as a product of the pair does: at the
+    target size, or for an assay without `size=`, the cell read positive,
+    beside a row of `no_product.tsv` saying the assay's own pair gave
+    nothing. Now, when such products are the assay's only ones, the cell
+    reads **One primer alone** (call `one-primer`, `Positive` null),
+    whatever their size. Three cases differ: beside a product of the
+    assay's pair, the pair's products decide; one that the assay's probe
+    does not detect leaves the cell **Probe not detected**, as before;
+    and when the contig ends or the reads say more of the pair's own
+    product, the cell shows that state, with both notes. **A script that
+    counts the rows of an assay as its positives must read `Pairing`.**
+    `Detected` in `samples.tsv` does not count such a product. The gel
+    draws its band hollow (a grey outline, no fill), by assay and by size
+    check, with **One primer alone** in the legend. In the page's
+    amplicon table its size check is a grey word, without the tick and
+    the colour of a product at its target.
+  - **An assay whose product is listed under another assay of its
+    reaction is not a negative.** Assays of one reaction (`mix=`) whose
+    primers make the same product have it listed once. A product of
+    their primer pairs is under the first by name, when no probe tells
+    them apart. A product that one primer makes alone is under the assay
+    whose probe detects it (or that has no probe), then the first by
+    name. The other assays showed "No product". Their cell and their
+    call are now decided from that product, by their own declared sizes
+    and by what their own probe says of it. The note says where the
+    product is listed (`Reported under <assay>.`, or `1 more product is
+    reported under <assay>.` for an assay with products of its own); a
+    click on the cell lists it with the assay's own rows, and the row is
+    tagged `also <assay>`. This includes a primer of one assay that
+    makes, alone, the molecule that is another assay's designed product.
+  - A cell's hover text lists its first 20 products and says how many
+    more there are.
+
 - **`results.json`: the results as one document, for a program to read.**
   Every run that finishes writes it beside its reports. Its lists are the
   tables of the TSV files (`samples`, `products`, `no_product`,
@@ -188,10 +226,10 @@
   probe did. Assays without a probe, or with the same probe, are reported
   once as before.
 
-- **`report_samples.tsv` has a `Detected` column**, after `Products`: the
-  products that count for their assay (their probe detects them, or the
-  assay has no probe). A sample with products and `Detected` 0 is
-  negative for every assay.
+- **`samples.tsv` has a `Detected` column**, after `Products`: the
+  products that count (their probe detects them, or their assay has no
+  probe; not minority products, nor products of one primer alone). A
+  sample with products and `Detected` 0 is positive for no assay.
 
 - **An extension product without its probe that the read pairs do not
   confirm reads as "not confirmed by read pairs"**, as with its probe

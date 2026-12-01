@@ -174,9 +174,10 @@ class InputCheckTest {
         InputCheck.Issue issue = result.issues().getFirst();
         assertEquals(InputCheck.LONG_READS, issue.problem());
         assertEquals("10 of 20 reads are longer than 1,000 bases, the longest 4,000", issue.detail());
-        assertEquals("nanopore.fastq.gz: long reads, which are not analysed: assemble them and give the assembly (10 of"
-                + " 20 reads are longer than 1,000 bases, the longest 4,000). Sample nanopore is not analysed.",
-                issue.line());
+        // Two advices: sequences already assembled (contigs or Sanger reads saved as FASTQ) are long records too.
+        assertEquals("nanopore.fastq.gz: long reads, which are not analysed: assemble them and give the assembly; give"
+                + " sequences that are already assembled as FASTA (10 of 20 reads are longer than 1,000 bases, the"
+                + " longest 4,000). Sample nanopore is not analysed.", issue.line());
         assertEquals(ca.canada.inspection.model.Sample.Library.SHORT_READS, result.samples().get("stray").library());
         assertEquals(ca.canada.inspection.model.Sample.Library.UNKNOWN, result.samples().get("genome").library());
 
@@ -184,7 +185,124 @@ class InputCheckTest {
         // thousand: the first read of a long-read library can be a short one (here it has 600 bases).
         Result quick = InputCheck.scan(dir, Depth.QUICK, 2);
         assertEquals(List.of("nanopore", "twoin100"), quick.issues().stream().map(InputCheck.Issue::sample).toList());
+        // A file of fewer than a thousand reads was read whole: the count is the file's.
         assertEquals("10 of 20 reads are longer than 1,000 bases, the longest 4,000", quick.issues().getFirst().detail());
+    }
+
+    @Test
+    void theQuickCheckTellsLongReadsByTheFirstThousandReadsOfAFileOnly() throws IOException {
+        // The known limit of the quick check: it reads the lengths of the first 1,000 reads of a file and no more.
+        // A file whose long reads start after read 1,000 is accepted by quick, and refused by the full check.
+        StringBuilder late = new StringBuilder();
+        for (int i = 0; i < 1500; i++) {
+            late.append(read("l" + i, i < 1000 ? 150 : 3000));
+        }
+        gzip("late.fastq.gz", late.toString());
+
+        Result quick = InputCheck.scan(dir, Depth.QUICK, 2);
+        assertEquals(List.of("late"), List.copyOf(quick.samples().keySet()));
+        assertEquals(List.of(), quick.issues());
+
+        Result full = InputCheck.scan(dir, Depth.FULL, 2);
+        assertEquals(List.of(), List.copyOf(full.samples().keySet()));
+        assertEquals("500 of 1,500 reads are longer than 1,000 bases, the longest 3,000", full.issues().getFirst().detail());
+    }
+
+    @Test
+    void theQuickCheckSaysItsCountIsOfTheFirstReads() throws IOException {
+        // "999 of 1,000 reads are longer than 1,000 bases" read as a count of the whole file, of which the quick
+        // check had read the first thousand reads.
+        StringBuilder nanopore = new StringBuilder();
+        StringBuilder first = new StringBuilder();
+        StringBuilder second = new StringBuilder();
+        for (int i = 0; i < 1200; i++) {
+            nanopore.append(read("n" + i, i == 0 ? 600 : 2000));
+            first.append(read("p" + i + "/1", 1500));
+            second.append(read("p" + i + "/2", 150));
+        }
+        write("nanopore.fastq", nanopore.toString());
+        write("pair_R1.fastq", first.toString());
+        write("pair_R2.fastq", second.toString());
+        // A fault past the first read is not the quick check's to find; the reads before it still tell long reads.
+        write("cut.fastq", read("c1", 2000) + read("c2", 2000) + "@c3\nACGT\n+\n");
+
+        Result quick = InputCheck.scan(dir, Depth.QUICK, 2);
+
+        assertEquals(List.of("cut.fastq: " + InputCheck.LONG_READS + " (2 of the 2 reads before a fault in the file"
+                        + " are longer than 1,000 bases, the longest of them 2,000)",
+                "nanopore.fastq: " + InputCheck.LONG_READS + " (999 of the first 1,000 reads are longer than 1,000"
+                        + " bases, the longest of them 2,000)",
+                "pair_R1.fastq and pair_R2.fastq: " + InputCheck.LONG_READS + " (1,000 of the 2,000 reads looked at"
+                        + " (the first 1,000 of each file) are longer than 1,000 bases, the longest of them 1,500)"),
+                quick.issues().stream().map(Issue::describe).toList());
+
+        // Every read: the counts are the files', and the file cut short is named for that.
+        assertEquals(List.of("cut.fastq: the file is incomplete (it ends inside read 3, after 2 complete reads)",
+                "nanopore.fastq: " + InputCheck.LONG_READS + " (1,199 of 1,200 reads are longer than 1,000 bases, the"
+                        + " longest 2,000)",
+                "pair_R1.fastq and pair_R2.fastq: " + InputCheck.LONG_READS + " (1,200 of 2,400 reads are longer than"
+                        + " 1,000 bases, the longest 1,500)"),
+                InputCheck.scan(dir, Depth.FULL, 2).issues().stream().map(Issue::describe).toList());
+    }
+
+    @Test
+    void oneLongRecordMakesLongReadsOfASampleOfFewerThanAHundredReadsOnly() throws IOException {
+        // More than 1 read in 100: one long record among 99 reads is, among 100 it is not.
+        StringBuilder ninetyNine = new StringBuilder();
+        StringBuilder hundred = new StringBuilder();
+        for (int i = 0; i < 100; i++) {
+            if (i < 99) {
+                ninetyNine.append(read("a" + i, i == 0 ? 1001 : 150));
+            }
+            hundred.append(read("b" + i, i == 0 ? 1001 : 150));
+        }
+        write("b99.fastq", ninetyNine.toString());
+        write("b100.fastq", hundred.toString());
+
+        Result result = InputCheck.scan(dir, Depth.FULL, 2);
+
+        assertEquals(List.of("b100"), List.copyOf(result.samples().keySet()));
+        assertEquals(List.of("b99.fastq: " + InputCheck.LONG_READS + " (1 of 99 reads is longer than 1,000 bases:"
+                + " 1,001 bases)"), result.issues().stream().map(Issue::describe).toList());
+    }
+
+    @Test
+    void theQuickCheckSaysWhichReadsOfEachFileItLookedAt() throws IOException {
+        // "the first 1,000 of each file" was said whenever one file of a pair reached the limit: untrue of a file of
+        // 300 reads beside one of 1,500, and of a file whose reads end at a fault.
+        StringBuilder small = new StringBuilder();
+        StringBuilder big = new StringBuilder();
+        for (int i = 0; i < 1500; i++) {
+            if (i < 300) {
+                small.append(read("s" + i + "/1", 5000));
+            }
+            big.append(read("s" + i + "/2", 5000));
+        }
+        write("sizes_R1.fastq", small.toString());
+        write("sizes_R2.fastq", big.toString());
+        // Faults the quick check does not report: at read 5 of one mate, at read 7 of the other.
+        StringBuilder four = new StringBuilder();
+        StringBuilder six = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            if (i < 4) {
+                four.append(read("f" + i + "/1", 5000));
+            }
+            six.append(read("f" + i + "/2", 5000));
+        }
+        write("faults_R1.fastq", four + "@f4/1\nACGT\n+\nII\n");
+        write("faults_R2.fastq", six + "@f6/2\nACGT\n+\nII\n");
+        // One read, then a fault: "1 of the first 1 reads are" was no English.
+        write("one.fastq", read("o1", 5000) + "o2\nACGT\n+\nIIII\n");
+
+        Result quick = InputCheck.scan(dir, Depth.QUICK, 2);
+
+        assertEquals(List.of(
+                "10 of the 10 reads looked at (faults_R1.fastq: the 4 before a fault; faults_R2.fastq: the 6 before a"
+                        + " fault) are longer than 1,000 bases, the longest of them 5,000",
+                "1 of the 1 read before a fault in the file is longer than 1,000 bases: 5,000 bases",
+                "1,300 of the 1,300 reads looked at (sizes_R1.fastq: all 300; sizes_R2.fastq: the first 1,000) are"
+                        + " longer than 1,000 bases, the longest of them 5,000"),
+                quick.issues().stream().map(Issue::detail).toList());
     }
 
     @Test

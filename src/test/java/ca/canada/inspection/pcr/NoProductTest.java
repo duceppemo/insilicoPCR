@@ -460,6 +460,131 @@ class NoProductTest {
     }
 
     @Test
+    void aMinorityProductDoesNotTakeAwayTheProbesReasonForTheProductMostReadsHold() {
+        // Decided 2026-12 (M1). A quarter of the copies keep the probe's site: the reads hold the product without
+        // its probe in 40 of 58, and with it in 12 of 58, a minority product. The assay is not detected, and stays
+        // listed with the probe's reason (the minority's row, detected, made it an assay with a product, and the
+        // file said nothing of it).
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        Map<String, Sample> samples = Map.of("s", sample("s", Sample.FileType.FASTQ));
+        ReportRow without = new ReportRow("s", "a", new ReportRow.Site(31, 150, 120, "read_117", "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
+                new ReportRow.Probe("a-P", 68, 91, 5, 24, 34.1, false), new ReportRow.Source.Reads(40, 58, "69%"));
+        ReportRow minority = new ReportRow("s", "a", new ReportRow.Site(11, 130, 120, "read_0", "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
+                new ReportRow.Probe("a-P", 48, 71, 0, 24, 65.0), new ReportRow.Source.Reads(12, 58, "21%", true));
+        assertTrue(minority.detected() && minority.minority() && !minority.counted());
+        List<String> reason = List.of("a-P no site reaches 55 °C in the product the reads hold (ProbeDetected no in"
+                + " the report); the best melts at 34.1 °C (5 mismatches and indels) read_117:68-91");
+
+        assertEquals(reason, NoProduct.of(samples, primers, options, List.of(minority, without)).stream()
+                .map(row -> row.oligo() + " " + row.reason() + " " + row.site()).toList());
+        // Without the minority's row the file is the same: it neither adds a reason nor takes one away.
+        assertEquals(NoProduct.of(samples, primers, options, List.of(without)),
+                NoProduct.of(samples, primers, options, List.of(minority, without)));
+        // Nor do the probe's accepted sites in that version, where the mini-assembly holds it (a contig's sites, the
+        // sample's hits): they lie in the product, not elsewhere (with no hits in the sample, this passed whatever
+        // the probe's sites did).
+        Sample assembled = sample("s", Sample.FileType.FASTQ);
+        assembled.hits().add("a-F", TestHits.plusHit("a-F", "contig_1", 11, PRIMER, PRIMER));
+        assembled.hits().add("a-R", TestHits.minusHit("a-R", "contig_1", 111, PRIMER, PRIMER));
+        assembled.hits().add("a-P", TestHits.plusHit("a-P", "contig_1", 48, PRIMER, PRIMER));
+        assertEquals(reason, NoProduct.of(Map.of("s", assembled), primers, options, List.of(minority, without))
+                .stream().map(row -> row.oligo() + " " + row.reason() + " " + row.site()).toList());
+        // On contigs of the mini-assembly too, where the minority product is the contig's.
+        ReportRow.Source.Assembly few = new ReportRow.Source.Assembly(true, new ReportRow.Source.Reads(0, 39, "0%", true));
+        List<NoProduct> onContigs = NoProduct.of(samples, primers, options,
+                List.of(without.withSource(ReportRow.Source.MINI_ASSEMBLY)));
+        assertTrue(!onContigs.isEmpty());
+        // The same rows; the probe's says where its accepted sites are.
+        List<NoProduct> besideMinority = NoProduct.of(samples, primers, options, List.of(minority.withSource(few),
+                without.withSource(ReportRow.Source.MINI_ASSEMBLY)));
+        assertEquals(onContigs.subList(0, 2), besideMinority.subList(0, 2));
+        assertEquals(3, besideMinority.size());
+        assertEquals("no site: none was found between its primers' sites in the product the mini-assembly holds"
+                + " without it (ProbeDetected no in the report; its accepted sites are in a minority product only)",
+                besideMinority.get(2).reason());
+
+        // The same product where it counts makes the assay one with a product, as before, whatever else the
+        // sample holds without its probe.
+        ReportRow counted = minority.withSource(new ReportRow.Source.Reads(40, 58, "69%"));
+        assertTrue(NoProduct.of(samples, primers, options, List.of(counted, without)).isEmpty());
+        // An assay whose only products are minority products has no product without its probe to give a reason
+        // for: it stays out of the file, as before (neither positive nor negative; the report and the diagnostics
+        // say what the reads hold). So too when its product without the probe is a minority product as well (7 of
+        // 24 reads without the probe, 4 with it): it was listed, as if most reads held that one.
+        assertTrue(NoProduct.of(samples, primers, options, List.of(minority)).isEmpty());
+        ReportRow fewWithout = without.withSource(new ReportRow.Source.Reads(7, 24, "29.1%", true));
+        assertTrue(fewWithout.minority() && !fewWithout.detected());
+        assertTrue(NoProduct.of(samples, primers, options, List.of(minority, fewWithout)).isEmpty());
+    }
+
+    @Test
+    void theProbesSitesInAMinorityVersionOfTheProductDoNotLieElsewhere() {
+        // The probe's accepted site is in the version of the product that keeps it, a minority product on a contig
+        // of the mini-assembly. Its reason for the product without it is the one a sample without that version
+        // gets, best site and Tm included (it read "the primers make a product ..., but the probe has no accepted
+        // site in it: its accepted sites lie elsewhere", without a site: a sample's probe hits were not looked at).
+        PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
+        AmpliconOptions options = AmpliconOptions.defaults();
+        java.util.function.BiFunction<String, Boolean, ReportRow> onContig = (contig, detected) -> new ReportRow("s",
+                "a", new ReportRow.Site(11, 130, 120, contig, "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
+                detected ? new ReportRow.Probe("a-P", 48, 71, 0, 24, 65.0)
+                        : new ReportRow.Probe("a-P", 48, 71, 5, 24, 27.9, false),
+                new ReportRow.Source.Assembly(true, detected ? new ReportRow.Source.Reads(0, 39, "0%", true)
+                        : new ReportRow.Source.Reads(39, 39, "100%")));
+        ReportRow without = onContig.apply("contig_1", false);
+        ReportRow minority = onContig.apply("contig_2", true);
+        java.util.function.Function<Boolean, Sample> sample = twoVersions -> {
+            Sample made = sample("s", Sample.FileType.FASTQ);
+            for (String contig : twoVersions ? List.of("contig_1", "contig_2") : List.of("contig_1")) {
+                made.hits().add("a-F", TestHits.plusHit("a-F", contig, 11, PRIMER, PRIMER));
+                made.hits().add("a-R", TestHits.minusHit("a-R", contig, 111, PRIMER, PRIMER));
+            }
+            made.hits().nearMiss("a-P", NearMiss.of(TestHits.plusHit("a-P", "contig_1", 48, PRIMER, PRIMER), 27.9,
+                    0));
+            if (twoVersions) {
+                made.hits().add("a-P", TestHits.plusHit("a-P", "contig_2", 48, PRIMER, PRIMER));
+            }
+            return made;
+        };
+
+        List<NoProduct> oneVersion = NoProduct.of(Map.of("s", sample.apply(false)), primers, options,
+                List.of(without));
+        assertEquals(List.of("a-P no site between its primers' sites reaches 55 °C in the mini-assembly (the FASTQ"
+                + " diagnostics say what the reads show); the best melts at 27.9 °C contig_1:48-67(+) 27.9"),
+                oneVersion.stream().map(row -> row.oligo() + " " + row.reason() + " " + row.site() + " "
+                        + row.siteTm()).toList());
+        // The same site and Tm, and where: in the product without the probe, not "in the mini-assembly", which
+        // holds an accepted site of the probe, in the minority product.
+        assertEquals(List.of("a-P no site between its primers' sites reaches 55 °C in the product the mini-assembly"
+                + " holds without it (ProbeDetected no in the report; its accepted sites are in a minority product"
+                + " only); the best melts at 27.9 °C contig_1:48-67(+) 27.9"),
+                NoProduct.of(Map.of("s", sample.apply(true)), primers, options, List.of(minority, without)).stream()
+                        .map(row -> row.oligo() + " " + row.reason() + " " + row.site() + " " + row.siteTm())
+                        .toList());
+
+        // The product without the probe in the reads, the minority version on the contig: the reason is the one
+        // the reads' product gives, not the contig's best rejected place, which lies beside the accepted site in
+        // the other version (it read "-7.5 °C (10 mismatches and indels)" of such a place).
+        ReportRow inReads = new ReportRow("s", "a", new ReportRow.Site(31, 150, 120, "read_117", "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
+                new ReportRow.Probe("a-P", 68, 91, 5, 24, 34.1, false), new ReportRow.Source.Reads(2, 2, "100%"));
+        Sample contigOnly = sample("s", Sample.FileType.FASTQ);
+        contigOnly.hits().add("a-F", TestHits.plusHit("a-F", "contig_2", 11, PRIMER, PRIMER));
+        contigOnly.hits().add("a-R", TestHits.minusHit("a-R", "contig_2", 111, PRIMER, PRIMER));
+        contigOnly.hits().add("a-P", TestHits.plusHit("a-P", "contig_2", 48, PRIMER, PRIMER));
+        contigOnly.hits().nearMiss("a-P", NearMiss.of(TestHits.minusHit("a-P", "contig_2", 52, PRIMER, PRIMER), -7.5,
+                0));
+        assertEquals(List.of("a-P no site reaches 55 °C in the product the reads hold (ProbeDetected no in the"
+                        + " report); the best melts at 34.1 °C (5 mismatches and indels) read_117:68-91"),
+                NoProduct.of(Map.of("s", contigOnly), primers, options, List.of(minority, inReads)).stream()
+                        .map(row -> row.oligo() + " " + row.reason() + " " + row.site()).toList());
+    }
+
+    @Test
     void aProbeWithNoSiteInAProductTheReportHoldsWasLookedFor() {
         // The primers face each other and the probe has no site at all: the report has the product, not
         // detected. The reason is the probe's, not that no two primer sites face each other.

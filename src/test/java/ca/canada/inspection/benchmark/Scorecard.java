@@ -31,6 +31,11 @@ final class Scorecard {
         WRONG(false),
         /** A product where none is expected. */
         UNEXPECTED(false),
+        /**
+         * The run finished and left the sample out (a faulty file, long reads): neither a product nor none. Not
+         * right, whatever the case expects: a sample not analysed is no negative.
+         */
+        NOT_ANALYSED(false),
         /** The run did not finish. */
         FAILED(false);
 
@@ -45,7 +50,7 @@ final class Scorecard {
      * One case.
      *
      * @param key      what a baseline is compared by: the suite and the case's name
-     * @param expected the expected product sizes, or {@code none}
+     * @param expected the expected product sizes, or {@code none}; {@link #UNKNOWN} where nothing says them
      * @param observed the reported product sizes, or {@code none}
      * @param said     what the run said of the sample and assay beside its products
      */
@@ -65,6 +70,20 @@ final class Scorecard {
         return lines;
     }
 
+    /** Whether a run did not finish. */
+    boolean runFailed() {
+        return lines.stream().anyMatch(line -> line.result() == Result.FAILED);
+    }
+
+    /**
+     * Whether the scenarios' benchmark ends with a failing exit status, whatever the baseline: a run did not finish,
+     * or left a sample out, which no scenario means to (a run that left one out ended with exit status 0 without a
+     * baseline).
+     */
+    boolean failing() {
+        return runFailed() || lines.stream().anyMatch(line -> line.result() == Result.NOT_ANALYSED);
+    }
+
     List<Timing> timings() {
         return timings;
     }
@@ -80,7 +99,8 @@ final class Scorecard {
             expected.add(key);
             List<Integer> sizes = observed == null ? List.of()
                     : observed.products(key).stream().map(Observed.Product::size).toList();
-            Result result = observed == null ? Result.FAILED : result(expectation.sizes(), sizes, reads);
+            Result result = observed == null ? Result.FAILED : observed.notAnalysed(expectation.sample())
+                    ? Result.NOT_ANALYSED : result(expectation.sizes(), sizes, reads);
             add(new Line(scenario.suite + "/" + expectation.caseId(), scenario.suite, scenario.name,
                     expectation.category(), expectation.sample(), expectation.assay(), sizes(expectation.sizes()),
                     sizes(sizes), result, expectation.scored(), observed == null ? "run failed, exit "
@@ -123,6 +143,9 @@ final class Scorecard {
         List<Integer> got = reads ? observed.stream().distinct().sorted().toList() : observed.stream().sorted().toList();
         return wanted.equals(got) ? Result.FOUND : Result.WRONG;
     }
+
+    /** In place of the expected sizes of a concordance case whose assembly was not analysed: no one knows them. */
+    static final String UNKNOWN = "unknown";
 
     static String sizes(List<Integer> sizes) {
         return sizes.isEmpty() ? "none" : sizes.stream().sorted().map(String::valueOf).collect(Collectors.joining(","));
@@ -226,7 +249,8 @@ final class Scorecard {
     /**
      * How this scorecard differs from a baseline.
      *
-     * @param worse   scored cases right in the baseline and wrong now, or wrong in another way
+     * @param worse   scored cases right in the baseline and wrong now, or wrong in another way, or that can no longer
+     *                be scored because their sample is left out
      * @param better  scored cases wrong in the baseline and right now
      * @param changed cases whose result is as wrong as before, or unscored, but that differ: what the run said, a
      *                case added or gone
@@ -269,7 +293,11 @@ final class Scorecard {
             }
             boolean wasCorrect = Result.valueOf(kept.result()).correct;
             String from = " [" + kept.result() + (kept.said().isEmpty() ? "" : " (" + kept.said() + ")") + " -> " + now + "]";
-            if (!line.scored() || !kept.scored()) {
+            if (kept.scored() && !line.scored() && line.result() == Result.NOT_ANALYSED) {
+                // Its sample is left out now: the case cannot be scored, which is no way to pass. (A concordance
+                // whose assembly a new build refused read "Changed", and the comparison ended well.)
+                worse.add(detail + from + " (scored in the baseline, not analysed now)");
+            } else if (!line.scored() || !kept.scored()) {
                 if (!kept.result().equals(now) || kept.scored() != line.scored()) {
                     changed.add(detail + from + (line.scored() == kept.scored() ? " (not scored)" : " (scoring changed)"));
                 }

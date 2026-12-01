@@ -279,22 +279,268 @@ class ReadLevelCallerTest {
     }
 
     @Test
-    void aProductTooFewReadsHoldWithItsProbeIsReportedAsNotDetectedOnAllItsReads() {
-        // One of five reads holds it with the probe: too few for a call of the assay (20%); the five are enough
-        // for the product, which is reported as not detected, with a read that lacks the probe.
+    void aProductTooFewReadsHoldWithItsProbeIsReportedAsNotDetectedOnTheReadsThatLackIt() {
+        // One of five reads holds it with the probe: too few for a call of the assay (20%); the four that hold it
+        // without the probe are enough for that product, which is reported as not detected, with a read that
+        // lacks the probe, and on those four (it was counted on all five, the read with the probe among them).
         ReadEvidence evidence = productInReads(5, 1);
         ReadCall weak = evidence.products("assay").getFirst();
         assertTrue(!weak.isReportable());
         assertEquals("1 of 5", weak.supportingReads() + " of " + weak.informativeReads());
         ReadCall product = evidence.undetected().get("assay").getFirst();
-        assertEquals("5 of 5", product.supportingReads() + " of " + product.informativeReads());
+        assertEquals("4 of 5", product.supportingReads() + " of " + product.informativeReads());
         assertTrue(!product.row().detected() && !product.row().contig().equals("read_1"));
-        // The mini-assembly reports the product already, with its probe or without: the reads add no row.
+        // The mini-assembly reports the product without its probe already: the reads add no row.
         Sample assembled = FastqDiagnosticsTest.readsSample();
         assembled.hits().add("assay-F", TestHits.plusHit("assay-F", "contig1", 111));
         assembled.hits().add("assay-R", TestHits.minusHit("assay-R", "contig1", 161));
         assertEquals(1, Products.undetected(assembled, PRIMERS, DEFAULTS).get("assay").size());
         assertTrue(ReadLevelCaller.reportRows(assembled, PRIMERS, DEFAULTS, evidence).isEmpty());
+    }
+
+    /**
+     * Reads holding the 70 bp product: {@code withProbe} with an accepted site of the probe, then {@code without}
+     * without one; then {@code neither}, which carry the forward primer and could have held the product.
+     */
+    private static ReadEvidence versions(int withProbe, int without, int neither, double minFraction) {
+        Sample reads = FastqDiagnosticsTest.readsSample();
+        Map<String, Integer> lengths = new java.util.HashMap<>();
+        for (int i = 1; i <= withProbe + without + neither; i++) {
+            String read = "read_" + i;
+            reads.hits().describe(read, "ERR1." + i);
+            reads.hits().add("assay-F", TestHits.plusHit("assay-F", read, 11));
+            if (i <= withProbe + without) {
+                reads.hits().add("assay-R", TestHits.minusHit("assay-R", read, 61));
+            }
+            if (i <= withProbe) {
+                reads.hits().add("assay-P", TestHits.plusHit("assay-P", read, 35));
+            }
+            lengths.put(read, 101);
+        }
+        return TestEvidence.evaluate(reads, lengths, PRIMERS, DEFAULTS, minFraction);
+    }
+
+    /** A FASTQ sample whose mini-assembly holds the 70 bp product on each of {@code contigs}. */
+    private static Sample assembled(List<String> contigs, List<String> withProbe) {
+        Sample assembled = new Sample("reads");
+        assembled.setFileType(Sample.FileType.FASTQ);
+        for (String contig : contigs) {
+            assembled.hits().add("assay-F", TestHits.plusHit("assay-F", contig, 111));
+            assembled.hits().add("assay-R", TestHits.minusHit("assay-R", contig, 161));
+        }
+        withProbe.forEach(contig -> assembled.hits().add("assay-P", TestHits.plusHit("assay-P", contig, 135)));
+        return assembled;
+    }
+
+    /** {@code yes 6 of 21 28.5% minority}: what a row says of its version of a product. */
+    private static String version(ReportRow row) {
+        return (row.detected() ? "yes " : "no ") + row.readSupport().supporting() + " of "
+                + row.readSupport().informative() + " " + row.readSupport().percent()
+                + (row.minority() ? " minority" : "");
+    }
+
+    @Test
+    void theProductWithoutItsProbeIsCountedOnTheReadsThatHoldItWithoutTheProbeAndThoseAlone() {
+        // Decided 2026-12 (M5). Six reads of 21 hold the product with its probe and one without (a sequencing
+        // error in the probe's site): the version with the probe is a minority product, 6 of 21, and the version
+        // without it, in one read, is not listed, as any product one read holds (it was listed "7 of 21, not
+        // detected": the six reads of the other row counted again).
+        ReadEvidence oneWithout = versions(6, 1, 14, 0.3);
+        assertTrue(oneWithout.undetected().isEmpty());
+        assertEquals("1 of 21", oneWithout.withoutProbe().get("assay").getFirst().supportingReads() + " of "
+                + oneWithout.withoutProbe().get("assay").getFirst().informativeReads());
+        assertEquals(List.of("yes 6 of 21 28.5% minority"), ReadLevelCaller.reportRows(
+                FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS, oneWithout).stream()
+                .map(ReadLevelCallerTest::version).toList());
+
+        // Six with the probe and fifteen without: 6 of 21 and 15 of 21, which add up (it read 6 and 21 of 21).
+        ReadEvidence mostWithout = versions(6, 15, 0, 0.3);
+        List<ReportRow> rows = ReadLevelCaller.reportRows(FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS,
+                mostWithout);
+        assertEquals(List.of("yes 6 of 21 28.5% minority", "no 15 of 21 71%"),
+                rows.stream().map(ReadLevelCallerTest::version).toList());
+        assertTrue(rows.get(1).contigDescription().startsWith("FASTQ read-level call: complete amplicon in 15 of 21"
+                + " informative read(s) (71%), not in the mini-assembly"), rows.get(1).contigDescription());
+        assertTrue(Integer.parseInt(rows.get(1).contig().substring("read_".length())) > 6, "a read that lacks the"
+                + " probe: " + rows.get(1).contig());
+        // Two reads without the probe are enough to list that version, and it is labelled like any product.
+        assertEquals(List.of("yes 6 of 21 28.5% minority", "no 2 of 21 9.5% minority"), ReadLevelCaller.reportRows(
+                FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS, versions(6, 2, 13, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+    }
+
+    @Test
+    void theReadsListTheVersionsOfAProductThatTheContigsOfAMiniAssemblyList() {
+        // Decided 2026-12 (M6). 17 reads of 21 hold the product with its probe, 4 without. The mini-assembly, with
+        // a contig of each version, lists both; the reads listed the first alone, since the version without the
+        // probe was left out wherever the other one was called. Each version is listed by its own reads.
+        ReadEvidence evidence = versions(17, 4, 0, 0.3);
+        List<String> both = List.of("yes 17 of 21 81%", "no 4 of 21 19% minority");
+        List<ReportRow> fromReads = ReadLevelCaller.reportRows(FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS,
+                evidence);
+        assertEquals(both, fromReads.stream().map(ReadLevelCallerTest::version).toList());
+        // The assay stays positive: its product with the probe counts, and the row beside it does not.
+        assertEquals(List.of(true, false), fromReads.stream().map(ReportRow::counted).toList());
+        assertTrue(fromReads.get(1).contigDescription().contains("a minority product (under 30% of them)"));
+
+        // Two contigs, one of each version: the same two versions, with the same counts, and no row from reads.
+        Sample twoContigs = assembled(List.of("contig1", "contig2"), List.of("contig1"));
+        assertEquals(both, ReadLevelCaller.withReadSupport(Products.of(twoContigs, PRIMERS, DEFAULTS), evidence)
+                .stream().map(ReadLevelCallerTest::version).toList());
+        assertTrue(ReadLevelCaller.reportRows(twoContigs, PRIMERS, DEFAULTS, evidence).isEmpty());
+        // One contig, with the probe: the version without it is the reads' to list (a contig with the probe stood
+        // for both, and the reads without it had no row).
+        Sample withProbe = assembled(List.of("contig1"), List.of("contig1"));
+        assertEquals(List.of("no 4 of 21 19% minority"), ReadLevelCaller.reportRows(withProbe, PRIMERS, DEFAULTS,
+                evidence).stream().map(ReadLevelCallerTest::version).toList());
+        // One contig, without the probe: the version with it is the reads', as before.
+        Sample withoutProbe = assembled(List.of("contig1"), List.of());
+        assertEquals(List.of("yes 17 of 21 81%"), ReadLevelCaller.reportRows(withoutProbe, PRIMERS, DEFAULTS,
+                evidence).stream().map(ReadLevelCallerTest::version).toList());
+
+        // 8 with the probe and 13 without: both versions count for what they are, from reads as on contigs.
+        ReadEvidence split = versions(8, 13, 0, 0.3);
+        assertEquals(List.of("yes 8 of 21 38%", "no 13 of 21 62%"), ReadLevelCaller.reportRows(
+                FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS, split).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        assertEquals(List.of("yes 8 of 21 38%", "no 13 of 21 62%"), ReadLevelCaller.withReadSupport(
+                Products.of(twoContigs, PRIMERS, DEFAULTS), split).stream().map(ReadLevelCallerTest::version).toList());
+    }
+
+    @Test
+    void aVersionOfAMiniAssemblysProductThatNoReadHoldsIsAMinorityProductOfNoneOfThoseThatCould() {
+        // Decided 2026-12 (M7). 39 reads hold the product without its probe and none with it; the mini-assembly
+        // built a contig of each version (a tenth of the copies keep the probe's site, and no one read holds the
+        // product whole with it). The contig with the probe had no counts, and made the sample positive.
+        ReadEvidence evidence = versions(0, 39, 0, 0.3);
+        Sample twoContigs = assembled(List.of("contig1", "contig2"), List.of("contig2"));
+        List<ReportRow> rows = ReadLevelCaller.withReadSupport(Products.of(twoContigs, PRIMERS, DEFAULTS), evidence);
+        assertEquals(List.of("no 39 of 39 100%", "yes 0 of 39 0% minority"),
+                rows.stream().map(ReadLevelCallerTest::version).toList());
+        assertEquals(List.of(false, false), rows.stream().map(ReportRow::counted).toList());
+        assertEquals(List.of("0", "39", "yes"), List.of(
+                ca.canada.inspection.report.ReportColumn.READS_SUPPORTING.value(rows.get(1)),
+                ca.canada.inspection.report.ReportColumn.READS_INFORMATIVE.value(rows.get(1)),
+                ca.canada.inspection.report.ReportColumn.MINORITY.value(rows.get(1))));
+        // The other way round: every read holds the product with its probe, and a contig lacks it.
+        assertEquals(List.of("no 0 of 12 0% minority", "yes 12 of 12 100%"), ReadLevelCaller.withReadSupport(
+                Products.of(twoContigs, PRIMERS, DEFAULTS), versions(12, 0, 0, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        // With --read-min-fraction 0 nothing is a minority, and the product counts.
+        assertEquals(List.of("no 39 of 39 100%", "yes 0 of 39 0%"), ReadLevelCaller.withReadSupport(
+                Products.of(twoContigs, PRIMERS, DEFAULTS), versions(0, 39, 0, 0.0)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        // A product of which the reads hold neither version (no read is long enough) stays without counts.
+        ReadEvidence none = versions(0, 0, 5, 0.3);
+        List<ReportRow> unlabelled = Products.of(twoContigs, PRIMERS, DEFAULTS);
+        assertEquals(unlabelled, ReadLevelCaller.withReadSupport(unlabelled, none));
+    }
+
+    /** {@code call} as held at {@code size} bp. */
+    private static ReadCall sized(ReadCall call, int size) {
+        return new ReadCall(call.assay(), call.supportingReads(), call.informativeReads(), call.elsewhereReads(),
+                call.row(), Set.of(size), call.minSupportFraction());
+    }
+
+    @Test
+    void aVersionNoReadHoldsIsCountedOnlyWhenEnoughReadsHoldTheOtherToListIt() {
+        // Decided 2026-12. "0 of N" needs the other version in 2 reads or more, as a product listed from reads does.
+        // A pure sample whose contig has the probe's site, which no read holds whole with it (sequencing errors in
+        // the probe's site), and one read that holds the product without it: the contig's product keeps its row
+        // as it is, and counts (it read "0 of 2, minority", and the sample was no longer positive).
+        Sample oneContig = assembled(List.of("contig2"), List.of("contig2"));
+        List<ReportRow> contig = Products.of(oneContig, PRIMERS, DEFAULTS);
+        ReadEvidence oneWithout = versions(0, 1, 1, 0.3);
+        assertEquals(1, oneWithout.withoutProbe().get("assay").getFirst().supportingReads());
+        assertEquals(2, oneWithout.withoutProbe().get("assay").getFirst().informativeReads());
+        List<ReportRow> rows = ReadLevelCaller.withReadSupport(contig, oneWithout);
+        assertEquals(contig, rows);
+        assertTrue(rows.getFirst().counted() && rows.getFirst().readSupport() == null);
+        // Two reads without it: listed from reads, and the contig's version is held by none of those that could.
+        assertEquals(List.of("yes 0 of 2 0% minority"), ReadLevelCaller.withReadSupport(contig,
+                versions(0, 2, 0, 0.3)).stream().map(ReadLevelCallerTest::version).toList());
+        // The reads' version shorter than the contig's (within 10 bp, one product): the reads counted had room
+        // for the shorter one, and not all of them for the contig's. No count (it read "0 of 16" where 5 reads
+        // had the room, and the sample was no longer positive).
+        ReadEvidence two = versions(0, 2, 0, 0.3);
+        ReadCall held = two.withoutProbe().get("assay").getFirst();
+        int size = contig.getFirst().size();
+        ReadEvidence shorter = new ReadEvidence(two.readsWithOligo(), two.calls(), two.checkableLength(),
+                Map.of("assay", List.of(sized(held, size - 8))), Map.of("assay", List.of(sized(held, size - 8))));
+        assertEquals(contig, ReadLevelCaller.withReadSupport(contig, shorter));
+        // Longer, the reads that hold it had room for the contig's too.
+        ReadEvidence longer = new ReadEvidence(two.readsWithOligo(), two.calls(), two.checkableLength(),
+                Map.of("assay", List.of(sized(held, size + 8))), Map.of("assay", List.of(sized(held, size + 8))));
+        assertEquals(List.of("yes 0 of 2 0% minority"), ReadLevelCaller.withReadSupport(contig, longer).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        // Likewise the other way round: one read with the probe, and a contig without it.
+        Sample without = assembled(List.of("contig1"), List.of());
+        List<ReportRow> withoutRow = Products.of(without, PRIMERS, DEFAULTS);
+        assertEquals(withoutRow, ReadLevelCaller.withReadSupport(withoutRow, versions(1, 0, 3, 0.3)));
+    }
+
+    @Test
+    void aProductOfAMiniAssemblyIsAMinorityUnderTheShareAndNotAtIt() {
+        // 3 of 10 reads at a share of 0.3: at the threshold, not under it; the product counts.
+        Sample contig = assembled(List.of("contig1"), List.of("contig1"));
+        assertEquals(List.of("yes 3 of 10 30%"), ReadLevelCaller.withReadSupport(
+                Products.of(contig, PRIMERS, DEFAULTS), versions(3, 0, 7, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        // One read holds it: a product called from reads needs two, a contig's is listed all the same, and
+        // labelled by its share (1 of 10 is under 30%; 1 of 2 is not).
+        assertEquals(List.of("yes 1 of 10 10% minority"), ReadLevelCaller.withReadSupport(
+                Products.of(contig, PRIMERS, DEFAULTS), versions(1, 0, 9, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        assertEquals(List.of("yes 1 of 2 50%"), ReadLevelCaller.withReadSupport(
+                Products.of(contig, PRIMERS, DEFAULTS), versions(1, 0, 1, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        // A share that rounds to the threshold is shown under it, as a call from reads shows it (M3): 8 of 27 is
+        // 29.6%, not "30%" beside "minority"; and 199 of 200 under a share of 1 is not "100%".
+        assertEquals(List.of("yes 8 of 27 29.6% minority"), ReadLevelCaller.withReadSupport(
+                Products.of(contig, PRIMERS, DEFAULTS), versions(8, 0, 19, 0.3)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        assertEquals(List.of("yes 199 of 200 99.5% minority"), ReadLevelCaller.withReadSupport(
+                Products.of(contig, PRIMERS, DEFAULTS), versions(199, 0, 1, 1.0)).stream()
+                .map(ReadLevelCallerTest::version).toList());
+        assertEquals(new ReportRow.Source.Reads(8, 27, "29.6%", true), ReadLevelCaller.reportRows(
+                FastqDiagnosticsTest.readsSample(), PRIMERS, DEFAULTS, versions(8, 0, 19, 0.3)).getFirst().source());
+    }
+
+    @Test
+    void aMinoritysShareIsAlwaysShownBelowTheThresholdAsShown() {
+        // One rule everywhere: the threshold to a tenth, rounded up; a minority's share to a tenth, rounded down;
+        // no trailing ".0". (The threshold was rounded to a whole percent: 41 of 46 reads, 89.1%, under 0.8914,
+        // read "89.1%" beside "under 89%".)
+        Object[][] cases = {
+                {0.8914, 41, 46, "89.2%", "89.1%"},
+                {0.333, 81, 244, "33.3%", "33.1%"},
+                {0.304, 302, 1000, "30.4%", "30.2%"},
+                {0.574, 57, 100, "57.4%", "57%"},
+                {0.231, 6, 26, "23.1%", "23%"},
+                {0.3, 8, 27, "30%", "29.6%"},
+                {1.0, 199, 200, "100%", "99.5%"},
+        };
+        for (Object[] one : cases) {
+            double threshold = (double) one[0];
+            ReadCall call = new ReadCall("assay", (int) one[1], (int) one[2], 0, TestRows.any(), Set.of(100),
+                    threshold);
+            assertTrue(call.isMinority());
+            assertEquals(one[3], ReadLevelCaller.threshold(threshold));
+            assertEquals(one[4], call.share());
+            assertTrue(Double.parseDouble(call.share().replace("%", ""))
+                    < Double.parseDouble(ReadLevelCaller.threshold(threshold).replace("%", "")), call.share());
+            ReportRow row = ReadLevelCaller.reportRow(call);
+            assertEquals(one[4], row.readSupport().percent());
+            assertTrue(row.contigDescription().contains(one[1] + " of " + one[2] + " informative read(s) (" + one[4]
+                    + "), a minority product (under " + one[3] + " of them)"), row.contigDescription());
+            assertTrue(call.thresholdSummary().endsWith(" and " + one[3] + " of informative reads"));
+        }
+        assertEquals("22.6%", ReadLevelCaller.threshold(0.226));
+        assertEquals("13.6%", ReadLevelCaller.minorityShare(6 / 44.0));
+        assertEquals("25%", ReadLevelCaller.minorityShare(1 / 4.0));
+        assertEquals("0%", ReadLevelCaller.minorityShare(0));
+        // A share that is not a minority's stays as it was: a whole percent.
+        assertEquals("90%", new ReadCall("assay", 9, 10, 0, TestRows.any(), Set.of(100), 0.3).share());
     }
 
     @Test
@@ -558,6 +804,25 @@ class ReadLevelCallerTest {
         assertEquals("18%", ReadLevelCaller.percentBelow(3 / 17.0, 0.3));
         assertEquals("30%", ReadLevelCaller.percentBelow(0.3, 0.3));
         assertEquals("67%", ReadLevelCaller.percentBelow(2 / 3.0, 0.3));
+        // A share that reaches a threshold of tenths does not read as under it: the threshold is shown to a tenth,
+        // rounded up (3 of 9 against 0.333 read "33%" beside "33.3%").
+        assertEquals("33.3%", ReadLevelCaller.percentBelow(3 / 9.0, 0.333));
+        assertEquals("30.4%", ReadLevelCaller.percentBelow(7 / 23.0, 0.304));
+        assertEquals("89.5%", ReadLevelCaller.percentBelow(17 / 19.0, 0.8914));
+        assertEquals("33.4%", ReadLevelCaller.percentBelow(0.33336, 0.33335));
+        assertEquals("100%", ReadLevelCaller.percentBelow(1, 1));
+        assertEquals("0%", ReadLevelCaller.percentBelow(0, 0));
+        // Whatever the counts and the threshold: at or over it as shown when it reaches it, under it when not.
+        for (double threshold : new double[] {0, 0.05, 0.3, 0.304, 0.333, 1 / 3.0, 0.5, 0.8914, 0.999, 1}) {
+            double shown = Double.parseDouble(ReadLevelCaller.threshold(threshold).replace("%", ""));
+            for (int could = 1; could <= 120; could++) {
+                for (int held = 0; held <= could; held++) {
+                    double fraction = (double) held / could;
+                    double share = Double.parseDouble(ReadLevelCaller.percentBelow(fraction, threshold).replace("%", ""));
+                    assertEquals(fraction >= threshold, share >= shown, held + " of " + could + " against " + threshold);
+                }
+            }
+        }
     }
 
     @Test
@@ -627,6 +892,40 @@ class ReadLevelCallerTest {
         assertEquals("70,71,80", products.getFirst().sizeSummary());
         assertTrue(products.getFirst().matches(60) && products.getFirst().matches(90));
         assertTrue(!products.getFirst().matches(59) && !products.getFirst().matches(91));
+    }
+
+    @Test
+    void lengthVariantsOfOneLocusAreShownAtTheSizeMostReadsHold() {
+        // Decided 2026-12 (M8). One read at 70 bp and nine at 77: one product, as before, and its row is one of
+        // 77 bp, the size the sample mostly has (it was 70, that of the read that sorts first).
+        Sample reads = reads();
+        Map<String, Integer> lengths = new HashMap<>();
+        for (int i = 1; i <= 10; i++) {
+            String read = "read_" + i;
+            lengths.put(read, 101);
+            reads.hits().add("assay-F", TestHits.plusHit("assay-F", read, 11));
+            reads.hits().add("assay-R", TestHits.minusHit("assay-R", read, i == 1 ? 61 : 68));
+        }
+        ReadCall call = TestEvidence.evaluate(reads, lengths, PCR_PRIMERS, DEFAULTS).products("assay").getFirst();
+        assertEquals(Set.of(70, 77), call.sizes());
+        assertEquals("10 of 10", call.supportingReads() + " of " + call.informativeReads());
+        assertEquals(77, call.row().size());
+        // The row is that of a read of that size: its place and its primer sites.
+        assertEquals("read_10 11-87", call.row().contig() + " " + call.row().location());
+        assertEquals(77, ReadLevelCaller.reportRow(call).size());
+
+        // Two sizes held alike: the smaller, whatever the order of the reads.
+        Sample tied = reads();
+        for (int i = 1; i <= 4; i++) {
+            tied.hits().add("assay-F", TestHits.plusHit("assay-F", "read_" + i, 11));
+            tied.hits().add("assay-R", TestHits.minusHit("assay-R", "read_" + i, i <= 2 ? 68 : 61));
+        }
+        ReadCall even = TestEvidence.evaluate(tied, lengths, PCR_PRIMERS, DEFAULTS).products("assay").getFirst();
+        assertEquals("70 read_3", even.row().size() + " " + even.row().contig());
+        // The two mates of a pair are one fragment: 70 bp in one pair and 77 in two reads is 77.
+        ReadCall paired = TestEvidence.evaluate(tied, lengths, Map.of("read_3", "read_3", "read_4", "read_3"),
+                PCR_PRIMERS, DEFAULTS, ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION).products("assay").getFirst();
+        assertEquals("77 read_1", paired.row().size() + " " + paired.row().contig());
     }
 
     /** The probe site with its first base changed: one mismatch against {@link TestHits#PRIMER_20}. */

@@ -39,6 +39,15 @@ record App(String label, List<String> command, Map<String, String> environment) 
      * @param output the folder the reports are in
      */
     record Run(int exitCode, double seconds, Path output, Path log) {
+
+        /**
+         * Whether the run finished and wrote its reports: exit code 0, or, since 3.0, 3 for a run that left
+         * samples out, which its reports list as not analysed. (3 counted as a failed run: one sample left out
+         * failed every case of a scenario, and of a whole concordance.)
+         */
+        boolean finished() {
+            return exitCode == 0 || exitCode == 3;
+        }
     }
 
     /** The classes this benchmark was compiled with: the build being tested. */

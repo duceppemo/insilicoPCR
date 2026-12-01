@@ -92,18 +92,31 @@ public final class ReportGenerator {
     }
 
     /**
-     * What the log says of the products of a mini-assembly that a minority of the reads hold: the report lists
-     * them, labelled, and the diagnostics have no row for an assay its mini-assembly reports. Empty for none.
+     * What the log says of the minority products of a mini-assembly: the report lists them, labelled, and the
+     * diagnostics have no row for an assay its mini-assembly reports. Empty for none. Each row of the report is
+     * one, named with its contig, and as the version without its probe when it is that one (two contigs of one
+     * size and counts were counted as one product). The share is the one of the run: "a minority of the reads" was
+     * untrue of a product most reads hold, under a share above a half.
+     *
+     * @param readMinFraction the share of the informative reads a call needs ({@code --read-min-fraction})
      */
-    static String minorityOfMiniAssembly(List<ReportRow> rows) {
+    static String minorityOfMiniAssembly(List<ReportRow> rows, double readMinFraction) {
         List<String> named = rows.stream()
                 .filter(row -> row.minority() && row.source() instanceof ReportRow.Source.Assembly)
-                .map(row -> row.sample() + " " + row.assay() + " (" + row.size() + " bp, "
+                .map(row -> row.sample() + " " + row.assay() + " (" + row.size() + " bp on "
+                        + ca.canada.inspection.pcr.FastqDiagnostics.shortName(row.contig())
+                        + (row.detected() ? "" : ", without its probe") + ", "
                         + row.readSupport().supporting() + " of " + row.readSupport().informative() + " reads)")
-                .distinct().toList();
-        return named.isEmpty() ? "" : named.size() + " product(s) of a mini-assembly are held by a minority of the"
-                + " reads that could hold them, and reported as minority products (rows with Minority 'yes' in the"
-                + " report; contamination or mixed sample?): " + String.join(", ", named);
+                .toList();
+        if (named.isEmpty()) {
+            return "";
+        }
+        boolean one = named.size() == 1;
+        return named.size() + (one ? " product of a mini-assembly is" : " products of a mini-assembly are each")
+                +  " held by under " + ReadLevelCaller.threshold(readMinFraction) + " (--read-min-fraction) of the reads"
+                + " that could hold " + (one ? "it, and reported as a minority product (the row"
+                : "it, and reported as minority products (rows") + " with Minority 'yes' in the report; contamination"
+                + " or mixed sample?): " + String.join(", ", named);
     }
 
     private static void stopIfCancelled(RunMonitor monitor) {
@@ -144,7 +157,7 @@ public final class ReportGenerator {
         diagnostics.logLines().forEach(monitor::warning);
         List<SplitAcrossContigs.Split> splits = assemblySplits(context);
         splits.forEach(split -> monitor.warning("Warning: " + split.message()));
-        String minorityContigs = minorityOfMiniAssembly(rows);
+        String minorityContigs = minorityOfMiniAssembly(rows, context.config().readMinFraction());
         if (!minorityContigs.isEmpty()) {
             monitor.warning("Warning: " + minorityContigs);
         }
@@ -153,7 +166,7 @@ public final class ReportGenerator {
                 RunSettings.details(Version.VERSION, context.config(), context.hasFastqSamples(),
                         context.dependencies().versions(), context.primers().mixGroups().groups(),
                         context.primers().degenerate()),
-                context.inputIssues(), splits, noProducts, listedUnder);
+                context.inputIssues(), splits, noProducts, listedUnder, context.config().readMinFraction());
         Path html = HtmlReport.write(page);
         written.add(html);
         monitor.info("HTML report written to " + html);

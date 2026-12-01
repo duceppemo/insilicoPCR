@@ -25,9 +25,9 @@ import java.util.stream.Collectors;
  * read-level call needs one read or merged pair to hold the whole product. For an
  * assay that neither reported, although reads carry both of its primers, the reads
  * carrying a primer are used as seeds and extended through the k-mers of all the
- * baited reads, each time along the better-supported branch (the pipeline runs
- * Tadpole for this). The extended reads are then searched like contigs, with the
- * same hit filters and amplicon/probe rules.</p>
+ * baited reads (the pipeline runs Tadpole for this, told to go on at a branch along
+ * the k-mers more reads hold there). The extended reads are then searched like contigs,
+ * with the same hit filters and amplicon/probe rules.</p>
  *
  * <p>A product is closed by {@link #MIN_CLOSING_READS_PER_SIDE} extended reads seeded by the
  * same primer, either one. Before 0.15.3 it needed that many from each primer: at a locus of two
@@ -37,15 +37,17 @@ import java.util.stream.Collectors;
  * repeat): a closed product is reported only when the sample's read pairs support it over its
  * whole length ({@link PairSupport}).</p>
  *
- * <p>An extended read is the best-supported path through a locus that can exist in
- * many slightly different copies: its size is what is reported, and its sequence is
- * not an assembled consensus.</p>
+ * <p>An extended read is one path through a locus that can exist in many slightly different
+ * copies, the one the reads extended from a primer agree on: its size is what is reported, and
+ * its sequence is not an assembled consensus.</p>
  *
  * <p>No minority label is given to a product found this way (decided 2026-11, with the label for read-level
- * calls): the share of extended reads that hold a product is no share of the sample. The reads follow the
- * better-supported branch, so of two versions of a product (a 4,000 bp product and a 4,300 bp allele, mixed
- * 50/50, 80/20 or 90/10) one is reported, held by every extended read; and a single product whose two primers
- * each have 5 other sites in the genome is held by 15 % of the reads seeded from either.</p>
+ * calls): the share of extended reads that hold a product is no share of the sample. Of two versions of a
+ * product longer than a read, one is usually reported, sometimes both, and not necessarily the commoner one
+ * (it was said here that the reads follow the better-supported branch: with 80% of a 3,514 bp version and 20%
+ * of a 3,214 bp one, two of three simulated read sets gave the 20% version alone and one gave both; at 90%,
+ * and at 100x, the commoner one was reported). And a single product whose two primers each have 5 other sites
+ * in the genome is held by 15 % of the reads seeded from either.</p>
  */
 public final class ReadExtensionCaller {
 
@@ -63,6 +65,14 @@ public final class ReadExtensionCaller {
 
     /** Start of the {@code Contig Description} of a row called this way. */
     public static final String ROW_PREFIX = "FASTQ read-extension call";
+
+    /**
+     * What an extended read is, for the report's rows, the log and the file of candidates: one wording. It said
+     * "the best-supported path", which the reads do not bear out for a sample of two versions of a product; then
+     * "a path the reads ... agree on", beside a row held by 2 of 51 seeded reads.
+     */
+    public static final String PATH_NOT_CONSENSUS = "one path through the reads, extended from a primer, not an"
+            + " assembled consensus";
 
     /** Which assays reads are extended for (command line: {@code --read-extension}). */
     public enum Mode {
@@ -629,7 +639,9 @@ public final class ReadExtensionCaller {
         if (product.support().kind() != PairSupport.Kind.NOT_CHECKED) {
             description.append("; ").append(product.support().summary());
         }
-        description.append("; the extended read is the best-supported path, not an assembled consensus");
+        // Not "the best-supported path": of two versions of a product, the one reported is not always the
+        // commoner (see the class comment).
+        description.append("; the extended read is ").append(PATH_NOT_CONSENSUS);
         if (seedDescription != null && !seedDescription.isEmpty()) {
             description.append("; representative extended from read ").append(seedDescription);
         }

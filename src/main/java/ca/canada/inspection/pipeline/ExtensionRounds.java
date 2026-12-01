@@ -6,6 +6,7 @@ import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.pcr.AmpliconOptions;
 import ca.canada.inspection.pcr.PrimerId;
 import ca.canada.inspection.pcr.PrimerPanel;
+import ca.canada.inspection.pcr.ProductSizes;
 import ca.canada.inspection.pcr.ReadExtensionCaller;
 import ca.canada.inspection.pcr.ReadExtensionCaller.Outcome;
 import ca.canada.inspection.pcr.ReadExtensionCaller.Seed;
@@ -210,25 +211,17 @@ final class ExtensionRounds {
 
     /**
      * Settles the assays done this round, with this round's extended reads and outcome: those with a closed
-     * product the read pairs support, and those whose extended reads loop, towards the product, in a tandem
-     * repeat they cannot cross (they take no more rounds). A closed product the pairs do not support (a wrong
-     * turn, closed from one side) leaves its assay open: settled on it, the real product was not looked for.
+     * product the read pairs support that the sample does not show already ({@link #settlesOn}), and those whose
+     * extended reads loop, towards the product, in a tandem repeat they cannot cross (they take no more rounds). A
+     * closed product the pairs do not support (a wrong turn, closed from one side) leaves its assay open: settled on
+     * it, the real product was not looked for.
      */
     private void settle(Map<String, Outcome> outcomes, Map<String, Outcome> checkedNow) {
         Set<String> doneNow = new HashSet<>();
         for (Map.Entry<String, Outcome> entry : outcomes.entrySet()) {
             String assay = entry.getKey();
             Outcome checked = checkedNow.get(assay);
-            // On a product the probe detects (any product, for an assay without a probe). On one the probe does
-            // not detect too, unless some extended read holds that product (its size) with the probe, too few yet
-            // to close it:
-            // then more rounds may close it with the probe, and the assay stays open. (Left open whenever its
-            // product lacked the probe, an assay whose probe has no site in the sample took every round there is.)
-            if (checked != null && (checked.called().stream().anyMatch(ReadExtensionCaller.Product::detected)
-                    || !checked.called().isEmpty() && checked.called().stream().noneMatch(called ->
-                    entry.getValue().products().stream().anyMatch(product -> product.detected()
-                            && called.sizes().stream().anyMatch(size ->
-                            ca.canada.inspection.pcr.ProductSizes.sameProduct(product.sizes(), size)))))) {
+            if (settlesOn(checked, entry.getValue(), forDeclaredSize(assay))) {
                 settled.put(assay, checked);
                 doneNow.add(assay);
                 continue;
@@ -243,6 +236,58 @@ final class ExtensionRounds {
         }
         called.addAll(doneNow);
         keep(doneNow);
+    }
+
+    /**
+     * Whether an assay is done with this round's products: {@code checked}, those closed, checked against the read
+     * pairs ({@code null} when none closed), and {@code extended}, all the round's products of the assay.
+     *
+     * <p>Only a called product the sample does not show already counts ({@link Outcome#reported}): one it shows,
+     * found again by the extended reads, is not added and settled nothing. It did: in target mode, a short product
+     * the reads hold settled the assay in round 1, and the declared target, longer, that more rounds would have
+     * reached was never looked for. (The assays of the default mode show no product: for them nothing changes.)</p>
+     *
+     * <p>Then on a product the probe detects (any product, for an assay without a probe). On one the probe does
+     * not detect too, unless some extended read holds that product (its size) with the probe, too few yet to close
+     * it: then more rounds may close it with the probe, and the assay stays open. (Left open whenever its product
+     * lacked the probe, an assay whose probe has no site in the sample took every round there is.)</p>
+     */
+    static boolean settlesOn(Outcome checked, Outcome extended) {
+        return settlesOn(checked, extended, false);
+    }
+
+    /**
+     * As {@link #settlesOn(Outcome, Outcome)}; for an assay extended for the size it declares
+     * ({@code forDeclaredSize}), a product the sample already shows without its probe, closed again without it,
+     * counts no more than one it shows with it. (It settled such an assay in round 1: a 300 bp product without the
+     * probe in the reads, and the declared 3,000 bp product, with the probe, was never looked for.) Any other
+     * assay extended beside a product without its probe, in any mode, settles as before: left open, it took
+     * every round there is.
+     */
+    static boolean settlesOn(Outcome checked, Outcome extended, boolean forDeclaredSize) {
+        if (checked == null) {
+            return false;
+        }
+        List<ReadExtensionCaller.Product> found = checked.called().stream().filter(product -> checked.reported()
+                .stream().noneMatch(known -> ProductSizes.sameProduct(product.sizes(), known))
+                && !(forDeclaredSize && !product.detected() && checked.reportedWithoutProbe().stream()
+                .anyMatch(known -> ProductSizes.sameProduct(product.sizes(), known)))).toList();
+        return found.stream().anyMatch(ReadExtensionCaller.Product::detected)
+                || !found.isEmpty() && found.stream().noneMatch(called -> extended.products().stream()
+                .anyMatch(product -> product.detected() && called.sizes().stream()
+                        .anyMatch(size -> ProductSizes.sameProduct(product.sizes(), size))));
+    }
+
+    /**
+     * Whether the reads of {@code assay} are extended for the size it declares: target mode, a size declared, and
+     * no product of that size in the sample yet, without its probe either (beside one, the assay is extended as in
+     * the default mode, and settles as there).
+     */
+    private boolean forDeclaredSize(String assay) {
+        ca.canada.inspection.pcr.ExpectedSizes sizes = primers.expectedSizes();
+        return settings.mode() == ReadExtensionCaller.Mode.TARGET && sizes.smallestTarget(assay).isPresent()
+                && knownWithoutProbe.getOrDefault(assay, Set.of()).stream().noneMatch(size ->
+                sizes.label(assay, size) == ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET);
     }
 
     /**

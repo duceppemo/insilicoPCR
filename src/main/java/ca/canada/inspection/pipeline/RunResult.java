@@ -1,5 +1,7 @@
 package ca.canada.inspection.pipeline;
 
+import ca.canada.inspection.util.InputCheck;
+
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -31,5 +33,20 @@ public record RunResult(Path report, Path html, List<String> samples, List<Strin
     /** Whether the run left samples out: its reports are complete for the others, not for the input given. */
     public boolean partial() {
         return !notAnalysed.isEmpty();
+    }
+
+    /**
+     * What a run that left samples out says when it ends, without a full stop: how many, which, and what the
+     * reports hold, as "2 samples were not analysed (a, b): the reports hold the 1 sample analysed". In one place
+     * for the command line, which adds its exit code, and for the window, which ended such a run as a complete
+     * one. The names are written as the warnings write them ({@link InputCheck#visible}: a line break in a name
+     * as {@code \\u000a}), and set apart by semicolons when one of them holds a comma.
+     */
+    public String leftOut() {
+        List<String> names = notAnalysed.stream().map(InputCheck::visible).toList();
+        String separator = names.stream().anyMatch(name -> name.contains(",")) ? "; " : ", ";
+        return names.size() + (names.size() == 1 ? " sample was" : " samples were") + " not analysed ("
+                + String.join(separator, names) + "): the reports hold the " + samples.size()
+                + (samples.size() == 1 ? " sample" : " samples") + " analysed";
     }
 }

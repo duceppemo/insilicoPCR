@@ -313,6 +313,62 @@ class ReadExtensionStageTest {
         assertTrue(ReadExtensionStage.grewTowardsProduct(new int[]{-1, -1}, was, true, 5000), "seed not found");
     }
 
+    /** A product of {@code size} bp that 10 forward-seeded and 4 reverse-seeded reads hold, the read pairs agreeing. */
+    private static ReadExtensionCaller.Product closedAt(int size, ReportRow row) {
+        return new ReadExtensionCaller.Product("long", size, Set.of(size), 10, 150, 4, 150, row,
+                new ca.canada.inspection.pcr.PairSupport.Verdict(ca.canada.inspection.pcr.PairSupport.Kind.SUPPORTED,
+                        true, 300, 9, 191, 14, 0, 0, 0, 0, 40));
+    }
+
+    @Test
+    void anAssayIsNotSettledOnAProductTheSampleShowsAlready() {
+        // Target mode, longA declaring 3,214 bp: the reads hold its 354 bp version (in 10% of the copies). Round 1's
+        // extended reads close the 354 bp product again, which is not added: the assay must take more rounds
+        // towards the target (it settled on it, and the 3,214 bp product was never reported).
+        ReadExtensionCaller.Product shortOne = closedAt(354, TestRows.any());
+        Outcome known354 = new Outcome("long", 150, 150, 5000, List.of(shortOne), Set.of(354));
+        assertTrue(known354.added().isEmpty());
+        assertTrue(!ExtensionRounds.settlesOn(known354, known354), "a product shown already settles nothing");
+        // Within a length variant of the known product, likewise.
+        Outcome known352 = new Outcome("long", 150, 150, 5000, List.of(shortOne), Set.of(352));
+        assertTrue(!ExtensionRounds.settlesOn(known352, known352));
+
+        // The target closed beside it settles the assay; so does any product the sample did not show (the default
+        // mode, whose assays show none: as before).
+        Outcome withTarget = new Outcome("long", 150, 150, 5000, List.of(shortOne,
+                closedAt(3214, TestRows.any())), Set.of(354));
+        assertTrue(ExtensionRounds.settlesOn(withTarget, withTarget));
+        Outcome unknown = new Outcome("long", 150, 150, 5000, List.of(shortOne));
+        assertTrue(ExtensionRounds.settlesOn(unknown, unknown));
+        assertTrue(!ExtensionRounds.settlesOn(null, unknown), "nothing closed");
+
+        // A new product without its probe settles too, unless some extended read holds it with the probe.
+        ReadExtensionCaller.Product withoutProbe = closedAt(354, TestRows.any()
+                .withProbe(ReportRow.Probe.notDetected("long-P")));
+        Outcome undetected = new Outcome("long", 150, 150, 5000, List.of(withoutProbe));
+        assertTrue(ExtensionRounds.settlesOn(undetected, undetected));
+        Outcome alsoWithProbe = new Outcome("long", 150, 150, 5000, List.of(withoutProbe,
+                new ReadExtensionCaller.Product("long", 354, Set.of(354), 1, 150, 0, 150, TestRows.any())));
+        assertTrue(!ExtensionRounds.settlesOn(undetected, alsoWithProbe));
+
+        // A product the sample already shows WITHOUT its probe, closed again without it. For an assay extended for
+        // the size it declares, it settles nothing either (a 300 bp product without the probe settled the assay
+        // in round 1, and the declared 3,000 bp product, with its probe, was never looked for). Any other assay
+        // extended beside such a product settles on it as before: left open, it took every round there is.
+        Outcome shownWithoutProbe = new Outcome("long", 150, 150, 5000, List.of(withoutProbe), Set.of(), null,
+                Set.of(354));
+        assertTrue(shownWithoutProbe.added().isEmpty());
+        assertTrue(!ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe, true));
+        assertTrue(ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe, false));
+        assertTrue(ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe));
+        // The same product closed with its probe is a new one, and the declared size beside it settles too.
+        Outcome nowWithProbe = new Outcome("long", 150, 150, 5000, List.of(shortOne), Set.of(), null, Set.of(354));
+        assertTrue(ExtensionRounds.settlesOn(nowWithProbe, nowWithProbe, true));
+        Outcome targetBeside = new Outcome("long", 150, 150, 5000, List.of(withoutProbe,
+                closedAt(3214, TestRows.any())), Set.of(), null, Set.of(354));
+        assertTrue(ExtensionRounds.settlesOn(targetBeside, targetBeside, true));
+    }
+
     @Test
     void anAssayWhoseReadsGrowOnlyBehindTheirPrimersTakesNoMoreRounds() throws IOException {
         // Two assays; each seed's primer reads towards its read's end (plus strand). Each round Tadpole grows the

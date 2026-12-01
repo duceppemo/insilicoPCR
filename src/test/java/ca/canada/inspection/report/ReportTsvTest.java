@@ -106,6 +106,52 @@ class ReportTsvTest {
     }
 
     @Test
+    void aMinorityProductCalledFromReadsReadsBackAsACallFromReadsWithAShareUnderItsThreshold() {
+        // Decided 2026-12 (M2, M3). 8 of 27 reads, 29.6%, under the 30% a call needs: the description gives the
+        // share to a tenth, which was not read, and the row came back as a contig's with read counts ("Called on:
+        // assembly" in the window's gel). The share kept with the row is the description's, not "30%".
+        ReportRow representative = TestRows.row("S", "its", 11, 128, "read_a", "");
+        ReportRow minority = ca.canada.inspection.pcr.ReadLevelCaller.reportRow(
+                new ca.canada.inspection.pcr.ReadLevelCaller.ReadCall("its", 8, 27, 0, representative,
+                        java.util.Set.of(118), 0.3));
+        assertEquals(new ReportRow.Source.Reads(8, 27, "29.6%", true), minority.source());
+        assertEquals(new ReportRow.Source.Reads(8, 27, "29.6%"), ReportTsv.source(minority.contigDescription()));
+        // 99.5% under a share of 1 does not read "100%" either.
+        assertEquals(new ReportRow.Source.Reads(199, 200, "99.5%", true), ca.canada.inspection.pcr.ReadLevelCaller
+                .reportRow(new ca.canada.inspection.pcr.ReadLevelCaller.ReadCall("its", 199, 200, 0, representative,
+                        java.util.Set.of(118), 1.0)).source());
+
+        PrimerPanel primers = PrimerPanel.of(Map.of("its-F", "ACGT", "its-R", "ACGT"));
+        Path report = ConsolidatedReport.write(dir.resolve("report.tsv"), List.of(minority), primers);
+        assertEquals(List.of(minority), ReportTsv.read(report));
+        assertEquals(ReportRow.Source.Reads.class, ReportTsv.read(report).getFirst().source().getClass());
+
+        // What the Source column says decides, whatever the wording of the description: a row it says was called
+        // from reads is one, with the counts of its columns.
+        assertEquals(new ReportRow.Source.Reads(9, 27, "33%"),
+                ReportTsv.source("a call from reads, said otherwise", "reads", "9", "27", false));
+        assertEquals(new ReportRow.Source.Reads(8, 27, "29.6%", true),
+                ReportTsv.source("a call from reads, said otherwise", "reads", "8", "27", true));
+        // A contig of the mini-assembly keeps the counts as its support, and a minority's share is not rounded up
+        // to what may be the threshold of its run, which the report does not hold.
+        assertEquals(new ReportRow.Source.Assembly(true, new ReportRow.Source.Reads(8, 27, "29.6%", true)),
+                ReportTsv.source("len=2819,cov=19.9", "mini-assembly", "8", "27", true));
+        assertEquals(new ReportRow.Source.Assembly(true, new ReportRow.Source.Reads(0, 39, "0%", true)),
+                ReportTsv.source("len=2819,cov=19.9", "mini-assembly", "0", "39", true));
+        assertEquals(new ReportRow.Source.Assembly(true, new ReportRow.Source.Reads(10, 13, "77%")),
+                ReportTsv.source("len=2819,cov=19.9", "mini-assembly", "10", "13", false));
+        assertEquals("20%", ReportTsv.share(1, 5, true));
+        assertEquals("99.5%", ReportTsv.share(199, 200, true));
+        // As the run that wrote the report showed it (it read 13.6% here and 14% in the run's own HTML page).
+        assertEquals("13.6%", ReportTsv.share(6, 44, true));
+        assertEquals(ca.canada.inspection.pcr.ReadLevelCaller.minorityShare(6 / 44.0), ReportTsv.share(6, 44, true));
+        assertEquals("25%", ReportTsv.share(1, 4, true));
+        assertEquals("14%", ReportTsv.share(6, 44, false));
+        // Counts that are no numbers (a report edited by hand): the product stays, without them.
+        assertEquals(ReportRow.Source.MINI_ASSEMBLY, ReportTsv.source("len=2819", "mini-assembly", "many", "27", true));
+    }
+
+    @Test
     void aBlastReportIsNotReadAsProducts() throws IOException {
         // Next to report.tsv in the output folder; its numbers would read as products of 0 bp.
         Path blast = Files.writeString(dir.resolve("isolate_03.tsv"),

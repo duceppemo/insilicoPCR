@@ -92,7 +92,9 @@ public final class Benchmark {
             Files.writeString(writeBaseline, scorecard.baseline(), StandardCharsets.UTF_8);
             System.out.println("Baseline written: " + writeBaseline.toAbsolutePath());
         }
-        boolean failed = scorecard.lines().stream().anyMatch(line -> line.result() == Scorecard.Result.FAILED);
+        // A concordance's own samples may hold one a run leaves out (long reads): its cases are scored, and it does
+        // not fail the concordance. No scenario means one to be left out.
+        boolean failed = concordance != null ? scorecard.runFailed() : scorecard.failing();
         if (baseline != null) {
             Scorecard.Difference difference = scorecard.compare(Scorecard.readBaseline(baseline));
             System.out.println("Against " + baseline + ":");
@@ -123,8 +125,10 @@ public final class Benchmark {
             App.Run run = app.run(folder.resolve("input"), folder.resolve("primers.fasta"), folder.resolve("output"),
                     scenario.options, threads, log);
             progress.printf("%s: exit %d in %.0f s%n", scenario.name, run.exitCode(), run.seconds());
-            Observed observed = run.exitCode() == 0 ? Observed.of(run.output()) : null;
+            Observed observed = run.finished() ? Observed.of(run.output()) : null;
             scorecard.add(scenario, run, observed);
+            // The folder is kept after a run that left a sample out (exit 3), as after one that failed: no
+            // scenario means a sample to be left out, and its input shows why one was.
             if (!keep && run.exitCode() == 0) {
                 delete(folder);
             }

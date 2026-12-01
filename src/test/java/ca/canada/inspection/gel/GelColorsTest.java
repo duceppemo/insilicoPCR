@@ -96,8 +96,10 @@ class GelColorsTest {
                 List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted, minority), genes).keySet()));
         assertEquals(List.of("q"), List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted), genes).keySet()));
         // Its tooltip says what it is, and the search finds it by the legend's words.
-        assertTrue(GelText.tooltip(List.of(minority)).contains("Called on: a minority of the reads, the whole"
-                + " amplicon in 3 of 12 informative reads (25%)"), GelText.tooltip(List.of(minority)));
+        // Not "a minority of the reads": with --read-min-fraction above a half, most of them can hold it.
+        assertTrue(GelText.tooltip(List.of(minority)).contains("Called on: reads, the whole amplicon in 3 of 12"
+                + " informative reads (25%), under the share a call needs (--read-min-fraction)"),
+                GelText.tooltip(List.of(minority)));
         assertTrue(GelText.tooltip(List.of(counted, minority)).contains(", minority product"));
         assertTrue(GelText.searchText(List.of(minority)).contains("minority product"));
     }

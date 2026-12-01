@@ -40,11 +40,12 @@ public final class FastqCheck {
      * @param fault   what is wrong, or {@link Fault#NONE}
      * @param records complete records read (all of them when there is no fault)
      * @param detail  where and what, for the user; empty when there is no fault
-     * @param longReads of the records read, those of more than {@link #LONG_READ} bases (a file without a fault)
-     * @param longest   the bases of the longest read (a file without a fault)
+     * @param longReads of the complete records read, those of more than {@link #LONG_READ} bases; of a file with
+     *                  a fault, the records before it (the quick check tells long reads by them: {@link InputCheck})
+     * @param longest   the bases of the longest of the complete records read
      */
     public record Result(Fault fault, long records, String detail, long longReads, int longest) {
-        /** A result without what the reads' lengths are: a file with a fault. */
+        /** A result without what the reads' lengths are: a fault met before any record was read. */
         public Result(Fault fault, long records, String detail) {
             this(fault, records, detail, 0, 0);
         }
@@ -111,15 +112,22 @@ public final class FastqCheck {
         } catch (IOException e) {
             return new Result(Fault.UNREADABLE, 0, "cannot be read: " + SequenceFileUtils.why(e));
         }
-        // Past a byte order mark (a file saved by a Windows editor): BBTools reads such a file too.
+        // The stream is read as it comes, with no buffer between: a buffered stream asks a gzip stream for more
+        // until its caller's block is full, and when the stream stops early the bytes it had already taken are
+        // lost with the error (a cut file of 114 whole reads was "incomplete after 0 complete reads", and the
+        // count of long reads "before a fault" was short by as much).
         try (InputStream raw = Files.newInputStream(file);
-             InputStream in = SequenceFileUtils.withoutByteOrderMark(gzipped ? new GZIPInputStream(raw, 1 << 16) : raw)) {
+             InputStream in = gzipped ? new GZIPInputStream(raw, 1 << 16) : raw) {
             byte[] block = new byte[1 << 16];
-            int read;
-            while ((read = in.read(block)) >= 0) {
+            // Past a byte order mark (a file saved by a Windows editor): BBTools reads such a file too.
+            int read = in.readNBytes(block, 0, SequenceFileUtils.BYTE_ORDER_MARK_LENGTH);
+            if (SequenceFileUtils.isByteOrderMark(block, read)) {
+                read = 0;
+            }
+            do {
                 if (Thread.currentThread().isInterrupted()) {
                     // The run was cancelled; the verdict will not be used.
-                    return new Result(Fault.UNREADABLE, scan.records, "the check was interrupted");
+                    return scan.stopped(Fault.UNREADABLE, "the check was interrupted");
                 }
                 String problem = scan.accept(block, read);
                 if (problem != null) {
@@ -128,17 +136,17 @@ public final class FastqCheck {
                 if (scan.records >= maxRecords) {
                     return new Result(Fault.NONE, scan.records, "", scan.longReads, scan.longest);
                 }
-            }
+            } while ((read = in.read(block)) >= 0);
         } catch (EOFException e) {
             // GZIPInputStream: the compressed stream stops before its end marker.
-            return new Result(Fault.UNREADABLE, scan.records,
+            return scan.stopped(Fault.UNREADABLE,
                     "the gzip stream ends early, after " + reads(scan.records) + ": the file is incomplete");
         } catch (ZipException e) {
-            return new Result(Fault.UNREADABLE, scan.records, scan.records == 0 && scan.line == 1 && !scan.lineOpen
+            return scan.stopped(Fault.UNREADABLE, scan.records == 0 && scan.line == 1 && !scan.lineOpen
                     ? "not a gzip file (" + e.getMessage() + ")"
                     : "the gzip stream is damaged after " + reads(scan.records) + " (" + e.getMessage() + ")");
         } catch (IOException e) {
-            return new Result(Fault.UNREADABLE, scan.records, "cannot be read: " + SequenceFileUtils.why(e));
+            return scan.stopped(Fault.UNREADABLE, "cannot be read: " + SequenceFileUtils.why(e));
         }
         return scan.end();
     }
@@ -282,18 +290,26 @@ public final class FastqCheck {
             }
         }
 
+        /**
+         * The result of a file with a fault: the records read whole before it, with their lengths. (The lengths
+         * were left out: the quick check, which says nothing of a fault past the first read, read the file a
+         * second time to tell long reads.)
+         */
+        Result stopped(Fault fault, String detail) {
+            return new Result(fault, records, detail, longReads, longest);
+        }
+
         Result fault(String problem) {
             boolean firstLine = records == 0 && line == 1;
             Fault fault = firstLine && part == 0 ? Fault.NOT_FASTQ : Fault.MALFORMED;
-            return new Result(fault, records, String.format(Locale.ROOT, "read %,d (line %,d): %s",
-                    records + 1, line, problem));
+            return stopped(fault, String.format(Locale.ROOT, "read %,d (line %,d): %s", records + 1, line, problem));
         }
 
         /** The verdict once the last byte was read. */
         Result end() {
             if (lineOpen && part == 3 && length < bases) {
                 // The last line stops short of its read's length, without a line end: cut off.
-                return new Result(Fault.TRUNCATED, records, String.format(Locale.ROOT,
+                return stopped(Fault.TRUNCATED, String.format(Locale.ROOT,
                         "it ends inside read %,d, after %s", records + 1, reads(records)));
             }
             if (lineOpen) {
@@ -308,7 +324,7 @@ public final class FastqCheck {
                 part = 0;
             }
             if (part != 0) {
-                return new Result(Fault.TRUNCATED, records, String.format(Locale.ROOT,
+                return stopped(Fault.TRUNCATED, String.format(Locale.ROOT,
                         "it ends inside read %,d, after %s", records + 1, reads(records)));
             }
             if (records == 0) {

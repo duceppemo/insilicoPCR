@@ -118,9 +118,11 @@ public final class InSilicoPcrPipeline {
         ca.canada.inspection.pcr.SiteTable.tmThreads(config.threads());
         done(Step.PRIMERS);
 
+        // What quick reads, in the check's own words: this line said "first read only" after the check had come to
+        // read the lengths of the first thousand reads too.
         monitor.info("Checking the input files (" + (config.inputCheck() == InputCheck.Depth.FULL
-                ? "every read; on the command line, --input-check quick reads the first one only"
-                : "first read only") + ")");
+                ? "every read; on the command line, --input-check quick reads " + InputCheck.QUICK_READS
+                : "quick: " + InputCheck.QUICK_READS) + ")");
         InputCheck.Result checked = InputCheck.scan(config.inputs(), config.inputCheck(), config.threads(), config.output());
         if (checked.files() == 0) {
             throw new PipelineException(InputCheck.noInputFiles(config.inputs().getFirst()));
@@ -140,10 +142,9 @@ public final class InSilicoPcrPipeline {
             }
         }
         if (sampleMap.isEmpty()) {
-            // Every file faulty: empty reports ending as if the run had worked would be read as a result
+            // Every sample left out: empty reports ending as if the run had worked would be read as a result
             // (a workflow manager running one job per sample, given one truncated file, saw exit code 0).
-            throw new PipelineException("No sample of " + config.inputsText() + " can be analysed: every input file"
-                    + " is faulty (each is named in a warning above)");
+            throw noSampleLeft(config);
         }
         // On Windows, the samples' paths, before anything of an earlier run is removed: a path too long fails
         // every program, with an obscure error.
@@ -159,7 +160,8 @@ public final class InSilicoPcrPipeline {
         }
         PrimerService.writeDatabase(directories, primers);
         PipelineContext context = new PipelineContext(settings, dependencies, directories, sampleMap, primers,
-                // The search for primer sites adds an assembly it cannot read (SiteSearchRunner).
+                // The reads' step adds the samples whose reads BBTools cannot read (FastqProcessor). An assembly
+                // the search for primer sites cannot read fails the run (SiteSearchRunner): it adds none.
                 ChildJavaMemory.budgetGiB(config.bbtoolsMemoryGiB()), issues, monitor);
         logRuntime(context);
         // The run's search for primer sites.
@@ -206,6 +208,16 @@ public final class InSilicoPcrPipeline {
         long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startTime);
         monitor.info("Done in " + seconds + " seconds");
         return result;
+    }
+
+    /**
+     * The failure of a run that has no sample left to analyse, in one place for the input check and for the
+     * reads' step. It said "every input file is faulty", which a file of long reads, or two samples with one
+     * name, is not.
+     */
+    static PipelineException noSampleLeft(PipelineConfig config) {
+        return new PipelineException("No sample of " + config.inputsText() + " can be analysed: every sample is left out"
+                + " (each is named in a warning above)");
     }
 
     /**

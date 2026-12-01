@@ -445,11 +445,13 @@ class ProductsTest {
         assertEquals(List.of("a yes"), rows.apply(both));
         assertEquals(Map.of("b", "a"), Products.reportedUnder(both, duplex, options));
 
-        // Called from reads, on reads of their own: likewise.
+        // Called from reads, on reads of their own: the reads that hold the product without an accepted site of the
+        // probe are not those that hold it with one. Two versions of the product, each listed (the one without the
+        // probe was merged into the other, and its reads were lost).
         ReportRow aNo = readRow("a", "read_1", 500).withProbe(ReportRow.Probe.notDetected("a-P"));
         ReportRow bYes = readRow("b", "read_7", 500);
         Map<String, String> mergedInto = new java.util.HashMap<>();
-        assertEquals(List.of(bYes), Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto));
+        assertEquals(List.of(aNo, bYes), Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto));
         assertEquals(Map.of(), mergedInto);
 
         // Neither probe detects it: once, under a. b has no row and made no detected product: it is named apart,
@@ -463,7 +465,7 @@ class ProductsTest {
         assertEquals(java.util.Set.of("b"), withoutProbe);
         withoutProbe.clear();
         Products.readRowsOncePerReaction(List.of(aNo, bYes), duplex, mergedInto, withoutProbe);
-        assertEquals(java.util.Set.of("a"), withoutProbe);
+        assertEquals(java.util.Set.of(), withoutProbe, "a has its own row of the product without the probe");
     }
 
     @Test
@@ -591,6 +593,52 @@ class ProductsTest {
 
         assertEquals(List.of(a, b), Products.readRowsOncePerReaction(List.of(a, b), duplex, mergedInto));
         assertEquals(Map.of(), mergedInto);
+    }
+
+    @Test
+    void aReadProductWithItsProbeAndOneWithoutAreNeverOneRowInAReaction() {
+        // a and b share their primers, their probe (one sequence under two IDs) and the reaction. The reads hold the
+        // product in two versions, each on reads of its own: 3 with the probe's site, 9 without. Each version is
+        // listed once, by its own reads; b's rows stand under a's of the same version. (On the reads, the version
+        // without the probe was merged into the one with it, for any assay tagged mix=, and its 9 reads were
+        // lost; the contigs, which differ, kept both.)
+        Map<String, String> sequences = new LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "a-P", "b-F", "b-R", "b-P")) {
+            sequences.put(id, PRIMER_20);
+        }
+        PrimerPanel duplex = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+        java.util.function.BiFunction<String, Boolean, ReportRow> version = (assay, detected) -> {
+            ReportRow row = readRow(assay, detected ? "read_1" : "read_2", 500);
+            return detected
+                    ? row.withProbe(new ReportRow.Probe(assay + "-P", 200, 223, 0, 24, 60.0))
+                            .calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true), "")
+                    : row.withProbe(ReportRow.Probe.notDetected(assay + "-P"))
+                            .calledFrom(new ReportRow.Source.Reads(9, 12, "75%"), "");
+        };
+        ReportRow aYes = version.apply("a", true);
+        ReportRow aNo = version.apply("a", false);
+        ReportRow bYes = version.apply("b", true);
+        ReportRow bNo = version.apply("b", false);
+
+        // One assay of the reaction: both its versions.
+        Map<String, String> mergedInto = new java.util.HashMap<>();
+        java.util.Set<String> withoutProbe = new java.util.HashSet<>();
+        Map<String, List<Products.Shared>> listedUnder = new java.util.HashMap<>();
+        assertEquals(List.of(aYes, aNo), Products.readRowsOncePerReaction(List.of(aYes, aNo), duplex, mergedInto,
+                withoutProbe, listedUnder));
+        assertEquals(Map.of(), mergedInto);
+        assertEquals(java.util.Set.of(), withoutProbe);
+        assertEquals(Map.of(), listedUnder);
+
+        // Both assays: the two "yes" rows are one, and so are the two "no" rows, as before; b made both versions,
+        // listed under a's rows, and its version without the probe has no row of its own.
+        assertEquals(List.of(aYes, aNo), Products.readRowsOncePerReaction(List.of(aYes, aNo, bYes, bNo), duplex,
+                mergedInto, withoutProbe, listedUnder));
+        assertEquals(Map.of("b", "a"), mergedInto);
+        assertEquals(java.util.Set.of("b"), withoutProbe);
+        assertEquals(Map.of("b", List.of(new Products.Shared(bYes, aYes), new Products.Shared(bNo, aNo))),
+                listedUnder);
     }
 
     private static ReportRow readRow(String assay, String read, int size) {

@@ -433,6 +433,12 @@ class EndToEndTest {
      */
     private static void simulatePairs(CharSequence genome, int coverage, java.util.Random random, Path folder,
                                       String name) throws IOException {
+        simulatePairs(genome, coverage, random, folder, name, "p");
+    }
+
+    /** As {@link #simulatePairs(CharSequence, int, java.util.Random, Path, String)}, the reads named {@code prefix} and a number. */
+    private static void simulatePairs(CharSequence genome, int coverage, java.util.Random random, Path folder,
+                                      String name, String prefix) throws IOException {
         StringBuilder first = new StringBuilder();
         StringBuilder second = new StringBuilder();
         String quality = "I".repeat(150);
@@ -440,8 +446,8 @@ class EndToEndTest {
             int start = random.nextInt(genome.length() - 350);
             String fragment = genome.subSequence(start, start + 350).toString();
             String one = random.nextBoolean() ? reverseComplement(fragment) : fragment;
-            first.append("@p").append(pair).append("/1\n").append(one, 0, 150).append("\n+\n").append(quality).append('\n');
-            second.append("@p").append(pair).append("/2\n").append(reverseComplement(one).substring(0, 150))
+            first.append('@').append(prefix).append(pair).append("/1\n").append(one, 0, 150).append("\n+\n").append(quality).append('\n');
+            second.append('@').append(prefix).append(pair).append("/2\n").append(reverseComplement(one).substring(0, 150))
                     .append("\n+\n").append(quality).append('\n');
         }
         gzip(first.toString().getBytes(StandardCharsets.UTF_8), folder.resolve(name + "_R1.fastq.gz"));
@@ -486,6 +492,89 @@ class EndToEndTest {
                 return e.toString();
             }
         });
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aMixedSampleListsEachVersionOfItsProductByItsOwnReadsFromContigsAsFromReads() throws IOException {
+        // Reads of two genomes that hold the same 100 bp product of a probe assay, mixed 9 to 1 (180x and 20x): in
+        // nine copies of ten the probe's site has five other bases, and the probe melts too low. The version with
+        // the probe is a minority product, on counts the run takes from the reads; the version without it is the
+        // one most reads hold, and the assay keeps the probe's reason (decided 2026-12, M1, M5 and M6).
+        java.util.Random random = new java.util.Random(71);
+        String forward = "GATCGGAAGAGCACACGTCT";
+        String reverse = "CTTGCCAGTAGCGTCATACG";
+        String probe = "TGGCAATCCGATTACGGACTTGCA";
+        String changed = "TGGCTATCGGATAACGCACTAGCA";
+        StringBuilder whole = new StringBuilder();
+        while (whole.length() < 3_000) {
+            whole.append("ACGT".charAt(random.nextInt(4)));
+        }
+        whole.replace(1_000, 1_020, forward);
+        whole.replace(1_040, 1_064, probe);
+        whole.replace(1_080, 1_100, reverseComplement(reverse)); // the product: 1,001 to 1,100
+        StringBuilder without = new StringBuilder(whole).replace(1_040, 1_064, changed);
+        Path input = Files.createDirectory(directory.resolve("mixed-reads"));
+        simulatePairs(without, 180, random, input, "a", "changed");
+        simulatePairs(whole, 20, random, input, "b", "whole");
+        for (String mate : List.of("_R1.fastq.gz", "_R2.fastq.gz")) {
+            Files.write(input.resolve("mix" + mate), concat(Files.readAllBytes(input.resolve("a" + mate)),
+                    Files.readAllBytes(input.resolve("b" + mate))));
+            Files.delete(input.resolve("a" + mate));
+            Files.delete(input.resolve("b" + mate));
+        }
+        Path primers = Files.writeString(directory.resolve("mixed-primers.fasta"), ">q-F\n" + forward + "\n>q-R\n"
+                + reverse + "\n>q-P\n" + probe + "\n");
+        String[] columns = {"Assay", "AmpliconSize", "ProbeDetected", "ReadsSupporting", "ReadsInformative",
+                "Minority"};
+
+        // On the contigs of the mini-assembly, then with no contig kept (a coverage none reaches): from reads.
+        // Without the read extension, which is not what is looked at: an assay with no product that counts has
+        // its reads extended, in rounds, for a longer product.
+        Path onContigs = directory.resolve("mixed-contigs");
+        pipeline(PipelineConfig.builder(input, onContigs, primers).threads(2)
+                .readExtension(ReadExtensionCaller.Mode.OFF).build()).run();
+        Path fromReads = directory.resolve("mixed-from-reads");
+        pipeline(PipelineConfig.builder(input, fromReads, primers).threads(2)
+                .readExtension(ReadExtensionCaller.Mode.OFF).tadpole(new TadpoleOptions(
+                TadpoleOptions.DEFAULT_K, TadpoleOptions.DEFAULT_MIN_COUNT_SEED, 100_000,
+                TadpoleOptions.DEFAULT_MIN_CONTIG)).build()).run();
+
+        List<String> rows = cells(report(fromReads), columns).stream().sorted().toList();
+        assertEquals(List.of("reads", "reads"), cells(report(fromReads), "Source"));
+        assertEquals(2, rows.size(), rows.toString());
+        String[] no = rows.get(0).split(" ", -1);
+        String[] yes = rows.get(1).split(" ", -1);
+        assertEquals(List.of("q 100 no", "q 100 yes"), List.of(String.join(" ", no[0], no[1], no[2]),
+                String.join(" ", yes[0], yes[1], yes[2])));
+        int lacking = Integer.parseInt(no[3]);
+        int holding = Integer.parseInt(yes[3]);
+        int informative = Integer.parseInt(yes[4]);
+        // Each version on its own reads: they add up to the reads that could hold the product, at most, and the
+        // one with the probe, in a tenth of the copies, is under the 30% a call needs.
+        assertEquals(no[4], yes[4], "one locus, the same reads could hold either version");
+        assertTrue(holding >= 2 && lacking > holding && lacking + holding <= informative, rows.toString());
+        assertTrue(holding < 0.3 * informative && lacking >= 0.3 * informative, rows.toString());
+        assertEquals(List.of("", "yes"), List.of(no[5], yes[5]), rows.toString());
+        // The same versions, with the same counts, whichever way the products were found: the contigs' rows are
+        // the mini-assembly's (this held too had the mini-assembly built no contig, both runs then from reads).
+        assertEquals(rows, cells(report(onContigs), columns).stream().sorted().toList());
+        assertEquals(List.of("mini-assembly", "mini-assembly"), cells(report(onContigs), "Source"));
+        for (Path output : List.of(onContigs, fromReads)) {
+            // Not detected, with the probe's reason, though a minority of the reads hold the product with it.
+            assertEquals(List.of("mix q q-P"), cells(output.resolve("no_product.tsv"), "Sample", "Assay", "Oligo"));
+            // Its own reason for the product without it, with its best site there: its accepted sites are in the
+            // version with it, not "elsewhere" (on contigs, the reason said so, without a site).
+            List<String> reason = cells(output.resolve("no_product.tsv"), "Reason", "BestSite");
+            assertTrue(reason.getFirst().contains("the best melts at") && !reason.getFirst().contains("elsewhere")
+                    && !reason.getFirst().endsWith(" "), reason.toString());
+            Map<String, Object> call = ((List<Map<String, Object>>) ca.canada.inspection.util.Json.parseObject(
+                    Files.readString(output.resolve("results.json"))).get("calls")).getFirst();
+            assertEquals(List.of("minority", "withheld"), List.of(call.get("Call"), call.get("Group")));
+            assertEquals(null, call.get("Positive"));
+            assertTrue(String.valueOf(call.get("Note")).startsWith("Minority product: held by under 30%"
+                    + " (--read-min-fraction) of the reads that could hold it."), String.valueOf(call.get("Note")));
+        }
     }
 
     private static byte[] concat(byte[] first, byte[] second) {
@@ -704,7 +793,7 @@ class EndToEndTest {
         List<String> logBefore = lines(output.resolve("log.txt"));
         PipelineException noSample = assertThrows(PipelineException.class, () -> pipeline(PipelineConfig.builder(faulty,
                 output, PRIMERS).threads(2).force(true).build(), new Recorder()).run());
-        assertTrue(noSample.getMessage().contains("every input file is faulty"), noSample.getMessage());
+        assertTrue(noSample.getMessage().contains("every sample is left out"), noSample.getMessage());
         assertEquals(first, lines(output.resolve("report.tsv")), "a run that fails on its input replaces nothing");
         assertEquals(logBefore, lines(output.resolve("log.txt")));
         assertFalse(Files.exists(output.resolve("work")));
@@ -1519,6 +1608,10 @@ class EndToEndTest {
                 monitor.warnings.toString());
         assertEquals(3, lines(output.resolve("log.txt")).stream()
                 .filter(line -> line.startsWith("Sample not analysed: ")).count());
+        // Not "faulty" of every sample left out: names that clash, and long reads, are said apart.
+        assertTrue(lines(output.resolve("log.txt")).contains("Input not analysed: nothing was run on these samples"
+                + " (a faulty file, files whose names clash, make no sample name or cannot be used as they are, or"
+                + " long reads: each line says which)."));
         assertTrue(Files.readString(output.resolve("report.html"))
                 .contains("cutshort_R1.fastq.gz"), "named in the HTML report's Input not analysed");
     }

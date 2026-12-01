@@ -510,15 +510,19 @@ class ReadExtensionCallerTest {
         assertEquals(1074, row.size());
         assertEquals("FASTQ read-extension call: no read holds the product; 3 of 3 forward-seeded and 2 of 2"
                         + " reverse-seeded reads, extended through the reads baited in rounds (k=31), hold it at 1072,1074 bp;"
-                        + " the extended read is the best-supported path, not an assembled consensus;"
-                        + " representative extended from read ERR1.5 5/1",
+                        + " the extended read is one path through the reads, extended from a primer, not an assembled"
+                        + " consensus; representative extended from read ERR1.5 5/1",
                 row.contigDescription());
+        // Not "the best-supported path" (M10): of two versions of a product longer than a read, the one reported
+        // is not always the commoner (80% of 3,514 bp and 20% of 3,214 bp gave the 20% version alone, twice in
+        // three read sets).
+        assertFalse(row.contigDescription().contains("best-supported"));
         assertTrue(ReadExtensionCaller.reportRow(product, "").contigDescription()
                 .endsWith("not an assembled consensus"));
         // Once checked, the row states the window the read pairs verified.
         assertTrue(ReadExtensionCaller.reportRow(product.withSupport(SUPPORTED), "")
                 .contigDescription().contains("hold it at 1072,1074 bp; every 300-base"
-                        + " window held by at least 9 read pairs; the extended read is the best-supported path"));
+                        + " window held by at least 9 read pairs; the extended read is one path through the reads"));
     }
 
     /** The assays a sample's reads are extended for, from what it shows already. */

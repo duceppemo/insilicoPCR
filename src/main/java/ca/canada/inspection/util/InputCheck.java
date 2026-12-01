@@ -40,7 +40,11 @@ public final class InputCheck {
     public enum Depth {
         /** Every record, and the read counts of the two files of a pair. */
         FULL,
-        /** The first record only: catches empty files and files of the wrong kind. */
+        /**
+         * The first record of each file, which catches empty files and files of the wrong kind, and the lengths of
+         * the first {@link InputCheck#QUICK_LENGTHS} records, which tell long reads (since 3.0):
+         * {@link InputCheck#QUICK_READS}.
+         */
         QUICK;
 
         /** As written on the command line: {@code full} or {@code quick}. */
@@ -274,8 +278,13 @@ public final class InputCheck {
         return files.stream().map(Path::getParent).distinct().count() <= 1;
     }
 
-    /** What is said of a sample of long reads, in a few words: the problem of its issue. */
-    public static final String LONG_READS = "long reads, which are not analysed: assemble them and give the assembly";
+    /**
+     * What is said of a sample of long reads, in a few words: the problem of its issue. Two advices: contigs, a
+     * reference or Sanger reads saved as FASTQ are long records too, and "assemble them" alone told their owner
+     * to assemble an assembly.
+     */
+    public static final String LONG_READS = "long reads, which are not analysed: assemble them and give the assembly;"
+            + " give sequences that are already assembled as FASTA";
 
     /**
      * Leaves out the samples of long reads (since 3.0): those where more than 1 read in 100 is longer than
@@ -283,7 +292,10 @@ public final class InputCheck {
      * called as short reads are, by rules made for them (a product is looked for in a read, in a merged pair, or
      * by extending reads of 100 to 300 bases): on long reads their answer would be worth nothing, and a negative
      * least of all. Such a sample is not analysed, which is neither positive nor negative; its assembly is. One
-     * stray long record in a file of short reads does not make a sample one of long reads.
+     * stray long record does not make a sample one of long reads when the sample holds 100 reads or more (1 read
+     * in 100 is not more than 1 in 100); in a smaller one it does. The detail says of how many reads the long ones
+     * are, and which reads the quick check looked at when it left some unread (it read as a count of the whole
+     * file): {@link #readsLookedAt}.
      */
     private static void rejectLongReads(Map<String, Sample> samples, Map<Path, FileFault> faults, List<Issue> issues,
                                         Set<String> rejected) {
@@ -294,22 +306,60 @@ public final class InputCheck {
             long reads = 0;
             long longReads = 0;
             int longest = 0;
+            Map<Path, FileFault> byFile = new LinkedHashMap<>();
             for (Path file : sample.files()) {
                 FileFault fault = faults.getOrDefault(file, FileFault.NONE);
+                byFile.put(file, fault);
                 reads += fault.measured();
                 longReads += fault.longReads();
                 longest = Math.max(longest, fault.longest());
             }
             if (longReads * 100 > reads) {
                 sample.setLibrary(Sample.Library.LONG_READS);
-                issues.add(new Issue(name, fileNames(sample.files()), LONG_READS, String.format(Locale.ROOT,
-                        "%,d of %,d reads are longer than %,d bases, the longest %,d", longReads, reads,
-                        FastqCheck.LONG_READ, longest)));
+                boolean someUnread = byFile.values().stream().anyMatch(FileFault::firstReadsOnly);
+                String detail = String.format(Locale.ROOT, "%,d of ", longReads) + readsLookedAt(byFile, reads)
+                        + (longReads == 1 ? " is" : " are") + String.format(Locale.ROOT, " longer than %,d bases",
+                        FastqCheck.LONG_READ) + (longReads == 1 ? String.format(Locale.ROOT, ": %,d bases", longest)
+                        : String.format(Locale.ROOT, someUnread ? ", the longest of them %,d" : ", the longest %,d",
+                        longest));
+                issues.add(new Issue(name, fileNames(sample.files()), LONG_READS, detail));
                 rejected.add(name);
             } else {
                 sample.setLibrary(Sample.Library.SHORT_READS);
             }
         });
+    }
+
+    /**
+     * The reads of a sample whose lengths were looked at, {@code reads} in all, as the long-read detail names them:
+     * {@code 520 reads}; with the quick check, {@code the first 1,000 reads}, {@code the 59 reads before a fault in
+     * the file}, or for a pair {@code the 2,000 reads looked at (the first 1,000 of each file)} when each file
+     * reached that limit, else what was looked at in each file. (A pair said "the first 1,000 of each file" when one
+     * file did, of files of 300 and 1,500 reads, and a file read up to a fault read as one read to the limit.)
+     */
+    static String readsLookedAt(Map<Path, FileFault> byFile, long reads) {
+        String count = String.format(Locale.ROOT, "%,d", reads);
+        String plural = reads == 1 ? "read" : "reads";
+        if (byFile.values().stream().noneMatch(FileFault::firstReadsOnly)) {
+            return count + " " + plural;
+        }
+        if (byFile.size() == 1) {
+            FileFault only = byFile.values().iterator().next();
+            return only.stoppedAtFault() ? "the " + count + " " + plural + " before a fault in the file"
+                    : "the first " + count + " " + plural;
+        }
+        if (byFile.values().stream().allMatch(fault -> fault.firstReadsOnly() && !fault.stoppedAtFault())) {
+            return "the " + count + " reads looked at (the first " + String.format(Locale.ROOT, "%,d", QUICK_LENGTHS)
+                    + " of each file)";
+        }
+        List<String> each = new ArrayList<>();
+        byFile.forEach((file, fault) -> {
+            String measured = String.format(Locale.ROOT, "%,d", fault.measured());
+            each.add(file.getFileName() + ": " + (fault.stoppedAtFault() ? "the " + measured + " before a fault"
+                    : fault.firstReadsOnly() ? "the first " + measured
+                    : fault.measured() == 1 ? "its 1 read" : "all " + measured));
+        });
+        return "the " + count + " " + plural + " looked at (" + String.join("; ", each) + ")";
     }
 
     /** Names of a sequence file, of a kind the run does not read: x.fas, x.fasta.bz2, x.fq.xz. */
@@ -523,13 +573,18 @@ public final class InputCheck {
      *                  with the quick check
      * @param longReads of those, the reads longer than {@link FastqCheck#LONG_READ} bases
      * @param longest   the bases of the longest read
+     * @param firstReadsOnly whether the reads measured are the file's first ones, the quick check having left the
+     *                       rest of the file unread
+     * @param stoppedAtFault whether the quick check's reads end at a fault, before its limit: the reads before the
+     *                       fault are those measured (a fault the quick check does not report, past the first read)
      */
-    record FileFault(String problem, String detail, long records, long measured, long longReads, int longest) {
+    record FileFault(String problem, String detail, long records, long measured, long longReads, int longest,
+                     boolean firstReadsOnly, boolean stoppedAtFault) {
         static final FileFault NONE = new FileFault(null, "", 0);
 
-        /** A fault, or none, without what the reads' lengths are (a FASTA file, or a file with a fault). */
+        /** A fault, or none, without what the reads' lengths are: a FASTA file. */
         FileFault(String problem, String detail, long records) {
-            this(problem, detail, records, 0, 0, 0);
+            this(problem, detail, records, 0, 0, 0, false, false);
         }
     }
 
@@ -538,6 +593,13 @@ public final class InputCheck {
      * a short one of a long-read library.
      */
     static final int QUICK_LENGTHS = 1000;
+
+    /**
+     * What the quick check reads of a FASTQ file, in the words of the help and of the run's message: both said
+     * "the first read only" after the check had come to read the lengths of the first thousand.
+     */
+    public static final String QUICK_READS = String.format(Locale.ROOT,
+            "the first read of each file for its format, and the lengths of the first %,d reads", QUICK_LENGTHS);
 
     private static Map<Path, FileFault> check(List<Path> files, Depth depth, int threads) {
         Map<Path, FileFault> faults = new LinkedHashMap<>();
@@ -587,7 +649,14 @@ public final class InputCheck {
     }
 
     private static FileFault fastq(Path file, Depth depth) {
-        FastqCheck.Result result = depth == Depth.FULL ? FastqCheck.check(file) : FastqCheck.check(file, 1);
+        // Quick: the first reads, in one pass (the file was opened twice, for its first read then for the lengths).
+        FastqCheck.Result result = depth == Depth.FULL ? FastqCheck.check(file) : FastqCheck.check(file, QUICK_LENGTHS);
+        if (depth != Depth.FULL && !result.valid() && result.records() > 0) {
+            // Quick answers for the first read, which is whole: a fault further on is the run's to find, as
+            // before. The reads before it still say whether the sample is one of long reads.
+            return new FileFault(null, "", result.records(), result.records(), result.longReads(), result.longest(),
+                    true, true);
+        }
         String problem = switch (result.fault()) {
             case NONE -> null;
             case EMPTY -> "the file holds no read";
@@ -596,14 +665,9 @@ public final class InputCheck {
             case MALFORMED -> "a read is not well formed";
             case TRUNCATED -> "the file is incomplete";
         };
-        FastqCheck.Result lengths = result;
-        if (depth != Depth.FULL && result.valid()) {
-            // For the reads' lengths, more than the first read; a fault met there is the run's to find, as before.
-            FastqCheck.Result more = FastqCheck.check(file, QUICK_LENGTHS);
-            lengths = more.valid() ? more : result;
-        }
-        return new FileFault(problem, result.detail(), result.records(), lengths.records(), lengths.longReads(),
-                lengths.longest());
+        // A file of fewer reads than the quick check looks at was read whole.
+        return new FileFault(problem, result.detail(), result.records(), result.records(), result.longReads(),
+                result.longest(), depth != Depth.FULL && result.records() >= QUICK_LENGTHS, false);
     }
 
     /** The longest part of a header line kept to find its ID: the ID ends at the first blank. */

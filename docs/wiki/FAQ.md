@@ -21,12 +21,14 @@ Yes. Use the launcher with arguments, or the bundled Java runtime:
 
 ## Can I use FASTQ reads?
 
-Yes. insilicoPCR supports FASTA assemblies and FASTQ reads. Reads are baited and mini-assembled before the
+Yes, short reads (Illumina, MGI, Element, Ion Torrent), single or paired. insilicoPCR supports FASTA assemblies and FASTQ files of short reads. Reads are baited and mini-assembled before the
 search; targets the mini-assembly misses are called from the reads themselves when single reads or merged
 pairs hold the whole amplicon, and a product longer than a read is looked for by extending the reads that
 carry its primers. A FASTQ-mode negative is still weaker evidence than one on a genome assembly;
 assays whose oligos were found in the reads are explained in `fastq_diagnostics.tsv` and `log.txt`. See
 [FASTQ mode and false negatives](Reports#fastq-mode-and-false-negatives).
+
+Long reads (Nanopore, PacBio) are not analysed since 3.0: assemble them and give the assembly. A sample of long reads is left out with a warning, and is neither positive nor negative. See [A FASTQ sample is refused as long reads](Troubleshooting#a-fastq-sample-is-refused-as-long-reads).
 
 ## Can I use a folder as input?
 

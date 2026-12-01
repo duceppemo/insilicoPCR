@@ -348,7 +348,7 @@ public final class ReadExtensionStage {
                 Product product = closed.get(i);
                 writer.write(">" + product.assay() + "_" + product.size() + "bp_on_"
                         + product.row().contig()
-                        + " best-supported path held by extended reads, not an assembled consensus");
+                        + " " + ReadExtensionCaller.PATH_NOT_CONSENSUS);
                 writer.write('\n');
                 writer.write(sequences.get(i));
                 writer.write('\n');

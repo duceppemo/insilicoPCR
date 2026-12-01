@@ -78,8 +78,9 @@ public enum ReportColumn {
     READS_INFORMATIVE("ReadsInformative", row -> row.readSupport() == null ? ""
             : String.valueOf(row.readSupport().informative())),
     /**
-     * {@code yes} for a minority product: called from reads, by enough of them, but under the share of the
-     * informative reads a call needs ({@code --read-min-fraction}). Listed, it does not make its assay positive
+     * {@code yes} for a minority product: called from reads, by enough of them, or on a contig of the
+     * mini-assembly, but held by under the share of the informative reads a call needs
+     * ({@code --read-min-fraction}). Listed, it does not make its assay positive
      * (since 3.0; before, such a product was not reported). Empty otherwise.
      */
     MINORITY("Minority", row -> row.minority() ? "yes" : "");
@@ -137,11 +138,14 @@ public enum ReportColumn {
     /** The {@link #SOURCE} of a product called on the mini-assembly of a FASTQ sample's reads (since 2.1). */
     public static final String MINI_ASSEMBLY = "mini-assembly";
 
+    /** The {@link #SOURCE} of a product called from reads that each hold it whole. */
+    public static final String READS = "reads";
+
     /** A source as the report writes it. */
     public static String source(ReportRow.Source source) {
         return switch (source) {
             case ReportRow.Source.Assembly assembly -> assembly.mini() ? MINI_ASSEMBLY : "assembly";
-            case ReportRow.Source.Reads reads -> "reads";
+            case ReportRow.Source.Reads reads -> READS;
             case ReportRow.Source.Extension extension -> "extension";
         };
     }

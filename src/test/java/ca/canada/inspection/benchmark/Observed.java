@@ -34,6 +34,11 @@ final class Observed {
 
     private final Map<Key, List<Product>> products = new TreeMap<>();
     private final Map<Key, String> said = new TreeMap<>();
+    /** The samples the run left out (a faulty file, long reads): {@code not-analysed} in its table of samples. */
+    private final Set<String> notAnalysed = new java.util.TreeSet<>();
+
+    /** What {@link #said} gives for every assay of a sample the run left out. */
+    static final String NOT_ANALYSED = "sample not analysed";
 
     private Observed() {
     }
@@ -47,18 +52,31 @@ final class Observed {
         if (Files.isDirectory(before3)) {
             // A release of 2.x, compared with this version (--app): its files, under its names.
             return ofText(text(before3.resolve("report.tsv")), text(before3.resolve("report_no_product.tsv")),
-                    text(output.resolve("QAlog.txt")), text(before3.resolve("report_fastq_diagnostics.tsv")));
+                    text(output.resolve("QAlog.txt")), text(before3.resolve("report_fastq_diagnostics.tsv")),
+                    text(before3.resolve("report_samples.tsv")));
         }
         return ofText(text(output.resolve("report.tsv")), text(output.resolve("no_product.tsv")),
-                text(output.resolve("log.txt")), text(output.resolve("fastq_diagnostics.tsv")));
+                text(output.resolve("log.txt")), text(output.resolve("fastq_diagnostics.tsv")),
+                text(output.resolve("samples.tsv")));
+    }
+
+    /** As {@link #ofText(String, String, String, String, String)}, of a run that left no sample out. */
+    static Observed ofText(String report, String noProduct, String qaLog, String diagnostics) {
+        return ofText(report, noProduct, qaLog, diagnostics, "");
     }
 
     /**
      * What a run reported, from the text of its files (empty for a file it did not write): the products, the reasons
-     * of the assays without one, the run's log of settings and notes, and the reads' diagnostics.
+     * of the assays without one, the run's log of settings and notes, the reads' diagnostics, and the table of
+     * samples, which names those left out.
      */
-    static Observed ofText(String report, String noProduct, String qaLog, String diagnostics) {
+    static Observed ofText(String report, String noProduct, String qaLog, String diagnostics, String samples) {
         Observed observed = new Observed();
+        for (Map<String, String> row : rows(samples)) {
+            if ("not-analysed".equals(row.get("Status"))) {
+                observed.notAnalysed.add(row.get("Sample"));
+            }
+        }
         for (Map<String, String> row : rows(report)) {
             // A product without its probe is reported since 3.0, marked: its assay is not detected, which is what
             // a case expects of it.
@@ -108,7 +126,15 @@ final class Observed {
 
     /** What the run said of a sample and assay beside its products: a status, a reason, or empty. */
     String said(Key key) {
-        return said.getOrDefault(key, "");
+        return notAnalysed(key.sample()) ? NOT_ANALYSED : said.getOrDefault(key, "");
+    }
+
+    /**
+     * Whether the run left {@code sample} out. Such a sample has no product in the report, as a negative has:
+     * read without this, its cases that expect no product counted as right.
+     */
+    boolean notAnalysed(String sample) {
+        return notAnalysed.contains(sample);
     }
 
     /**

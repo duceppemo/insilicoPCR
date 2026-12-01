@@ -271,7 +271,7 @@ public final class Products {
                                                    Map<String, String> mergedInto,
                                                    Map<String, List<Shared>> listedUnder) {
         MixGroups mix = primers.mixGroups();
-        return oncePerReaction(rows, primers, mergedInto, listedUnder, row -> place(row, mix));
+        return oncePerReaction(rows, primers, mergedInto, listedUnder, row -> place(row, mix), false);
     }
 
     /**
@@ -279,7 +279,10 @@ public final class Products {
      * them) with each product of a multiplex reported once, as {@link #oncePerReaction} does for contigs. Each
      * assay's read product is called on reads of its own, so the same molecule lies on different reads: it is
      * the one made in one reaction by primers of the same sequences at the same size. Two assays' products of
-     * one size made by other primers are two products, both reported. The assays whose read products are all
+     * one size made by other primers are two products, both reported; so are the two versions of a product, one
+     * with an accepted site of the probe and one without, which the reads each hold on reads of their own (the
+     * version without the probe was merged into the other, in any reaction, and its row and counts were lost: the
+     * contigs, which differ, kept both). The assays whose read products are all
      * reported under another assay are put in {@code mergedInto}, with that assay; one with a row of its own
      * is not.
      */
@@ -313,23 +316,30 @@ public final class Products {
             String reaction = primer == null ? null : mix.groupOf(primer.assay());
             return reaction == null ? null : List.of(reaction, row.size(), sequenceOf(primers, row.forward()),
                     sequenceOf(primers, row.reverse()));
-        });
+        }, true);
         once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && row.detected())
                 .forEach(row -> merged.remove(row.assay()));
         mergedInto.putAll(merged);
         Set<String> dropped = new java.util.HashSet<>();
         rows.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && !row.detected())
                 .forEach(row -> dropped.add(row.assay()));
-        once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED)
+        // A row of its own for that product: one without the probe (its row with the probe is another product).
+        once.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && !row.detected())
                 .forEach(row -> dropped.remove(row.assay()));
         withoutProbe.addAll(dropped);
         return once;
     }
 
+    /**
+     * As {@link #oncePerReaction(List, PrimerPanel, Map, Map)}, a product's place given by {@code placeOf}; with
+     * {@code byProbeVerdict}, a designed row whose probe detects its product and one whose probe does not are
+     * never one (the reads: see {@link #readRowsOncePerReaction}).
+     */
     private static List<ReportRow> oncePerReaction(List<ReportRow> rows, PrimerPanel primers,
                                                    Map<String, String> mergedInto,
                                                    Map<String, List<Shared>> listedUnder,
-                                                   java.util.function.Function<ReportRow, List<Object>> placeOf) {
+                                                   java.util.function.Function<ReportRow, List<Object>> placeOf,
+                                                   boolean byProbeVerdict) {
         if (primers.mixGroups().isEmpty()) {
             return rows;
         }
@@ -356,7 +366,9 @@ public final class Products {
             if (!designed && designedAt.contains(place)) {
                 return List.of(place, List.of(), false); // no row of its own kept: see below
             }
-            return List.of(place, designed ? probesOf(primers, row.assay()) : List.of(), designed);
+            // On reads, a designed product with its probe and one without are two: what the probe says of the row.
+            return designed ? List.of(place, probesOf(primers, row.assay()), true, byProbeVerdict && row.detected())
+                    : List.of(place, List.of(), false);
         };
         Map<List<Object>, ReportRow> kept = new HashMap<>();
         for (ReportRow row : rows) {

@@ -49,6 +49,7 @@ Each case ends as one of:
 | `MISSED` | No product, where one is expected |
 | `WRONG` | Products, but not the expected ones: another size, one too many, one too few. On an assembly every copy counts; on reads, copies of one size are one call |
 | `UNEXPECTED` | A product where none is expected |
+| `NOT_ANALYSED` | The run finished and left the sample out (a faulty file, long reads; exit code 3). Not right, whatever the case expects: a sample not analysed is no negative |
 | `FAILED` | The run did not finish |
 
 For a case that is not right, the scorecard also holds what the run **said** of that sample and assay: the status of `fastq_diagnostics.tsv`, `PRIMERS_AT_CONTIG_ENDS` from `log.txt`, or the reason of `no_product.tsv` in a few words. A missed product the run names as "could not tell" is not the same failure as one it reports as a plain negative, and the summary counts them apart.
@@ -79,7 +80,7 @@ scripts/benchmark/run.sh --tier standard --app ~/insilicoPCR-2.1.1/insilicoPCR-l
 
 The baselines are those of this version, and the rule the cases are judged by is 3.0's. A 2.x release given with `--app` searches with BLAST and works out a site's Tm on its own alignment: it is reported as worse on the sites where that Tm falls on the other side of the minimum (15 of the full tier's 1,320 site cases, measured while 3.0 could still be asked to search with BLAST), and on the sites BLAST does not find. Environment variables go to the program as they are.
 
-The script compiles the tests and starts `benchmark.Benchmark`; it needs a JDK of the project's Java version and the tools of `runtime/` (Git LFS). `MAVEN_OFFLINE=1` builds without the network. Exit code 0: done, and no case worse than the baseline when one is given; 1: a case is worse, or a run failed; 2: wrong command line.
+The script compiles the tests and starts `benchmark.Benchmark`; it needs a JDK of the project's Java version and the tools of `runtime/` (Git LFS). `MAVEN_OFFLINE=1` builds without the network. Exit code 0: done, and no case worse than the baseline when one is given; 1: a case is worse, a run failed, or a run left a sample of a scenario out (`NOT_ANALYSED`: no scenario means one to be left out); 2: wrong command line.
 
 ## The baseline
 
@@ -119,6 +120,8 @@ The assemblies are run, then the reads, with the same assays. For each sample an
 The assays are those of `--primers`, those designed with `--design n`, or both. A designed assay is a primer pair cut from a random place of a sample's own contigs: `n` assays in each sample for each product size of 300, 1,000, 2,000, 3,000 and 4,500 bp, with primers as the synthetic ones. It is scored in its own sample only when the assembly gives its one product, at the size it was designed for: a place that is not unique in the assembly is left out. Every assay is also run on the other samples, where the assembly decides as well.
 
 An assembly is not the truth: a product its reads show and it lacks counts against the reads here (`UNEXPECTED`). Read such a case before believing either side.
+
+A sample that a run leaves out (a faulty file, long reads) does not fail the concordance: the other samples are scored. The cases of a sample whose reads were left out are `NOT_ANALYSED`, and count as not right. Those of a sample whose assembly was left out are `NOT_ANALYSED` too, and not scored: they have no reference.
 
 `--baseline` and `--write-baseline` work as for the synthetic cases, with a file of your own: the samples are not in the repository.
 

@@ -26,6 +26,11 @@ public record AssayVerdict(Kind kind, String note) {
         /** Only a product of a size the primer file does not declare. */
         UNEXPECTED,
         /**
+         * Only products that one of the assay's primers makes alone (since 3.0): listed, not the product of its
+         * primer pair, and not a positive. Decided where the products are known ({@code HtmlReport.cell}).
+         */
+        ONE_PRIMER,
+        /**
          * Products a minority of the reads holds, and none that counts (FASTQ input, since 3.0): listed, the assay
          * is neither positive nor negative. Decided where the products are known ({@code HtmlReport.cell}).
          */
@@ -50,7 +55,7 @@ public record AssayVerdict(Kind kind, String note) {
         public enum Group {
             /** A product that makes the sample positive for the assay. */
             POSITIVE,
-            /** Products, none of the target size. */
+            /** Products, none that is the assay's target: of another size, or made by one primer alone. */
             OTHER_SIZE,
             /** A product the evidence shows that does not make the sample positive: not reported, or a minority's. */
             WITHHELD,
@@ -61,7 +66,7 @@ public record AssayVerdict(Kind kind, String note) {
         public Group group() {
             return switch (this) {
                 case TARGET, AMPLIFIED -> Group.POSITIVE;
-                case OTHER, UNEXPECTED -> Group.OTHER_SIZE;
+                case OTHER, UNEXPECTED, ONE_PRIMER -> Group.OTHER_SIZE;
                 case MINORITY, INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
                 case ACROSS_ENDS, UNCHECKED, NOT_DETECTED, NONE -> Group.NEGATIVE;
             };

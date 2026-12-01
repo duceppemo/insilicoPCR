@@ -4,6 +4,7 @@ import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.Sample;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -224,6 +225,151 @@ class ProductsTest {
         }
         return PrimerPanel.of(sequences, ExpectedSizes.NONE,
                 MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+    }
+
+    @Test
+    void theRowKeptStandsForTheProductOfEachOtherAssayThatMakesIt() {
+        // The report lists the one molecule under a; what the sample shows for b is decided from that row.
+        Sample assembly = new Sample("S");
+        Sample reads = new Sample("R");
+        reads.setFileType(Sample.FileType.FASTQ);
+        for (Sample sample : List.of(assembly, reads)) {
+            for (String id : List.of("a-F", "b-F")) {
+                sample.hits().add(id, plusHit(id, "c1", 101));
+            }
+            for (String id : List.of("a-R", "b-R")) {
+                sample.hits().add(id, minusHit(id, "c1", 581));
+            }
+        }
+        AmpliconOptions options = AmpliconOptions.defaults();
+
+        Map<String, List<Products.Shared>> listed = Products.listedUnderAnother(assembly, sharedPrimers(), options);
+        assertEquals(java.util.Set.of("b"), listed.keySet());
+        // The row the report lists, under a; and b's own row of the molecule, which it does not list.
+        assertEquals(Products.of(assembly, sharedPrimers(), options),
+                listed.get("b").stream().map(Products.Shared::kept).toList());
+        ReportRow own = listed.get("b").get(0).own();
+        ReportRow kept = listed.get("b").get(0).kept();
+        assertEquals(List.of("b", "b-F", "b-R", "a"), List.of(own.assay(), own.forwardPrimer(), own.reversePrimer(),
+                kept.assay()));
+        assertEquals(List.of(kept.contig(), kept.start(), kept.end(), kept.size()),
+                List.of(own.contig(), own.start(), own.end(), own.size()));
+        // Of a FASTQ sample's mini-assembly, as the rows of the report are: both rows.
+        assertEquals(List.of(ReportRow.Source.MINI_ASSEMBLY, ReportRow.Source.MINI_ASSEMBLY),
+                Products.listedUnderAnother(reads, sharedPrimers(), options).get("b").stream()
+                        .flatMap(shared -> java.util.stream.Stream.of(shared.own(), shared.kept()))
+                        .map(ReportRow::source).toList());
+        // An assay alone in its reaction shares nothing.
+        Sample alone = new Sample("T");
+        alone.hits().add("a-F", plusHit("a-F", "c1", 101));
+        alone.hits().add("a-R", minusHit("a-R", "c1", 581));
+        assertEquals(Map.of(), Products.listedUnderAnother(alone, sharedPrimers(), options));
+        // Nor do assays with the same primers that are not in one reaction: each has its row, as in two tubes.
+        Map<String, String> sequences = new LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "b-F", "b-R")) {
+            sequences.put(id, PRIMER_20);
+        }
+        PrimerPanel apart = PrimerPanel.of(sequences, ExpectedSizes.NONE, MixGroups.fromHeaders(Map.of("a-F", "mix=one")));
+        assertEquals(List.of("a", "b"), Products.of(assembly, apart, options).stream().map(ReportRow::assay).toList());
+        assertEquals(Map.of(), Products.listedUnderAnother(assembly, apart, options));
+    }
+
+    @Test
+    void aProductCalledFromReadsStandsOnceForEachAssayThatSharesIt() {
+        Map<String, String> sequences = new LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "b-F", "b-R")) {
+            sequences.put(id, PRIMER_20);
+        }
+        PrimerPanel shared = sharedPrimers();
+        java.util.function.BiFunction<String, String, ReportRow> found = (forward, reverse) -> new ReportRow("S",
+                forward.substring(0, 1).equals(reverse.substring(0, 1)) ? forward.substring(0, 1) : "a+b",
+                new ReportRow.Site(1, 100, 100, "read_" + forward + reverse, "", '+'),
+                new ReportRow.Binding(forward, 0, 0, 0, 60.0, PRIMER_20),
+                new ReportRow.Binding(reverse, 0, 0, 0, 60.0, PRIMER_20), null,
+                new ReportRow.Source.Reads(5, 5, "100%"));
+        ReportRow a = found.apply("a-F", "a-R");
+        ReportRow aAgain = found.apply("a-F", "a-R");
+        ReportRow b = found.apply("b-F", "b-R");
+        ReportRow bAgain = found.apply("b-F", "b-R");
+        Map<String, List<Products.Shared>> listed = new java.util.HashMap<>();
+
+        assertEquals(List.of(a), Products.readRowsOncePerReaction(List.of(a, aAgain, b, bAgain), shared,
+                new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        // The row kept, once, for the other assay, with the first of its own rows; not for its own assay's other row.
+        assertEquals(java.util.Set.of("b"), listed.keySet());
+        assertEquals(1, listed.get("b").size());
+        assertTrue(listed.get("b").get(0).kept() == a && listed.get("b").get(0).own() == b);
+
+        // A product that one primer of each makes alone: the same, under the first.
+        ReportRow aAlone = found.apply("a-F", "a-F");
+        ReportRow bAlone = found.apply("b-F", "b-F");
+        assertEquals(ReportRow.Pairing.ONE_PRIMER, bAlone.pairing());
+        listed.clear();
+        assertEquals(List.of(aAlone), Products.readRowsOncePerReaction(List.of(aAlone, bAlone), shared,
+                new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        assertTrue(listed.get("b").get(0).kept() == aAlone && listed.get("b").get(0).own() == bAlone
+                && listed.size() == 1);
+
+        // Products of the two assays' primers together are no assay's: none stands for another. Nor does an
+        // assay's designed product for the same molecule under the name of one primer, or of two assays.
+        ReportRow across = found.apply("a-F", "b-R");
+        ReportRow acrossToo = found.apply("b-F", "a-R");
+        assertEquals(ReportRow.Pairing.TWO_ASSAYS, across.pairing());
+        listed.clear();
+        assertEquals(1, Products.readRowsOncePerReaction(List.of(across, acrossToo), shared, new java.util.HashMap<>(),
+                new java.util.HashSet<>(), listed).size());
+        assertEquals(Map.of(), listed);
+        listed.clear();
+        assertEquals(List.of(a), Products.readRowsOncePerReaction(List.of(a, across), shared,
+                new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        assertEquals(Map.of(), listed);
+        // One primer of an assay makes, alone, the molecule that is another assay's designed product: listed as
+        // that one's, and the row kept stands for the assay's own, of one primer (it read "No product" in the
+        // reaction, and "One primer alone" run on its own). Not for the assay whose designed product it is.
+        ReportRow aToo = found.apply("a-F", "a-F");
+        listed.clear();
+        assertEquals(List.of(a), Products.readRowsOncePerReaction(List.of(a, aToo, bAlone, found.apply("b-F", "b-F"),
+                across), shared, new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        assertEquals(java.util.Set.of("b"), listed.keySet());
+        assertTrue(listed.get("b").size() == 1 && listed.get("b").get(0).kept() == a
+                && listed.get("b").get(0).own() == bAlone);
+
+        // A product of one primer alone is listed once whatever the assays' probes, under the assay whose probe
+        // detects it: the other's own row says what its own probe does. (Judged by the row kept, an assay whose
+        // probe has no site in the product read "One primer alone", as detected.)
+        ReportRow aSeen = aAlone.withProbe(new ReportRow.Probe("a-P", 30, 49, 0, 20, 61.0, true));
+        ReportRow bSilent = bAlone.withProbe(ReportRow.Probe.notDetected("b-P"));
+        listed.clear();
+        assertEquals(List.of(aSeen), Products.readRowsOncePerReaction(List.of(aSeen, bSilent), shared,
+                new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        assertTrue(listed.get("b").get(0).kept() == aSeen && listed.get("b").get(0).own() == bSilent
+                && !listed.get("b").get(0).own().detected());
+        // Whichever of the two is first by name.
+        ReportRow aSilent = aAlone.withProbe(ReportRow.Probe.notDetected("a-P"));
+        listed.clear();
+        assertEquals(List.of(bAlone), Products.readRowsOncePerReaction(List.of(aSilent, bAlone), shared,
+                new java.util.HashMap<>(), new java.util.HashSet<>(), listed));
+        assertEquals(java.util.Set.of("a"), listed.keySet());
+        assertTrue(listed.get("a").get(0).kept() == bAlone && listed.get("a").get(0).own() == aSilent);
+
+        // Many products of one assay shared with another: each once, in a time that does not grow with the
+        // square of their number (a scan of the rows kept, for each row, took minutes on a contig of repeats;
+        // at this number it takes over a minute, and the set a second).
+        int number = 200_000;
+        List<ReportRow> many = new ArrayList<>();
+        for (int at = 0; at < number; at++) {
+            for (String assay : List.of("a", "b")) {
+                many.add(new ReportRow("S", assay, new ReportRow.Site(1, 100, 100, "read_" + at, "", '+'),
+                        new ReportRow.Binding(assay + "-F", 0, 0, 0, 60.0, PRIMER_20 + at),
+                        new ReportRow.Binding(assay + "-R", 0, 0, 0, 60.0, PRIMER_20), null,
+                        new ReportRow.Source.Reads(5, 5, "100%")));
+            }
+        }
+        listed.clear();
+        assertEquals(number, org.junit.jupiter.api.Assertions.assertTimeout(java.time.Duration.ofSeconds(30),
+                () -> Products.readRowsOncePerReaction(many, shared, new java.util.HashMap<>(),
+                        new java.util.HashSet<>(), listed)).size());
+        assertEquals(number, listed.get("b").size());
     }
 
     @Test

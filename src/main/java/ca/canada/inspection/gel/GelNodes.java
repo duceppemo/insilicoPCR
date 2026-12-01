@@ -73,11 +73,23 @@ final class GelNodes {
         heading.setStyle("-fx-font-weight: bold;");
         legend.getChildren().add(heading);
         for (Map.Entry<String, Color> entry : entries.entrySet()) {
-            HBox row = new HBox(6, new Rectangle(12, 12, entry.getValue()), new Label(entry.getKey()));
+            HBox row = new HBox(6, swatch(entry.getValue()), new Label(entry.getKey()));
             row.setAlignment(Pos.CENTER_LEFT);
             legend.getChildren().add(row);
         }
         return legend;
+    }
+
+    /** The square that shows {@code color} in the legend, as its bands are drawn: hollow for those drawn hollow. */
+    static Rectangle swatch(Color color) {
+        Rectangle swatch = new Rectangle(12, 12, color);
+        if (GelColors.hollow(color)) {
+            swatch.setFill(Color.TRANSPARENT);
+            swatch.setStroke(color);
+            swatch.setStrokeWidth(BandPaint.HOLLOW_STROKE + 0.5);
+            swatch.setStrokeType(javafx.scene.shape.StrokeType.INSIDE);
+        }
+        return swatch;
     }
 
     private static Rectangle rectangle(GelScene.Box box) {

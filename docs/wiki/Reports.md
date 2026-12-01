@@ -41,32 +41,32 @@ for that assay. The genomes, the primer file and the report of this run are in t
 | Input not analysed | Only when a file given for a sample is faulty (since 0.13.0): the sample, the file and what is wrong with it. Such a sample is in no other section, as nothing was run on it. See [Input check](Running-Analyses#input-check) |
 | Samples by assay | One row per sample, one column per assay, and in each cell the outcome with the product size in bp. Samples without any product are listed too. Each column head gives the number of positive samples. Click a cell to list its amplicons |
 | By assay | Per assay: the sizes it declares, how many samples are positive, and their names |
-| All amplicons | Every row of the TSV, with a filter box. Since 2.0 it shows each primer's Tm on its site (`Tm F/R (°C)`) and the probe's (`Probe Tm (°C)`) |
+| All amplicons | Every row of the TSV, with a filter box. Since 2.0 it shows each primer's Tm on its site (`Tm F/R (°C)`) and the probe's (`Probe Tm (°C)`). The size check of a row has the colour of its outcome in the grid. Since 3.0, that of a product of one primer alone is a grey word in a light grey outline, without the tick and the colour of a product at its target: its size is what `SizeCheck` says, and the product is not the assay's. Since 3.0, a row that other assays of its reaction make too is tagged `also <assay>` (see [A product listed under another assay](#the-calls)) |
 | Read-level evidence | FASTQ input only: products called from reads (whole or extended), minority products, and products seen in too few reads to be reported |
-| Why no product | Since 2.0, only when an assay gave no product in a sample: the oligo without an accepted site, its best site, its Tm, and the rule it fails, as in [`no_product.tsv`](#assays-without-a-product) |
-| Primers at contig ends | FASTA input only (since 0.15.0): assays with no product whose primers point off the ends of two contigs, or both ends of one, with the smallest product joining them would give. See [Limitations](Limitations#assemblies-fasta) |
+| Why no product | Since 2.0, only when the run has such a row: an assay that gave no product in a sample, or a product its probe does not detect, or whose product is listed under another assay of its reaction. The oligo without an accepted site, its best site, its Tm, and the rule it fails, as in [`no_product.tsv`](#assays-without-a-product) |
+| Primers at contig ends | FASTA input only (since 0.15.0): assays with no product of their primer pair whose primers point off the ends of two contigs, or both ends of one, with the smallest product joining them would give. See [Limitations](Limitations#assemblies-fasta) |
 | Run details | Version, date, input, primer file, the assays sharing a reaction (`mix=`), every setting that decides the results, and the versions of the tools used (`Tools`), as in `log.txt` |
 
 The outcome of a sample for an assay uses the [product sizes declared in the primer file](Primer-FASTA-Format#declaring-product-sizes-optional), when there are any:
 
 | Mark | Outcome | Meaning |
 |---|---|---|
-| Solid green, `✓` | Target size | A product of the size the assay is designed to give (`size=`). This is the positive test |
-| Solid blue | Amplified | A product of an assay that declares no size: the PCR is positive, and the size is for you to check |
+| Solid green, `✓` | Target size | A product of the assay's primer pair, of the size the assay is designed to give (`size=`). This is the positive test |
+| Solid blue | Amplified | A product of the primer pair of an assay that declares no size: the PCR is positive, and the size is for you to check |
 | Amber outline, `≈` | Other known product | Only a product declared as another known size (`other=`) |
 | Red dashed outline, `!` | Unexpected size | Only a product of a size the primer file does not declare |
+| Dashed outline, `①` | One primer alone | Since 3.0. The assay's only products are made by one of its primers without the other: one primer on both strands where its site repeats inverted, or two variants of one primer facing each other ([`Pairing`](#pairing-and-source-columns) `one-primer`). A tube would give this band, and the amplicon table lists it; it is not the product of the assay's primer pair, and the sample is not positive for the assay. Before 3.0 it decided the cell by its size, as a product of the pair does. Beside a product of the pair, the pair decides and this one shows as `+1`. If the assay's probe does not detect it: **Probe not detected**. If the contig ends or the reads say more of the pair's product (**Primers at contig ends**, **Not checkable from reads**, the other FASTQ states), the cell shows that state, and its note says both. What to do: check its row, [`no_product.tsv`](#assays-without-a-product) for why the pair gave nothing, and whether the primer's site repeats inverted in your target, a weakness of the design worth noting |
 | Dotted outline, `◔` | Minority product | FASTQ input, since 3.0: enough reads hold the product to list it (2 or more), but they are a minority of the reads that could hold it, under `--read-min-fraction` (`MINORITY_PRODUCT`). The product is in the amplicon table with its support, and the cell shows its size; the assay is neither positive nor negative: a mixed or contaminated sample, or a locus of which only some copies match the assay. Up to 2.x such a product was not reported |
 | Dotted outline, `?` | Seen in too few reads | FASTQ input: a complete amplicon is in one read only, too few to report (`WEAK_READ_SUPPORT`) |
 | Dashed outline, `⇄` | Not confirmed by read pairs | FASTQ input: extended reads hold a product, but the read pairs do not confirm it; not reported (`EXTENSION_NOT_SUPPORTED_BY_PAIRS`, `EXTENSION_THROUGH_UNRESOLVED_REPEAT`) |
-| `◇` | Primers at contig ends | FASTA input: no contig holds a product, but the primers point off the ends of two contigs, or both ends of one, and joined they would give one within `--max-length`. Neither positive nor negative: the assembly may break inside the product, or the sequence may be circular. Check with a more complete assembly, or with the reads |
+| `◇` | Primers at contig ends | FASTA input: no contig holds a product of the assay's pair that counts (none, or only ones its probe does not detect), but the primers point off the ends of two contigs, or both ends of one, and joined they would give one within `--max-length`. Neither positive nor negative: the assembly may break inside the product, or the sequence may be circular. Check with a more complete assembly, or with the reads |
 | `○` | Not checkable from reads | FASTQ input: both primers are in the reads and no product was found, but the reads could not have shown one: with `--read-extension off`, a product of the declared size is longer than a read or merged pair could hold; or the reads extended from the primers loop in a tandem repeat on the way to the product (`EXTENSION_IN_TANDEM_REPEAT`, since 0.15.3). Not a reliable negative; rerun with the [read extension](#read-extension-products-longer-than-a-read) on, or confirm on an assembly (of long reads, for a repeat) or by PCR |
 | `⊘` | Probe not detected | A product was found, but its probe has no accepted site in it (since 3.0): the assay does not detect it. Negative for the assay; the cell shows the product's size beside the mark, and the product is in the amplicon table. See [Probe detection column](#probe-detection-column) |
 | `·` | No product | |
 | `◐` beside the size | A primer binds only partly | Added to any of the outcomes above when every product that decides it has a primer with unaligned 5' bases. The product is reported as usual; whether such a primer anneals in a reaction is for you to judge from the [primer binding columns](#primer-binding-columns) |
 
-A positive PCR is not always a positive test: only a product of the target size is counted as positive for
-an assay that declares one. Products of other sizes are never hidden. They are marked, they show as `+1` on a
-cell whose main product is the target (and, since 3.0, beside a FASTQ outcome such as `?` when the sample also holds a product its probe does not detect), and they are all in the amplicon table. Outcomes are told apart by
+A positive PCR is not always a positive test: only a product of the assay's primer pair (never one that a primer makes alone, since 3.0) and of the target size is counted as positive for
+an assay that declares one. Products of other sizes are never hidden. They are marked, and they are all in the amplicon table. Products that do not decide a cell show on it as `+N`: another size beside the target, a product of one primer alone beside one of the pair, or products beside an outcome that the reads or the contig ends decide (since 3.0). Outcomes are told apart by
 shape and symbol as well as colour. A small dot on a mark means the product was called from reads rather
 than from the mini-assembly.
 
@@ -172,7 +172,7 @@ Since 1.0, after the primer binding columns (before, only the primer IDs and the
 
 | Column | Meaning |
 |---|---|
-| `Pairing` | How the primers came together: `designed` (an assay's forward primer with its reverse primer), `one-primer` (one role twice: a product of one primer alone) or `two-assays` (primers of two assays that share a reaction, `mix=`). See [Amplicon Calling](Amplicon-Calling#stage-2-amplicon-calling) |
+| `Pairing` | How the primers came together: `designed` (an assay's forward primer with its reverse primer), `one-primer` (one role twice: a product of one primer alone) or `two-assays` (primers of two assays that share a reaction, `mix=`). **A script that counts the rows of an assay as its positives must read this column**: a `one-primer` row is a product of the tube, not of the assay's pair, and does not make the sample positive for the assay (since 3.0). See [Amplicon Calling](Amplicon-Calling#stage-2-amplicon-calling) |
 | `Source` | What the product was called on: `assembly` (a contig of an assembly given as input), `mini-assembly` (a contig of the mini-assembly of a FASTQ sample's baited reads; `assembly` before 2.1), `reads` (a read or merged pair: a [read-level call](#read-level-calls)) or `extension` (an extended read: a [read-extension call](#read-extension-products-longer-than-a-read)) |
 
 ### Size label column
@@ -181,7 +181,7 @@ After `Source` (the last column before 2.0, which added the [Tm columns](#tm-col
 
 | Column | Meaning |
 |---|---|
-| `SizeCheck` | `target`: the product the assay is designed to give (`size=`). `other`: another product it is known to give (`other=`). `unexpected`: a size the primer file does not declare. Empty for an assay that declares nothing, and for a product of two assays |
+| `SizeCheck` | `target`: a product of the size the assay is designed to give (`size=`); for a `one-primer` row this is its size alone, not the assay's product (see `Pairing`). `other`: another product it is known to give (`other=`). `unexpected`: a size the primer file does not declare. Empty for an assay that declares nothing, and for a product of two assays |
 
 The label is information only. Every product is reported whatever its size, with or without a declaration; an `unexpected` row is a product a real PCR would amplify too.
 
@@ -227,7 +227,7 @@ Since 1.0, every report has beside it `samples.tsv` (`report_samples.tsv` up to 
 | `Input` | `assembly` or `reads` |
 | `Files` | The sample's file names (not their folders), joined with `; ` |
 | `Products` | The number of products the sample has in `report.tsv` (rows of one assay at one place count once), those their probe does not detect included (`ProbeDetected` `no`, since 3.0): `0` for an analysed sample with no product. Empty for a sample not analysed, which is neither positive nor negative |
-| `Detected` | Since 3.0: the number of those products that count for their assay, which are the products their probe detects and the products of assays without a probe. A sample with `Products` above 0 and `Detected` 0 holds only products their probe does not detect: it is negative for every assay. Empty for a sample not analysed |
+| `Detected` | Since 3.0: the number of those products that count: their probe detects them (or their assay has no probe), they are not minority products, and they are not made by one primer alone (`Pairing` `one-primer`). A product of two assays counts here, as does one of another size than its assay's target: `Detected` above 0 does not say the sample is positive for an assay; the calls of [`results.json`](#the-calls) and the HTML report's grid do. A sample with `Products` above 0 and `Detected` 0 is positive for no assay. Empty for a sample not analysed |
 | `Reason` | For a sample not analysed, what is wrong with its files, as in the warning (several joined with `; `); empty otherwise |
 
 The lines are sorted by sample name, in the order of `report.tsv`. The file is written as `report.tsv` is: UTF-8 without a byte-order mark, LF line ends, tabs between cells, and its cells written the same way ([File format](#file-format)).
@@ -258,9 +258,9 @@ The reasons:
 - for a probe, since 3.0: `the primers make a product, but the probe has no accepted site in it: its accepted sites lie elsewhere` (`the primers make a product in the reads, ...` for a product called from reads). The product is in `report.tsv` with `ProbeDetected` `no`.
 - for a probe, since 3.0, FASTQ input: `no site reaches 55 °C in the product the reads hold (ProbeDetected no in the report); the best melts at 34.1 °C (5 mismatches and indels)`, with `BestSite` as `read:start-end` (the read or extended read is the `Contig` of the product's row in `report.tsv`); or `no accepted site in the product the reads hold (ProbeDetected no in the report)` when the probe has no place in it. The product is one called from the reads or by read extension, not on a contig of the mini-assembly; its primers are not listed, whatever the mini-assembly holds of them. When the mini-assembly holds a rejected site of the probe, the reason is the first of this list, about the mini-assembly's best site, which need not lie in the product the reads hold.
 - any of the first two can end with `; another site comes nearer to being accepted: it melts at 49.9 °C (contig:start-end(strand))` (since 3.0): see `BestSite` below.
-- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). For a product called from reads: `its product is reported under a: the two assays share a reaction (mix=), and their primers of the same sequences make it in the reads at the same size`. `log.txt` counts these apart from the assays without a product.
+- with an empty `Oligo`: `its product is reported under a: the two assays share a reaction (mix=) and make it at the same place`: the assay did make its product, and `report.tsv` lists it once, under the other assay of its reaction (see [Primer FASTA Format](Primer-FASTA-Format#assays-in-one-reaction-multiplex)). For a product called from reads: `its product is reported under a: the two assays share a reaction (mix=), and their primers of the same sequences make it in the reads at the same size`. `log.txt` counts these apart from the assays without a product. Since 3.0 the grid's cell of such an assay, and its call in `results.json`, are decided from that product by the assay's own declared sizes, with a note saying where it is listed.
 
-A reason ends with `; the report has a product of one of its primers alone` when `report.tsv` has a product of one of the assay's primers by itself (`Pairing` `one-primer`): a product of the tube, not the one the assay was designed for.
+A reason ends with `; the report has a product of one of its primers alone` when `report.tsv` has, under the assay's name, a product of one of its primers without the other (`Pairing` `one-primer`) that its probe detects, or whose assay has no probe: a product of the tube, not the one the assay was designed for. Since 3.0, when such products are the assay's only ones, the grid shows **One primer alone**, not a positive, and the call in `results.json` is `one-primer`, unless the contig ends or the reads decide the cell ([the grid's legend](#html-report) says when). Beside a product of the assay's pair, that product decides. One its probe does not detect leaves the cell **Probe not detected**.
 
 For a FASTQ sample, the reason is about the mini-assembly (`in the mini-assembly (the FASTQ diagnostics say what the reads show)`): see the [diagnostics file](#diagnostics-file) for what the reads show.
 
@@ -333,27 +333,42 @@ The text is the run's own, not a TSV cell's: a name a spreadsheet would take for
 | `Group` | How the call counts: `positive`, `other-size`, `withheld`, `undetermined`, `negative`, or `not-analysed` |
 | `Positive` | The plain answer, where there is one: `true` for a call of the group `positive`, `false` for one of the group `negative`, `null` for every other, which is neither |
 | `Products` | How many products the sample has for the assay, whatever they count for: one product is one place, as [`samples.tsv`](#samples-file) counts. `null` for a sample not analysed |
-| `Sizes` | Every size behind the grid's cell, each once, smallest first: the sizes of the products that decide the call (for `not-detected`, those of the products without their probe). The cell itself shows two at most. Empty when no product decides the call; `null` for a sample not analysed |
-| `Note` | What the grid's cell adds (why a product is withheld, what the reads show), or `null` |
+| `Sizes` | Every size behind the grid's cell, each once, smallest first: the sizes of the products that decide the call. For `not-detected`: those of the pair's products that the probe does not detect (those of one primer alone when the pair has none). For `one-primer`: those of the products of one primer alone that the probe detects, or all of them for an assay without a probe. The cell itself shows two at most. Empty when no product decides the call (a call the reads or the contig ends decide); `null` for a sample not analysed |
+| `Note` | What the grid's cell adds (why a product is withheld, what the reads show, where a product is listed that another assay of the reaction makes too), or `null` |
 
 | `Call` | `Group` | Meaning | In the grid |
 |---|---|---|---|
-| `target` | `positive` | A product of the size the assay declares as its target | Target size |
-| `amplified` | `positive` | A product of an assay that declares no size | Amplified |
+| `target` | `positive` | A product of the assay's primer pair, of the size the assay declares as its target | Target size |
+| `amplified` | `positive` | A product of the primer pair of an assay that declares no size | Amplified |
 | `other` | `other-size` | Only a product declared as another known size (`other=`) | Other known product |
 | `unexpected` | `other-size` | Only a product of a size the primer file does not declare | Unexpected size |
+| `one-primer` | `other-size` | Only products that one of the assay's primers makes alone, whatever their size: not the product of its pair | One primer alone |
 | `minority` | `withheld` | Products that a minority of the reads hold, and none that counts | Minority product |
 | `inconclusive` | `withheld` | A complete amplicon in one read only, not reported | Seen in too few reads |
 | `unconfirmed` | `withheld` | Extended reads hold a product that read pairs do not confirm, not reported | Not confirmed by read pairs |
-| `across-ends` | `undetermined` | No product on any one contig, but the primers point off contig ends: one could span them | Primers at contig ends |
+| `across-ends` | `undetermined` | No product of the assay's primer pair that counts on any one contig, but the primers point off contig ends: one could span them | Primers at contig ends |
 | `unchecked` | `undetermined` | No product, and the reads could not have shown one: one of the declared size is longer than they can hold, or the extended reads loop in a tandem repeat | Not checkable from reads |
 | `not-detected` | `negative` | Products, none of which its probe detects | Probe not detected |
 | `none` | `negative` | No product | No product |
 | `not-analysed` | `not-analysed` | The sample was left out of the run (a faulty file, long reads, a name shared with another sample): nothing was run on it | not in the grid |
 
-A script that needs a yes or a no reads `Positive`, and treats `null` as no answer. `false` means that no product was found (`none`), or only products their probe does not detect (`not-detected`). One that needs more reads `Group`, or `Call`: `withheld` is a product seen and not counted, `undetermined` a product the run could not have shown, `other-size` a product of another size than the target's.
+A script that needs a yes or a no reads `Positive`, and treats `null` as no answer. `false` means that no product was found (`none`), or only products their probe does not detect (`not-detected`). One that needs more reads `Group`, or `Call`: `withheld` is a product seen and not counted, `undetermined` a product the run could not have shown, `other-size` a product that is not the assay's target: of another size, or made by one primer alone.
 
-**Products of two assays.** When the primers of two assays of one reaction (`mix=`) make a product together, the grid of the HTML report has a column for it (`A+B`). That is no assay of the primer file, and `calls` has no row for it: the product is in `products`, with [`Pairing`](#pairing-and-source-columns) `two-assays` and the two names joined in `Assay`, and it counts for neither assay's call. `samples.tsv` does count it among the sample's products, so the `Products` of a sample's calls can add up to fewer than its `Products` there.
+**A product listed under another assay.** Assays of one reaction (`mix=`) whose primers make the same product have it listed once in `report.tsv`:
+
+- a product of their primer pairs, when no probe tells the assays apart (none, or the same one): under the first of them by name;
+- a product that one primer makes alone, whatever their probes: under the assay whose probe detects it (or that has no probe), then the first by name. This is so for a primer the assays share, and for a primer of one assay that makes, alone, the molecule that is another assay's designed product (then listed as that assay's product).
+
+The other assays made it too. Since 3.0, the call of each, and its cell in the page's grid, is decided from that product together with any product listed under its own name:
+
+- **by its own declared sizes**: a product at the first assay's target size is `unexpected` for an assay that declares another size, and `amplified` for one that declares none;
+- **by what its own probe says of it**: an assay whose probe has no site in a shared product of one primer alone is `not-detected`.
+
+Before 3.0 the cell read "No product". Its `Note` says where the product is. When all its products are listed elsewhere it starts `Reported under <assay>.` (several names are joined by ` and `, in the order of their names). When it has products under its own name too, the note holds `1 more product is reported under <assay>.` (or `2 more products are reported under …`), after what the cell says. The page explains this once, above the grid. A click on the cell lists its own rows and the shared ones, and a shared row is tagged `also <assay>` in the amplicon table: it is listed under the other assay's name, with that assay's size check.
+
+[`no_product.tsv`](#assays-without-a-product) does not change: it says where a product is listed only for a product of the primer pair, when the assay's own pair has no product under its name that its probe detects. Such an assay can be positive in the grid from another product.
+
+**Products of two assays.** When the primers of two assays of one reaction (`mix=`) make a product together, the grid of the HTML report has a column for it (`A+B`). That is no assay of the primer file, and `calls` has no row for it: the product is in `products`, with [`Pairing`](#pairing-and-source-columns) `two-assays` and the two names joined in `Assay`, and it counts for neither assay's call. `samples.tsv` does count it among the sample's products, so the `Products` of a sample's calls can add up to fewer than its `Products` there; or to more, when a product is listed under another assay of its reaction: it counts in both assays' calls, and once in `samples.tsv`.
 
 ```python
 import json

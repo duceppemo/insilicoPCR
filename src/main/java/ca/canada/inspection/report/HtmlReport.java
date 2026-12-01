@@ -6,6 +6,7 @@ import ca.canada.inspection.pcr.FastqDiagnostics;
 import ca.canada.inspection.pcr.FastqDiagnostics.Finding;
 import ca.canada.inspection.pcr.FastqDiagnostics.Status;
 import ca.canada.inspection.pcr.PrimerPanel;
+import ca.canada.inspection.pcr.Products;
 import ca.canada.inspection.pcr.NoProduct;
 import ca.canada.inspection.pcr.ReportRow;
 import ca.canada.inspection.pcr.SplitAcrossContigs;
@@ -53,6 +54,10 @@ public final class HtmlReport {
         OTHER("Other known product", "Only a product declared as another known size (other=), not the target", "≈"),
         /** Only a product of a size the primer file does not declare. */
         UNEXPECTED("Unexpected size", "Only a product of a size the primer file does not declare", "!"),
+        /** Only products that one of the assay's primers makes alone: listed, not the product of its pair. */
+        ONE_PRIMER("One primer alone", "Only a product that the assay's forward primer makes without its reverse"
+                + " primer, or the reverse without the forward: not the product of its primer pair, and not a"
+                + " positive", "\u2460"),
         /** Products a minority of the reads holds, and none that counts (FASTQ input): listed, not a positive. */
         MINORITY("Minority product", "A product is in enough reads to be listed, but in a minority of those that"
                 + " could hold it: neither positive nor negative (a mixed or contaminated sample, or copies that"
@@ -186,14 +191,30 @@ public final class HtmlReport {
 
     /** One cell of the grid. */
     record Cell(State state, List<Product> products, String note) {
+        private static boolean onePrimer(Product product) {
+            return product.row().pairing() == ReportRow.Pairing.ONE_PRIMER;
+        }
+
         /**
          * The sizes the cell shows, smallest first: those that decide the state; for a cell whose products all
          * lack their probe, those products' sizes (it read "+1" with no size shown, on the cell and to a screen
          * reader). {@code results.json} gives the same.
          */
         List<Integer> shownSizes() {
-            return state == State.NOT_DETECTED
-                    ? products.stream().map(Product::size).distinct().sorted().toList() : sizes();
+            if (state == State.ONE_PRIMER) {
+                // Those that make the state (all are of one primer alone): the ones the assay's probe detects, or
+                // all of an assay without a probe.
+                return products.stream().filter(product -> product.row().detected())
+                        .map(Product::size).distinct().sorted().toList();
+            }
+            if (state == State.NOT_DETECTED) {
+                // Those of the assay's pair (in this state its probe detects none of them); of one primer alone
+                // when there is none of the pair (beside one, such a product is an extra, whatever its probe does).
+                boolean ofThePair = products.stream().anyMatch(product -> !onePrimer(product));
+                return products.stream().filter(product -> !product.row().detected()
+                        && (!ofThePair || !onePrimer(product))).map(Product::size).distinct().sorted().toList();
+            }
+            return sizes();
         }
 
         /** Sizes of the products that decide the state, smallest first. */
@@ -201,7 +222,7 @@ public final class HtmlReport {
             if (state == State.MINORITY) {
                 // The minority products are what the state says of the sample: their sizes are the ones shown.
                 return new ArrayList<>(products.stream()
-                        .filter(product -> product.row().detected() && product.row().minority())
+                        .filter(product -> product.row().detected() && product.row().minority() && !onePrimer(product))
                         .map(Product::size).collect(Collectors.toCollection(TreeSet::new)));
             }
             return new ArrayList<>(products.stream()
@@ -242,11 +263,32 @@ public final class HtmlReport {
      * @param splits       assays without a product whose product could span a break in the assembly
      * @param noProducts   the assays without a product in a sample, and why ({@link NoProduct})
      * @param maxListed    the most rows "All amplicons" lists ({@link #MAX_LISTED})
+     * @param listedUnder  by sample, then by assay: the products of the assay that {@code rows} lists under
+     *                     another assay of its reaction ({@link Products#listedUnderAnother})
      */
     public record Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
                         PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
                         List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
-                        List<NoProduct> noProducts, int maxListed) {
+                        List<NoProduct> noProducts, int maxListed,
+                        Map<String, Map<String, List<Products.Shared>>> listedUnder) {
+
+        /** A run's page without a product that an assay shares with another of its reaction. */
+        public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
+                     PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
+                     List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
+                     List<NoProduct> noProducts, int maxListed) {
+            this(reportTsv, rows, sampleNames, fastqSamples, primers, findings, runDetails, inputIssues, splits,
+                    noProducts, maxListed, Map.of());
+        }
+
+        /** A run's page, listing at most {@link #MAX_LISTED} amplicons. */
+        public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
+                     PrimerPanel primers, List<Finding> findings, RunDetails runDetails,
+                     List<InputCheck.Issue> inputIssues, List<SplitAcrossContigs.Split> splits,
+                     List<NoProduct> noProducts, Map<String, Map<String, List<Products.Shared>>> listedUnder) {
+            this(reportTsv, rows, sampleNames, fastqSamples, primers, findings, runDetails, inputIssues, splits,
+                    noProducts, MAX_LISTED, listedUnder);
+        }
 
         /** A run's page, listing at most {@code maxListed} amplicons, without the reasons for no product. */
         public Input(Path reportTsv, List<ReportRow> rows, Collection<String> sampleNames, Set<String> fastqSamples,
@@ -291,7 +333,7 @@ public final class HtmlReport {
                 Page page = new Page(out);
                 List<Product> products = products(input.rows(), primers);
                 ReportGrid grid = ReportGrid.of(products, input.sampleNames(), List.copyOf(primers.assays().keySet()),
-                        primers.expectedSizes(), input.findings(), input.splits());
+                        primers.expectedSizes(), input.findings(), input.splits(), input.listedUnder(), primers::length);
                 render(page, input, products, grid);
                 page.flush();
             }
@@ -324,6 +366,45 @@ public final class HtmlReport {
     /** What a cell says of a sample whose only products of an assay lack their probe. */
     static final String NOT_DETECTED = "Not detected: a product was found, but its probe has no accepted site in it.";
 
+    /** What a cell says of a sample whose only products of an assay are those of one of its primers alone. */
+    static final String ONE_PRIMER = "One primer alone: a product was found that the assay's forward primer makes"
+            + " without its reverse primer, or the reverse without the forward. It is not the product of the assay's"
+            + " primer pair, and the sample is not positive for the assay.";
+
+    /** What the amplicon table says of the size check of a product that one primer makes alone. */
+    static final String SIZE_ONLY = "What its size is for the assay, and no more: a product of one primer alone is not"
+            + " the assay's product";
+
+    /** How such a cell goes on when the reads, or the contig ends, say more of the product of the assay's pair. */
+    static final String OF_THE_PAIR = " Of its primer pair: ";
+
+    /** What a cell adds when the product its probe does not detect is one that a primer makes alone. */
+    static final String NOT_DETECTED_ONE_PRIMER = " It is made by the assay's forward primer without its reverse"
+            + " primer, or the reverse without the forward.";
+
+    /** How a cell starts whose assay's product the report gives under another assay of its reaction. */
+    static final String REPORTED_UNDER = "Reported under ";
+
+    /** What the page says once, above its grid, of the cells whose products are listed under another assay. */
+    static final String LISTED_ONCE = "\"Reported under\": assays of one reaction (mix=) whose primers make the same"
+            + " product have it listed once, under one of them; the cell of each other assay is decided from it too,"
+            + " and a click on the cell lists it.";
+
+    /**
+     * What a cell says of an assay with products that the report lists under {@code assays}, others of its
+     * reaction. Short: a run of many samples has such a cell in each, and the reason is given once
+     * ({@link #LISTED_ONCE}; said in every cell, it made the page of a large run several times as large). The
+     * names are joined by a word, which no name holds a blank to be taken for.
+     *
+     * @param shared how many of the cell's products are listed there
+     * @param only   whether the cell has no product listed under its own assay
+     */
+    static String reportedUnder(List<String> assays, int shared, boolean only) {
+        String names = String.join(" and ", assays);
+        return only ? REPORTED_UNDER + names + "."
+                : shared + (shared == 1 ? " more product is" : " more products are") + " reported under " + names + ".";
+    }
+
     /** What a cell says of a sample whose products of an assay are those a minority of the reads holds. */
     static final String MINORITY_NOTE = "Minority product: enough reads hold it to list it, but a minority of those"
             + " that could. Neither positive nor negative.";
@@ -336,12 +417,23 @@ public final class HtmlReport {
     static Cell cell(String assay, List<Product> products, ExpectedSizes sizes, Finding finding,
                      SplitAcrossContigs.Split split) {
         // A product without its probe is listed, but does not make the assay positive; nor does one a minority of
-        // the reads holds.
+        // the reads holds, nor one that a primer makes alone: the products of the assay's pair decide.
         List<Product> detected = products.stream().filter(product -> product.row().counted()).toList();
-        boolean minority = products.stream().anyMatch(product -> product.row().detected() && product.row().minority());
+        boolean onlyOnePrimer = !products.isEmpty() && products.stream().allMatch(Cell::onePrimer);
+        // One the assay's probe detects, or of an assay without a probe: a reaction would show it. One its probe
+        // does not detect gives no signal: the assay is not detected, as with a product of its pair.
+        boolean onePrimerShown = onlyOnePrimer && products.stream().anyMatch(product -> product.row().detected());
+        boolean minority = products.stream().anyMatch(product -> product.row().detected() && product.row().minority()
+                && !Cell.onePrimer(product));
         Set<ExpectedSizes.Label> labels = detected.stream().map(Product::label).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
         AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
+        if (onePrimerShown) {
+            // A state of its own: counted as a product of its size it read "Target size", a positive, beside the
+            // reason why the assay's own pair gave no product.
+            return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.ONE_PRIMER : State.of(verdict.kind()),
+                    products, ONE_PRIMER + (verdict.note().isEmpty() ? "" : OF_THE_PAIR + verdict.note()));
+        }
         if (detected.isEmpty() && minority) {
             // Its probe detects it (or it needs none), in a minority of the reads: said before a product of the
             // same sample that its probe does not detect.
@@ -349,7 +441,8 @@ public final class HtmlReport {
                     products, MINORITY_NOTE + (verdict.note().isEmpty() ? "" : " " + verdict.note()));
         }
         if (detected.isEmpty() && !products.isEmpty()) {
-            String note = NOT_DETECTED + (verdict.note().isEmpty() ? "" : " " + verdict.note());
+            String note = NOT_DETECTED + (onlyOnePrimer ? NOT_DETECTED_ONE_PRIMER : "")
+                    + (verdict.note().isEmpty() ? "" : " " + verdict.note());
             // A state of its own, not "No product" beside a product; one the reads say more of keeps its own.
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.NOT_DETECTED : State.of(verdict.kind()),
                     products, note);
@@ -370,9 +463,10 @@ public final class HtmlReport {
         tiles(html, grid.samples().size(), grid.assayCount(), products.size(), grid.totals(), grid.anyDeclared(),
                 grid.anyUndeclared(), (int) notAnalysed);
         inputSection(html, input.inputIssues());
-        gridSection(html, grid.cells(), grid.assays(), sizes, input.fastqSamples(), grid.totals(), grid.anyDeclared());
+        gridSection(html, grid.cells(), grid.assays(), sizes, input.fastqSamples(), grid.totals(), grid.anyDeclared(),
+                !grid.alsoOf().isEmpty());
         assaySection(html, grid.cells(), grid.assays(), sizes);
-        productSection(html, products, sizes, reportName, input.maxListed());
+        productSection(html, products, sizes, reportName, input.maxListed(), grid.alsoOf());
         readSection(html, input.findings());
         splitSection(html, input.splits());
         noProductSection(html, input.noProducts(), reportName, input.maxListed());
@@ -436,6 +530,9 @@ public final class HtmlReport {
         if (anyDeclared) {
             tile(html, otherSize, "product of another size only", otherSize > 0 ? "unexpected" : "");
         }
+        if (totals.getOrDefault(State.ONE_PRIMER, 0) > 0) {
+            tile(html, totals.get(State.ONE_PRIMER), "only a product of one primer alone", "inconclusive");
+        }
         if (totals.getOrDefault(State.MINORITY, 0) > 0) {
             tile(html, totals.get(State.MINORITY), "minority product, neither positive nor negative", "inconclusive");
         }
@@ -485,10 +582,11 @@ public final class HtmlReport {
 
     private static void gridSection(Page html, Map<String, Map<String, Cell>> grid, Set<String> assays,
                                     ExpectedSizes sizes, Set<String> fastqSamples, Map<State, Integer> totals,
-                                    boolean anyDeclared) {
+                                    boolean anyDeclared, boolean anyShared) {
         html.append("<section>\n<h2>Samples by assay</h2>\n");
         html.append("<p class=\"hint\">Each cell is one sample tested with one assay; the number is the product size")
-                .append(" in bp. Every product is listed, whatever its size. Click a cell to see its amplicons.</p>\n");
+                .append(" in bp. Every product is listed, whatever its size. Click a cell to see its amplicons.")
+                .append(anyShared ? " " + escape(LISTED_ONCE) : "").append("</p>\n");
         html.append("<div class=\"legend\" aria-label=\"Legend\">");
         for (State state : State.values()) {
             if (totals.getOrDefault(state, 0) > 0 || state == State.NONE
@@ -544,6 +642,9 @@ public final class HtmlReport {
     }
 
     /** The coloured mark for one sample and assay: glyph and size, with the detail as tooltip. */
+    /** The most products a cell's hover text lists. */
+    static final int MAX_TIP_PRODUCTS = 20;
+
     static String chip(String sample, String assay, Cell cell) {
         State state = cell.state();
         // The sizes that decide the state; for a cell whose products all lack their probe, those products' sizes
@@ -560,7 +661,9 @@ public final class HtmlReport {
         long others = cell.products().stream().map(Product::size).distinct().count() - sizes.size();
         boolean reads = cell.products().stream().anyMatch(Product::fromReads);
         StringBuilder tip = new StringBuilder(sample + " · " + assay + ": " + state.label);
-        for (Product product : cell.products()) {
+        // The first products, and how many more: the amplicon table has them all (a cell of thousands of
+        // products, a contig of repeats, had a megabyte of hover text, in each cell that shares them).
+        for (Product product : cell.products().subList(0, Math.min(cell.products().size(), MAX_TIP_PRODUCTS))) {
             tip.append("\n").append(product.size()).append(" bp");
             if (product.label() != null) {
                 tip.append(" (").append(product.label().text()).append(")");
@@ -582,6 +685,10 @@ public final class HtmlReport {
             if (product.partlyBound()) {
                 tip.append("; ").append(product.binding());
             }
+        }
+        if (cell.products().size() > MAX_TIP_PRODUCTS) {
+            tip.append("\nand ").append(cell.products().size() - MAX_TIP_PRODUCTS)
+                    .append(" more: click the cell to list them");
         }
         if (!cell.note().isEmpty()) {
             tip.append("\n").append(cell.note());
@@ -610,6 +717,22 @@ public final class HtmlReport {
     }
 
     /** A tag for a product not made by its assay's forward and reverse primer; nothing for one that is. */
+    /**
+     * The tag of a row that other assays of its reaction make too: their names, three at most. A click on their
+     * cell lists the row, under this assay's name and with its size check, which may not be theirs: the tag says
+     * why the row is there.
+     */
+    static String alsoTag(List<String> also) {
+        if (also == null || also.isEmpty()) {
+            return "";
+        }
+        String names = String.join(", ", also.subList(0, Math.min(also.size(), 3)))
+                + (also.size() > 3 ? " +" + (also.size() - 3) : "");
+        return " <span class=\"tag\" title=\"" + escape("The same product, which the primers of "
+                + String.join(", ", also) + " make too: listed once, under this assay") + "\">also " + escape(names)
+                + "</span>";
+    }
+
     private static String pairingTag(ReportRow row) {
         return switch (row.pairing()) {
             case DESIGNED -> "";
@@ -660,7 +783,7 @@ public final class HtmlReport {
                         .append(escape(state.label)).append(" (").append(names.size()).append(")</p>\n<ul class=\"names\">");
                 for (String sample : names) {
                     Cell cell = grid.get(sample).get(assay);
-                    List<Integer> found = cell.sizes();
+                    List<Integer> found = cell.shownSizes();
                     html.append("<li title=\"").append(escape(cell.note())).append("\">").append(escape(sample));
                     if (!found.isEmpty()) {
                         html.append(" <span class=\"bp\">").append(found.stream().map(String::valueOf)
@@ -695,7 +818,7 @@ public final class HtmlReport {
     }
 
     private static void productSection(Page html, List<Product> products, ExpectedSizes sizes, String reportName,
-                                       int maxListed) {
+                                       int maxListed, Map<Product, List<String>> alsoOf) {
         boolean probes = products.stream().anyMatch(product -> product.row().probe() != null);
         boolean labels = !sizes.isEmpty();
         // A run with the Tm gate (--anneal-temp) has each site's Tm; one without, none.
@@ -747,13 +870,21 @@ public final class HtmlReport {
             String tag = product.fromReads() ? "reads"
                     : product.row().source() instanceof ReportRow.Source.Assembly assembly && assembly.mini()
                     ? ReportColumn.MINI_ASSEMBLY : null;
+            // The other assays of its reaction that make it too: a click on their cell lists it.
+            List<String> also = alsoOf.get(product);
             html.append("<tr data-s=\"").append(escape(product.sample())).append("\" data-a=\"")
-                    .append(escape(product.assay())).append("\"><td>").append(escape(product.sample())).append("</td><td>")
-                    .append(escape(product.assay())).append(pairingTag(product.row()))
+                    .append(escape(product.assay())).append(also == null ? "" : "\" data-also=\""
+                    + escape(ca.canada.inspection.util.Json.write(also).strip())).append("\"><td>").append(escape(product.sample())).append("</td><td>")
+                    .append(escape(product.assay())).append(pairingTag(product.row())).append(alsoTag(also))
                     .append("</td><td class=\"num\">").append(product.size()).append("</td>");
             if (labels) {
                 html.append("<td>");
-                if (product.label() != null) {
+                if (product.label() != null && product.row().pairing() == ReportRow.Pairing.ONE_PRIMER) {
+                    // What its size is, as the report's SizeCheck says, and no more: not the tick and the green
+                    // of a product at its target, which is the look of a positive (since 3.0, as on the gel).
+                    html.append("<span class=\"chip size_only\" title=\"").append(SIZE_ONLY).append("\">")
+                            .append(product.label().text()).append("</span>");
+                } else if (product.label() != null) {
                     State state = State.of(AssayVerdict.Kind.of(product.label()));
                     html.append("<span class=\"chip ").append(state.css()).append("\">").append(state.glyph)
                             .append(' ').append(product.label().text()).append("</span>");
@@ -890,12 +1021,13 @@ public final class HtmlReport {
         if (noProducts.isEmpty()) {
             return;
         }
-        html.append("<section id=\"no-product\">\n<h2>Why no product</h2>\n<p class=\"hint\">Each assay without a")
-                .append(" product in a sample, or with a product its probe does not detect, and the rule that decided")
-                .append(" it: an oligo with no site whose Tm reaches the")
+        html.append("<section id=\"no-product\">\n<h2>Why no product</h2>\n<p class=\"hint\">Each assay whose primer")
+                .append(" pair gave no product in a sample, or only products its probe does not detect, and the rule")
+                .append(" that decided it: an oligo with no site whose Tm reaches the")
                 .append(" annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no")
                 .append(" product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise")
-                .append(" --tm-margin to accept weaker sites. ")
+                .append(" --tm-margin to accept weaker sites. Also listed, to say where it is: an assay whose")
+                .append(" product is reported under another assay of its reaction. ")
                 .append(RunFiles.NO_PRODUCT)
                 .append(" has every row.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>Assay</th>")

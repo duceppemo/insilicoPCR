@@ -50,7 +50,7 @@ Because a real PCR would amplify it. insilicoPCR reports every product that pass
 [amplicon rules](Amplicon-Calling), whatever its size; an assay that gives a band of the wrong size is a
 positive PCR, not necessarily a positive test. Check `AmpliconSize`, or declare the size the assay is
 designed to give in the primer file (`>assay-F size=434`): the reports then label each product `target`,
-`other` or `unexpected`, and the HTML report counts only the target size as positive. Nothing is removed
+`other` or `unexpected`, and the HTML report counts only a product of the assay's primer pair at the target size as positive. Nothing is removed
 either way. See [Declaring product sizes](Primer-FASTA-Format#declaring-product-sizes-optional).
 
 ## Can another tool design the primers and write these files?

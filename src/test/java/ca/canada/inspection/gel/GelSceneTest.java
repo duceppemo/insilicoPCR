@@ -62,6 +62,57 @@ class GelSceneTest {
     }
 
     @Test
+    void aBandOfOnePrimerAloneIsDrawnHollow() {
+        // Its outline, in its colour as it is, and no fill: a third grey could not be told from the two others
+        // once drawn, a band being a shade of its colour that changes with its size.
+        LaneBand.BandRect rect = new LaneBand.BandRect(10, 100, 40, 4);
+        GelScene.Band band = new GelScene.Band(null, rect, GelColors.ONE_PRIMER, 0.5, null);
+        assertTrue(band.hollow());
+
+        List<GelScene.Box> boxes = band.boxes();
+
+        // Within the 3 px that bands of one size are drawn apart, and on whole pixels: two lines and a row between.
+        assertEquals(new GelScene.Box(10.5, 101.5, 39, 2, null, GelColors.ONE_PRIMER, BandPaint.HOLLOW_STROKE),
+                boxes.get(1));
+        // Wherever the band lies between two pixels (taller than its place, its lines lay on its neighbours; off
+        // the pixels, a line was two pale ones, the grey of a minority product).
+        for (double shift : new double[] {0.0, 0.2, 0.45, 0.7, 0.95}) {
+            GelScene.Box hollow = new GelScene.Band(null, new LaneBand.BandRect(10.2 + shift, 100 + shift, 40.3, 2.6),
+                    GelColors.ONE_PRIMER, 0.5, null).body();
+            assertEquals(0.5, hollow.x() - Math.floor(hollow.x()), 1e-9, "x at " + shift);
+            assertEquals(0.5, hollow.y() - Math.floor(hollow.y()), 1e-9, "y at " + shift);
+            assertEquals(2.0, hollow.height());
+            assertEquals(Math.rint(hollow.width()), hollow.width());
+            assertTrue(Math.abs(hollow.y() + 1.0 - (100 + shift + 1.3)) <= 1.0, "about the band's middle at " + shift);
+        }
+        assertEquals(List.of(true, true, true, true), boxes.stream().map(box -> box.fill() == null).toList());
+        // The same whatever its strength; any other band is filled, and a black one too.
+        assertEquals(boxes.get(1), new GelScene.Band(null, rect, GelColors.ONE_PRIMER, 0.9, null).body());
+        assertTrue(!new GelScene.Band(null, rect, GelColors.NOT_DETECTED, 0.5, null).hollow()
+                && !new GelScene.Band(null, rect, GENE, 0.5, null).hollow()
+                && !new GelScene.Band(null, rect, null, 0.5, null).hollow());
+
+        // The legend shows it as it is drawn.
+        java.util.LinkedHashMap<String, List<GelBand>> lanes = new java.util.LinkedHashMap<>();
+        lanes.put("a", List.of(GelBand.of(ca.canada.inspection.pcr.TestRows.of("a", "its", 1, 300, 300, "c1", "", "its-F",
+                "its-F", 0, 0, 0, 0, '+', null, 0, 0), ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET),
+                new GelBand("a", "its", 600, ca.canada.inspection.pcr.ExpectedSizes.Label.UNEXPECTED)));
+        GelScene scene = GelPicture.scene(lanes, java.util.Map.of("its", Color.BLUE), GelColorMode.SIZE_CHECK);
+        assertEquals(List.of("Size check", "Unexpected size", "One primer alone"),
+                scene.legendLabels().stream().map(GelScene.Label::text).toList());
+        GelScene.Box swatch = scene.legendBoxes().getLast();
+        assertTrue(swatch.fill() == null && GelColors.ONE_PRIMER.equals(swatch.stroke()), swatch.toString());
+        assertTrue(scene.legendBoxes().get(1).fill() != null);
+        assertEquals(1, scene.bands().stream().filter(GelScene.Band::hollow).count());
+        // In the window's legend too.
+        javafx.scene.shape.Rectangle inWindow = GelNodes.swatch(GelColors.ONE_PRIMER);
+        assertTrue(Color.TRANSPARENT.equals(inWindow.getFill()) && GelColors.ONE_PRIMER.equals(inWindow.getStroke()));
+        assertEquals(GENE, GelNodes.swatch(GENE).getFill());
+        assertNull(GelNodes.swatch(GENE).getStroke());
+        assertEquals(2, scene.bands().size());
+    }
+
+    @Test
     void aPictureColouredBySizeCheckHasItsLegend() {
         java.util.LinkedHashMap<String, List<GelBand>> lanes = new java.util.LinkedHashMap<>();
         lanes.put("a", List.of(new GelBand("a", "its", 434, ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET)));

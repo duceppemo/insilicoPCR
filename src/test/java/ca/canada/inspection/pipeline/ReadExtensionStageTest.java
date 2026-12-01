@@ -142,6 +142,42 @@ class ReadExtensionStageTest {
     }
 
     @Test
+    void aProductOfTheReadsThatTwoAssaysShareIsListedOnceAndStandsForTheOther() {
+        // Two assays of one reaction with the same primers: the reads hold the one molecule, listed under the
+        // first. The row kept is what the report's grid decides the second assay's cell from.
+        String primer = "ACGTTGCAAGCTTGCATGCA";
+        Map<String, String> sequences = new java.util.LinkedHashMap<>();
+        for (String id : List.of("a-F", "a-R", "b-F", "b-R")) {
+            sequences.put(id, primer);
+        }
+        ca.canada.inspection.pcr.PrimerPanel shared = ca.canada.inspection.pcr.PrimerPanel.of(sequences,
+                ca.canada.inspection.pcr.ExpectedSizes.NONE,
+                ca.canada.inspection.pcr.MixGroups.fromHeaders(Map.of("a-F", "mix=one", "b-F", "mix=one")));
+        java.util.function.Function<String, ReportRow> found = assay -> new ReportRow("S", assay,
+                new ReportRow.Site(1, 100, 100, "extended_read_" + assay, "", '+'),
+                new ReportRow.Binding(assay + "-F", 0, 0, 0, 60.0, primer),
+                new ReportRow.Binding(assay + "-R", 0, 0, 0, 60.0, primer), null,
+                new ReportRow.Source.Reads(5, 5, "100%"));
+        ReportRow a = found.apply("a");
+        ReportRow b = found.apply("b");
+        Sample sample = new Sample("S");
+        sample.setFileType(Sample.FileType.FASTQ);
+        ReadExtensionStage.Result extension = new ReadExtensionStage.Result(Map.of(), Map.of("S", List.of(a, b)),
+                List.of());
+        Map<String, Map<String, String>> reportedUnder = new java.util.HashMap<>();
+        Map<String, Map<String, List<ca.canada.inspection.pcr.Products.Shared>>> listedUnder = new java.util.HashMap<>();
+
+        Map<String, List<ReportRow>> rows = ReportGenerator.extraRows(
+                TestContexts.writingTo(java.nio.file.Path.of("unused"), Map.of("S", sample), shared),
+                Map.of("S", new ReadEvidence(Map.of(), Map.of(), Map.of())), extension, reportedUnder,
+                new java.util.HashMap<>(), listedUnder);
+
+        assertEquals(Map.of("S", List.of(a)), rows);
+        assertEquals(Map.of("S", Map.of("b", "a")), reportedUnder);
+        assertEquals(Map.of("S", Map.of("b", List.of(new ca.canada.inspection.pcr.Products.Shared(b, a)))), listedUnder);
+    }
+
+    @Test
     void logAndQaLinesReportTheExtension() {
         Finding called = new Finding("S", "long", Status.CALLED_BY_EXTENSION, Assembly.SPLIT_ACROSS_CONTIGS,
                 new ReadsWithOligo(6134, 5424, 0), 579, "reads extended through the reads baited in rounds hold a product of"

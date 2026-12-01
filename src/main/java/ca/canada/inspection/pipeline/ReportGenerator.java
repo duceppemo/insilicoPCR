@@ -43,16 +43,24 @@ public final class ReportGenerator {
         // The run's rows, made once: the report file, the HTML report and the gel all show these.
         Map<String, Map<String, String>> readsReportedUnder = new HashMap<>();
         Map<String, java.util.Set<String>> readsWithoutProbe = new HashMap<>();
+        // By sample, then assay: the rows that stand for a product the assay shares with another of its reaction.
+        Map<String, Map<String, List<Products.Shared>>> listedUnder = new HashMap<>();
         List<ReportRow> rows = withReadSupport(Products.ofRun(context.samples(), context.primers(),
                 context.config().ampliconOptions(),
-                extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe)), readEvidence);
+                extraRows(context, readEvidence, extension, readsReportedUnder, readsWithoutProbe, listedUnder)),
+                readEvidence);
+        // Those of the contigs, with those of the reads.
+        context.samples().forEach((name, sample) -> Products.listedUnderAnother(sample, context.primers(),
+                context.config().ampliconOptions()).forEach((assay, standIns) -> listedUnder
+                .computeIfAbsent(name, ignored -> new HashMap<>())
+                .computeIfAbsent(assay, ignored -> new ArrayList<>()).addAll(standIns)));
         // What this step writes: removed when the run is stopped meanwhile, or a file cannot be written (a full
         // disk), so that the run leaves no report, as the window says (a report without its record would be no
         // run's, and the next run would number its report after it).
         List<Path> written = new ArrayList<>();
         try {
             return write(context, readEvidence, extension, oligoTms, rows, readsReportedUnder, readsWithoutProbe,
-                    written);
+                    listedUnder, written);
         } catch (RuntimeException | Error e) {
             // An error too (memory that ran out on a very large run): reports left whole beside a log that says
             // the run failed are what this removal is for.
@@ -107,7 +115,8 @@ public final class ReportGenerator {
     private static RunResult write(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                    ReadExtensionStage.Result extension, List<String> oligoTms, List<ReportRow> rows,
                                    Map<String, Map<String, String>> readsReportedUnder,
-                                   Map<String, java.util.Set<String>> readsWithoutProbe, List<Path> written) {
+                                   Map<String, java.util.Set<String>> readsWithoutProbe,
+                                   Map<String, Map<String, List<Products.Shared>>> listedUnder, List<Path> written) {
         RunMonitor monitor = context.monitor();
         // The TSV file and the list of results.json are both written from one table, by the same code.
         ca.canada.inspection.report.Table products = ConsolidatedReport.table(rows, context.primers());
@@ -144,7 +153,7 @@ public final class ReportGenerator {
                 RunSettings.details(Version.VERSION, context.config(), context.hasFastqSamples(),
                         context.dependencies().versions(), context.primers().mixGroups().groups(),
                         context.primers().degenerate()),
-                context.inputIssues(), splits, noProducts);
+                context.inputIssues(), splits, noProducts, listedUnder);
         Path html = HtmlReport.write(page);
         written.add(html);
         monitor.info("HTML report written to " + html);
@@ -182,7 +191,7 @@ public final class ReportGenerator {
      */
     static Map<String, List<ReportRow>> extraRows(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                                   ReadExtensionStage.Result extension) {
-        return extraRows(context, readEvidence, extension, new HashMap<>(), new HashMap<>());
+        return extraRows(context, readEvidence, extension, new HashMap<>(), new HashMap<>(), new HashMap<>());
     }
 
     /**
@@ -194,7 +203,8 @@ public final class ReportGenerator {
     static Map<String, List<ReportRow>> extraRows(PipelineContext context, Map<String, ReadEvidence> readEvidence,
                                                   ReadExtensionStage.Result extension,
                                                   Map<String, Map<String, String>> reportedUnder,
-                                                  Map<String, java.util.Set<String>> withoutProbe) {
+                                                  Map<String, java.util.Set<String>> withoutProbe,
+                                                  Map<String, Map<String, List<Products.Shared>>> listedUnder) {
         Map<String, List<ReportRow>> rows = new HashMap<>();
         readEvidence.forEach((sampleName, reads) -> {
             Sample sample = context.samples().get(sampleName);
@@ -211,7 +221,10 @@ public final class ReportGenerator {
         rows.replaceAll((sample, list) -> {
             Map<String, String> merged = new HashMap<>();
             java.util.Set<String> dropped = new java.util.HashSet<>();
-            List<ReportRow> once = Products.readRowsOncePerReaction(list, context.primers(), merged, dropped);
+            Map<String, List<Products.Shared>> standIns = new HashMap<>();
+            List<ReportRow> once = Products.readRowsOncePerReaction(list, context.primers(), merged, dropped, standIns);
+            standIns.forEach((assay, kept) -> listedUnder.computeIfAbsent(sample, ignored -> new HashMap<>())
+                    .computeIfAbsent(assay, ignored -> new ArrayList<>()).addAll(kept));
             if (!merged.isEmpty()) {
                 reportedUnder.put(sample, Map.copyOf(merged));
             }

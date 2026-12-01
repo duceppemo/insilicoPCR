@@ -70,6 +70,8 @@ button.chip { cursor: pointer; } button.chip:hover, button.chip:focus-visible { 
 .chip.other { border-color: var(--other); }
 .chip.unexpected { border-color: var(--unexpected); border-style: dashed; }
 .chip.minority { border: 2px dotted var(--ink-2); color: var(--ink-2); }
+.chip.one_primer { border: 2px dashed var(--ink-2); color: var(--ink-2); }
+.chip.size_only { border-color: var(--line-2); color: var(--ink-2); font-weight: 400; }
 .chip.inconclusive { border: 2px dotted var(--ink-3); color: var(--ink-2); }
 .chip.unconfirmed { border: 2px dashed var(--ink-3); color: var(--ink-2); }
 .chip.unchecked { color: var(--ink-3); min-width: 0; padding: 0; font-weight: 400; }
@@ -110,7 +112,7 @@ details .names { margin-top: 6px; }
 <main>
 <header>
 <h1>insilicoPCR report</h1>
-<p class="sub">2026-11-30 15:39 · version 3.0.0 · report.tsv</p>
+<p class="sub">2026-12-01 00:05 · version 3.0.0 · report.tsv</p>
 </header>
 <section class="tiles" aria-label="Summary">
 <div class="tile"><span class="n">4</span><span class="l">samples</span></div>
@@ -169,7 +171,7 @@ details .names { margin-top: 6px; }
 </section>
 <section id="no-product">
 <h2>Why no product</h2>
-<p class="hint">Each assay without a product in a sample, or with a product its probe does not detect, and the rule that decided it: an oligo with no site whose Tm reaches the annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise --tm-margin to accept weaker sites. no_product.tsv has every row.</p>
+<p class="hint">Each assay whose primer pair gave no product in a sample, or only products its probe does not detect, and the rule that decided it: an oligo with no site whose Tm reaches the annealing temperature less the margin, or whose 3' end pairs; or sites that pair into no product. Lower the annealing temperature (--anneal-temp, or an assay's ta=) or raise --tm-margin to accept weaker sites. Also listed, to say where it is: an assay whose product is reported under another assay of its reaction. no_product.tsv has every row.</p>
 <div class="scroll"><table class="rows">
 <thead><tr><th>Sample</th><th>Assay</th><th>Oligo</th><th>Reason</th><th>Best site</th><th class="num">Tm (°C)</th><th class="num">Needed (°C)</th></tr></thead>
 <tbody>
@@ -186,7 +188,7 @@ details .names { margin-top: 6px; }
 <section>
 <h2>Run details</h2>
 <dl class="details">
-<dt>Date</dt><dd>2026-11-30 15:39</dd>
+<dt>Date</dt><dd>2026-12-01 00:05</dd>
 <dt>insilicoPCR version</dt><dd>3.0.0</dd>
 <dt>Input</dt><dd>/data/tutorial/tutorial_input</dd>
 <dt>Primer file</dt><dd>/data/tutorial/listeria_assays.fasta</dd>
@@ -236,19 +238,34 @@ details .names { margin-top: 6px; }
     rowCount.textContent = words.length ? shown + ' of ' + rows.length + ' shown' : count(rows.length);
   }
   var typed = settled(filterRows);
-  // The rows of one grid cell.
+  // The rows of one grid cell: those listed under its assay, and those listed under another assay of its
+  // reaction that its assay makes too (data-also, a JSON list of the assays that share the row).
   function showCell(sample, assay) {
     typed.cancel();
     var shown = 0;
     rows.forEach(function (tr) {
-      tr.hidden = !(tr.dataset.s === sample && tr.dataset.a === assay);
+      var its = tr.dataset.a === assay;
+      if (!its && tr.dataset.also) {
+        try { its = JSON.parse(tr.dataset.also).indexOf(assay) >= 0; } catch (e) { /* listed under its own only */ }
+      }
+      tr.hidden = !(tr.dataset.s === sample && its);
       shown += tr.hidden ? 0 : 1;
     });
     rowFilter.value = '';
     showAll.hidden = false;
     var capped = document.getElementById('rows').dataset.capped;
+    // Rows listed under another assay of the reaction are under that name in the file too: the cell names it.
+    var elsewhere = false;
+    if (shown === 0 && capped) {
+      document.querySelectorAll('#grid button.chip').forEach(function (chip) {
+        if (chip.dataset.s === sample && chip.dataset.a === assay) {
+          elsewhere = (chip.getAttribute('aria-label') || '').indexOf('eported under ') >= 0;
+        }
+      });
+    }
     rowCount.textContent = sample + ' · ' + assay + ': ' + (shown === 0 && capped
         ? 'not among the amplicons listed here; ' + capped + ' has them'
+          + (elsewhere ? ', under the assay its cell names' : '')
         : shown + ' of ' + rows.length + ' shown');
   }
   if (rowFilter) {

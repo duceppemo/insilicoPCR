@@ -358,11 +358,13 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
     }
 
     /**
-     * Whether the product makes its sample positive for its assay: its probe detects it (or the assay has none),
-     * and it is not a minority product.
+     * Whether the product counts for its assay: its probe detects it (or the assay has none), it is not a
+     * minority product, and it is not the product of one primer alone (since 3.0: one primer binding in both
+     * directions makes a product, listed, that is not the one its assay was designed to give; counted, it made
+     * the sample positive for the assay, beside a row saying the assay's own pair gave none).
      */
     public boolean counted() {
-        return detected() && !minority();
+        return detected() && !minority() && pairing() != Pairing.ONE_PRIMER;
     }
 
     /** The same amplicon, confirmed by this probe. */

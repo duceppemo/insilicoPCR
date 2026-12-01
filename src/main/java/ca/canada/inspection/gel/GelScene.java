@@ -83,23 +83,46 @@ record GelScene(double width, double height, List<Box> background, List<Band> la
      * @param title     what hovering it says (the SVG title), or {@code null}
      */
     record Band(LaneBand lane, BandRect rect, Color color, double intensity, String title) {
+        /**
+         * The height of a hollow band, outline included: its two lines and a row between them. No taller than
+         * the 3 px that bands of one size are drawn apart, so that each keeps its lines beside its neighbours
+         * (taller, its lines lay on the bands above and below, which hid them).
+         */
+        static final double HOLLOW_HEIGHT = 3.0;
+
+        /**
+         * Whether the band is drawn hollow, its outline and no fill ({@link GelColors#hollow}): the outline in
+         * its colour as it is, whatever the band's strength, on whole pixels (between two, a line of one pixel
+         * is two pale ones, the grey of a minority product).
+         */
+        boolean hollow() {
+            return color != null && GelColors.hollow(color);
+        }
+
         Box halo() {
             return Box.filled(rect.x() - 1.5, rect.y() - 2.0, rect.width() + 3.0, rect.height() + 4.0,
-                    BandPaint.halo(color, intensity));
+                    hollow() ? null : BandPaint.halo(color, intensity));
         }
 
         Box body() {
-            return Box.filled(rect.x(), rect.y(), rect.width(), rect.height(), BandPaint.body(color, intensity));
+            if (!hollow()) {
+                return Box.filled(rect.x(), rect.y(), rect.width(), rect.height(), BandPaint.body(color, intensity));
+            }
+            // A line of one pixel is drawn about its middle: at a half, it fills one row of pixels.
+            double top = Math.round(rect.y() + rect.height() / 2.0 - HOLLOW_HEIGHT / 2.0) + 0.5;
+            double left = Math.floor(rect.x()) + 0.5;
+            return new Box(left, top, Math.max(2.0, Math.round(rect.width()) - 1.0), HOLLOW_HEIGHT - 1.0, null, color,
+                    BandPaint.HOLLOW_STROKE);
         }
 
         Box highlight() {
             return Box.filled(rect.x(), rect.y() + 0.5, rect.width(), Math.max(0.75, rect.height() * 0.22),
-                    BandPaint.highlight(intensity));
+                    hollow() ? null : BandPaint.highlight(intensity));
         }
 
         Box shadow() {
             return Box.filled(rect.x(), rect.y() + rect.height() - 0.75, rect.width(), 0.75,
-                    BandPaint.shadow(color, intensity));
+                    hollow() ? null : BandPaint.shadow(color, intensity));
         }
 
         /** The four rectangles, in drawing order. */
@@ -168,7 +191,10 @@ record GelScene(double width, double height, List<Box> background, List<Band> la
             int row = 0;
             for (Map.Entry<String, Color> entry : legend.entrySet()) {
                 double rowY = top + 32 + row * 20.0;
-                legendBoxes.add(new Box(x + 10, rowY, 14, 10, entry.getValue(), Color.rgb(90, 90, 90), 1.0));
+                // As its bands are drawn: a hollow swatch for the bands drawn hollow.
+                legendBoxes.add(GelColors.hollow(entry.getValue())
+                        ? new Box(x + 10.5, rowY + 0.5, 13, 9, null, entry.getValue(), BandPaint.HOLLOW_STROKE + 0.5)
+                        : new Box(x + 10, rowY, 14, 10, entry.getValue(), Color.rgb(90, 90, 90), 1.0));
                 legendLabels.add(new Label(entry.getKey(), x + 32, rowY + 9, 10.5, Anchor.START));
                 row++;
             }

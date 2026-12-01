@@ -68,16 +68,16 @@ class ResultsFileTest {
     @Test
     void theCallsAndTheirGroupsAreTheWordsOfTheContract() {
         // Written out: a state renamed in the program must not rename a call, and one added must be named here.
-        assertEquals(List.of("target", "amplified", "other", "unexpected", "minority", "inconclusive", "unconfirmed",
-                "across-ends", "unchecked", "not-detected", "none"),
+        assertEquals(List.of("target", "amplified", "other", "unexpected", "one-primer", "minority", "inconclusive",
+                "unconfirmed", "across-ends", "unchecked", "not-detected", "none"),
                 Arrays.stream(HtmlReport.State.values()).map(ResultsFile::call).toList());
-        assertEquals(List.of("positive", "positive", "other-size", "other-size", "withheld", "withheld", "withheld",
-                "undetermined", "undetermined", "negative", "negative"),
+        assertEquals(List.of("positive", "positive", "other-size", "other-size", "other-size", "withheld", "withheld",
+                "withheld", "undetermined", "undetermined", "negative", "negative"),
                 Arrays.stream(HtmlReport.State.values()).map(ResultsFile::group).toList());
         // The plain answer, where there is one. A product that could span contig ends, and one the reads could not
         // have shown, are no negatives to rely on (the page's legend says so of each): no answer, as for a product
         // seen and withheld. They read "negative", false: a script counted an assembly broken inside its target as one.
-        assertEquals(Arrays.asList(true, true, null, null, null, null, null, null, null, false, false),
+        assertEquals(Arrays.asList(true, true, null, null, null, null, null, null, null, null, false, false),
                 Arrays.stream(HtmlReport.State.values()).map(state -> ResultsFile.positive(ResultsFile.group(state)))
                         .toList());
         // The program's own groups count the two with the negatives: where it and the document differ is here alone.

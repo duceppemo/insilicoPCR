@@ -19,6 +19,18 @@ class SamplesReportTest {
     Path dir;
 
     @Test
+    void aProductOfOnePrimerAloneIsAProductAndNoDetection() throws IOException {
+        // One primer binding in both directions: listed, counted among the products, and not among those that
+        // count for their assay (it was, and the sample read as positive for an assay whose pair made nothing).
+        Sample sample = sample("inv", Sample.FileType.FASTA, "inv.fasta");
+        Table table = SamplesReport.table(List.of(sample), List.of(), List.of(
+                TestRows.of("inv", "toxA", 1, 300, 300, "c1", "", "toxA-F", "toxA-F", 0, 0, 0, 0, '+', null, 0, 0),
+                TestRows.row("inv", "stxQ", 1, 118, "c1", "")));
+
+        assertEquals(List.of("inv", "analysed", "assembly", List.of("inv.fasta"), "2", "1", ""), table.rows().getFirst());
+    }
+
+    @Test
     void everySampleIsListedAnalysedOrNotWithItsProductsCounted() throws IOException {
         // A sample with no product has no row in report.tsv: only the log's lines named the negatives.
         Sample positive = sample("iso1", Sample.FileType.FASTA, "iso1.fasta");

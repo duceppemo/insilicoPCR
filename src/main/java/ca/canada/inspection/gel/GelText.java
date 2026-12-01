@@ -227,7 +227,8 @@ final class GelText {
                         : " " + gelBand.row().probeId()))
                         // Found by what the legend calls it; "detected" alone finds these too, as it reads.
                         + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME)
-                        + (gelBand.minority() ? " " + GelColors.MINORITY_NAME : ""))
+                        + (gelBand.minority() ? " " + GelColors.MINORITY_NAME : "")
+                        + (gelBand.onePrimer() ? " " + GelColors.ONE_PRIMER_NAME : ""))
                 .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
     }

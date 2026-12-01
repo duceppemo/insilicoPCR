@@ -884,6 +884,238 @@ class EndToEndTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void anAssayWhoseProductIsListedUnderAnotherOfItsReactionIsNoNegative() throws IOException {
+        // Three assays of one reaction with the same primers: the product is listed once, under the first. The
+        // others read "none", Positive false, on the page and in the calls, beside a reason saying "its product is
+        // reported under": they amplified, and are now judged on that product.
+        String forward = "TTTCCTCATGCAATTCAAAACC";
+        String reverse = "ATGTCCGTAATGTAGGCGAAA";
+        Path primers = Files.writeString(directory.resolve("shared-primers.fasta"), ">aa-F size=312 mix=r\n" + forward
+                + "\n>aa-R\n" + reverse + "\n>bb-F mix=r\n" + forward + "\n>bb-R\n" + reverse
+                + "\n>cc-F size=500 mix=r\n" + forward + "\n>cc-R\n" + reverse + "\n");
+        Path input = Files.createDirectory(directory.resolve("shared-in"));
+        Files.copy(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"), input.resolve("isolate_01.fasta"));
+        Path output = directory.resolve("shared-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        List<Map<String, Object>> calls = (List<Map<String, Object>>) results.get("calls");
+        // Each by its own declared size: the first at its target, one that declares none amplified, one that
+        // declares another size with a product of an unexpected size (copied from the first, all read "target").
+        assertEquals(List.of("aa target positive true 1 [312]", "bb amplified positive true 1 [312]",
+                "cc unexpected other-size null 1 [312]"),
+                calls.stream().map(call -> call.get("Assay") + " " + call.get("Call") + " " + call.get("Group") + " "
+                        + call.get("Positive") + " " + call.get("Products") + " " + call.get("Sizes")).toList());
+        assertEquals(java.util.Arrays.asList(null, "Reported under aa.", "Reported under aa."),
+                calls.stream().map(call -> call.get("Note")).toList());
+        // The product is listed once, and the reason says where: both as before.
+        assertEquals(List.of("aa"), ((List<Map<String, Object>>) results.get("products")).stream()
+                .map(row -> row.get("Assay")).toList());
+        assertTrue(lines(output.resolve("no_product.tsv")).get(1).contains("\tbb\t\tits product is reported under aa:"));
+        // On the page: the same cells, and a click on one lists the amplicon where it is, under aa.
+        String page = Files.readString(output.resolve("report.html"));
+        assertTrue(page.contains("data-s=\"isolate_01\" data-a=\"bb\" aria-label=\"isolate_01 · bb: Amplified")
+                && page.contains("data-s=\"isolate_01\" data-a=\"cc\" aria-label=\"isolate_01 · cc: Unexpected size"),
+                "the page's cells");
+        assertTrue(page.contains("<tr data-s=\"isolate_01\" data-a=\"aa\" data-also=\"[&quot;bb&quot;, &quot;cc&quot;]\">"),
+                "the row says which other assays make it too");
+        assertTrue(page.contains(">also bb, cc</span>") && page.contains("&quot;Reported under&quot;: assays of one"
+                + " reaction (mix=) whose primers make the same product have it listed once"), "the tag, and why, once");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aProductOfOnePrimerAloneSharedByTwoAssaysIsTheSameForBoth() throws IOException {
+        // The two assays have the same forward primer, which makes a product alone: listed once, under the first.
+        // The second read "none", a negative, for a product its own primer makes.
+        String forward = "TTTCCTCATGCAATTCAAAACC";
+        Path input = Files.createDirectory(directory.resolve("shared-alone-in"));
+        Files.writeString(input.resolve("inv.fasta"), ">c1\n" + invertedRepeat(forward, 300) + "\n");
+        Path primers = Files.writeString(directory.resolve("shared-alone-primers.fasta"), ">aa-F size=300 mix=r\n"
+                + forward + "\n>aa-R\nGATCCCAAATTCCGCCTTAT\n>bb-F mix=r\n" + forward + "\n>bb-R\nGGGGTTTTAAAACCCCGGGGAA\n");
+        Path output = directory.resolve("shared-alone-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), new Recorder()).run();
+
+        List<Map<String, Object>> calls = (List<Map<String, Object>>) ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json"))).get("calls");
+        assertEquals(List.of("aa one-primer null [300]", "bb one-primer null [300]"), calls.stream().map(call ->
+                call.get("Assay") + " " + call.get("Call") + " " + call.get("Positive") + " " + call.get("Sizes")).toList());
+        assertTrue(String.valueOf(calls.get(1).get("Note")).startsWith("Reported under aa. One primer alone: "),
+                String.valueOf(calls.get(1).get("Note")));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aSharedProductOfOnePrimerAloneIsJudgedByEachAssaysOwnProbeAndAClickKeepsAnAssaysOwnProduct()
+            throws IOException {
+        // Three assays of one reaction with the same forward primer, which makes a product alone (300 bases),
+        // listed once: under aa, whose probe detects it. bb's probe has no site in it: not detected, whatever
+        // aa's probe does (it read "One primer alone"). cc has a reverse primer that works: its own product
+        // decides its cell, the shared one is one more, and a click lists both (it listed aa's rows only).
+        String forward = "TTTCCTCATGCAATTCAAAACC";
+        String contig = invertedRepeat(forward, 300);
+        Path input = Files.createDirectory(directory.resolve("probes-in"));
+        Files.writeString(input.resolve("inv.fasta"), ">c1\n" + contig + "\n");
+        Path primers = Files.writeString(directory.resolve("probes-primers.fasta"), ">aa-F mix=r\n" + forward
+                + "\n>aa-R\nGATCCCAAATTCCGCCTTAT\n>aa-P\n" + contig.substring(200, 230)
+                + "\n>bb-F mix=r\n" + forward + "\n>bb-R\nGATCCCAAATTCCGCCTTAT\n>bb-P\nGGGGTTTTAAAACCCCGGGGAATTCCGGAA"
+                + "\n>cc-F size=500 mix=r\n" + forward + "\n>cc-R\n" + reverseComplement(contig.substring(574, 600)) + "\n");
+        Path output = directory.resolve("probes-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        assertEquals(List.of("aa 300 one-primer", "cc 500 designed"), ((List<Map<String, Object>>) results.get("products"))
+                .stream().map(row -> row.get("Assay") + " " + row.get("AmpliconSize") + " " + row.get("Pairing")).toList());
+        List<Map<String, Object>> calls = (List<Map<String, Object>>) results.get("calls");
+        assertEquals(List.of("aa one-primer other-size null 1 [300]", "bb not-detected negative false 1 [300]",
+                "cc target positive true 2 [500]"),
+                calls.stream().map(call -> call.get("Assay") + " " + call.get("Call") + " " + call.get("Group") + " "
+                        + call.get("Positive") + " " + call.get("Products") + " " + call.get("Sizes")).toList());
+        assertTrue(String.valueOf(calls.get(1).get("Note")).startsWith("Reported under aa. Not detected: "),
+                String.valueOf(calls.get(1).get("Note")));
+        assertEquals("1 more product is reported under aa.", calls.get(2).get("Note"));
+        // As the reasons say of bb, in the same run.
+        assertTrue(lines(output.resolve("no_product.tsv")).stream().anyMatch(line -> line.startsWith("inv\tbb\tbb-P\t")));
+        String page = Files.readString(output.resolve("report.html"));
+        assertTrue(page.contains("<tr data-s=\"inv\" data-a=\"aa\" data-also=\"[&quot;bb&quot;, &quot;cc&quot;]\">")
+                && page.contains("<tr data-s=\"inv\" data-a=\"cc\">")
+                && page.contains("data-s=\"inv\" data-a=\"cc\" aria-label=\"inv · cc: Target size"), "rows and cell");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aSharedProductOfReadsIsFoundAgainAmongTheRowsOfTheReport() throws IOException {
+        // From reads the rows of the report are made anew, with the reads that hold them: the row listed for the
+        // molecule two assays share is still found, and the second assay is no negative.
+        Path input = Files.createDirectory(directory.resolve("shared-reads-in"));
+        for (String mate : List.of("_R1.fastq.gz", "_R2.fastq.gz")) {
+            Files.copy(EXAMPLE.resolve("reads").resolve("isolate_01" + mate), input.resolve("isolate_01" + mate));
+        }
+        Path primers = Files.writeString(directory.resolve("shared-reads-primers.fasta"), ">aa-F size=312 mix=r\n"
+                + "TTTCCTCATGCAATTCAAAACC\n>aa-R\nATGTCCGTAATGTAGGCGAAA\n>bb-F mix=r\nTTTCCTCATGCAATTCAAAACC\n>bb-R\n"
+                + "ATGTCCGTAATGTAGGCGAAA\n");
+        Path output = directory.resolve("shared-reads-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        assertEquals(List.of("aa mini-assembly"), ((List<Map<String, Object>>) results.get("products")).stream()
+                .map(row -> row.get("Assay") + " " + row.get("Source")).toList());
+        assertEquals(List.of("aa target true [312]", "bb amplified true [312]"),
+                ((List<Map<String, Object>>) results.get("calls")).stream().map(call -> call.get("Assay") + " "
+                        + call.get("Call") + " " + call.get("Positive") + " " + call.get("Sizes")).toList());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aPrimerThatMakesAloneAnotherAssaysDesignedProductIsOnePrimerAloneInTheReactionToo() throws IOException {
+        // bb's forward primer is the start of both primers of aa: alone, it makes the molecule that is aa's
+        // designed product, listed as aa's. In the reaction bb read "No product", a negative; run on its own,
+        // "One primer alone".
+        String start = "TTTCCTCATGCAATTCAAAACC";
+        java.util.Random random = new java.util.Random(11);
+        StringBuilder contig = new StringBuilder();
+        while (contig.length() < 1_500) {
+            contig.append("ACGT".charAt(random.nextInt(4)));
+        }
+        contig.replace(100, 126, start + "GATC");
+        contig.replace(474, 500, reverseComplement(start + "CAGT"));
+        Path input = Files.createDirectory(directory.resolve("prefix-in"));
+        Files.writeString(input.resolve("g.fasta"), ">c1\n" + contig + "\n");
+        String assays = ">aa-F%1$s\n" + start + "GATC\n>aa-R\n" + start + "CAGT\n>bb-F%1$s\n" + start
+                + "\n>bb-R\nGGGGTTTTAAAACCCCGGGGAA\n";
+        Path mixed = Files.writeString(directory.resolve("prefix-mixed.fasta"), String.format(assays, " mix=r"));
+        Path apart = Files.writeString(directory.resolve("prefix-apart.fasta"), String.format(assays, ""));
+
+        pipeline(PipelineConfig.builder(input, directory.resolve("prefix-mixed"), mixed).threads(2).build(),
+                new Recorder()).run();
+        pipeline(PipelineConfig.builder(input, directory.resolve("prefix-apart"), apart).threads(2).build(),
+                new Recorder()).run();
+
+        java.util.function.Function<String, List<String>> calls = folder -> {
+            try {
+                return ((List<Map<String, Object>>) ca.canada.inspection.util.Json.parseObject(Files.readString(
+                        directory.resolve(folder).resolve("results.json"))).get("calls")).stream().map(call ->
+                        call.get("Assay") + " " + call.get("Call") + " " + call.get("Positive") + " " + call.get("Sizes")
+                                + " " + String.valueOf(call.get("Note")).startsWith("Reported under aa.")).toList();
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        };
+        assertEquals(List.of("aa amplified true [400] false", "bb one-primer null [400] false"), calls.apply("prefix-apart"));
+        assertEquals(List.of("aa amplified true [400] false", "bb one-primer null [400] true"), calls.apply("prefix-mixed"));
+        // Listed once in the reaction, as aa's designed product, and the row says it is bb's too.
+        assertEquals(List.of("g aa 400"), products(report(directory.resolve("prefix-mixed"))).stream()
+                .map(line -> line.replaceAll(" [a-z]*$", "")).toList());
+        assertTrue(Files.readString(directory.resolve("prefix-mixed").resolve("report.html")).contains(
+                "<tr data-s=\"g\" data-a=\"aa\" data-also=\"[&quot;bb&quot;]\">"), "the row of the page");
+    }
+
+    /** A contig holding {@code primer} and, {@code size} bases from its start, its reverse complement. */
+    private static String invertedRepeat(String primer, int size) {
+        java.util.Random random = new java.util.Random(7);
+        StringBuilder contig = new StringBuilder();
+        while (contig.length() < 1_500) {
+            contig.append("ACGT".charAt(random.nextInt(4)));
+        }
+        contig.replace(100, 100 + primer.length(), primer);
+        contig.replace(100 + size - primer.length(), 100 + size, reverseComplement(primer));
+        return contig.toString();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aProductOfOnePrimerAloneIsListedAndIsNoPositive() throws IOException {
+        // The forward primer and its reverse complement 300 bases apart (its site repeated inverted): a product
+        // of the declared size that one primer makes alone. It read "target", Positive true, while no_product.tsv
+        // said the assay's pair gave no product.
+        String forward = "TTTCCTCATGCAATTCAAAACC";
+        java.util.Random random = new java.util.Random(7);
+        StringBuilder contig = new StringBuilder();
+        while (contig.length() < 1_500) {
+            contig.append("ACGT".charAt(random.nextInt(4)));
+        }
+        contig.replace(100, 100 + forward.length(), forward);
+        contig.replace(400 - forward.length(), 400, reverseComplement(forward));
+        Path input = Files.createDirectory(directory.resolve("inverted-in"));
+        Files.writeString(input.resolve("inv.fasta"), ">c1\n" + contig + "\n");
+        Path primers = Files.writeString(directory.resolve("inverted-primers.fasta"), ">T-F size=300\n" + forward
+                + "\n>T-R\nGATCCCAAATTCCGCCTTAT\n");
+        Path output = directory.resolve("inverted-out");
+
+        pipeline(PipelineConfig.builder(input, output, primers).threads(2).build(), new Recorder()).run();
+
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        Map<String, Object> product = ((List<Map<String, Object>>) results.get("products")).getFirst();
+        assertEquals(List.of(300L, "one-primer", "target"), List.of(product.get("AmpliconSize"), product.get("Pairing"),
+                product.get("SizeCheck")), "the product is in the report, as every product is");
+        Map<String, Object> call = ((List<Map<String, Object>>) results.get("calls")).getFirst();
+        assertEquals(java.util.Arrays.asList("one-primer", "other-size", null, 1L, List.of(300L)),
+                java.util.Arrays.asList(call.get("Call"), call.get("Group"), call.get("Positive"), call.get("Products"),
+                        call.get("Sizes")));
+        assertTrue(String.valueOf(call.get("Note")).startsWith("One primer alone: "), String.valueOf(call.get("Note")));
+        // A product, and not one that counts for its assay.
+        Map<String, Object> sample = ((List<Map<String, Object>>) results.get("samples")).getFirst();
+        assertEquals(List.of(1L, 0L), List.of(sample.get("Products"), sample.get("Detected")));
+        assertTrue(lines(output.resolve("no_product.tsv")).get(1).contains(
+                "the report has a product of one of its primers alone"));
+        String page = Files.readString(output.resolve("report.html"));
+        assertTrue(page.contains("class=\"chip one_primer\"") && page.contains(">only a product of one primer alone<"),
+                "the page's cell and its count");
+        // In the amplicon table its size check is a plain word: not the tick and the green of a positive.
+        assertTrue(page.contains("<span class=\"chip size_only\" title=\"What its size is for the assay, and no more:")
+                && page.contains(">target</span>") && !page.contains("\u2713 target</span>"), "the size check of its row");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void theManifestGivesThePrimerFileAsTheRunReadIt() throws IOException {
         // Hashed at the run's end, a primer file moved meanwhile failed the run at its last step, its reports
         // removed; one edited meanwhile was given with the checksum of what the run did not read.

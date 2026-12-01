@@ -27,19 +27,34 @@
     rowCount.textContent = words.length ? shown + ' of ' + rows.length + ' shown' : count(rows.length);
   }
   var typed = settled(filterRows);
-  // The rows of one grid cell.
+  // The rows of one grid cell: those listed under its assay, and those listed under another assay of its
+  // reaction that its assay makes too (data-also, a JSON list of the assays that share the row).
   function showCell(sample, assay) {
     typed.cancel();
     var shown = 0;
     rows.forEach(function (tr) {
-      tr.hidden = !(tr.dataset.s === sample && tr.dataset.a === assay);
+      var its = tr.dataset.a === assay;
+      if (!its && tr.dataset.also) {
+        try { its = JSON.parse(tr.dataset.also).indexOf(assay) >= 0; } catch (e) { /* listed under its own only */ }
+      }
+      tr.hidden = !(tr.dataset.s === sample && its);
       shown += tr.hidden ? 0 : 1;
     });
     rowFilter.value = '';
     showAll.hidden = false;
     var capped = document.getElementById('rows').dataset.capped;
+    // Rows listed under another assay of the reaction are under that name in the file too: the cell names it.
+    var elsewhere = false;
+    if (shown === 0 && capped) {
+      document.querySelectorAll('#grid button.chip').forEach(function (chip) {
+        if (chip.dataset.s === sample && chip.dataset.a === assay) {
+          elsewhere = (chip.getAttribute('aria-label') || '').indexOf('eported under ') >= 0;
+        }
+      });
+    }
     rowCount.textContent = sample + ' · ' + assay + ': ' + (shown === 0 && capped
         ? 'not among the amplicons listed here; ' + capped + ' has them'
+          + (elsewhere ? ', under the assay its cell names' : '')
         : shown + ' of ' + rows.length + ' shown');
   }
   if (rowFilter) {

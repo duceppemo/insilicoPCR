@@ -66,9 +66,34 @@ public final class GelColors {
     /** What the legend calls such products; listed only when the gel has one. */
     static final String MINORITY_NAME = "Minority product";
 
+    /**
+     * The colour of a product that one primer makes alone ({@link GelBand#onePrimer}), since 3.0: a grey, which is
+     * no assay's colour and no size check's, and the band is drawn hollow ({@link #hollow}). The band is there,
+     * since a tube would give it; its look says it is not the product of its assay's primer pair (in the size
+     * check's colours it was "Target size" green, the report's name for a positive, beside a report that calls
+     * it none).
+     */
+    static final Color ONE_PRIMER = Color.web("#5c5c5c");
+
+    /**
+     * Whether a band, or a legend's swatch, of {@code color} is drawn hollow: its outline, and no fill. The
+     * products of one primer alone are, as their cell in the report's grid has a dashed outline. A third grey
+     * could not be told from the other two once drawn: a band is a shade of its colour, lighter or darker with
+     * its size, and the shades of three greys run into each other (a product its probe does not detect at 15 kb
+     * and one of one primer alone at 100 bp came out the same grey).
+     */
+    static boolean hollow(Color color) {
+        return ONE_PRIMER.equals(color);
+    }
+
+    /** What the legend calls such products, as the HTML report names their cell; listed only when the gel has one. */
+    static final String ONE_PRIMER_NAME = "One primer alone";
+
     /** The name of the colour a band has for what it is, not for its assay or its size; {@code null} for none. */
     static String apartName(GelBand band) {
-        return !band.detected() ? NOT_DETECTED_NAME : band.minority() ? MINORITY_NAME : null;
+        // What the product is before how many reads hold it, as the report's grid has it.
+        return !band.detected() ? NOT_DETECTED_NAME : band.onePrimer() ? ONE_PRIMER_NAME
+                : band.minority() ? MINORITY_NAME : null;
     }
 
     /**
@@ -123,8 +148,9 @@ public final class GelColors {
     }
 
     /**
-     * The legend of {@code bands} drawn in {@code mode}; empty for black bands. Last, when some product is not
-     * detected by its probe, the colour of such products.
+     * The legend of {@code bands} drawn in {@code mode}; empty for black bands. Last, the colours of the products
+     * drawn apart, each when the gel has one: not detected by its probe, made by one primer alone, held by a
+     * minority of the reads.
      */
     static Map<String, Color> legend(GelColorMode mode, Collection<GelBand> bands, Map<String, Color> geneColors) {
         Map<String, Color> legend = new LinkedHashMap<>();
@@ -141,7 +167,11 @@ public final class GelColors {
         if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> !band.detected())) {
             legend.put(NOT_DETECTED_NAME, NOT_DETECTED);
         }
-        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> band.detected() && band.minority())) {
+        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> band.detected() && band.onePrimer())) {
+            legend.put(ONE_PRIMER_NAME, ONE_PRIMER);
+        }
+        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> band.detected() && !band.onePrimer()
+                && band.minority())) {
             legend.put(MINORITY_NAME, MINORITY);
         }
         return legend;
@@ -149,7 +179,7 @@ public final class GelColors {
 
     /** The colour of a band that is not drawn in its assay's or its size check's. */
     private static Color apart(GelBand band) {
-        return band.detected() ? MINORITY : NOT_DETECTED;
+        return !band.detected() ? NOT_DETECTED : band.onePrimer() ? ONE_PRIMER : MINORITY;
     }
 
     /** Assigns a stable palette color to each gene, in first-appearance order across lanes. */

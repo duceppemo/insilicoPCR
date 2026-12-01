@@ -50,6 +50,28 @@ class BandPaintTest {
     }
 
     @Test
+    void aHollowBandKeepsItsOutlineUntilTheOutlineSaysMore() {
+        // In the window as in the picture: no fill, no halo, its outline in its colour.
+        BandPaint.State resting = BandPaint.State.of(false, false, false, true, true, GelColors.ONE_PRIMER, 0.6);
+        assertEquals(Color.TRANSPARENT, resting.bandFill());
+        assertEquals(GelColors.ONE_PRIMER, resting.stroke());
+        assertEquals(BandPaint.HOLLOW_STROKE, resting.strokeWidth());
+        assertEquals(Color.TRANSPARENT, resting.halo());
+        // Selected, pointed at or found, the outline is that state's; the band stays hollow.
+        BandPaint.State selected = BandPaint.State.of(false, true, false, true, true, GelColors.ONE_PRIMER, 0.6);
+        assertEquals(BandPaint.SELECTED, selected.stroke());
+        assertEquals(Color.TRANSPARENT, selected.bandFill());
+        assertEquals(BandPaint.HOVER, BandPaint.State.of(true, false, false, true, true, GelColors.ONE_PRIMER, 0.6)
+                .stroke());
+        assertEquals(BandPaint.SEARCH_MATCH, BandPaint.State.of(false, false, true, true, true, GelColors.ONE_PRIMER,
+                0.6).stroke());
+        // On a black gel every band is black, and filled.
+        BandPaint.State black = BandPaint.State.of(false, false, false, true, false, GelColors.ONE_PRIMER, 0.6);
+        assertEquals(BandPaint.body(BandPaint.BAND, 0.6), black.bandFill());
+        assertNull(black.stroke());
+    }
+
+    @Test
     void colourByGeneUsesTheGeneColour() {
         BandPaint.State state = BandPaint.State.of(false, false, false, true, true, GENE, 0.6);
         assertEquals(BandPaint.body(GENE, 0.6), state.bandFill());

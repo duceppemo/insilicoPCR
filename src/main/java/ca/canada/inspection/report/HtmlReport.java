@@ -622,8 +622,9 @@ public final class HtmlReport {
                 .append(" and they are not in the tables below: they are neither positive nor negative. A sample is")
                 .append(" left out when a file given for it is faulty (replace the file), when its files share a")
                 .append(" sample name with others or their names differ only in case, or when a file's name makes")
-                .append(" no sample name (rename the files), or when it holds long reads (assemble them, or give")
-                .append(" sequences already assembled as FASTA). Then run the samples again.</p>\n")
+                .append(" no sample name or cannot be used as it is (rename the files), or when it holds long")
+                .append(" reads (assemble them, or give sequences already assembled as FASTA). Each row says")
+                .append(" which, and its detail what to do. Then run the samples again.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>File</th>")
                 .append("<th>Problem</th><th>Detail</th></tr></thead>\n<tbody>\n");
         for (InputCheck.Issue issue : issues) {

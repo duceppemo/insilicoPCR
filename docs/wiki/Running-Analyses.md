@@ -56,7 +56,7 @@ A read set of one file named as one read of a pair (`x_R1.fastq.gz`, its `x_R2` 
 A sample left out, and why, is reported in these places:
 
 - as a `Warning:` line on the terminal, or in the output area of the application, when the input is checked;
-- at the end of the run (since 3.0): the last line on standard error counts and names the samples left out, and the exit code is 3; the application ends its output area with the same count and names;
+- at the end of the run (since 3.0): the last line on standard error counts and names the samples left out, and the exit code is 3 (with `--allow-partial` the line is the same and the exit code 0); the application ends its output area with the same count and names;
 - in `log.txt`, under `Input not analysed`, with one `Sample not analysed: <name>` line per sample;
 - in `samples.tsv`: the sample's row has `Status` `not-analysed`, and `Reason` says why;
 - in `results.json` (since 3.0): the same row in `samples`, and in `calls` a row for each assay with `Call` `not-analysed` and `Positive` `null`;

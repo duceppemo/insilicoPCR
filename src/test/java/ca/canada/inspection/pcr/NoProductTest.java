@@ -497,8 +497,14 @@ class NoProductTest {
         List<NoProduct> onContigs = NoProduct.of(samples, primers, options,
                 List.of(without.withSource(ReportRow.Source.MINI_ASSEMBLY)));
         assertTrue(!onContigs.isEmpty());
-        assertEquals(onContigs, NoProduct.of(samples, primers, options, List.of(minority.withSource(few),
-                without.withSource(ReportRow.Source.MINI_ASSEMBLY))));
+        // The same rows; the probe's says where its accepted sites are.
+        List<NoProduct> besideMinority = NoProduct.of(samples, primers, options, List.of(minority.withSource(few),
+                without.withSource(ReportRow.Source.MINI_ASSEMBLY)));
+        assertEquals(onContigs.subList(0, 2), besideMinority.subList(0, 2));
+        assertEquals(3, besideMinority.size());
+        assertEquals("no site: none was found between its primers' sites in the product the mini-assembly holds"
+                + " without it (ProbeDetected no in the report; its accepted sites are in a minority product only)",
+                besideMinority.get(2).reason());
 
         // The same product where it counts makes the assay one with a product, as before, whatever else the
         // sample holds without its probe.
@@ -551,8 +557,14 @@ class NoProductTest {
                 + " diagnostics say what the reads show); the best melts at 27.9 °C contig_1:48-67(+) 27.9"),
                 oneVersion.stream().map(row -> row.oligo() + " " + row.reason() + " " + row.site() + " "
                         + row.siteTm()).toList());
-        assertEquals(oneVersion, NoProduct.of(Map.of("s", sample.apply(true)), primers, options,
-                List.of(minority, without)));
+        // The same site and Tm, and where: in the product without the probe, not "in the mini-assembly", which
+        // holds an accepted site of the probe, in the minority product.
+        assertEquals(List.of("a-P no site between its primers' sites reaches 55 °C in the product the mini-assembly"
+                + " holds without it (ProbeDetected no in the report; its accepted sites are in a minority product"
+                + " only); the best melts at 27.9 °C contig_1:48-67(+) 27.9"),
+                NoProduct.of(Map.of("s", sample.apply(true)), primers, options, List.of(minority, without)).stream()
+                        .map(row -> row.oligo() + " " + row.reason() + " " + row.site() + " " + row.siteTm())
+                        .toList());
 
         // The product without the probe in the reads, the minority version on the contig: the reason is the one
         // the reads' product gives, not the contig's best rejected place, which lies beside the accepted site in

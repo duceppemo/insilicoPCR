@@ -72,31 +72,56 @@
     below.
   - `--read-min-fraction`: its help, the window's tooltip and the settings
     in `log.txt` say that the share also labels the mini-assembly's own
-    products that fit in a read. A run with a high share has them
-    labelled in a pure sample too, by design.
+    products that a read or a merged pair holds whole. A run with a high
+    share has them labelled in a pure sample too, by design.
   - The read extension is unchanged: in the default mode, any product of
     an assay in the reads or on a contig, a minority product or one in a
     single read too, stops the extension for that assay, and a longer
     product of it is not looked for. The diagnostics say so for such an
     assay, with the way to look for the size it declares:
     `--read-extension target`.
-  - `--read-extension target` no longer ends its rounds on a product the
-    sample already shows. A short product in the reads, closed again by
-    the extended reads in round 1, settled the assay, and the declared
-    target, which more rounds would have reached, was never looked for
-    (in 2.x too). With 85% or 90% of a 3,214 bp target and the rest a
-    354 bp version in the reads, it now reports both (3 rounds, where it
-    took 1). Where no read holds the short version whole, the extended
-    reads still close it first, as a new product, and the rounds end
-    there: one simulated read set of 90/10 still gives the 354 bp product
-    alone. The rounds still end when the reads stop growing towards the
-    product, and after the last round. The default mode is unchanged: its
-    assays show no product.
+  - `--read-extension target` finds a declared size beside a short
+    product the sample already shows: see the entry below.
+  - After a second review of these changes: a share that reaches a
+    threshold of tenths of a percent no longer reads as under it (3 of 9
+    reads against 0.333 read "33%" beside "33.3%"; it reads "33.3%").
+    "0 of N" is not given to a contig's version longer than the sizes
+    the reads hold of the other version: the N reads had room for the
+    shorter one, not all of them for this one (a 126 bp contig read
+    "0 of 16" on 130-base reads, 5 of which had the room). In
+    `no_product.tsv`, a probe whose accepted sites are in a minority
+    product only is no longer said to have no site "in the
+    mini-assembly": its reason is for the product without it, and says
+    where its accepted sites are; and an assay reported under another
+    of its reaction (`mix=`) that is itself listed there says so. The
+    gel's hover text of a contig's minority product reads "under the
+    share a call needs" too. The diagnostics' note on reads that were
+    not extended gives advice that holds in a `target` run as well.
   - Known limits, now in the wiki and to be revisited after 3.0: the share
     is a rough guide, not an allele fraction. The shares of two versions
     add up to less than 1 (0.83 to 0.96 in simulated mixes), a true 50/50
     mix can show one version under 30%, and 3% of read errors put the
     product of a pure sample under 30%.
+
+- **`--read-extension target` no longer ends its rounds on a product the
+  sample already shows.** A short product in the reads, closed again by
+  the extended reads in round 1, settled the assay, and the declared
+  target, which more rounds would have reached, was never looked for
+  (in 2.x too). With 85% or 90% of a 3,214 bp target and the rest a
+  354 bp version in the reads, it now reports both (3 rounds, where it
+  took 1). Where no read holds the short version whole, the extended
+  reads still close it first, as a new product, and the rounds end
+  there: one simulated read set of 90/10 still gives the 354 bp product
+  alone. The rounds still end when the reads stop growing towards the
+  product, and after the last round. The default mode is unchanged: its
+  assays show no product. So for a
+  product the sample shows without its probe: a 300 bp product without
+  the probe settled an assay declaring 3,000 bp in round 1, and the
+  3,000 bp product, with its probe, is now found. The price is rounds:
+  an assay whose declared size is not in the sample is extended until
+  its reads stop growing or reach `-l`, each round a pass over the
+  sample's reads (one real sample with such an assay: 1 round and 23 s
+  before, 9 rounds and 54 s now).
 
 - **An oligo of more than 100 bases is refused** when the primer file is
   read, with a message that names it: its melting temperature cannot be
@@ -247,7 +272,10 @@
   left out as `NOT_ANALYSED`: not right, and no negative. No scenario
   means a sample to be left out: such a case fails the benchmark's exit
   status, as a run that did not finish does, with a baseline or without
-  (a concordance, whose samples are the user's, is not failed for it).
+  (a concordance, whose samples are the user's, is not failed for it;
+  against a baseline, a case that was scored and whose sample is now
+  left out is worse than the baseline). With `--allow-partial` the last
+  line still counts and names the samples left out.
 
 - **Long reads are refused.** A FASTQ sample where more than 1 read in
   100 is longer than 1,000 bases (Nanopore, PacBio) is left out by the
@@ -267,10 +295,14 @@
   ...", "49 of the 59 reads before a fault in the file ...", or for a
   pair what it looked at in each file). The HTML report's tile for
   samples left out reads "samples not analysed" (it added "faulty input
-  files", which a file of long reads is not), and the hint of its "Input
-  not analysed" section, like `log.txt`, names each reason a sample is
-  left out with its own advice: replace a faulty file, rename files whose
-  names clash or make no sample name, assemble long reads. The sample
+  files", which a file of long reads is not). The hint of its "Input
+  not analysed" section names the kinds of reason with their advice
+  (replace a faulty file, rename files whose names clash, make no sample
+  name or cannot be used as they are, assemble long reads) and leaves
+  the rest to each row; `log.txt` names the kinds, and each sample's
+  line says which. The number of reads before a cut in a gzipped file
+  is now every read before it (the last block read was lost with the
+  error: "after 0 complete reads" for a small file). The sample
   model has a library kind (short or long reads), for a mode of their own
   later.
 
@@ -279,13 +311,15 @@
   of a locus: in a sample where a fifth of the copies keep a probe's site,
   Tadpole builds a contig with the site and one without, and the sample
   was detected with nothing to say on how few reads. A product of the
-  mini-assembly that fits in a read now has `ReadsSupporting` and
+  mini-assembly that a read or a merged pair holds whole now has
+  `ReadsSupporting` and
   `ReadsInformative` (the reads that hold that version of it, and those
   that could) and `Minority` `yes` under `--read-min-fraction`. The
   product is listed in any case, whatever the number of reads that hold
   it whole (none or one included): the rule of 2 reads is for products
   called from reads. The run's messages and `log.txt` warn of each. A
-  product longer than a read has no count and no label. On the
+  product that no read holds whole in either version, as one longer than
+  a read, has no count and no label. On the
   benchmark's read cases, 44 contig products carry counts, the lowest
   share 80%, none a minority; verdicts unchanged.
 
@@ -298,8 +332,8 @@
   with 80% of a 3,514 bp version and 20% of a 3,214 bp one, two of three
   read sets gave the 20% version alone and one gave both. (This entry
   said that the extension follows the best-supported path, and so did
-  each extension row of the report; the rows now say "a path the reads
-  extended from a primer agree on".) A single product whose primers have
+  each extension row of the report; the rows now say "one path through
+  the reads, extended from a primer".) A single product whose primers have
   other sites in the genome is held by a small share of the extended
   reads (15% with 5 other sites each). This is now a known gap in the
   Limitations page; the rule for extension products is unchanged.
@@ -784,6 +818,10 @@
     this build or a release (`--app`).
   - `--concordance` runs real samples as an assembly and as its reads, with
     a primer file's assays and assays cut from each sample's own contigs.
+  - A run that leaves a sample out (exit code 3, since 3.0) is a finished
+    run: the cases of that sample are `NOT_ANALYSED`, never right, and a
+    case the baseline scored that can no longer be scored is worse than
+    the baseline (see the entry on exit code 3 above).
   - On 2.1.1, every scored case is right on assemblies in the quick and
     standard tiers. On reads the standard tier finds 118 of 144: products
     through a repeat or a tandem repeat, the bait gap of the Limitations

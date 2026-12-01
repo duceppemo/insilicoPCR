@@ -221,7 +221,7 @@ final class ExtensionRounds {
         for (Map.Entry<String, Outcome> entry : outcomes.entrySet()) {
             String assay = entry.getKey();
             Outcome checked = checkedNow.get(assay);
-            if (settlesOn(checked, entry.getValue())) {
+            if (settlesOn(checked, entry.getValue(), forDeclaredSize(assay))) {
                 settled.put(assay, checked);
                 doneNow.add(assay);
                 continue;
@@ -253,15 +253,41 @@ final class ExtensionRounds {
      * lacked the probe, an assay whose probe has no site in the sample took every round there is.)</p>
      */
     static boolean settlesOn(Outcome checked, Outcome extended) {
+        return settlesOn(checked, extended, false);
+    }
+
+    /**
+     * As {@link #settlesOn(Outcome, Outcome)}; for an assay extended for the size it declares
+     * ({@code forDeclaredSize}), a product the sample already shows without its probe, closed again without it,
+     * counts no more than one it shows with it. (It settled such an assay in round 1: a 300 bp product without the
+     * probe in the reads, and the declared 3,000 bp product, with the probe, was never looked for.) Any other
+     * assay extended beside a product without its probe, in any mode, settles as before: left open, it took
+     * every round there is.
+     */
+    static boolean settlesOn(Outcome checked, Outcome extended, boolean forDeclaredSize) {
         if (checked == null) {
             return false;
         }
         List<ReadExtensionCaller.Product> found = checked.called().stream().filter(product -> checked.reported()
-                .stream().noneMatch(known -> ProductSizes.sameProduct(product.sizes(), known))).toList();
+                .stream().noneMatch(known -> ProductSizes.sameProduct(product.sizes(), known))
+                && !(forDeclaredSize && !product.detected() && checked.reportedWithoutProbe().stream()
+                .anyMatch(known -> ProductSizes.sameProduct(product.sizes(), known)))).toList();
         return found.stream().anyMatch(ReadExtensionCaller.Product::detected)
                 || !found.isEmpty() && found.stream().noneMatch(called -> extended.products().stream()
                 .anyMatch(product -> product.detected() && called.sizes().stream()
                         .anyMatch(size -> ProductSizes.sameProduct(product.sizes(), size))));
+    }
+
+    /**
+     * Whether the reads of {@code assay} are extended for the size it declares: target mode, a size declared, and
+     * no product of that size in the sample yet, without its probe either (beside one, the assay is extended as in
+     * the default mode, and settles as there).
+     */
+    private boolean forDeclaredSize(String assay) {
+        ca.canada.inspection.pcr.ExpectedSizes sizes = primers.expectedSizes();
+        return settings.mode() == ReadExtensionCaller.Mode.TARGET && sizes.smallestTarget(assay).isPresent()
+                && knownWithoutProbe.getOrDefault(assay, Set.of()).stream().noneMatch(size ->
+                sizes.label(assay, size) == ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET);
     }
 
     /**

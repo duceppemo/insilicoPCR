@@ -69,7 +69,7 @@ public final class FastqSettingsDialog {
                         + "carry one of its primers at the same locus and are long enough, hold a complete amplicon "
                         + "(--read-min-fraction). Under this share the product is listed as a minority product,"
                         + " neither positive nor negative. The same share applies to a product of the mini-assembly"
-                        + " that fits in a read: under it, that product is a minority product too. Default "
+                        + " that a read or a merged pair holds whole: under it, that product is a minority product too. Default "
                         + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION + ".");
         dialog.section("Read extension");
         ChoiceBox<ReadExtensionCaller.Mode> readExtension = dialog.choice("Extend reads for",

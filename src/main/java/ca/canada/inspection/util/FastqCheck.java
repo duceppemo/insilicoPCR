@@ -112,12 +112,19 @@ public final class FastqCheck {
         } catch (IOException e) {
             return new Result(Fault.UNREADABLE, 0, "cannot be read: " + SequenceFileUtils.why(e));
         }
-        // Past a byte order mark (a file saved by a Windows editor): BBTools reads such a file too.
+        // The stream is read as it comes, with no buffer between: a buffered stream asks a gzip stream for more
+        // until its caller's block is full, and when the stream stops early the bytes it had already taken are
+        // lost with the error (a cut file of 114 whole reads was "incomplete after 0 complete reads", and the
+        // count of long reads "before a fault" was short by as much).
         try (InputStream raw = Files.newInputStream(file);
-             InputStream in = SequenceFileUtils.withoutByteOrderMark(gzipped ? new GZIPInputStream(raw, 1 << 16) : raw)) {
+             InputStream in = gzipped ? new GZIPInputStream(raw, 1 << 16) : raw) {
             byte[] block = new byte[1 << 16];
-            int read;
-            while ((read = in.read(block)) >= 0) {
+            // Past a byte order mark (a file saved by a Windows editor): BBTools reads such a file too.
+            int read = in.readNBytes(block, 0, SequenceFileUtils.BYTE_ORDER_MARK_LENGTH);
+            if (SequenceFileUtils.isByteOrderMark(block, read)) {
+                read = 0;
+            }
+            do {
                 if (Thread.currentThread().isInterrupted()) {
                     // The run was cancelled; the verdict will not be used.
                     return scan.stopped(Fault.UNREADABLE, "the check was interrupted");
@@ -129,7 +136,7 @@ public final class FastqCheck {
                 if (scan.records >= maxRecords) {
                     return new Result(Fault.NONE, scan.records, "", scan.longReads, scan.longest);
                 }
-            }
+            } while ((read = in.read(block)) >= 0);
         } catch (EOFException e) {
             // GZIPInputStream: the compressed stream stops before its end marker.
             return scan.stopped(Fault.UNREADABLE,

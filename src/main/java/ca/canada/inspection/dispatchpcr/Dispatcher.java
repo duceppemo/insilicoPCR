@@ -95,11 +95,14 @@ public final class Dispatcher {
             } finally {
                 RUNNING.set(false);
             }
-            if (result.partial() && !allowPartial) {
+            if (result.partial()) {
                 // The reports are written, for the samples analysed: a script must not take the run for a
-                // complete one. Each sample left out was named, with why, when it was.
-                err.println(result.leftOut() + ". Exit code " + PARTIAL + "; give --" + ALLOW_PARTIAL + " for 0.");
-                return PARTIAL;
+                // complete one. Each sample left out was named, with why, when it was. The count and the names
+                // are the run's last line with --allow-partial too: the option changes the exit code, and the
+                // line was gone with it.
+                err.println(result.leftOut() + (allowPartial ? " (--" + ALLOW_PARTIAL + ": exit code 0)."
+                        : ". Exit code " + PARTIAL + "; give --" + ALLOW_PARTIAL + " for 0."));
+                return allowPartial ? 0 : PARTIAL;
             }
             return 0;
         } catch (ca.canada.inspection.pipeline.OutputFolderHoldsARun e) {
@@ -221,7 +224,7 @@ public final class Dispatcher {
                 .desc("FASTQ mode: share of informative reads (carrying a primer at the product's locus and long"
                         + " enough) that must hold a complete amplicon for the product to count. It applies to a"
                         + " product called from reads (one the mini-assembly missed, which at least 2 reads hold)"
-                        + " and to a product of the mini-assembly that fits in a read; under it, the product is"
+                        + " and to a product of the mini-assembly that a read or a merged pair holds whole; under it, the product is"
                         + " listed as a minority product;"
                         + " default: " + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION).build());
         options.addOption(Option.builder().longOpt("read-extension").hasArg().argName("mode")

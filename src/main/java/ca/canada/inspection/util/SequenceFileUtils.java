@@ -192,6 +192,14 @@ public final class SequenceFileUtils {
     /** The UTF-8 byte order mark, which Notepad and other Windows editors write at the start of a file. */
     private static final byte[] BYTE_ORDER_MARK = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
 
+    /** How many bytes the byte order mark is. */
+    static final int BYTE_ORDER_MARK_LENGTH = BYTE_ORDER_MARK.length;
+
+    /** Whether the first {@code count} bytes of {@code bytes} are the byte order mark, and no more. */
+    static boolean isByteOrderMark(byte[] bytes, int count) {
+        return count == BYTE_ORDER_MARK.length && Arrays.equals(bytes, 0, count, BYTE_ORDER_MARK, 0, count);
+    }
+
     /**
      * {@code in} past the UTF-8 byte order mark its bytes start with, if any: for what reads a
      * sequence file as bytes ({@link FastqCheck}, the copy given to blastn), as

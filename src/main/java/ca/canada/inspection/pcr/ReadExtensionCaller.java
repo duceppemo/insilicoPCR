@@ -68,9 +68,10 @@ public final class ReadExtensionCaller {
 
     /**
      * What an extended read is, for the report's rows, the log and the file of candidates: one wording. It said
-     * "the best-supported path", which the reads do not bear out for a sample of two versions of a product.
+     * "the best-supported path", which the reads do not bear out for a sample of two versions of a product; then
+     * "a path the reads ... agree on", beside a row held by 2 of 51 seeded reads.
      */
-    public static final String PATH_NOT_CONSENSUS = "a path the reads extended from a primer agree on, not an"
+    public static final String PATH_NOT_CONSENSUS = "one path through the reads, extended from a primer, not an"
             + " assembled consensus";
 
     /** Which assays reads are extended for (command line: {@code --read-extension}). */

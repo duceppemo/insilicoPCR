@@ -37,6 +37,13 @@ public record NoProduct(String sample, String assay, String oligo, String reason
     private static final String REPORTED_UNDER = "its product is reported under ";
 
     /**
+     * Where a probe has no accepted site: in the mini-assembly's product without it, the one the sample mostly
+     * holds; its accepted sites are in the minority product beside it.
+     */
+    private static final String IN_MINORITY_ONLY = " in the product the mini-assembly holds without it (ProbeDetected"
+            + " no in the report; its accepted sites are in a minority product only)";
+
+    /**
      * Whether the assay made its product, reported under another assay of its reaction ({@code mix=}): listed to
      * say where it is, not for a product missing.
      */
@@ -144,9 +151,15 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 String under = reportedUnder.get(assay);
                 String underFromReads = fromReads.get(assay);
                 if (under != null || underFromReads != null) {
-                    found.add(new NoProduct(sample.getName(), assay, "", REPORTED_UNDER
-                            + (under != null ? under + ": the two assays share a reaction (mix=) and make it at the"
-                            + " same place" : underFromReads + ": the two assays share a reaction (mix=), and their"
+                    // The assay it is reported under may itself be listed here: its product without the probe is
+                    // the one the sample mostly holds, beside a minority product with it. Said, or this row read
+                    // as "it made its product" beside that assay's row, for the same primers and probe.
+                    String other = under != null ? under : underFromReads;
+                    String too = made.contains(List.of(sample.getName(), other)) ? ""
+                            : " (see " + other + " in this file for why it does not count)";
+                    found.add(new NoProduct(sample.getName(), assay, "", REPORTED_UNDER + other + too
+                            + (under != null ? ": the two assays share a reaction (mix=) and make it at the"
+                            + " same place" : ": the two assays share a reaction (mix=), and their"
                             + " primers of the same sequences make it in the reads at the same size"),
                             "", Double.NaN, gate.minimumTm(group.forward().getFirst())));
                     return;
@@ -190,8 +203,11 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                                 gate, alone));
                         continue;
                     }
+                    // On the contigs, a probe whose accepted sites are in a minority product has a site in the
+                    // mini-assembly: "no site reaches ... in the mini-assembly" was false. Its reason is for the
+                    // product without it, and says where its accepted sites are.
                     found.add(withoutSite(sample.getName(), assay, role, misses, sample.hits().nearestToAccepted(),
-                            primers, gate, options, where, alone));
+                            primers, gate, options, acceptedInMinorityOnly ? IN_MINORITY_ONLY : where, alone));
                 }
                 if (everyOligoHasASite && group.hasProbe()
                         && (withoutProbe.contains(key) || withoutProbeOnContigs.containsKey(assay))) {

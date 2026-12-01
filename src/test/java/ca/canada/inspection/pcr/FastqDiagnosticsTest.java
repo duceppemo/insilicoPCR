@@ -190,8 +190,8 @@ class FastqDiagnosticsTest {
         assertEquals("complete amplicon in 16 of 63 informative read(s) (25.3%), size(s) 100 bp, a minority product:"
                 + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads;"
                 + " 554 more read(s) carry a primer elsewhere in the genome; the reads were not extended for"
-                + " it: a longer product was not looked for (--read-extension target looks for a size declared"
-                + " with size=)", finding.readDetail());
+                + " it: a longer product was not looked for (to look for one, declare its size with size= and"
+                + " give --read-extension target)", finding.readDetail());
         // The default mode extends no assay whose product a read holds, a minority or not: said, with the way to
         // look for the size an assay declares. Not said where the reads were extended, nor where they hold the
         // declared size.
@@ -209,8 +209,8 @@ class FastqDiagnosticsTest {
         assertEquals(Status.WEAK_READ_SUPPORT, single.status());
         assertEquals("complete amplicon in 1 of 2 informative read(s) (50%), size(s) 100 bp;"
                 + " a read-level call needs at least 2 reads or read pairs and 30% of informative reads; the reads"
-                + " were not extended for it: a longer product was not looked for (--read-extension"
-                + " target looks for a size declared with size=)", single.readDetail());
+                + " were not extended for it: a longer product was not looked for (to look for one, declare"
+                + " its size with size= and give --read-extension target)", single.readDetail());
 
         // The same product in most reads without its probe: it is in the report, not detected. What too few reads
         // hold is the product with its probe, and the detail says which is which.
@@ -223,8 +223,8 @@ class FastqDiagnosticsTest {
                 both.readDetail());
         assertTrue(both.readDetail().endsWith("; reads hold a product of 100 bp (47 of 63 informative read(s) (75%)),"
                 + " without an accepted site of its probe: not detected; the reads were not extended for it: a"
-                + " longer product was not looked for (--read-extension target looks for a size declared with"
-                + " size=)"), both.readDetail());
+                + " longer product was not looked for (to look for one, declare its size with size= and give"
+                + " --read-extension target)"), both.readDetail());
 
         // The other way round (M6): most reads hold the product with its probe, which is called, and a few hold
         // it without. Those few are listed, a minority product, and do not make the assay "not detected": the

@@ -194,6 +194,30 @@ class FastqCheckTest {
         assertTrue(result.detail().startsWith("the gzip stream ends early, after "), result.detail());
         assertTrue(result.records() > 0 && result.records() < 2000, "reads before the cut: " + result.records());
         assertEquals(2000, FastqCheck.check(Files.write(dir.resolve("whole.fastq.gz"), whole)).records());
+        // Every read before the cut is counted: those the stream had given when it stopped were lost with the
+        // error (a small file cut near its end read "after 0 complete reads").
+        long before = completeReads(cut);
+        assertTrue(before > 0, "reads before the cut: " + before);
+        assertEquals(before, result.records());
+        byte[] small = gzip(reads.substring(0, reads.indexOf("@r120\n")));
+        Path cutSmall = Files.write(dir.resolve("small.fastq.gz"), Arrays.copyOf(small, small.length - 12));
+        assertTrue(completeReads(cutSmall) > 100, "reads before the cut: " + completeReads(cutSmall));
+        assertEquals(completeReads(cutSmall), FastqCheck.check(cutSmall).records());
+    }
+
+    /** The whole reads a gzip stream gives before it ends, early or not. */
+    private static long completeReads(Path gzipped) throws IOException {
+        java.io.ByteArrayOutputStream text = new java.io.ByteArrayOutputStream();
+        try (java.io.InputStream in = new java.util.zip.GZIPInputStream(Files.newInputStream(gzipped))) {
+            byte[] block = new byte[4096];
+            int read;
+            while ((read = in.read(block)) >= 0) {
+                text.write(block, 0, read);
+            }
+        } catch (java.io.EOFException e) {
+            // cut short: what came before is what counts
+        }
+        return text.toString(java.nio.charset.StandardCharsets.UTF_8).chars().filter(c -> c == '\n').count() / 4;
     }
 
     @Test

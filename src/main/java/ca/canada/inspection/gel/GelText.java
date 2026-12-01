@@ -127,8 +127,9 @@ final class GelText {
                     + (assembly.support() == null ? "" : ", this version of the product in "
                     + assembly.support().supporting() + " of " + assembly.support().informative()
                     + " informative reads (" + assembly.support().percent() + ")"
-                    + (assembly.support().minority() ? ", a minority" : ""));
-            // Not "a minority of the reads": with --read-min-fraction above a half, most of them can hold it.
+                    + (assembly.support().minority() ? ", under the share a call needs (--read-min-fraction)" : ""));
+            // Not "a minority" (of the reads): with --read-min-fraction above a half, most of them can hold it.
+            // For a contig's product as for one called from reads (the contig's still said it, at 18 of 22).
             case ReportRow.Source.Reads reads -> "reads, the whole amplicon in " + reads.supporting() + " of "
                     + reads.informative() + " informative reads (" + reads.percent() + ")"
                     + (reads.minority() ? ", under the share a call needs (--read-min-fraction)" : "");

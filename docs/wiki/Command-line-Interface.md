@@ -105,9 +105,10 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
                                  count. It applies to a product called
                                  from reads (one the mini-assembly missed,
                                  which at least 2 reads hold) and to a
-                                 product of the mini-assembly that fits in
-                                 a read; under it, the product is listed
-                                 as a minority product; default: 0.3
+                                 product of the mini-assembly that a read
+                                 or a merged pair holds whole; under it,
+                                 the product is listed as a minority
+                                 product; default: 0.3
  -t,--threads <n>                Number of worker threads; default:
                                  available processors
     --tadpole-k <n>              FASTQ mode: Tadpole k-mer length;
@@ -156,7 +157,7 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
 | `--tadpole-min-seed` | `2` | FASTQ mode: minimum k-mer count to seed a contig (Tadpole `mincountseed`) |
 | `--tadpole-min-cov` | `1` | FASTQ mode: minimum average contig coverage (Tadpole `mincov`) |
 | `--tadpole-min-contig` | `60` | FASTQ mode: minimum contig length kept (Tadpole `mincontig`); keep it below the shortest amplicon you expect |
-| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for the product to count. It applies to a product called from reads (one the mini-assembly missed, which at least 2 reads hold) and, since 3.0, to a product of the mini-assembly that fits in a read. Under that share the product is listed as a minority product, not left out (since 3.0). A high value therefore labels the mini-assembly's products of a pure sample too. See [Read-level calls](Reports#read-level-calls) |
+| `--read-min-fraction` | `0.3` | FASTQ mode: share (0–1) of informative reads that must hold a complete amplicon for the product to count. It applies to a product called from reads (one the mini-assembly missed, which at least 2 reads hold) and, since 3.0, to a product of the mini-assembly that a read or a merged pair holds whole. Under that share the product is listed as a minority product, not left out (since 3.0). A high value therefore labels the mini-assembly's products of a pure sample too. See [Read-level calls](Reports#read-level-calls) |
 | `--read-extension` | `unreported` | FASTQ mode: which assays the reads carrying both primers are extended for, to find products longer than a read or merged pair. `unreported`: assays found in no contig and in no read (any product in the reads, a minority product or one in a single read too, keeps an assay out). `target`: those, and assays that declare `size=` and show no product of that size yet. `off`: none. See [Read extension](Reports#read-extension-products-longer-than-a-read) |
 | `--memory <GB>` | automatic | Memory the BBTools programs running at once share in FASTQ mode, each at most 64 GB; it also limits how many samples are searched for the primers at once, for assemblies too (since 0.15.3); fewer samples run at once rather than any getting under 4 GB. Set it on a computer shared with others; automatic is three quarters of the memory insilicoPCR leaves free on the computer (a job's limit on a cluster), at least half of its own heap (since 0.15.2). Named `--bbtools-memory` before 1.0; that name is still accepted, and giving both is an error |
 | `-v`, `--version` | | Print version |

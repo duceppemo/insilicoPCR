@@ -44,7 +44,7 @@ class RunSettingsTest {
         assertEquals("k=31 mincountseed=2 mincov=1 mincontig=60", value(settings, "Tadpole assembly"));
         // The share labels the mini-assembly's own products too (since 3.0), and the setting says so.
         assertEquals("at least 2 reads or read pairs and 30% of informative reads (under that share, listed as a minority"
-                + " product; so is a product of the mini-assembly that fits in a read)",
+                + " product; so is a product of the mini-assembly that a read or a merged pair holds whole)",
                 value(settings, "Read-level calls"));
         // The threshold as everywhere: to a tenth, rounded up (it read "89%" for 0.8914).
         assertTrue(RunSettings.readLevelCalls(0.8914).startsWith("at least 2 reads or read pairs and 89.2% of"

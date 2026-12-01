@@ -185,6 +185,9 @@ class DispatcherTest {
         assertEquals(0, run("-i", input.toString(), "-o", allowed.toString(), "-p",
                 example.resolve("primers.fasta").toString(), "-t", "2", "--allow-partial"), err());
         assertTrue(!err().contains("Exit code 3"), err());
+        // The samples left out are counted and named on the last line all the same.
+        assertTrue(err().stripTrailing().endsWith("1 sample was not analysed (empty): the reports hold the 1 sample"
+                + " analysed (--allow-partial: exit code 0)."), err());
         // The option changes the exit code and nothing else: the same reports, in full, the sample left out in them.
         for (String table : java.util.List.of("report.tsv", "samples.tsv", "no_product.tsv")) {
             assertEquals(Files.readString(output.resolve(table)), Files.readString(allowed.resolve(table)), table);

@@ -350,6 +350,23 @@ class ReadExtensionStageTest {
         Outcome alsoWithProbe = new Outcome("long", 150, 150, 5000, List.of(withoutProbe,
                 new ReadExtensionCaller.Product("long", 354, Set.of(354), 1, 150, 0, 150, TestRows.any())));
         assertTrue(!ExtensionRounds.settlesOn(undetected, alsoWithProbe));
+
+        // A product the sample already shows WITHOUT its probe, closed again without it. For an assay extended for
+        // the size it declares, it settles nothing either (a 300 bp product without the probe settled the assay
+        // in round 1, and the declared 3,000 bp product, with its probe, was never looked for). Any other assay
+        // extended beside such a product settles on it as before: left open, it took every round there is.
+        Outcome shownWithoutProbe = new Outcome("long", 150, 150, 5000, List.of(withoutProbe), Set.of(), null,
+                Set.of(354));
+        assertTrue(shownWithoutProbe.added().isEmpty());
+        assertTrue(!ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe, true));
+        assertTrue(ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe, false));
+        assertTrue(ExtensionRounds.settlesOn(shownWithoutProbe, shownWithoutProbe));
+        // The same product closed with its probe is a new one, and the declared size beside it settles too.
+        Outcome nowWithProbe = new Outcome("long", 150, 150, 5000, List.of(shortOne), Set.of(), null, Set.of(354));
+        assertTrue(ExtensionRounds.settlesOn(nowWithProbe, nowWithProbe, true));
+        Outcome targetBeside = new Outcome("long", 150, 150, 5000, List.of(withoutProbe,
+                closedAt(3214, TestRows.any())), Set.of(), null, Set.of(354));
+        assertTrue(ExtensionRounds.settlesOn(targetBeside, targetBeside, true));
     }
 
     @Test

@@ -50,7 +50,7 @@ final class Scorecard {
      * One case.
      *
      * @param key      what a baseline is compared by: the suite and the case's name
-     * @param expected the expected product sizes, or {@code none}
+     * @param expected the expected product sizes, or {@code none}; {@link #UNKNOWN} where nothing says them
      * @param observed the reported product sizes, or {@code none}
      * @param said     what the run said of the sample and assay beside its products
      */
@@ -143,6 +143,9 @@ final class Scorecard {
         List<Integer> got = reads ? observed.stream().distinct().sorted().toList() : observed.stream().sorted().toList();
         return wanted.equals(got) ? Result.FOUND : Result.WRONG;
     }
+
+    /** In place of the expected sizes of a concordance case whose assembly was not analysed: no one knows them. */
+    static final String UNKNOWN = "unknown";
 
     static String sizes(List<Integer> sizes) {
         return sizes.isEmpty() ? "none" : sizes.stream().sorted().map(String::valueOf).collect(Collectors.joining(","));
@@ -246,7 +249,8 @@ final class Scorecard {
     /**
      * How this scorecard differs from a baseline.
      *
-     * @param worse   scored cases right in the baseline and wrong now, or wrong in another way
+     * @param worse   scored cases right in the baseline and wrong now, or wrong in another way, or that can no longer
+     *                be scored because their sample is left out
      * @param better  scored cases wrong in the baseline and right now
      * @param changed cases whose result is as wrong as before, or unscored, but that differ: what the run said, a
      *                case added or gone
@@ -289,7 +293,11 @@ final class Scorecard {
             }
             boolean wasCorrect = Result.valueOf(kept.result()).correct;
             String from = " [" + kept.result() + (kept.said().isEmpty() ? "" : " (" + kept.said() + ")") + " -> " + now + "]";
-            if (!line.scored() || !kept.scored()) {
+            if (kept.scored() && !line.scored() && line.result() == Result.NOT_ANALYSED) {
+                // Its sample is left out now: the case cannot be scored, which is no way to pass. (A concordance
+                // whose assembly a new build refused read "Changed", and the comparison ended well.)
+                worse.add(detail + from + " (scored in the baseline, not analysed now)");
+            } else if (!line.scored() || !kept.scored()) {
                 if (!kept.result().equals(now) || kept.scored() != line.scored()) {
                     changed.add(detail + from + (line.scored() == kept.scored() ? " (not scored)" : " (scoring changed)"));
                 }

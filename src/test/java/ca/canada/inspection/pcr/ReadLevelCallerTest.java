@@ -436,6 +436,12 @@ class ReadLevelCallerTest {
         assertEquals(unlabelled, ReadLevelCaller.withReadSupport(unlabelled, none));
     }
 
+    /** {@code call} as held at {@code size} bp. */
+    private static ReadCall sized(ReadCall call, int size) {
+        return new ReadCall(call.assay(), call.supportingReads(), call.informativeReads(), call.elsewhereReads(),
+                call.row(), Set.of(size), call.minSupportFraction());
+    }
+
     @Test
     void aVersionNoReadHoldsIsCountedOnlyWhenEnoughReadsHoldTheOtherToListIt() {
         // Decided 2026-12. "0 of N" needs the other version in 2 reads or more, as a product listed from reads does.
@@ -453,6 +459,20 @@ class ReadLevelCallerTest {
         // Two reads without it: listed from reads, and the contig's version is held by none of those that could.
         assertEquals(List.of("yes 0 of 2 0% minority"), ReadLevelCaller.withReadSupport(contig,
                 versions(0, 2, 0, 0.3)).stream().map(ReadLevelCallerTest::version).toList());
+        // The reads' version shorter than the contig's (within 10 bp, one product): the reads counted had room
+        // for the shorter one, and not all of them for the contig's. No count (it read "0 of 16" where 5 reads
+        // had the room, and the sample was no longer positive).
+        ReadEvidence two = versions(0, 2, 0, 0.3);
+        ReadCall held = two.withoutProbe().get("assay").getFirst();
+        int size = contig.getFirst().size();
+        ReadEvidence shorter = new ReadEvidence(two.readsWithOligo(), two.calls(), two.checkableLength(),
+                Map.of("assay", List.of(sized(held, size - 8))), Map.of("assay", List.of(sized(held, size - 8))));
+        assertEquals(contig, ReadLevelCaller.withReadSupport(contig, shorter));
+        // Longer, the reads that hold it had room for the contig's too.
+        ReadEvidence longer = new ReadEvidence(two.readsWithOligo(), two.calls(), two.checkableLength(),
+                Map.of("assay", List.of(sized(held, size + 8))), Map.of("assay", List.of(sized(held, size + 8))));
+        assertEquals(List.of("yes 0 of 2 0% minority"), ReadLevelCaller.withReadSupport(contig, longer).stream()
+                .map(ReadLevelCallerTest::version).toList());
         // Likewise the other way round: one read with the probe, and a contig without it.
         Sample without = assembled(List.of("contig1"), List.of());
         List<ReportRow> withoutRow = Products.of(without, PRIMERS, DEFAULTS);
@@ -784,6 +804,25 @@ class ReadLevelCallerTest {
         assertEquals("18%", ReadLevelCaller.percentBelow(3 / 17.0, 0.3));
         assertEquals("30%", ReadLevelCaller.percentBelow(0.3, 0.3));
         assertEquals("67%", ReadLevelCaller.percentBelow(2 / 3.0, 0.3));
+        // A share that reaches a threshold of tenths does not read as under it: the threshold is shown to a tenth,
+        // rounded up (3 of 9 against 0.333 read "33%" beside "33.3%").
+        assertEquals("33.3%", ReadLevelCaller.percentBelow(3 / 9.0, 0.333));
+        assertEquals("30.4%", ReadLevelCaller.percentBelow(7 / 23.0, 0.304));
+        assertEquals("89.5%", ReadLevelCaller.percentBelow(17 / 19.0, 0.8914));
+        assertEquals("33.4%", ReadLevelCaller.percentBelow(0.33336, 0.33335));
+        assertEquals("100%", ReadLevelCaller.percentBelow(1, 1));
+        assertEquals("0%", ReadLevelCaller.percentBelow(0, 0));
+        // Whatever the counts and the threshold: at or over it as shown when it reaches it, under it when not.
+        for (double threshold : new double[] {0, 0.05, 0.3, 0.304, 0.333, 1 / 3.0, 0.5, 0.8914, 0.999, 1}) {
+            double shown = Double.parseDouble(ReadLevelCaller.threshold(threshold).replace("%", ""));
+            for (int could = 1; could <= 120; could++) {
+                for (int held = 0; held <= could; held++) {
+                    double fraction = (double) held / could;
+                    double share = Double.parseDouble(ReadLevelCaller.percentBelow(fraction, threshold).replace("%", ""));
+                    assertEquals(fraction >= threshold, share >= shown, held + " of " + could + " against " + threshold);
+                }
+            }
+        }
     }
 
     @Test

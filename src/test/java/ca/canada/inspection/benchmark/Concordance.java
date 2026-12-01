@@ -155,7 +155,8 @@ final class Concordance {
                 note = own && !scored ? "not the one product of " + cut.size() + " bp in its own assembly" : "";
             }
             scorecard.add(new Scorecard.Line("concordance/" + key.sample() + ":" + key.assay(), "concordance", "reads",
-                    category, key.sample(), key.assay(), Scorecard.sizes(expected), Scorecard.sizes(got),
+                    category, key.sample(), key.assay(), noReference ? Scorecard.UNKNOWN : Scorecard.sizes(expected),
+                    Scorecard.sizes(got),
                     failed ? Scorecard.Result.FAILED : noReference || noReads ? Scorecard.Result.NOT_ANALYSED
                             : Scorecard.result(expected, got, true), scored,
                     failed ? "run failed" : observed.said(key), note));

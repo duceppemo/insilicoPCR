@@ -137,9 +137,9 @@ Since 3.0, last in the file (the columns before it keep their places):
 | Column | Meaning |
 |---|---|
 | `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
-| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Also for a product of the mini-assembly that fits in a read: the reads that hold this version of it (with an accepted site of its probe or without, as the contig has it), all its sizes within 10 bp counted together as one product. It is `0` when no read holds this version and 2 reads or more hold the other one. Empty for any other product: one of an assembly given as input, one found by read extension, one of the mini-assembly longer than a read, and one of the mini-assembly made by one primer alone or by the primers of two assays (`Pairing` `one-primer` or `two-assays`) |
+| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Also for a product of the mini-assembly that a read or a merged pair holds whole: the reads that hold this version of it (with an accepted site of its probe or without, as the contig has it), all its sizes within 10 bp counted together as one product. It is `0` when no read holds this version and 2 reads or more hold the other one, at a size no shorter than the contig's. Empty for any other product: one of an assembly given as input, one found by read extension, one of the mini-assembly that no read holds whole in either version (as one longer than a read) or whose other version a single read holds, and one of the mini-assembly made by one primer alone or by the primers of two assays (`Pairing` `one-primer` or `two-assays`) |
 | `ReadsInformative` | Since 3.0, for the same products: the reads that could have held the product (see [Read-level calls](#read-level-calls)). Empty for any other product |
-| `Minority` | Since 3.0: `yes` for a minority product: the reads that hold it are under `--read-min-fraction` of the informative reads. It is a product called from reads, which at least 2 reads hold, or a product of the mini-assembly that fits in a read, whatever the number of reads that hold it (none or one included). It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
+| `Minority` | Since 3.0: `yes` for a minority product: the reads that hold it are under `--read-min-fraction` of the informative reads. It is a product called from reads, which at least 2 reads hold, or a product of the mini-assembly that has the reads' counts (see `ReadsSupporting`), whatever the number of reads that hold it (none or one included). It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
 
 **A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`no_product.tsv`](#assays-without-a-product) with the probe's reason (also when the sample holds the same product with its probe as a minority product), and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
@@ -458,7 +458,7 @@ contaminating or index-hopped reads from another library show in few of them. Th
 two read sets in [#7](https://github.com/duceppemo/insilicoPCR/issues/7) (real targets at 68% and 83%, a
 contaminant signal at 18%); change it with `--read-min-fraction` (0–1), or in the GUI under **FASTQ settings…**. Raise it for
 exclusivity work on runs that may carry contamination, lower it for noisy reads. The value
-used is recorded in `log.txt`. The same share applies to the mini-assembly's own products that fit in a read (below):
+used is recorded in `log.txt`. The same share applies to the mini-assembly's own products that a read or a merged pair holds whole (below):
 raised to 0.9, it labels the contig products of a pure sample too, wherever under 90% of the informative reads
 hold the product. That is by design; keep it in mind when you raise it.
 
@@ -490,18 +490,19 @@ is listed as a minority product under the default; its row and its `ReadDetail` 
 **Products of the mini-assembly take the same counts** (since 3.0). A contig is built of the reads of every
 version of a locus, and says nothing of each one's share: in a sample where a fifth of the copies keep a probe's
 site, Tadpole builds a contig with the site and one without, and the sample was detected with nothing to say on
-how few reads. A product of the mini-assembly that fits in a read now gives, in `ReadsSupporting` and
+how few reads. A product of the mini-assembly that a read or a merged pair holds whole now gives, in `ReadsSupporting` and
 `ReadsInformative`, the reads that hold that version of it (with an accepted site of its probe or without; its
 sizes within 10 bp counted together, as one product) and those that could, and is a minority product under the
 same share. The product is listed in any
 case, whatever the number of reads that hold it whole: the rule of 2 reads is for products called from reads.
 The label says it does not make its assay positive. When no read holds the contig's version and 2 reads or more
-hold the other one (with the probe where the contig lacks it, or the reverse), the row gives `0` of the reads
+hold the other one (with the probe where the contig lacks it, or the reverse) at a size no shorter than the
+contig's, the row gives `0` of the reads
 that could hold it, and is a minority product: Tadpole can build a contig of a version that a tenth of the copies
 have, and that no single read holds whole. With one read of the other version, as many as a sequencing error
 gives, the row is left without counts: a pure sample with read errors, whose contig no read held whole with the
 probe's site, read "0 of 2" on one read that lacked it. With `--read-min-fraction 0` nothing is a minority product. A product
-longer than a read, of which the reads hold neither version, has no such count and no label: there the report
+of which the reads hold neither version whole, as one longer than a read, has no such count and no label: there the report
 cannot tell a minority from the rest (as for [read extension](#read-extension-products-longer-than-a-read)). The run's messages and `log.txt` warn of each minority
 product of a mini-assembly; the diagnostics file, which lists the assays the mini-assembly does not report,
 has no row for it.
@@ -608,7 +609,7 @@ it. Working files, kept with `--keep-work` under `work/<sample>/`: `_extensionSe
 and `_extensionCandidateReads.fastq.gz` (the reads fetched for them).
 
 **An extended read is not an assembled consensus.** It is one path through a locus that can exist
-in many slightly different copies, a path the reads extended from a primer agree on, and it can switch from one
+in many slightly different copies, extended from a primer through the reads, and it can switch from one
 copy to another along the way. Its **size** is
 the result; do not take its sequence as the sequence of the sample. Two length variants of one locus can show
 as two close sizes (1072 and 1074 bp for a field population), reported as one product.
@@ -645,13 +646,13 @@ What the extension does not do:
 | Value | Reads are extended for |
 |---|---|
 | `unreported` (default) | An assay that nothing reports in the sample: no contig and no read holds a product. An assay whose only products lack their probe (`ProbeDetected` `no`) is extended too: a product its probe detects may lie elsewhere. The run is then longer for such a sample. Any other product in the reads keeps the assay out, a minority product or one in a single read too: a longer product of that assay is not looked for, and the diagnostics' `ReadDetail` says so |
-| `target` | Those, and an assay that declares a target size (`size=`) of which the sample shows no product yet, whatever other products it shows. Use it when an assay can give a short product somewhere else and its real, long product would otherwise never be looked for. The rounds of such an assay go on past a product the sample already shows, towards the declared size (since 3.0: the short product, found again, ended them) |
+| `target` | Those, and an assay that declares a target size (`size=`) of which the sample shows no product yet, whatever other products it shows. Use it when an assay can give a short product somewhere else and its real, long product would otherwise never be looked for. The rounds of such an assay go on past a product the sample already shows, with its probe or without, towards the declared size (since 3.0: the short product, found again, ended them). When the declared size is not in the sample they go on until the extended reads stop growing or reach `-l`, each round a pass over the sample's reads |
 | `off` | None; long products are then left at `NOT_IN_READS` |
 
 In every case reads must carry both primers, and a product needs 2 extended reads seeded from one primer (rule 4) and the read pairs' support. A product the extended
 reads hold at a size the sample already shows (on a contig or in reads, within 10 bp) is not reported a second
 time. The extension adds from a few seconds to a few minutes per sample that has such an assay (the read-pair
-check reads the input once more when a product needs checking), and nothing otherwise. The value used is recorded in `log.txt` and in the HTML report.
+check reads the input once more when a product needs checking), and nothing otherwise. In `target` mode, an assay that shows a product and not its declared size costs more: one real sample took 54 s where the default mode took 23 s. The value used is recorded in `log.txt` and in the HTML report.
 
 **A FASTQ-mode negative is weaker evidence than a negative on a genome assembly**; for exclusivity or diagnostic
 work, confirm negatives on an assembly of the reads.

@@ -171,7 +171,7 @@ public final class ReadLevelCaller {
     /**
      * The reads' counts of the version of a product that {@code row}, of a contig, holds (with an accepted site of
      * its probe, or without); {@code null} when the reads hold the product in neither version, or only the other
-     * version in a single read. A minority's share is written so that it does not read as reaching the threshold
+     * version in a single read, or only at sizes shorter than this contig's. A minority's share is written so that it does not read as reaching the threshold
      * ({@link #minorityShare}).
      */
     private static ReportRow.Source.Reads supportOfVersion(ReportRow row, ReadEvidence reads) {
@@ -181,14 +181,22 @@ public final class ReadLevelCaller {
         if (call != null) {
             boolean minority = call.supportFraction() < call.minSupportFraction();
             return new ReportRow.Source.Reads(call.supportingReads(), call.informativeReads(),
-                    minority ? minorityShare(call.supportFraction()) : percent(call.supportFraction()), minority);
+                    minority ? minorityShare(call.supportFraction())
+                            : percentBelow(call.supportFraction(), call.minSupportFraction()), minority);
         }
         // No read holds this version; those that hold the other one could have, when there are enough of them to
         // list that one (its informative reads, among which they are, are then 2 or more). Under any share but 0,
         // where nothing is a minority.
         ReadCall other = ofSize(row.detected() ? without : withProbe, row.size());
-        return other == null || !other.isListed() ? null
-                : new ReportRow.Source.Reads(0, other.informativeReads(), percent(0), other.minSupportFraction() > 0);
+        if (other == null || !other.isListed() || row.size() > other.sizes().stream().mapToInt(Integer::intValue)
+                .max().orElseThrow()) {
+            // Longer than any size the reads hold of the other version (the two within 10 bp, one product): the
+            // reads counted are those with room for the other, shorter one, and not all of them have room for
+            // this one. No count then (a 126 bp contig read "0 of 16" on 130-base reads, of which 5 had the room,
+            // beside a 118 bp version).
+            return null;
+        }
+        return new ReportRow.Source.Reads(0, other.informativeReads(), percent(0), other.minSupportFraction() > 0);
     }
 
     /** The first of {@code products} that an amplicon of {@code size} bp is, or {@code null}. */
@@ -538,20 +546,38 @@ public final class ReadLevelCaller {
 
     /** {@code fraction} as a percent to a tenth, rounded by {@code mode}, without a trailing ".0". */
     private static String tenths(double fraction, java.math.RoundingMode mode) {
+        return tenth(fraction, mode).stripTrailingZeros().toPlainString() + "%";
+    }
+
+    /** {@code fraction} as a percent to a tenth, rounded by {@code mode}. */
+    private static java.math.BigDecimal tenth(double fraction, java.math.RoundingMode mode) {
         // From its shortest decimal text: in binary, 0.57 is 0.56999..., which rounded down read 56.9%.
-        return new java.math.BigDecimal(Double.toString(fraction)).movePointRight(2).setScale(1, mode)
-                .stripTrailingZeros().toPlainString() + "%";
+        return new java.math.BigDecimal(Double.toString(fraction)).movePointRight(2).setScale(1, mode);
     }
 
     /**
      * {@code fraction} as a percentage that does not read as reaching {@code threshold} when it
      * does not: 89 of 300 reads (29.67%) against 30% is {@code 29.6%}, not {@code 30%}. Any other
      * share is rounded to a whole percent, as {@link #percent} does. For a share that is not a minority's (one at
-     * or over the threshold, or one read's); a minority's is {@link #minorityShare}. A whole percent it gives under
-     * the threshold is under the threshold as shown too ({@link #threshold}).
+     * or over the threshold, or one read's); a minority's is {@link #minorityShare}.
+     *
+     * <p>Nor does a share that reaches the threshold read as under it: the threshold is shown to a tenth, rounded
+     * up ({@link #threshold}), and a whole percent can fall below that (3 of 9 reads against 0.333 read "33%"
+     * beside "33.3%", and was no minority). Such a share is given to a tenth: the nearest, or the next one up when
+     * the nearest is still under the threshold as shown. With a threshold of whole percents, as the default, every
+     * share that reaches it is a whole percent.</p>
      */
     public static String percentBelow(double fraction, double threshold) {
-        if (fraction >= threshold || Math.round(100 * fraction) < Math.round(100 * threshold)) {
+        if (fraction >= threshold) {
+            java.math.BigDecimal shown = tenth(threshold, java.math.RoundingMode.CEILING);
+            if (java.math.BigDecimal.valueOf(Math.round(100 * fraction)).compareTo(shown) >= 0) {
+                return percent(fraction);
+            }
+            java.math.BigDecimal nearest = tenth(fraction, java.math.RoundingMode.HALF_UP);
+            return (nearest.compareTo(shown) >= 0 ? nearest : tenth(fraction, java.math.RoundingMode.CEILING))
+                    .stripTrailingZeros().toPlainString() + "%";
+        }
+        if (Math.round(100 * fraction) < Math.round(100 * threshold)) {
             return percent(fraction);
         }
         // Rounded down to a tenth: below the threshold, it stays below it in print.

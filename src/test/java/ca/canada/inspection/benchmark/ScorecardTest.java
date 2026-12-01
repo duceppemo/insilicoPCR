@@ -80,6 +80,27 @@ class ScorecardTest {
     }
 
     @Test
+    void aCaseTheBaselineScoredWhoseSampleIsNowLeftOutIsWorse() {
+        // A concordance case whose assembly a new build leaves out: no reference, so it is not scored. It read
+        // "Changed", and the comparison with the baseline ended well.
+        Scorecard scorecard = new Scorecard();
+        scorecard.add(new Scorecard.Line("concordance/S2", "concordance", "reads", "the panel's assays", "S2", "a",
+                Scorecard.UNKNOWN, "118", Scorecard.Result.NOT_ANALYSED, false, "", "its assembly was not analysed"));
+        scorecard.add(new Scorecard.Line("concordance/S3", "concordance", "reads", "the panel's assays", "S3", "a",
+                Scorecard.UNKNOWN, "118", Scorecard.Result.NOT_ANALYSED, false, "", "its assembly was not analysed"));
+
+        Scorecard.Difference difference = scorecard.compare(Map.of(
+                "concordance/S2", new Scorecard.Kept("FOUND", true, ""),
+                "concordance/S3", new Scorecard.Kept("NOT_ANALYSED", false, "")));
+
+        assertEquals(List.of("concordance/S2"), cases(difference.worse()));
+        assertTrue(difference.worse().getFirst().contains("expected unknown"), difference.text());
+        assertTrue(difference.worse().getFirst().endsWith("(scored in the baseline, not analysed now)"));
+        // One that was not analysed in the baseline either is as it was.
+        assertTrue(difference.changed().isEmpty() && difference.better().isEmpty(), difference.text());
+    }
+
+    @Test
     void aBaselineIsComparedCaseByCase() {
         Scorecard scorecard = scored(Map.of("kept", List.of(100), "lost", List.of(), "gained", List.of(100),
                 "still", List.of(), "extra", List.of(100, 200)), "now said");

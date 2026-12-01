@@ -184,7 +184,7 @@ Since 3.0, a FASTQ sample is taken for long reads (Nanopore, PacBio) when more t
 What to do:
 
 - **Nanopore or PacBio reads:** assemble them, and give the assembly as FASTA.
-- **Sequences that are already assembled, saved as FASTQ** (contigs, a reference): they need no assembly. Convert the file to FASTA and give that. Sequences already assembled and saved as FASTQ (contigs, a reference) are refused the same way when they are longer than 1,000 bases: give them as FASTA. Shorter ones, such as most Sanger reads, are run as short reads, which they are not.
+- **Sequences that are already assembled, saved as FASTQ** (contigs, a reference): they need no assembly. They are refused the same way when they are longer than 1,000 bases: convert the file to FASTA and give that. Shorter ones, such as most Sanger reads, are run as short reads, which they are not.
 - **Short reads with a stray long record:** up to 1 read in 100 may be longer than 1,000 bases. A sample of fewer than 100 reads is refused for a single long record.
 
 The rule looks at the lengths of the reads and at nothing else. A long-read library whose reads are short (amplicons under 1 kb sequenced on a Nanopore or PacBio instrument) is not recognised: it is run as short reads, by rules that were not made for it. Read its results with that in mind, or give its assembly instead. With `--input-check quick`, only the first 1,000 reads of each file are measured, and the message says so (`999 of the first 1,000 reads ...`). See [Input check](Running-Analyses#input-check).

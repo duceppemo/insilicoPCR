@@ -392,9 +392,11 @@ public final class FastqDiagnostics {
             return "";
         }
         // Not "as they hold a product": with --read-extension off no assay is extended, and this is all it knows.
-        return "; the reads were not extended for it: a longer product was not looked for (--read-extension target"
-                + " looks for " + (sizes.smallestTarget(assay).isPresent() ? "the declared size)"
-                : "a size declared with size=)");
+        // Without a declared size the advice holds in a target run too, where it read as a mode to try: the run
+        // was made in it, and the assay, which declares no size, is not extended in that mode either.
+        return "; the reads were not extended for it: a longer product was not looked for ("
+                + (sizes.smallestTarget(assay).isPresent() ? "--read-extension target looks for the declared size)"
+                : "to look for one, declare its size with size= and give --read-extension target)");
     }
 
     /** Reportable products first, then by decreasing support. */

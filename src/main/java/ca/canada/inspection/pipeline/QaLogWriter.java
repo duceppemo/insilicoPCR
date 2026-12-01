@@ -105,10 +105,11 @@ final class QaLogWriter {
         issues.forEach(issue -> bySample.computeIfAbsent(issue.sample(), ignored -> new ArrayList<>())
                 .add(issue.describe()));
         List<String> lines = new ArrayList<>();
-        lines.add("Input not analysed: nothing was run on these samples (a faulty file, files whose names clash or"
-                + " make no sample name, or long reads: each line says which).");
+        lines.add("Input not analysed: nothing was run on these samples (a faulty file, files whose names clash,"
+                + " make no sample name or cannot be used as they are, or long reads: each line says which).");
         bySample.forEach((sample, problems) -> {
-            lines.add(NOT_ANALYSED_PREFIX + sample);
+            // As the warnings write a name: one that holds a line break made a line of its own in the record.
+            lines.add(NOT_ANALYSED_PREFIX + InputCheck.visible(sample));
             problems.forEach(problem -> lines.add("  " + problem));
         });
         lines.add("");

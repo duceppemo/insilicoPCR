@@ -1,0 +1,125 @@
+sample	assay	kind	ncbi_label	lab_call	why
+GCA_000739315.1	Bru_genus	abortus	Brucella abortus 544	positive	a classical species the paper ran
+GCA_000739315.1	BA	abortus	Brucella abortus 544	positive	the assay of this species
+GCA_000739315.1	BM_10	abortus	Brucella abortus 544	negative	the assay of another species
+GCA_000739315.1	BS	abortus	Brucella abortus 544	negative	the assay of another species
+GCA_044987085.1	Bru_genus	amazoniensis	Brucella amazoniensis	not-scored	the paper ran no strain of this species
+GCA_044987085.1	BA	amazoniensis	Brucella amazoniensis	not-scored	the paper ran no strain of this species
+GCA_044987085.1	BM_10	amazoniensis	Brucella amazoniensis	not-scored	the paper ran no strain of this species
+GCA_044987085.1	BS	amazoniensis	Brucella amazoniensis	not-scored	the paper ran no strain of this species
+GCA_012103185.1	Bru_genus	anthropi	Brucella anthropi ATCC 49188	not-scored	the paper ran no strain of this species
+GCA_012103185.1	BA	anthropi	Brucella anthropi ATCC 49188	not-scored	the paper ran no strain of this species
+GCA_012103185.1	BM_10	anthropi	Brucella anthropi ATCC 49188	not-scored	the paper ran no strain of this species
+GCA_012103185.1	BS	anthropi	Brucella anthropi ATCC 49188	not-scored	the paper ran no strain of this species
+GCA_056582615.1	Bru_genus	canis	Brucella canis	positive	a classical species the paper ran
+GCA_056582615.1	BA	canis	Brucella canis	negative	the assay of another species
+GCA_056582615.1	BM_10	canis	Brucella canis	negative	the assay of another species
+GCA_056582615.1	BS	canis	Brucella canis	negative	the assay of another species
+GCA_000158775.1	Bru_genus	ceti	Brucella ceti B1/94	positive	a classical species the paper ran
+GCA_000158775.1	BA	ceti	Brucella ceti B1/94	negative	the assay of another species
+GCA_000158775.1	BM_10	ceti	Brucella ceti B1/94	negative	the assay of another species
+GCA_000158775.1	BS	ceti	Brucella ceti B1/94	negative	the assay of another species
+GCA_041930145.1	Bru_genus	ciceri	Brucella ciceri	not-scored	the paper ran no strain of this species
+GCA_041930145.1	BA	ciceri	Brucella ciceri	not-scored	the paper ran no strain of this species
+GCA_041930145.1	BM_10	ciceri	Brucella ciceri	not-scored	the paper ran no strain of this species
+GCA_041930145.1	BS	ciceri	Brucella ciceri	not-scored	the paper ran no strain of this species
+GCA_041930165.1	Bru_genus	cytisi	Brucella cytisi	not-scored	the paper ran no strain of this species
+GCA_041930165.1	BA	cytisi	Brucella cytisi	not-scored	the paper ran no strain of this species
+GCA_041930165.1	BM_10	cytisi	Brucella cytisi	not-scored	the paper ran no strain of this species
+GCA_041930165.1	BS	cytisi	Brucella cytisi	not-scored	the paper ran no strain of this species
+GCA_012103095.1	Bru_genus	daejeonensis	Brucella daejeonensis	not-scored	the paper ran no strain of this species
+GCA_012103095.1	BA	daejeonensis	Brucella daejeonensis	not-scored	the paper ran no strain of this species
+GCA_012103095.1	BM_10	daejeonensis	Brucella daejeonensis	not-scored	the paper ran no strain of this species
+GCA_012103095.1	BS	daejeonensis	Brucella daejeonensis	not-scored	the paper ran no strain of this species
+GCA_042679345.1	Bru_genus	gallinifaecis	Brucella gallinifaecis	not-scored	the paper ran no strain of this species
+GCA_042679345.1	BA	gallinifaecis	Brucella gallinifaecis	not-scored	the paper ran no strain of this species
+GCA_042679345.1	BM_10	gallinifaecis	Brucella gallinifaecis	not-scored	the paper ran no strain of this species
+GCA_042679345.1	BS	gallinifaecis	Brucella gallinifaecis	not-scored	the paper ran no strain of this species
+GCA_041930085.1	Bru_genus	grignonensis	Brucella grignonensis	not-scored	the paper ran no strain of this species
+GCA_041930085.1	BA	grignonensis	Brucella grignonensis	not-scored	the paper ran no strain of this species
+GCA_041930085.1	BM_10	grignonensis	Brucella grignonensis	not-scored	the paper ran no strain of this species
+GCA_041930085.1	BS	grignonensis	Brucella grignonensis	not-scored	the paper ran no strain of this species
+GCA_012103105.1	Bru_genus	haematophila	Brucella haematophila	not-scored	the paper ran no strain of this species
+GCA_012103105.1	BA	haematophila	Brucella haematophila	not-scored	the paper ran no strain of this species
+GCA_012103105.1	BM_10	haematophila	Brucella haematophila	not-scored	the paper ran no strain of this species
+GCA_012103105.1	BS	haematophila	Brucella haematophila	not-scored	the paper ran no strain of this species
+GCA_000182725.1	Bru_genus	inopinata	Brucella inopinata BO1	not-scored	the paper ran no strain of this species
+GCA_000182725.1	BA	inopinata	Brucella inopinata BO1	not-scored	the paper ran no strain of this species
+GCA_000182725.1	BM_10	inopinata	Brucella inopinata BO1	not-scored	the paper ran no strain of this species
+GCA_000182725.1	BS	inopinata	Brucella inopinata BO1	not-scored	the paper ran no strain of this species
+GCA_900454225.1	Bru_genus	intermedia	Brucella intermedia	not-scored	the paper ran no strain of this species
+GCA_900454225.1	BA	intermedia	Brucella intermedia	not-scored	the paper ran no strain of this species
+GCA_900454225.1	BM_10	intermedia	Brucella intermedia	not-scored	the paper ran no strain of this species
+GCA_900454225.1	BS	intermedia	Brucella intermedia	not-scored	the paper ran no strain of this species
+GCA_053713455.1	Bru_genus	lupini	Brucella lupini	not-scored	the paper ran no strain of this species
+GCA_053713455.1	BA	lupini	Brucella lupini	not-scored	the paper ran no strain of this species
+GCA_053713455.1	BM_10	lupini	Brucella lupini	not-scored	the paper ran no strain of this species
+GCA_053713455.1	BS	lupini	Brucella lupini	not-scored	the paper ran no strain of this species
+GCA_003516085.1	Bru_genus	melitensis	Brucella melitensis	positive	a classical species the paper ran
+GCA_003516085.1	BA	melitensis	Brucella melitensis	negative	the assay of another species
+GCA_003516085.1	BM_10	melitensis	Brucella melitensis	positive	the assay of this species
+GCA_003516085.1	BS	melitensis	Brucella melitensis	negative	the assay of another species
+GCA_000022745.1	Bru_genus	microti	Brucella microti CCM 4915	positive	a classical species the paper ran
+GCA_000022745.1	BA	microti	Brucella microti CCM 4915	negative	the assay of another species
+GCA_000022745.1	BM_10	microti	Brucella microti CCM 4915	negative	the assay of another species
+GCA_000022745.1	BS	microti	Brucella microti CCM 4915	negative	the assay of another species
+GCA_000742255.1	Bru_genus	neotomae	Brucella neotomae 5K33	positive	a classical species the paper ran
+GCA_000742255.1	BA	neotomae	Brucella neotomae 5K33	negative	the assay of another species
+GCA_000742255.1	BM_10	neotomae	Brucella neotomae 5K33	negative	the assay of another species
+GCA_000742255.1	BS	neotomae	Brucella neotomae 5K33	negative	the assay of another species
+GCA_041929965.1	Bru_genus	oryzae	Brucella oryzae	not-scored	the paper ran no strain of this species
+GCA_041929965.1	BA	oryzae	Brucella oryzae	not-scored	the paper ran no strain of this species
+GCA_041929965.1	BM_10	oryzae	Brucella oryzae	not-scored	the paper ran no strain of this species
+GCA_041929965.1	BS	oryzae	Brucella oryzae	not-scored	the paper ran no strain of this species
+GCA_900446135.1	Bru_genus	ovis	Brucella ovis	positive	a classical species the paper ran
+GCA_900446135.1	BA	ovis	Brucella ovis	negative	the assay of another species
+GCA_900446135.1	BM_10	ovis	Brucella ovis	negative	the assay of another species
+GCA_900446135.1	BS	ovis	Brucella ovis	negative	the assay of another species
+GCA_000163135.1	Bru_genus	papionis	Brucella sp. NVSL 07-0026	not-scored	the paper ran no strain of this species
+GCA_000163135.1	BA	papionis	Brucella sp. NVSL 07-0026	not-scored	the paper ran no strain of this species
+GCA_000163135.1	BM_10	papionis	Brucella sp. NVSL 07-0026	not-scored	the paper ran no strain of this species
+GCA_000163135.1	BS	papionis	Brucella sp. NVSL 07-0026	not-scored	the paper ran no strain of this species
+GCA_014197065.1	Bru_genus	pecoris	Brucella pecoris	not-scored	the paper ran no strain of this species
+GCA_014197065.1	BA	pecoris	Brucella pecoris	not-scored	the paper ran no strain of this species
+GCA_014197065.1	BM_10	pecoris	Brucella pecoris	not-scored	the paper ran no strain of this species
+GCA_014197065.1	BS	pecoris	Brucella pecoris	not-scored	the paper ran no strain of this species
+GCA_000740275.1	Bru_genus	pinnipedialis	Brucella pinnipedialis	not-scored	the paper ran no strain of this species
+GCA_000740275.1	BA	pinnipedialis	Brucella pinnipedialis	not-scored	the paper ran no strain of this species
+GCA_000740275.1	BM_10	pinnipedialis	Brucella pinnipedialis	not-scored	the paper ran no strain of this species
+GCA_000740275.1	BS	pinnipedialis	Brucella pinnipedialis	not-scored	the paper ran no strain of this species
+GCA_003049685.2	Bru_genus	pituitosa	Brucella pituitosa	not-scored	the paper ran no strain of this species
+GCA_003049685.2	BA	pituitosa	Brucella pituitosa	not-scored	the paper ran no strain of this species
+GCA_003049685.2	BM_10	pituitosa	Brucella pituitosa	not-scored	the paper ran no strain of this species
+GCA_003049685.2	BS	pituitosa	Brucella pituitosa	not-scored	the paper ran no strain of this species
+GCA_042697365.1	Bru_genus	pseudintermedia	Brucella pseudintermedia	not-scored	the paper ran no strain of this species
+GCA_042697365.1	BA	pseudintermedia	Brucella pseudintermedia	not-scored	the paper ran no strain of this species
+GCA_042697365.1	BM_10	pseudintermedia	Brucella pseudintermedia	not-scored	the paper ran no strain of this species
+GCA_042697365.1	BS	pseudintermedia	Brucella pseudintermedia	not-scored	the paper ran no strain of this species
+GCA_041929945.1	Bru_genus	pseudogrignonensis	Brucella pseudogrignonensis	not-scored	the paper ran no strain of this species
+GCA_041929945.1	BA	pseudogrignonensis	Brucella pseudogrignonensis	not-scored	the paper ran no strain of this species
+GCA_041929945.1	BM_10	pseudogrignonensis	Brucella pseudogrignonensis	not-scored	the paper ran no strain of this species
+GCA_041929945.1	BS	pseudogrignonensis	Brucella pseudogrignonensis	not-scored	the paper ran no strain of this species
+GCA_042685525.1	Bru_genus	rhizosphaerae	Brucella rhizosphaerae	not-scored	the paper ran no strain of this species
+GCA_042685525.1	BA	rhizosphaerae	Brucella rhizosphaerae	not-scored	the paper ran no strain of this species
+GCA_042685525.1	BM_10	rhizosphaerae	Brucella rhizosphaerae	not-scored	the paper ran no strain of this species
+GCA_042685525.1	BS	rhizosphaerae	Brucella rhizosphaerae	not-scored	the paper ran no strain of this species
+GCA_026014005.1	Bru_genus	sp.	Brucella sp. JSBI001	not-scored	the paper ran no strain of this species
+GCA_026014005.1	BA	sp.	Brucella sp. JSBI001	not-scored	the paper ran no strain of this species
+GCA_026014005.1	BM_10	sp.	Brucella sp. JSBI001	not-scored	the paper ran no strain of this species
+GCA_026014005.1	BS	sp.	Brucella sp. JSBI001	not-scored	the paper ran no strain of this species
+GCA_000755105.1	Bru_genus	suis	Brucella suis	positive	a classical species the paper ran
+GCA_000755105.1	BA	suis	Brucella suis	negative	the assay of another species
+GCA_000755105.1	BM_10	suis	Brucella suis	negative	the assay of another species
+GCA_000755105.1	BS	suis	Brucella suis	positive	the assay of this species
+GCA_041930025.1	Bru_genus	thiophenivorans	Brucella thiophenivorans	not-scored	the paper ran no strain of this species
+GCA_041930025.1	BA	thiophenivorans	Brucella thiophenivorans	not-scored	the paper ran no strain of this species
+GCA_041930025.1	BM_10	thiophenivorans	Brucella thiophenivorans	not-scored	the paper ran no strain of this species
+GCA_041930025.1	BS	thiophenivorans	Brucella thiophenivorans	not-scored	the paper ran no strain of this species
+GCA_012395245.1	Bru_genus	tritici	Brucella tritici	not-scored	the paper ran no strain of this species
+GCA_012395245.1	BA	tritici	Brucella tritici	not-scored	the paper ran no strain of this species
+GCA_012395245.1	BM_10	tritici	Brucella tritici	not-scored	the paper ran no strain of this species
+GCA_012395245.1	BS	tritici	Brucella tritici	not-scored	the paper ran no strain of this species
+GCA_001511795.1	Bru_genus	vulpis	Brucella vulpis	not-scored	the paper ran no strain of this species
+GCA_001511795.1	BA	vulpis	Brucella vulpis	not-scored	the paper ran no strain of this species
+GCA_001511795.1	BM_10	vulpis	Brucella vulpis	not-scored	the paper ran no strain of this species
+GCA_001511795.1	BS	vulpis	Brucella vulpis	not-scored	the paper ran no strain of this species

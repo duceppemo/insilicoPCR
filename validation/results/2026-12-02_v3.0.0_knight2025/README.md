@@ -93,3 +93,10 @@ around the line, on both sides.
 - `works` allows up to 5 cycles of delay. A program that answers yes or no cannot say "late": 62 templates are
   left out of the main figures for that reason.
 - Only 8 templates failed outright, so this data set says little about exclusivity.
+
+## Added 2026-12-02: an exhaustive check of the search
+
+`site_scan.tsv` (`scripts/SiteScan.java`, the release's own Tm code) gives, for every oligo and every template,
+the best Tm over every position on both strands, and the best among positions that pair with the oligo's last
+five bases. Both primers have such a position reaching 50 °C for exactly the 153 templates on which the
+program reports a product of the primer pair, and for none of the 85 others. The result above is unchanged.

@@ -1,0 +1,27 @@
+sample	organism_at_ncbi	label	assay	outcome	cause	call	rejected	note
+GCF_000157755.1	Brucella suis bv. 5 str. 513	suis	BS	missed	truth	none	F:3prime	B. suis biovar 5 (strain 513): the expected result is by species, and this biovar stands apart from the others
+GCF_000292005.1	Brucella suis bv. 1 str. BCB025	suis	BS	no-answer	sequence	across-ends	F:3prime	call across-ends: the paper's Table S4 lists this assembly as over-fragmented, its amplicon split over two contigs
+GCF_000292045.1	Brucella abortus 104M	abortus	BA	missed	sequence	none	R:3prime	labelled abortus; by Mash distance it is B. suis (0.00004 to B. suis 1330), and every assay gives what that species gives
+GCF_000292045.1	Brucella abortus 104M	abortus	BS	extra	sequence	amplified		labelled abortus; by Mash distance it is B. suis (0.00004 to B. suis 1330), and every assay gives what that species gives
+GCF_000292105.1	Brucella suis bv. 2 str. BCB032	suis	BS	no-answer	sequence	across-ends	F:3prime	call across-ends: the paper's Table S4 lists this assembly as over-fragmented, its amplicon split over two contigs
+GCF_000740235.1	Brucella suis	suis	BS	missed	truth	none	F:3prime	labelled B. suis without a biovar; as far from 1330 as the biovar 5 genomes (0.00181)
+GCF_002290125.1	Brucella melitensis	melitensis	Bru_genus	missed	unexplained	none	F:tm R:tm	neither primer of the genus assay has a site: the locus is not in this assembly
+GCF_014884485.1	Brucella suis bv. 5	suis	BS	missed	truth	none	F:3prime	B. suis biovar 5 (0.00184 to 1330, 0.00199 to B. canis)
+GCF_016091955.1	Brucella abortus	abortus	BA	missed	sequence	none	R:3prime	labelled abortus; by Mash distance it is B. melitensis (0.00100 to B. melitensis 16M, 0.00227 to B. abortus 2308), and every assay gives what that species gives
+GCF_016091955.1	Brucella abortus	abortus	BM_10	extra	sequence	amplified		labelled abortus; by Mash distance it is B. melitensis (0.00100 to B. melitensis 16M, 0.00227 to B. abortus 2308), and every assay gives what that species gives
+GCF_016091965.1	Brucella abortus	abortus	BA	missed	sequence	none	R:3prime	labelled abortus; by Mash distance it is B. melitensis (0.00097 to 16M, 0.00226 to 2308), and every assay gives what that species gives
+GCF_016091965.1	Brucella abortus	abortus	BM_10	extra	sequence	amplified		labelled abortus; by Mash distance it is B. melitensis (0.00097 to 16M, 0.00226 to 2308), and every assay gives what that species gives
+GCF_018604785.1	Brucella abortus	abortus	BA	missed	sequence	none	R:3prime	labelled abortus; by Mash distance it is B. melitensis (0.00094 to 16M, 0.00222 to 2308), and every assay gives what that species gives
+GCF_018604785.1	Brucella abortus	abortus	BM_10	extra	sequence	amplified		labelled abortus; by Mash distance it is B. melitensis (0.00094 to 16M, 0.00222 to 2308), and every assay gives what that species gives
+GCF_023651695.1	Brucella abortus	abortus	Bru_genus	missed	unexplained	none	F:tm R:tm	neither primer of the genus assay has a site: the locus is not in this assembly
+GCF_041861985.1	Brucella abortus	abortus	BA	missed	sequence	none	R:3prime	labelled abortus; by Mash distance it is B. melitensis (0.00096 to 16M, 0.00223 to 2308), and every assay gives what that species gives
+GCF_041861985.1	Brucella abortus	abortus	BM_10	extra	sequence	amplified		labelled abortus; by Mash distance it is B. melitensis (0.00096 to 16M, 0.00223 to 2308), and every assay gives what that species gives
+GCF_050496275.1	Brucella melitensis	melitensis	BM_10	missed	unexplained	not-detected	P:tm	a B. melitensis by distance (0.00129 to 16M); product of the primers, probe site below the Tm needed; no bench result for it
+GCF_050496335.1	Brucella melitensis	melitensis	BM_10	missed	unexplained	none	R:3prime	a B. melitensis by distance (0.00145 to 16M) with a mismatch in the last five bases of the reverse primer; no bench result for it
+GCF_050498085.1	Brucella abortus	abortus	BA	missed	unexplained	none	R:3prime	a B. abortus by distance (0.00057 to 2308) with a mismatch in the last five bases of the reverse primer; no bench result for it
+GCF_055388155.1	Brucella melitensis	melitensis	BM_10	missed	sequence	none	R:3prime	labelled melitensis; by Mash distance it is B. suis (0.00001 to B. suis 1330), and every assay gives what that species gives
+GCF_055388155.1	Brucella melitensis	melitensis	BS	extra	sequence	amplified		labelled melitensis; by Mash distance it is B. suis (0.00001 to B. suis 1330), and every assay gives what that species gives
+GCF_055389085.1	Brucella melitensis	melitensis	BM_10	missed	sequence	none	R:3prime	labelled melitensis; by Mash distance it is B. canis (0.00002 to B. canis ATCC 23365), and every assay gives what that species gives
+GCF_055389475.1	Brucella melitensis	melitensis	BA	extra	sequence	amplified		labelled melitensis; by Mash distance it is B. abortus (0.00116 to B. abortus 2308, 0.00241 to 16M), and every assay gives what that species gives
+GCF_055389475.1	Brucella melitensis	melitensis	BM_10	missed	sequence	none	R:3prime	labelled melitensis; by Mash distance it is B. abortus (0.00116 to B. abortus 2308, 0.00241 to 16M), and every assay gives what that species gives
+GCF_951802155.1	Brucella suis bv. 5	suis	BS	missed	truth	none	F:3prime	B. suis biovar 5

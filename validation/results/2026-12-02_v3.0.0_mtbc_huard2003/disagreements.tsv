@@ -1,0 +1,14 @@
+sample	assay	outcome	cause	rejected	site_tm	needed_tm	note
+GCF_000008585.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_000195955.2	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_000016145.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_002982335.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_002982335.1	IS1561	no answer (laboratory positive)		assay:other			call across-ends: the primers point off contig ends of a draft assembly
+GCF_002982335.1	RD8	no answer (laboratory negative)		R:3prime			call across-ends: the primers point off contig ends of a draft assembly
+GCF_002982215.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_002982215.1	IS1561	no answer (laboratory negative)		R:3prime			call across-ends: the primers point off contig ends of a draft assembly
+GCF_904810335.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_002982285.1	rpoB	missed	rule-strict	R:tm	48.2	55.0	the reverse primer as printed differs from the genome at two bases in its middle, at the place the paper gives for it; its site melts at 48.2 °C
+GCF_002982285.1	IS1561	no answer (laboratory positive)		assay:other			call across-ends: the primers point off contig ends of a draft assembly
+GCF_002982285.1	RD8	no answer (laboratory negative)		R:3prime			call across-ends: the primers point off contig ends of a draft assembly
+GCF_000174035.1	RD4	no answer (laboratory negative)		F:3prime R:tm			call across-ends: the primers point off contig ends of a draft assembly

@@ -87,6 +87,9 @@ def score(truth, results, primers_only):
             best = max(own, key=lambda p: min(v for v in (p["ForwardTm"], p["ReverseTm"]) if v is not None))
             tm["F"], tm["R"], tm["P"] = best["ForwardTm"], best["ReverseTm"], best.get("ProbeTm")
         for no in rejected.get(key, []):
+            if not no["Oligo"]:                # a reason given for the assay as a whole, not for one oligo
+                why.append("assay:other")
+                continue
             role = no["Oligo"].rsplit("-", 1)[-1]
             needed = no["NeededTm"] if no["NeededTm"] is not None else needed
             if no["BestSiteTm"] is not None:

@@ -1,0 +1,95 @@
+# insilicoPCR 3.0.0 on Knight et al. 2025 (level 1)
+
+2026-12-02. Data set: [`level1/knight2025`](../../level1/knight2025/SOURCE.md). Rules:
+[`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`, before this run.
+
+238 templates (223 changed, 15 unchanged) of 15 SARS-CoV-2 real-time assays, each run in the laboratory at
+four amounts of template, at an annealing temperature of 55 °C.
+
+## What was run
+
+```bash
+python3 -I validation/level1/knight2025/build.py $WORK
+$APP/run-insilicoPCR.sh -i $WORK/templates -p $WORK/primers.fasta -o $WORK/out_primary -t 16
+$APP/run-insilicoPCR.sh -i $WORK/templates -p $WORK/primers.fasta -o $WORK/out_conc900 -t 16 --oligo-conc 900
+python3 -I validation/scripts/score.py --truth validation/level1/knight2025/truth.tsv \
+    --results $WORK/out_primary/results.json --out $RECORD --label primary --needed-tm 50
+python3 -I validation/scripts/score.py --truth validation/level1/knight2025/truth.tsv \
+    --results $WORK/out_conc900/results.json --out $RECORD --label conc900 --needed-tm 50
+```
+
+`$APP` is the published `insilicoPCR-3.0.0-linux-x64.zip` unpacked (sha256 in the protocol). Every assay has
+`ta=55`, so a site needs 50 °C. Each run took two seconds.
+
+## Result
+
+**Primary run (defaults, `ta=55`)**, scored pairs only (`works` against `failed`):
+
+| | in silico positive | in silico negative |
+|---|---|---|
+| laboratory positive (168) | 136 | **32** missed |
+| laboratory negative (8) | **0** extra | 8 |
+
+- Inclusivity agreement: 136 of 168, 81.0% (95% interval 74.3 to 86.2).
+- Exclusivity agreement: 8 of 8 (67.6 to 100): eight failed templates are too few to say much.
+- The 62 `impaired` templates (detected, but late or lost at a low amount) are not in these figures: the
+  program calls 6 of them positive and 56 negative.
+
+With the paper's primer concentration (`--oligo-conc 900`): 141 of 168 (83.9%), 8 of 8; 11 of the 62 impaired
+called positive.
+
+The full tables are in `tables_primary.md` and `tables_conc900.md`, every pair in `pairs_*.tsv`, and the
+program's own output in `results_*.json.gz`.
+
+## What the 32 missed pairs are
+
+`disagreements.tsv` gives each one its cause.
+
+| Cause | Pairs | What rejected the site |
+|---|---|---|
+| `rule-strict` | 23 | **The 3' rule**: one mismatch within the last five bases of a primer (15 forward, 8 reverse) |
+| `rule-strict` | 5 | The Tm of the forward primer: 47.7 to 49.0 °C where 50 is needed (all China N, three unpaired 5' bases and one mismatch) |
+| `rule-strict` | 2 | The Tm of a probe: the 13-base probe of BVP 501Y on its unchanged template (44.7 °C), and a probe across a 6-base deletion (C4 ORF8, 48.0 °C) |
+| `truth` | 2 | BVP 501Y in experiment SFN-058: the same printed templates are 7 to 12 cycles late in two other experiments |
+
+No pair is a `defect`: in each, the program applied its rule as documented to the printed site.
+
+### The 3' rule
+
+The default rejects a primer site with any mismatch in its last five bases (`--3p-penalty 0`). Over the whole
+data set it rejected **54** templates for that reason alone or first:
+
+| Laboratory class | Templates |
+|---|---|
+| `works` (at most 5 cycles late at every amount) | 24 |
+| `impaired` | 29 |
+| `failed` | 1 |
+
+At the highest amount of template, the 24 that work are 0.1 to 4.8 cycles late (two are earlier than the
+unchanged template). A mismatch on the last base itself is among them (CDC N1 forward, 4.2 cycles late; CDC N1
+reverse, 1.4).
+
+### The Tm rule
+
+For the templates the 3' rule does not reject, the lowest Tm among a template's sites, less the 50 °C needed:
+
+| Weakest Tm less needed | failed | impaired | works |
+|---|---|---|---|
+| below -5 | 7 | 6 | 1 |
+| -5 to 0 | 0 | 21 | 7 |
+| 0 to 5 | 0 | 4 | 23 |
+| 5 or more | 0 | 2 | 113 |
+
+The Tm puts these sites in the order the reaction does: nothing failed above the line, and all but one of
+the templates that work below it are within 5 °C of it. The one that is not is the unchanged template of
+BVP 501Y, whose 13-base probe melts at 44.7 °C by the program's calculation. The `impaired` templates sit
+around the line, on both sides.
+
+## What this record does not say
+
+- It is one chemistry (a one-step master mix, 900 nM primers), 15 assays, and changes chosen because they were
+  seen in circulating genomes, not drawn evenly. Four assays (CDC N1, CDC N2, China N, C4 ORF8) hold 181 of
+  the 223 changed templates, and pairs of one assay are not independent.
+- `works` allows up to 5 cycles of delay. A program that answers yes or no cannot say "late": 62 templates are
+  left out of the main figures for that reason.
+- Only 8 templates failed outright, so this data set says little about exclusivity.

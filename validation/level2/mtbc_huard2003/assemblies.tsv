@@ -1,0 +1,11 @@
+strain_in_table_2	accession	level	strain_at_ncbi	organism_at_ncbi
+CDC1551	GCF_000008585.1	Complete Genome	CDC1551	Mycobacterium tuberculosis CDC1551
+ATCC 27294	GCF_000195955.2	Complete Genome	H37Rv	Mycobacterium tuberculosis H37Rv
+ATCC 25177	GCF_000016145.1	Complete Genome	H37Ra; ATCC 25177	Mycobacterium tuberculosis H37Ra
+ATCC 25420	GCF_002982335.1	Scaffold	ATCC 25420	Mycobacterium tuberculosis variant africanum
+ATCC 19422	GCF_002982215.1	Scaffold	ATCC 19422	Mycobacterium tuberculosis variant microti
+ATCC 35782	GCF_904810335.1	Complete Genome	ATCC 35782	Mycobacterium tuberculosis variant microti
+ATCC 19210	GCF_002982285.1	Scaffold	ATCC 19210	Mycobacterium tuberculosis variant bovis
+ATCC 25291	GCF_000174035.1	Contig	ATCC 25291	Mycobacterium avium subsp. avium ATCC 25291
+ATCC 13950	GCF_000277125.1	Complete Genome	ATCC 13950	Mycobacterium intracellulare ATCC 13950
+mc2	GCF_000015005.1	Complete Genome	MC2 155	Mycolicibacterium smegmatis MC2 155

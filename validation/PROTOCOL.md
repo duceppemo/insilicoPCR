@@ -1,0 +1,137 @@
+# Validation protocol
+
+This file states how insilicoPCR is checked against laboratory results, and how a result is scored. It was
+written and committed **before the first run**, so that no rule below was chosen after seeing what it gives.
+A rule that has to change later is changed here with its date and the reason, under
+[Changes](#changes-to-this-protocol), and the records made under the earlier rule are kept.
+
+## The question
+
+When insilicoPCR says that an assay gives a product in a sample, does the reaction give one at the bench, and
+when it says none, does the reaction give none?
+
+The answer always comes from a laboratory result, never from another program.
+
+## What is run
+
+- **The program:** the published release, unpacked from its ZIP. For 3.0.0:
+  `insilicoPCR-3.0.0-linux-x64.zip`, sha256
+  `fd49bbd4ce5869a9ce3f4220da2ede4be36cdb052a72317b9571ea4043532068`.
+- **The settings:** the defaults, and each assay at the annealing temperature its source publishes, given with
+  `ta=` on its forward primer. Nothing else is changed. This is the **primary** run: it is what a user gets.
+- **A second run** where a source states its reaction: the same, with the source's primer concentration
+  (`--oligo-conc`) and, where stated, Mg2+ (`--mg`), dNTP (`--dntp`) and monovalent salt (`--na`). It is
+  reported beside the primary run and never replaces it.
+- **Sizes:** an assay whose source publishes the size of its product declares it with `size=`. No product is
+  filtered by its size: every product the program reports is kept in the record.
+- **Probes:** a probe is given as the source prints it, without dye and quencher. A probe that carries a
+  minor-groove binder or locked bases is given as its plain bases, since the program models neither; the
+  record says so for each such assay, and those assays are also scored on their primers alone.
+
+## The levels
+
+| Level | What the truth is | What it tests |
+|---|---|---|
+| 1 | A reaction run on a template whose sequence is printed, with defined differences under a primer or probe | The rule that accepts a site (Tm on the template, the 3' rule), with no doubt about the sequence |
+| 2 | A published assay run on named strains, strain by strain, for strains whose genome is public under the same name | The whole program, on assemblies and on reads |
+| 3 | Samples whose identity is known, with no laboratory result of their own: the expected result is what the assay is published to detect | The whole program, on more samples; a weaker truth, never added to levels 1 and 2 |
+| R | Mixtures of real read sets at known proportions, and products longer than a read whose sequence is known | The share of a product in reads, and the extension of reads |
+
+## One scored pair
+
+The unit is one **(assay, sample)** pair: one assay of a primer file on one sample (a template, an assembly,
+a read set).
+
+**The laboratory call** is the source's own: positive or negative, as its table prints it.
+
+For a source that gives Ct values at several amounts of template rather than a call:
+
+- **failed**: not detected at the highest amount of template tested;
+- **works**: detected at every amount tested, and never more than 5 cycles later than the unchanged template
+  at the same amount (5 is the largest of the cut-offs such sources use themselves);
+- **impaired**: everything between: detected at the highest amount, but not at a lower one, or more than
+  5 cycles late at some amount.
+
+`works` counts as positive and `failed` as negative. `impaired` is **not scored** in the main table: a
+program that answers yes or no cannot be right or wrong about it. It is counted in a table of its own, and
+the result is also given with `impaired` taken as failed, and with it taken as working.
+
+**The in silico call** is the field `Positive` of the pair's row in `calls` of `results.json`:
+
+| `Positive` | Call |
+|---|---|
+| `true` | positive |
+| `false` | negative |
+| `null` | no answer; the row's `Group` and `Call` are recorded |
+
+For an assay scored on its primers alone, the call is positive when the pair has a product of its primer
+pair, whatever its probe says.
+
+## The tables
+
+For each data set, and within it for each kind of assay, one table:
+
+| | in silico positive | in silico negative | no answer |
+|---|---|---|---|
+| laboratory positive | agree | **missed** | counted apart |
+| laboratory negative | **extra** | agree | counted apart |
+
+- **Inclusivity agreement** = agree / (agree + missed) among laboratory positives.
+- **Exclusivity agreement** = agree / (agree + extra) among laboratory negatives.
+- Each is given with its 95% interval (Wilson). A pair with no answer is in neither figure; their number is
+  always printed beside it.
+- **Data sets are never pooled into one figure.** They differ in chemistry, in what a negative is, and in how
+  hard their cases are.
+- Pairs of one assay are not independent. The tables are therefore also given per assay, and a data set's
+  figures are never read without them.
+
+## Every disagreement gets a cause
+
+Each missed or extra pair is looked at and given one cause from this list, fixed here:
+
+| Cause | Meaning |
+|---|---|
+| `sequence` | The sequence run is not the sample tested: another strain under the same name, a contaminated or broken assembly, a gap at the locus |
+| `truth` | The published result is doubtful: the source itself reports it as an anomaly, or two sources disagree |
+| `rule-strict` | The program rejects a site that worked at the bench (the record gives the site's Tm, the temperature it needed, and the state of the 3' end) |
+| `rule-lenient` | The program accepts a site that failed at the bench (same details) |
+| `not-modelled` | The reaction uses something the program does not model (a minor-groove binder, locked bases, a blocker) |
+| `defect` | The program did not do what its documentation says: a site its rule accepts was not found, a product was lost in reads, a wrong size |
+| `unexplained` | None of the above could be shown |
+
+A `defect` is fixed in the program, in a later version, and the record keeps the result of the version that
+had it.
+
+## What the rule is shown against
+
+For every scored pair of level 1, and for the disagreements of the other levels, the record gives the Tm of
+each oligo's site as the program computed it, less the annealing temperature. The summary shows the
+laboratory outcome against that difference, for the weakest oligo of the pair. This is what says whether the
+Tm rule orders sites as a reaction does.
+
+The validation reports these numbers. **It proposes no change to a default.** Whether a default should move
+is decided afterwards, apart from this record.
+
+## No tuning on the scored data
+
+- The rules above are fixed before the first run.
+- A data set is scored whole: no pair is dropped after its result is seen. A pair left out is left out
+  beforehand, in the data set's own notes, with the reason (no sequence under the strain's name, a template
+  that cannot be rebuilt).
+- When a part of the program is reworked on these data (the share of a product in reads, the extension
+  default), the rework is settled on one part of the data and judged on the rest, and the record says which.
+
+## Records
+
+- Each data set has a folder under `validation/` with its source, its truth table and the script that builds
+  the inputs from the source's own files.
+- Each run has a folder `validation/results/<date>_v<version>_<data set>/` with the command, the scored
+  pairs, the tables and the list of disagreements.
+- **A record is never rewritten.** A later run that contradicts one gets its own record, and the earlier one
+  gets a line pointing to it.
+- Genomes, reads and the program's output folders are not kept in the repository: the record keeps the
+  accessions, the checksums of what was downloaded and the files needed to score again.
+
+## Changes to this protocol
+
+None yet.

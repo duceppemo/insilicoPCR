@@ -23,7 +23,8 @@ For description only:
 
 - the genus assay gives a product, with its probe, in *B. amazoniensis*, *B. papionis*, *B. pinnipedialis* and
   *B. vulpis*;
-- it gives none in *B. inopinata* BO1 and in the 18 genomes of the species that were *Ochrobactrum*;
+- it gives none in *B. inopinata* BO1 and in the 18 other genomes (the 17 species that were *Ochrobactrum*, and
+  one *Brucella* without a species name);
 - no species assay gives a product in any of the 23.
 
 ## What this record does not say

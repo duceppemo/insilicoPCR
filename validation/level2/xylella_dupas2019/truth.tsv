@@ -1,0 +1,115 @@
+sample	assay	strain	nomenclature	lab_call	mean_ct
+GCF_000007245.1	XF	Temecula 1	X. fastidiosa subsp. fastidiosa	positive	20.83
+GCF_000007245.1	XFF	Temecula 1	X. fastidiosa subsp. fastidiosa	positive	19.13
+GCF_000007245.1	XFM	Temecula 1	X. fastidiosa subsp. fastidiosa	negative	
+GCF_000007245.1	XFMO	Temecula 1	X. fastidiosa subsp. fastidiosa	negative	
+GCF_000007245.1	XFP	Temecula 1	X. fastidiosa subsp. fastidiosa	negative	
+GCF_000007245.1	XFFSL	Temecula 1	X. fastidiosa subsp. fastidiosa	positive	22.41
+GCF_055766035.1	XF	CFBP 7969	X. fastidiosa subsp. fastidiosa	positive	19.81
+GCF_055766035.1	XFF	CFBP 7969	X. fastidiosa subsp. fastidiosa	positive	17.68
+GCF_055766035.1	XFM	CFBP 7969	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766035.1	XFMO	CFBP 7969	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766035.1	XFP	CFBP 7969	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766035.1	XFFSL	CFBP 7969	X. fastidiosa subsp. fastidiosa	positive	18.51
+GCF_055766025.1	XF	CFBP 7970	X. fastidiosa subsp. fastidiosa	positive	19.33
+GCF_055766025.1	XFF	CFBP 7970	X. fastidiosa subsp. fastidiosa	positive	17.04
+GCF_055766025.1	XFM	CFBP 7970	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766025.1	XFMO	CFBP 7970	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766025.1	XFP	CFBP 7970	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055766025.1	XFFSL	CFBP 7970	X. fastidiosa subsp. fastidiosa	positive	21.66
+GCF_004016295.1	XF	CFBP 8071	X. fastidiosa subsp. fastidiosa	positive	19.89
+GCF_004016295.1	XFF	CFBP 8071	X. fastidiosa subsp. fastidiosa	positive	17.94
+GCF_004016295.1	XFM	CFBP 8071	X. fastidiosa subsp. fastidiosa	negative	
+GCF_004016295.1	XFMO	CFBP 8071	X. fastidiosa subsp. fastidiosa	negative	
+GCF_004016295.1	XFP	CFBP 8071	X. fastidiosa subsp. fastidiosa	negative	
+GCF_004016295.1	XFFSL	CFBP 8071	X. fastidiosa subsp. fastidiosa	positive	18.42
+GCF_055765255.1	XF	CFBP 8082	X. fastidiosa subsp. fastidiosa	positive	20.21
+GCF_055765255.1	XFF	CFBP 8082	X. fastidiosa subsp. fastidiosa	positive	18.85
+GCF_055765255.1	XFM	CFBP 8082	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055765255.1	XFMO	CFBP 8082	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055765255.1	XFP	CFBP 8082	X. fastidiosa subsp. fastidiosa	negative	
+GCF_055765255.1	XFFSL	CFBP 8082	X. fastidiosa subsp. fastidiosa	positive	24.58
+GCF_028227635.1	XF	CFBP 8083	X. fastidiosa subsp. fastidiosa	positive	19.37
+GCF_028227635.1	XFF	CFBP 8083	X. fastidiosa subsp. fastidiosa	positive	17.91
+GCF_028227635.1	XFM	CFBP 8083	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028227635.1	XFMO	CFBP 8083	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028227635.1	XFP	CFBP 8083	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028227635.1	XFFSL	CFBP 8083	X. fastidiosa subsp. fastidiosa	positive	18.25
+GCF_028228155.1	XF	CFBP 8351	X. fastidiosa subsp. fastidiosa	positive	19.38
+GCF_028228155.1	XFF	CFBP 8351	X. fastidiosa subsp. fastidiosa	positive	17.63
+GCF_028228155.1	XFM	CFBP 8351	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028228155.1	XFMO	CFBP 8351	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028228155.1	XFP	CFBP 8351	X. fastidiosa subsp. fastidiosa	negative	
+GCF_028228155.1	XFFSL	CFBP 8351	X. fastidiosa subsp. fastidiosa	positive	20.16
+GCF_004016365.1	XF	CFBP 8078	X. fastidiosa subsp. multiplex	positive	23.81
+GCF_004016365.1	XFF	CFBP 8078	X. fastidiosa subsp. multiplex	negative	
+GCF_004016365.1	XFM	CFBP 8078	X. fastidiosa subsp. multiplex	positive	23.58
+GCF_004016365.1	XFMO	CFBP 8078	X. fastidiosa subsp. multiplex	negative	
+GCF_004016365.1	XFP	CFBP 8078	X. fastidiosa subsp. multiplex	negative	
+GCF_004016365.1	XFFSL	CFBP 8078	X. fastidiosa subsp. multiplex	negative	
+GCF_028640775.1	XF	CFBP 13552	X. fastidiosa subsp. multiplex	positive	19.44
+GCF_028640775.1	XFF	CFBP 13552	X. fastidiosa subsp. multiplex	negative	
+GCF_028640775.1	XFM	CFBP 13552	X. fastidiosa subsp. multiplex	positive	18.73
+GCF_028640775.1	XFMO	CFBP 13552	X. fastidiosa subsp. multiplex	negative	
+GCF_028640775.1	XFP	CFBP 13552	X. fastidiosa subsp. multiplex	negative	
+GCF_028640775.1	XFFSL	CFBP 13552	X. fastidiosa subsp. multiplex	negative	
+GCF_018069645.1	XF	AlmaEm3	X. fastidiosa subsp. multiplex	positive	20.36
+GCF_018069645.1	XFF	AlmaEm3	X. fastidiosa subsp. multiplex	negative	
+GCF_018069645.1	XFM	AlmaEm3	X. fastidiosa subsp. multiplex	positive	19.71
+GCF_018069645.1	XFMO	AlmaEm3	X. fastidiosa subsp. multiplex	negative	
+GCF_018069645.1	XFP	AlmaEm3	X. fastidiosa subsp. multiplex	negative	
+GCF_018069645.1	XFFSL	AlmaEm3	X. fastidiosa subsp. multiplex	negative	
+GCF_018069665.1	XF	BB08-1	X. fastidiosa subsp. multiplex	positive	20.46
+GCF_018069665.1	XFF	BB08-1	X. fastidiosa subsp. multiplex	negative	
+GCF_018069665.1	XFM	BB08-1	X. fastidiosa subsp. multiplex	positive	19.94
+GCF_018069665.1	XFMO	BB08-1	X. fastidiosa subsp. multiplex	negative	
+GCF_018069665.1	XFP	BB08-1	X. fastidiosa subsp. multiplex	negative	
+GCF_018069665.1	XFFSL	BB08-1	X. fastidiosa subsp. multiplex	negative	
+GCF_053901405.1	XF	CFBP 8173	X. fastidiosa subsp. multiplex	positive	20.59
+GCF_053901405.1	XFF	CFBP 8173	X. fastidiosa subsp. multiplex	negative	
+GCF_053901405.1	XFM	CFBP 8173	X. fastidiosa subsp. multiplex	positive	19.8
+GCF_053901405.1	XFMO	CFBP 8173	X. fastidiosa subsp. multiplex	negative	
+GCF_053901405.1	XFP	CFBP 8173	X. fastidiosa subsp. multiplex	negative	
+GCF_053901405.1	XFFSL	CFBP 8173	X. fastidiosa subsp. multiplex	negative	
+GCF_001971475.1	XF	CFBP 8416	X. fastidiosa subsp. multiplex	positive	21.08
+GCF_001971475.1	XFF	CFBP 8416	X. fastidiosa subsp. multiplex	negative	
+GCF_001971475.1	XFM	CFBP 8416	X. fastidiosa subsp. multiplex	positive	20.2
+GCF_001971475.1	XFMO	CFBP 8416	X. fastidiosa subsp. multiplex	negative	
+GCF_001971475.1	XFP	CFBP 8416	X. fastidiosa subsp. multiplex	negative	
+GCF_001971475.1	XFFSL	CFBP 8416	X. fastidiosa subsp. multiplex	negative	
+GCF_028752755.1	XF	CFBP 8432	X. fastidiosa subsp. multiplex	positive	20.33
+GCF_028752755.1	XFF	CFBP 8432	X. fastidiosa subsp. multiplex	negative	
+GCF_028752755.1	XFM	CFBP 8432	X. fastidiosa subsp. multiplex	positive	20.34
+GCF_028752755.1	XFMO	CFBP 8432	X. fastidiosa subsp. multiplex	negative	
+GCF_028752755.1	XFP	CFBP 8432	X. fastidiosa subsp. multiplex	negative	
+GCF_028752755.1	XFFSL	CFBP 8432	X. fastidiosa subsp. multiplex	negative	
+GCF_001469345.1	XF	CFBP 8072	X. fastidiosa subsp. pauca	positive	18.72
+GCF_001469345.1	XFF	CFBP 8072	X. fastidiosa subsp. pauca	negative	
+GCF_001469345.1	XFM	CFBP 8072	X. fastidiosa subsp. pauca	negative	
+GCF_001469345.1	XFMO	CFBP 8072	X. fastidiosa subsp. pauca	negative	
+GCF_001469345.1	XFP	CFBP 8072	X. fastidiosa subsp. pauca	positive	18.19
+GCF_001469345.1	XFFSL	CFBP 8072	X. fastidiosa subsp. pauca	negative	
+GCF_048564955.1	XF	CFBP 8074	X. fastidiosa subsp. pauca	positive	22.80
+GCF_048564955.1	XFF	CFBP 8074	X. fastidiosa subsp. pauca	negative	
+GCF_048564955.1	XFM	CFBP 8074	X. fastidiosa subsp. pauca	negative	
+GCF_048564955.1	XFMO	CFBP 8074	X. fastidiosa subsp. pauca	negative	
+GCF_048564955.1	XFP	CFBP 8074	X. fastidiosa subsp. pauca	positive	20.66
+GCF_048564955.1	XFFSL	CFBP 8074	X. fastidiosa subsp. pauca	negative	
+GCF_053901285.1	XF	CFBP 8498	X. fastidiosa subsp. pauca	positive	21.46
+GCF_053901285.1	XFF	CFBP 8498	X. fastidiosa subsp. pauca	negative	
+GCF_053901285.1	XFM	CFBP 8498	X. fastidiosa subsp. pauca	negative	
+GCF_053901285.1	XFMO	CFBP 8498	X. fastidiosa subsp. pauca	negative	
+GCF_053901285.1	XFP	CFBP 8498	X. fastidiosa subsp. pauca	positive	19.71
+GCF_053901285.1	XFFSL	CFBP 8498	X. fastidiosa subsp. pauca	negative	
+GCF_004016415.2	XF	CFBP 8356	X. fastidiosa subsp. sandyi	positive	20.55
+GCF_004016415.2	XFF	CFBP 8356	X. fastidiosa subsp. sandyi	negative	
+GCF_004016415.2	XFM	CFBP 8356	X. fastidiosa subsp. sandyi	negative	
+GCF_004016415.2	XFMO	CFBP 8356	X. fastidiosa subsp. sandyi	negative	
+GCF_004016415.2	XFP	CFBP 8356	X. fastidiosa subsp. sandyi	negative	
+GCF_004016415.2	XFFSL	CFBP 8356	X. fastidiosa subsp. sandyi	positive	21.41
+GCF_032594475.1	XF	CFBP 8478	X. fastidiosa subsp. sandyi	positive	22.75
+GCF_032594475.1	XFF	CFBP 8478	X. fastidiosa subsp. sandyi	negative	
+GCF_032594475.1	XFM	CFBP 8478	X. fastidiosa subsp. sandyi	negative	
+GCF_032594475.1	XFMO	CFBP 8478	X. fastidiosa subsp. sandyi	negative	
+GCF_032594475.1	XFP	CFBP 8478	X. fastidiosa subsp. sandyi	negative	
+GCF_032594475.1	XFFSL	CFBP 8478	X. fastidiosa subsp. sandyi	positive	23.58

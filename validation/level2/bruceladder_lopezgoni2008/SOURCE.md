@@ -61,4 +61,4 @@ was typed, and for a vaccine strain the difference can matter.
 
 ## What is scored
 
-23 strains by 8 pairs, 184 pairs: 130 with a band, 54 without.
+23 strains by 8 pairs, 184 pairs: 131 with a band, 53 without.

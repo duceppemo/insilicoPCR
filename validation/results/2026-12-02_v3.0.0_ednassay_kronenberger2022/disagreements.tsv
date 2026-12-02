@@ -1,0 +1,131 @@
+test	sample	assay	taxon	outcome	cause	rejected	primer_mismatches_in_source	probe_mismatches_in_source	forward_tm	reverse_tm	probe_tm	needed_tm
+sybr	JN027119_1	CID1	Lythrurus atrapiculus	missed	rule-strict	F:3prime R:3prime	7					55.0
+sybr	KX224167_1	CID1	Mylopharyngodon piceus	missed	rule-strict	F:3prime	5					55.0
+sybr	JN027564_1	CID1	Notropis jemezanus	missed	rule-strict	F:3prime R:3prime	6					55.0
+sybr	JN027602_1	CID1	Notropis mekistocholas	missed	rule-strict	F:3prime R:3prime	8					55.0
+sybr	KX459330_1	CID2	Carassius auratus	missed	rule-strict	F:3prime	3					55.0
+sybr	HQ557202_1	CID2	Cyprinella proserpina	missed	rule-strict	F:tm	3		49.6			55.0
+sybr	MG570427_1	CID2	Cyprinus carpio	missed	rule-strict	F:3prime	2					55.0
+sybr	HQ557461_1	CID2	Gila nigrescens	missed	rule-strict	F:3prime R:tm	4			50.0		55.0
+sybr	JN026761_1	CID2	Hesperoleucus symmetricus	missed	rule-strict	F:3prime	2					55.0
+sybr	MG806763_1	CID2	Hybognathus regius	missed	rule-strict	R:3prime	3					55.0
+sybr	JN027105_1	CID2	Luxilus coccogenis	missed	rule-strict	R:tm	3			50.0		55.0
+sybr	JN027119_1	CID2	Lythrurus atrapiculus	missed	rule-strict	F:3prime	3					55.0
+sybr	JN027125_1	CID2	Lythrurus bellus	missed	rule-strict	F:3prime	4					55.0
+sybr	KX224167_1	CID2	Mylopharyngodon piceus	missed	rule-strict	F:3prime	4					55.0
+sybr	JN027361_1	CID2	Nocomis platyrhynchus	missed	rule-strict	F:3prime	3					55.0
+sybr	JN027429_1	CID2	Notropis atherinoides	missed	rule-strict	F:3prime R:tm	4			54.0		55.0
+sybr	KF930186_1	CID2	Notropis bifrenatus	missed	rule-strict	R:3prime	2					55.0
+sybr	JN027479_1	CID2	Notropis buchanani	missed	rule-strict	R:tm	3			54.0		55.0
+sybr	JN027564_1	CID2	Notropis jemezanus	missed	rule-strict	F:3prime R:3prime	3					55.0
+sybr	JN027622_1	CID2	Notropis perpallidus	missed	rule-strict	R:3prime	3					55.0
+sybr	MG806805_1	CID2	Siphateles alvordensis	missed	rule-strict	F:3prime R:tm	8			49.8		55.0
+sybr	EU524390_1	CID2	Tinca tinca	missed	rule-strict	F:3prime R:tm	4			50.0		55.0
+sybr	KF827974_1	FVR1	Bouchardina robisoni	missed	rule-strict	F:3prime R:3prime	6					55.0
+sybr	MG872937_1	FVR1	Faxonius peruncus	missed	rule-strict	F:3prime R:3prime	5					55.0
+sybr	MG872952_1	FVR1	Faxonius placidus	missed	rule-strict	F:3prime R:3prime	5					55.0
+sybr	MG872940_1	FVR1	Faxonius quadruncus	missed	rule-strict	F:3prime R:tm	4			53.4		55.0
+sybr	KF827974_1	FVR2	Bouchardina robisoni	missed	rule-strict	F:tm R:3prime	5		54.6			55.0
+sybr	KC163626_1	FVR2	Fallicambarus kountzeae	missed	rule-strict	R:3prime	4					55.0
+sybr	KC163622_1	FVR2	Fallicambarus wallsi	missed	rule-strict	R:3prime	2					55.0
+sybr	KX238159_1	FVR2	Faxonella blairi	missed	rule-strict	F:tm R:3prime	5		54.9			55.0
+sybr	MG872930_1	FVR2	Faxonius durelli	missed	rule-strict	R:3prime	2					55.0
+sybr	MG872950_1	FVR2	Faxonius forceps	missed	rule-strict	R:3prime	5					55.0
+sybr	MG872952_1	FVR2	Faxonius placidus	missed	rule-strict	R:3prime	3					55.0
+sybr	KF827990_1	FVR2	Lacunicambarus miltus	missed	rule-strict	F:tm	6		50.6			55.0
+sybr	KX238171_1	FVR2	Procambarus acherontis	missed	rule-strict	R:3prime	5					55.0
+sybr	KX238201_1	FVR2	Procambarus leonensis	missed	rule-strict	R:3prime	4					55.0
+sybr	KX238227_1	FVR2	Procambarus rogersi	missed	rule-strict	F:tm R:3prime	5		54.2			55.0
+sybr	JF737745_1	FVR2	Procambarus versutus	missed	rule-strict	F:tm R:3prime	6		51.4			55.0
+sybr	JN024859_1	HYPO	Campostoma pullum	missed	rule-strict	F:tm R:tm	8		47.5	52.2		55.0
+sybr	KX459330_1	HYPO	Carassius auratus	missed	rule-strict	F:tm	6		46.0			55.0
+sybr	AP011276_1	HYPO	Chrosomus erythrogaster	missed	rule-strict	F:tm R:3prime	7		52.2			55.0
+sybr	JN026761_1	HYPO	Hesperoleucus symmetricus	missed	rule-strict	R:tm	5			54.8		55.0
+sybr	JN026790_1	HYPO	Hybognathus placitus	missed	rule-strict	F:tm	7		50.1			55.0
+sybr	MG806763_1	HYPO	Hybognathus regius	missed	rule-strict	R:3prime	7					55.0
+sybr	JN027119_1	HYPO	Lythrurus atrapiculus	missed	rule-strict	F:tm	6		51.8			55.0
+sybr	JN027125_1	HYPO	Lythrurus bellus	missed	rule-strict	F:3prime	5					55.0
+sybr	JN027361_1	HYPO	Nocomis platyrhynchus	missed	rule-strict	F:tm R:tm	10		51.9	41.3		55.0
+sybr	JN027429_1	HYPO	Notropis atherinoides	missed	rule-strict	F:tm	8		47.2			55.0
+sybr	JN027564_1	HYPO	Notropis jemezanus	extra	rule-lenient		7		57.9	55.7		55.0
+sybr	JN027730_1	HYPO	Notropis topeka	missed	rule-strict	R:3prime	8					55.0
+sybr	EU524390_1	HYPO	Tinca tinca	missed	rule-strict	F:tm R:tm	6		48.5	54.0		55.0
+sybr	MK773653_1	PCLA	Cambarus deweesae	missed	rule-strict	F:3prime	6					55.0
+sybr	KC163622_1	PCLA	Fallicambarus wallsi	missed	rule-strict	F:3prime	5					55.0
+sybr	EU583561_1	PCLA	Orconectes incomptus	missed	rule-strict	F:3prime R:3prime	7					55.0
+sybr	KX238179_1	PCLA	Procambarus bivittatus	missed	rule-strict	F:3prime	3					55.0
+sybr	KX238201_1	PCLA	Procambarus leonensis	missed	rule-strict	R:3prime	1					55.0
+sybr	KX238203_1	PCLA	Procambarus litosternum	missed	rule-strict	R:3prime	4					55.0
+sybr	KX238219_1	PCLA	Procambarus pubischelae	missed	rule-strict	F:3prime	4					55.0
+sybr	JF737745_1	PCLA	Procambarus versutus	missed	rule-strict	F:3prime R:3prime	7					55.0
+sybr	KX417113_1	PCLA	Procambarus viaeviridis	missed	rule-strict	F:tm	4		50.8			55.0
+sybr	LT827406_1	TSC1	Graptemys barbouri	missed	rule-strict	F:3prime R:3prime	4					55.0
+sybr	LT827413_1	TSC1	Graptemys ernsti	missed	rule-strict	F:3prime R:3prime	3					55.0
+sybr	LT827433_1	TSC1	Graptemys nigrinoda	missed	rule-strict	F:3prime	2					55.0
+sybr	LT827474_1	TSC1	Graptemys pulchra	missed	rule-strict	F:3prime R:3prime	2					55.0
+sybr	HE590319_1	TSC1	Trachemys callirostris	missed	rule-strict	F:3prime	2					55.0
+sybr	HE590338_1	TSC1	Trachemys dorbigni	missed	rule-strict	F:3prime	2					55.0
+sybr	EU787049_1	TSC2	Actinemys marmorata	missed	rule-strict	R:3prime	2					55.0
+sybr	FJ770587_1	TSC2	Chrysemys picta	missed	rule-strict	F:3prime	1					55.0
+sybr	HE590299_1	TSC2	Deirochelys reticularia	missed	rule-strict	R:tm	4			43.8		55.0
+sybr	GQ395715_1	TSC2	Pseudemys alabamensis	missed	rule-strict	R:tm	3			52.1		55.0
+sybr	EU787049_1	TSC3	Actinemys marmorata	missed	rule-strict	F:tm R:3prime	3		50.8			55.0
+sybr	EU787034_1	TSC3	Emydoidea blandingii	missed	rule-strict	F:tm R:3prime	4		43.3			55.0
+sybr	FJ770594_1	TSC3	Glyptemys insculpta	missed	rule-strict	F:3prime	3					55.0
+sybr	LT827406_1	TSC3	Graptemys barbouri	missed	rule-strict	R:3prime	2					55.0
+sybr	HE590305_1	TSC3	Malaclemys terrapin	missed	rule-strict	F:3prime	1					55.0
+sybr	GQ395715_1	TSC3	Pseudemys alabamensis	missed	rule-strict	R:3prime	1					55.0
+sybr	GQ395710_1	TSC3	Pseudemys suwanniensis	missed	rule-strict	F:3prime R:3prime	2					55.0
+sybr	HE590319_1	TSC3	Trachemys callirostris	missed	rule-strict	R:3prime	2					55.0
+sybr	LT827406_1	TSC4	Graptemys barbouri	missed	rule-strict	F:3prime	3					55.0
+sybr	LT827423_1	TSC4	Graptemys geographica	missed	rule-strict	R:tm	4			51.8		55.0
+sybr	HE590305_1	TSC4	Malaclemys terrapin	missed	rule-strict	R:tm	3			51.8		55.0
+sybr	HE590338_1	TSC4	Trachemys dorbigni	missed	rule-strict	R:3prime	4					55.0
+taqman	KX224167_1	CID1	Mylopharyngodon piceus	missed	rule-strict	F:3prime	5	1				55.0
+taqman	JN027125_1	CID2	Lythrurus bellus	missed	rule-strict	F:3prime	4	1				55.0
+taqman	JN027479_1	CID2	Notropis buchanani	missed	rule-strict	R:tm	3	1		54.0		55.0
+taqman	MG872930_1	FVR2	Faxonius durelli	missed	rule-strict	R:3prime	2	1				55.0
+taqman	MT192786_1	FVR2	Faxonius limosus	missed	not-modelled	P:tm	2	1	58.5	62.5	50.6	55.0
+taqman	MG872937_1	FVR2	Faxonius peruncus	missed	not-modelled	P:tm	1	1	62.8	62.5	54.0	55.0
+taqman	MG872952_1	FVR2	Faxonius placidus	missed	rule-strict	P:tm R:3prime	3	2			48.9	55.0
+taqman	MG872940_1	FVR2	Faxonius quadruncus	missed	not-modelled	P:tm	1	2	62.8	62.5	48.9	55.0
+taqman	AP011276_1	HYPO	Chrosomus erythrogaster	missed	rule-strict	F:tm R:3prime	7	1	52.2			55.0
+taqman	MG570427_1	HYPO	Cyprinus carpio	missed	not-modelled	P:tm	4	1	58.7	59.5	54.0	55.0
+taqman	JN026761_1	HYPO	Hesperoleucus symmetricus	missed	rule-strict	R:tm	5	2		54.8		55.0
+taqman	JN026790_1	HYPO	Hybognathus placitus	missed	rule-strict	F:tm	7	2	50.1			55.0
+taqman	MG806763_1	HYPO	Hybognathus regius	missed	rule-strict	R:3prime	7	2				55.0
+taqman	JN027119_1	HYPO	Lythrurus atrapiculus	missed	rule-strict	F:tm	6	3	51.8			55.0
+taqman	JN027125_1	HYPO	Lythrurus bellus	missed	rule-strict	F:3prime	5	3				55.0
+taqman	JN027429_1	HYPO	Notropis atherinoides	missed	rule-strict	F:tm	8	1	47.2			55.0
+taqman	JN027479_1	HYPO	Notropis buchanani	missed	not-modelled	P:tm	4	3	62.1	57.1	43.8	55.0
+taqman	JN027602_1	HYPO	Notropis mekistocholas	missed	not-modelled	P:tm	5	1	58.4	55.7	54.3	55.0
+taqman	KX238179_1	PCLA	Procambarus bivittatus	missed	rule-strict	F:3prime	3	2				55.0
+taqman	KP976369_1	PCLA	Procambarus clarkii	missed	not-modelled	P:tm	0	1	63.5	64.0	51.6	55.0
+taqman	KX238195_1	PCLA	Procambarus howellae	missed	not-modelled	P:tm	3	3	60.9	60.3	34.2	55.0
+taqman	KX238227_1	PCLA	Procambarus rogersi	missed	not-modelled	P:tm	2	2	57.4	64.0	46.1	55.0
+taqman	LT827413_1	TSC1	Graptemys ernsti	missed	rule-strict	F:3prime R:3prime	3	3				55.0
+taqman	LT827423_1	TSC1	Graptemys geographica	missed	not-modelled	P:tm	1	3	64.8	61.3	38.5	55.0
+taqman	LT827433_1	TSC1	Graptemys nigrinoda	missed	rule-strict	F:3prime	2	3				55.0
+taqman	LT827474_1	TSC1	Graptemys pulchra	missed	rule-strict	F:3prime R:3prime	2	3				55.0
+taqman	FR717131_1	TSC1	Trachemys scripta	missed	not-modelled	P:tm	0	0	64.8	64.5	53.9	55.0
+taqman	FJ770587_1	TSC2	Chrysemys picta	missed	rule-strict	F:3prime	1	1				55.0
+taqman	FJ770594_1	TSC2	Glyptemys insculpta	missed	not-modelled	P:tm	1	3	62.9	56.8	47.8	55.0
+taqman	LT827406_1	TSC2	Graptemys barbouri	missed	not-modelled	P:tm	1	1	59.6	61.9	52.0	55.0
+taqman	LT827423_1	TSC2	Graptemys geographica	missed	not-modelled	P:tm	2	1	59.6	56.7	52.0	55.0
+taqman	LT827474_1	TSC2	Graptemys pulchra	missed	not-modelled	P:tm	1	2	59.6	61.9	52.0	55.0
+taqman	GQ395715_1	TSC2	Pseudemys alabamensis	missed	rule-strict	R:tm	3	1		52.1		55.0
+taqman	EU787034_1	TSC3	Emydoidea blandingii	missed	rule-strict	F:tm R:3prime	4	2	43.3			55.0
+taqman	LT827406_1	TSC3	Graptemys barbouri	missed	rule-strict	R:3prime	2	2				55.0
+taqman	LT827413_1	TSC3	Graptemys ernsti	missed	not-modelled	P:tm	1	2	55.5	62.5	50.5	55.0
+taqman	LT827429_1	TSC3	Graptemys gibbonsi	missed	not-modelled	P:tm	1	3	55.5	62.5	42.8	55.0
+taqman	LT827433_1	TSC3	Graptemys nigrinoda	missed	not-modelled	P:tm	1	1	55.5	62.5	51.6	55.0
+taqman	HE590305_1	TSC3	Malaclemys terrapin	missed	rule-strict	F:3prime	1	1				55.0
+taqman	GQ395715_1	TSC3	Pseudemys alabamensis	missed	rule-strict	R:3prime	1	2				55.0
+taqman	GQ395710_1	TSC3	Pseudemys suwanniensis	missed	rule-strict	F:3prime R:3prime	2	2				55.0
+taqman	HE590319_1	TSC3	Trachemys callirostris	missed	rule-strict	R:3prime	2	1				55.0
+taqman	HE590338_1	TSC3	Trachemys dorbigni	missed	not-modelled	P:tm	1	2	55.5	62.5	51.6	55.0
+taqman	LT827406_1	TSC4	Graptemys barbouri	missed	rule-strict	F:3prime	3	2				55.0
+taqman	LT827423_1	TSC4	Graptemys geographica	missed	rule-strict	R:tm	4	3		51.8		55.0
+taqman	HE590305_1	TSC4	Malaclemys terrapin	missed	rule-strict	R:tm	3	3		51.8		55.0
+taqman	HE590319_1	TSC4	Trachemys callirostris	missed	not-modelled	P:tm	4	2	58.3	57.6	47.0	55.0
+taqman	HE590350_1	TSC4	Trachemys gaigeae	missed	not-modelled	P:tm	1	2	64.2	59.4	50.3	55.0

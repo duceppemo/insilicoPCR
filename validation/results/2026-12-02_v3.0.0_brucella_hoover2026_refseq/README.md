@@ -9,8 +9,9 @@ those of levels 1 and 2.
 
 The four probe assays at `ta=62` on 1,794 RefSeq assemblies: every assembly of the eight classical species the
 paper ran at the bench, with the six labels the paper itself revises (its Table S5), and the relatives of the
-genus. 1,371 genomes are scored (5,484 pairs). Not scored: the 418 of species the paper did not run, and five
-whose label BrucellaID's curation doubts on distance and MLST, left out beforehand.
+genus. 1,371 genomes are scored (5,484 pairs). Not scored: 399 genomes of species the paper did not run, and the 24
+that BrucellaID's curation lists on distance and MLST, left out beforehand (five of them carry the label of a
+species the paper ran).
 
 ```bash
 python3 -I validation/level3/brucella_hoover2026/build_refseq.py $WORK <folder of the panel's genomes>

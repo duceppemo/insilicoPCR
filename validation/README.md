@@ -5,6 +5,7 @@ says. This folder checks something else: that what it says agrees with **laborat
 
 [`PROTOCOL.md`](PROTOCOL.md) states what is run and how a result is scored. It was committed before the first
 run. Read it first.
+[`SUMMARY.md`](SUMMARY.md) reads the records side by side.
 
 ## Data sets
 

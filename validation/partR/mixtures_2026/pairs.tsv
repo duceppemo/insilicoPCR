@@ -1,0 +1,15 @@
+pair	set	part	total_pairs	major_run	minor_run	major_cut	minor_cut	why
+E1	E	settle	1000000	ERR1948983	ERR1949060			major arpA only (A), minor chuA yjaA TspE4.C2 (B2): three assays of the minor alone
+E2	E	settle	1000000	ERR1949061	ERR1948974			major chuA yjaA TspE4.C2 (B2), minor arpA only (A): arpA of the minor alone
+E3	E	settle	1000000	ERR1948962	ERR1948987			major arpA yjaA (A), minor arpA TspE4.C2 (B1): TspE4.C2 of the minor alone
+E4	E	judge	1000000	ERR1948988	ERR1949066			major arpA TspE4.C2 (B1), minor chuA yjaA TspE4.C2 (B2): chuA and yjaA of the minor alone
+E5	E	judge	1000000	ERR1949069	ERR1948968			major chuA yjaA TspE4.C2 (B2), minor arpA yjaA (A): arpA of the minor alone
+E6	E	judge	1000000	ERR1949022	ERR1948969			major arpA chuA (D or E), minor arpA yjaA (A): yjaA of the minor alone
+E7	E	judge	1000000	ERR1949020	ERR1949019			major arpA only (A), minor arpA TspE4.C2 (B1): TspE4.C2 of the minor alone
+E8	E	judge	1000000	ERR1949074	ERR1949106			major chuA yjaA TspE4.C2 (B2), minor arpA TspE4.C2 (B1): arpA of the minor alone
+B1	B	settle	1000000	ERR471314	SRR651210			major B. abortus, minor B. suis, reads of 100 and 101 bases: BS of the minor alone
+B2	B	judge	1000000	SRR867711	ERR471315			major B. suis, minor B. abortus, reads of 101 and 100 bases: BA of the minor alone
+B3	B	settle	500000	ERR2938669	ERR2938678			major B. suis, minor B. abortus, reads of up to 251 bases: BA of the minor alone
+B4	B	judge	500000	ERR2993152	ERR2993145			major B. abortus, minor B. suis, reads of up to 301 bases: BS of the minor alone
+B5	B	settle	1000000	ERR471315	SRR31560207		100	major B. abortus (100 bases), minor B. melitensis cut to its first 100 bases: BM_10 of the minor alone
+B6	B	judge	1000000	SRR867711	SRR11526759		101	major B. suis (101 bases), minor B. melitensis cut to its first 101 bases: BM_10 of the minor alone

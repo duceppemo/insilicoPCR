@@ -1,0 +1,497 @@
+sample	assay	set	pair	part	share_minor	role	kind	true_share	present	without_rejected_assembly	without_rejected_reads
+pure-ERR1948983	arpA	E	E1	settle	0	major-only	one-refused-tm	100	yes	R:tm	R:3prime
+pure-ERR1948983	chuA	E	E1	settle	0	minor-only	none-accepted	0	no	F:3prime R:3prime	F:tm R:3prime
+pure-ERR1948983	yjaA	E	E1	settle	0	minor-only	none-accepted	0	no	F:3prime R:3prime	F:3prime R:tm
+pure-ERR1948983	TspE4C2	E	E1	settle	0	minor-only	one-refused-3prime	0	no	F:3prime	F:3prime
+pure-ERR1949060	arpA	E	E1	settle	100	major-only	one-refused-tm	0	no	R:tm	R:3prime
+pure-ERR1949060	chuA	E	E1	settle	100	minor-only	none-accepted	100	yes	F:3prime R:3prime	F:tm R:3prime
+pure-ERR1949060	yjaA	E	E1	settle	100	minor-only	none-accepted	100	yes	F:3prime R:3prime	F:3prime R:tm
+pure-ERR1949060	TspE4C2	E	E1	settle	100	minor-only	one-refused-3prime	100	yes	F:3prime	F:3prime
+E1-minor50	arpA	E	E1	settle	50	major-only	one-refused-tm	50	yes	R:tm	R:3prime
+E1-minor50	chuA	E	E1	settle	50	minor-only	none-accepted	50	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor50	yjaA	E	E1	settle	50	minor-only	none-accepted	50	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor50	TspE4C2	E	E1	settle	50	minor-only	one-refused-3prime	50	yes	F:3prime	F:3prime
+E1-minor30	arpA	E	E1	settle	30	major-only	one-refused-tm	70	yes	R:tm	R:3prime
+E1-minor30	chuA	E	E1	settle	30	minor-only	none-accepted	30	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor30	yjaA	E	E1	settle	30	minor-only	none-accepted	30	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor30	TspE4C2	E	E1	settle	30	minor-only	one-refused-3prime	30	yes	F:3prime	F:3prime
+E1-minor20	arpA	E	E1	settle	20	major-only	one-refused-tm	80	yes	R:tm	R:3prime
+E1-minor20	chuA	E	E1	settle	20	minor-only	none-accepted	20	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor20	yjaA	E	E1	settle	20	minor-only	none-accepted	20	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor20	TspE4C2	E	E1	settle	20	minor-only	one-refused-3prime	20	yes	F:3prime	F:3prime
+E1-minor10	arpA	E	E1	settle	10	major-only	one-refused-tm	90	yes	R:tm	R:3prime
+E1-minor10	chuA	E	E1	settle	10	minor-only	none-accepted	10	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor10	yjaA	E	E1	settle	10	minor-only	none-accepted	10	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor10	TspE4C2	E	E1	settle	10	minor-only	one-refused-3prime	10	yes	F:3prime	F:3prime
+E1-minor05	arpA	E	E1	settle	5	major-only	one-refused-tm	95	yes	R:tm	R:3prime
+E1-minor05	chuA	E	E1	settle	5	minor-only	none-accepted	5	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor05	yjaA	E	E1	settle	5	minor-only	none-accepted	5	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor05	TspE4C2	E	E1	settle	5	minor-only	one-refused-3prime	5	yes	F:3prime	F:3prime
+E1-minor02	arpA	E	E1	settle	2	major-only	one-refused-tm	98	yes	R:tm	R:3prime
+E1-minor02	chuA	E	E1	settle	2	minor-only	none-accepted	2	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor02	yjaA	E	E1	settle	2	minor-only	none-accepted	2	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor02	TspE4C2	E	E1	settle	2	minor-only	one-refused-3prime	2	yes	F:3prime	F:3prime
+E1-minor01	arpA	E	E1	settle	1	major-only	one-refused-tm	99	yes	R:tm	R:3prime
+E1-minor01	chuA	E	E1	settle	1	minor-only	none-accepted	1	yes	F:3prime R:3prime	F:tm R:3prime
+E1-minor01	yjaA	E	E1	settle	1	minor-only	none-accepted	1	yes	F:3prime R:3prime	F:3prime R:tm
+E1-minor01	TspE4C2	E	E1	settle	1	minor-only	one-refused-3prime	1	yes	F:3prime	F:3prime
+pure-ERR1949061	arpA	E	E2	settle	0	minor-only	one-refused-tm	0	no	R:tm	R:3prime
+pure-ERR1949061	chuA	E	E2	settle	0	major-only	none-accepted	100	yes	F:3prime R:tm	F:tm R:3prime
+pure-ERR1949061	yjaA	E	E2	settle	0	major-only	none-accepted	100	yes	F:tm R:tm	F:3prime R:3prime
+pure-ERR1949061	TspE4C2	E	E2	settle	0	major-only	one-refused-3prime	100	yes	F:3prime	F:tm
+pure-ERR1948974	arpA	E	E2	settle	100	minor-only	one-refused-tm	100	yes	R:tm	R:3prime
+pure-ERR1948974	chuA	E	E2	settle	100	major-only	none-accepted	0	no	F:3prime R:tm	F:tm R:3prime
+pure-ERR1948974	yjaA	E	E2	settle	100	major-only	none-accepted	0	no	F:tm R:tm	F:3prime R:3prime
+pure-ERR1948974	TspE4C2	E	E2	settle	100	major-only	one-refused-3prime	0	no	F:3prime	F:tm
+E2-minor50	arpA	E	E2	settle	50	minor-only	one-refused-tm	50	yes	R:tm	R:3prime
+E2-minor50	chuA	E	E2	settle	50	major-only	none-accepted	50	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor50	yjaA	E	E2	settle	50	major-only	none-accepted	50	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor50	TspE4C2	E	E2	settle	50	major-only	one-refused-3prime	50	yes	F:3prime	F:tm
+E2-minor30	arpA	E	E2	settle	30	minor-only	one-refused-tm	30	yes	R:tm	R:3prime
+E2-minor30	chuA	E	E2	settle	30	major-only	none-accepted	70	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor30	yjaA	E	E2	settle	30	major-only	none-accepted	70	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor30	TspE4C2	E	E2	settle	30	major-only	one-refused-3prime	70	yes	F:3prime	F:tm
+E2-minor20	arpA	E	E2	settle	20	minor-only	one-refused-tm	20	yes	R:tm	R:3prime
+E2-minor20	chuA	E	E2	settle	20	major-only	none-accepted	80	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor20	yjaA	E	E2	settle	20	major-only	none-accepted	80	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor20	TspE4C2	E	E2	settle	20	major-only	one-refused-3prime	80	yes	F:3prime	F:tm
+E2-minor10	arpA	E	E2	settle	10	minor-only	one-refused-tm	10	yes	R:tm	R:3prime
+E2-minor10	chuA	E	E2	settle	10	major-only	none-accepted	90	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor10	yjaA	E	E2	settle	10	major-only	none-accepted	90	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor10	TspE4C2	E	E2	settle	10	major-only	one-refused-3prime	90	yes	F:3prime	F:tm
+E2-minor05	arpA	E	E2	settle	5	minor-only	one-refused-tm	5	yes	R:tm	R:3prime
+E2-minor05	chuA	E	E2	settle	5	major-only	none-accepted	95	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor05	yjaA	E	E2	settle	5	major-only	none-accepted	95	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor05	TspE4C2	E	E2	settle	5	major-only	one-refused-3prime	95	yes	F:3prime	F:tm
+E2-minor02	arpA	E	E2	settle	2	minor-only	one-refused-tm	2	yes	R:tm	R:3prime
+E2-minor02	chuA	E	E2	settle	2	major-only	none-accepted	98	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor02	yjaA	E	E2	settle	2	major-only	none-accepted	98	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor02	TspE4C2	E	E2	settle	2	major-only	one-refused-3prime	98	yes	F:3prime	F:tm
+E2-minor01	arpA	E	E2	settle	1	minor-only	one-refused-tm	1	yes	R:tm	R:3prime
+E2-minor01	chuA	E	E2	settle	1	major-only	none-accepted	99	yes	F:3prime R:tm	F:tm R:3prime
+E2-minor01	yjaA	E	E2	settle	1	major-only	none-accepted	99	yes	F:tm R:tm	F:3prime R:3prime
+E2-minor01	TspE4C2	E	E2	settle	1	major-only	one-refused-3prime	99	yes	F:3prime	F:tm
+pure-ERR1948962	arpA	E	E3	settle	0	both		100	yes		
+pure-ERR1948962	chuA	E	E3	settle	0	neither		0	no		
+pure-ERR1948962	yjaA	E	E3	settle	0	major-only	none-accepted	100	yes	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1948962	TspE4C2	E	E3	settle	0	minor-only	one-refused-3prime	0	no	F:3prime	F:3prime
+pure-ERR1948987	arpA	E	E3	settle	100	both		100	yes		
+pure-ERR1948987	chuA	E	E3	settle	100	neither		0	no		
+pure-ERR1948987	yjaA	E	E3	settle	100	major-only	none-accepted	0	no	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1948987	TspE4C2	E	E3	settle	100	minor-only	one-refused-3prime	100	yes	F:3prime	F:3prime
+E3-minor50	arpA	E	E3	settle	50	both		100	yes		
+E3-minor50	chuA	E	E3	settle	50	neither		0	no		
+E3-minor50	yjaA	E	E3	settle	50	major-only	none-accepted	50	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor50	TspE4C2	E	E3	settle	50	minor-only	one-refused-3prime	50	yes	F:3prime	F:3prime
+E3-minor30	arpA	E	E3	settle	30	both		100	yes		
+E3-minor30	chuA	E	E3	settle	30	neither		0	no		
+E3-minor30	yjaA	E	E3	settle	30	major-only	none-accepted	70	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor30	TspE4C2	E	E3	settle	30	minor-only	one-refused-3prime	30	yes	F:3prime	F:3prime
+E3-minor20	arpA	E	E3	settle	20	both		100	yes		
+E3-minor20	chuA	E	E3	settle	20	neither		0	no		
+E3-minor20	yjaA	E	E3	settle	20	major-only	none-accepted	80	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor20	TspE4C2	E	E3	settle	20	minor-only	one-refused-3prime	20	yes	F:3prime	F:3prime
+E3-minor10	arpA	E	E3	settle	10	both		100	yes		
+E3-minor10	chuA	E	E3	settle	10	neither		0	no		
+E3-minor10	yjaA	E	E3	settle	10	major-only	none-accepted	90	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor10	TspE4C2	E	E3	settle	10	minor-only	one-refused-3prime	10	yes	F:3prime	F:3prime
+E3-minor05	arpA	E	E3	settle	5	both		100	yes		
+E3-minor05	chuA	E	E3	settle	5	neither		0	no		
+E3-minor05	yjaA	E	E3	settle	5	major-only	none-accepted	95	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor05	TspE4C2	E	E3	settle	5	minor-only	one-refused-3prime	5	yes	F:3prime	F:3prime
+E3-minor02	arpA	E	E3	settle	2	both		100	yes		
+E3-minor02	chuA	E	E3	settle	2	neither		0	no		
+E3-minor02	yjaA	E	E3	settle	2	major-only	none-accepted	98	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor02	TspE4C2	E	E3	settle	2	minor-only	one-refused-3prime	2	yes	F:3prime	F:3prime
+E3-minor01	arpA	E	E3	settle	1	both		100	yes		
+E3-minor01	chuA	E	E3	settle	1	neither		0	no		
+E3-minor01	yjaA	E	E3	settle	1	major-only	none-accepted	99	yes	F:3prime R:3prime	F:3prime R:3prime
+E3-minor01	TspE4C2	E	E3	settle	1	minor-only	one-refused-3prime	1	yes	F:3prime	F:3prime
+pure-ERR1948988	arpA	E	E4	judge	0	major-only	one-refused-tm	100	yes	R:tm	R:tm
+pure-ERR1948988	chuA	E	E4	judge	0	minor-only	none-accepted	0	no	F:3prime R:3prime	F:tm R:tm
+pure-ERR1948988	yjaA	E	E4	judge	0	minor-only	none-accepted	0	no	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1948988	TspE4C2	E	E4	judge	0	both		100	yes		
+pure-ERR1949066	arpA	E	E4	judge	100	major-only	one-refused-tm	0	no	R:tm	R:tm
+pure-ERR1949066	chuA	E	E4	judge	100	minor-only	none-accepted	100	yes	F:3prime R:3prime	F:tm R:tm
+pure-ERR1949066	yjaA	E	E4	judge	100	minor-only	none-accepted	100	yes	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1949066	TspE4C2	E	E4	judge	100	both		100	yes		
+E4-minor50	arpA	E	E4	judge	50	major-only	one-refused-tm	50	yes	R:tm	R:tm
+E4-minor50	chuA	E	E4	judge	50	minor-only	none-accepted	50	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor50	yjaA	E	E4	judge	50	minor-only	none-accepted	50	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor50	TspE4C2	E	E4	judge	50	both		100	yes		
+E4-minor30	arpA	E	E4	judge	30	major-only	one-refused-tm	70	yes	R:tm	R:tm
+E4-minor30	chuA	E	E4	judge	30	minor-only	none-accepted	30	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor30	yjaA	E	E4	judge	30	minor-only	none-accepted	30	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor30	TspE4C2	E	E4	judge	30	both		100	yes		
+E4-minor20	arpA	E	E4	judge	20	major-only	one-refused-tm	80	yes	R:tm	R:tm
+E4-minor20	chuA	E	E4	judge	20	minor-only	none-accepted	20	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor20	yjaA	E	E4	judge	20	minor-only	none-accepted	20	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor20	TspE4C2	E	E4	judge	20	both		100	yes		
+E4-minor10	arpA	E	E4	judge	10	major-only	one-refused-tm	90	yes	R:tm	R:tm
+E4-minor10	chuA	E	E4	judge	10	minor-only	none-accepted	10	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor10	yjaA	E	E4	judge	10	minor-only	none-accepted	10	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor10	TspE4C2	E	E4	judge	10	both		100	yes		
+E4-minor05	arpA	E	E4	judge	5	major-only	one-refused-tm	95	yes	R:tm	R:tm
+E4-minor05	chuA	E	E4	judge	5	minor-only	none-accepted	5	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor05	yjaA	E	E4	judge	5	minor-only	none-accepted	5	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor05	TspE4C2	E	E4	judge	5	both		100	yes		
+E4-minor02	arpA	E	E4	judge	2	major-only	one-refused-tm	98	yes	R:tm	R:tm
+E4-minor02	chuA	E	E4	judge	2	minor-only	none-accepted	2	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor02	yjaA	E	E4	judge	2	minor-only	none-accepted	2	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor02	TspE4C2	E	E4	judge	2	both		100	yes		
+E4-minor01	arpA	E	E4	judge	1	major-only	one-refused-tm	99	yes	R:tm	R:tm
+E4-minor01	chuA	E	E4	judge	1	minor-only	none-accepted	1	yes	F:3prime R:3prime	F:tm R:tm
+E4-minor01	yjaA	E	E4	judge	1	minor-only	none-accepted	1	yes	F:3prime R:3prime	F:3prime R:3prime
+E4-minor01	TspE4C2	E	E4	judge	1	both		100	yes		
+pure-ERR1949069	arpA	E	E5	judge	0	minor-only	one-refused-tm	0	no	R:tm	R:tm
+pure-ERR1949069	chuA	E	E5	judge	0	major-only	none-accepted	100	yes	F:3prime R:tm	F:tm R:tm
+pure-ERR1949069	yjaA	E	E5	judge	0	both		100	yes		
+pure-ERR1949069	TspE4C2	E	E5	judge	0	major-only	one-refused-3prime	100	yes	F:3prime	F:tm
+pure-ERR1948968	arpA	E	E5	judge	100	minor-only	one-refused-tm	100	yes	R:tm	R:tm
+pure-ERR1948968	chuA	E	E5	judge	100	major-only	none-accepted	0	no	F:3prime R:tm	F:tm R:tm
+pure-ERR1948968	yjaA	E	E5	judge	100	both		100	yes		
+pure-ERR1948968	TspE4C2	E	E5	judge	100	major-only	one-refused-3prime	0	no	F:3prime	F:tm
+E5-minor50	arpA	E	E5	judge	50	minor-only	one-refused-tm	50	yes	R:tm	R:tm
+E5-minor50	chuA	E	E5	judge	50	major-only	none-accepted	50	yes	F:3prime R:tm	F:tm R:tm
+E5-minor50	yjaA	E	E5	judge	50	both		100	yes		
+E5-minor50	TspE4C2	E	E5	judge	50	major-only	one-refused-3prime	50	yes	F:3prime	F:tm
+E5-minor30	arpA	E	E5	judge	30	minor-only	one-refused-tm	30	yes	R:tm	R:tm
+E5-minor30	chuA	E	E5	judge	30	major-only	none-accepted	70	yes	F:3prime R:tm	F:tm R:tm
+E5-minor30	yjaA	E	E5	judge	30	both		100	yes		
+E5-minor30	TspE4C2	E	E5	judge	30	major-only	one-refused-3prime	70	yes	F:3prime	F:tm
+E5-minor20	arpA	E	E5	judge	20	minor-only	one-refused-tm	20	yes	R:tm	R:tm
+E5-minor20	chuA	E	E5	judge	20	major-only	none-accepted	80	yes	F:3prime R:tm	F:tm R:tm
+E5-minor20	yjaA	E	E5	judge	20	both		100	yes		
+E5-minor20	TspE4C2	E	E5	judge	20	major-only	one-refused-3prime	80	yes	F:3prime	F:tm
+E5-minor10	arpA	E	E5	judge	10	minor-only	one-refused-tm	10	yes	R:tm	R:tm
+E5-minor10	chuA	E	E5	judge	10	major-only	none-accepted	90	yes	F:3prime R:tm	F:tm R:tm
+E5-minor10	yjaA	E	E5	judge	10	both		100	yes		
+E5-minor10	TspE4C2	E	E5	judge	10	major-only	one-refused-3prime	90	yes	F:3prime	F:tm
+E5-minor05	arpA	E	E5	judge	5	minor-only	one-refused-tm	5	yes	R:tm	R:tm
+E5-minor05	chuA	E	E5	judge	5	major-only	none-accepted	95	yes	F:3prime R:tm	F:tm R:tm
+E5-minor05	yjaA	E	E5	judge	5	both		100	yes		
+E5-minor05	TspE4C2	E	E5	judge	5	major-only	one-refused-3prime	95	yes	F:3prime	F:tm
+E5-minor02	arpA	E	E5	judge	2	minor-only	one-refused-tm	2	yes	R:tm	R:tm
+E5-minor02	chuA	E	E5	judge	2	major-only	none-accepted	98	yes	F:3prime R:tm	F:tm R:tm
+E5-minor02	yjaA	E	E5	judge	2	both		100	yes		
+E5-minor02	TspE4C2	E	E5	judge	2	major-only	one-refused-3prime	98	yes	F:3prime	F:tm
+E5-minor01	arpA	E	E5	judge	1	minor-only	one-refused-tm	1	yes	R:tm	R:tm
+E5-minor01	chuA	E	E5	judge	1	major-only	none-accepted	99	yes	F:3prime R:tm	F:tm R:tm
+E5-minor01	yjaA	E	E5	judge	1	both		100	yes		
+E5-minor01	TspE4C2	E	E5	judge	1	major-only	one-refused-3prime	99	yes	F:3prime	F:tm
+pure-ERR1949022	arpA	E	E6	judge	0	both		100	yes		
+pure-ERR1949022	chuA	E	E6	judge	0	major-only	none-accepted	100	yes	F:tm R:tm	F:tm R:tm
+pure-ERR1949022	yjaA	E	E6	judge	0	minor-only	none-accepted	0	no	F:3prime R:3prime	F:tm R:tm
+pure-ERR1949022	TspE4C2	E	E6	judge	0	neither		0	no		
+pure-ERR1948969	arpA	E	E6	judge	100	both		100	yes		
+pure-ERR1948969	chuA	E	E6	judge	100	major-only	none-accepted	0	no	F:tm R:tm	F:tm R:tm
+pure-ERR1948969	yjaA	E	E6	judge	100	minor-only	none-accepted	100	yes	F:3prime R:3prime	F:tm R:tm
+pure-ERR1948969	TspE4C2	E	E6	judge	100	neither		0	no		
+E6-minor50	arpA	E	E6	judge	50	both		100	yes		
+E6-minor50	chuA	E	E6	judge	50	major-only	none-accepted	50	yes	F:tm R:tm	F:tm R:tm
+E6-minor50	yjaA	E	E6	judge	50	minor-only	none-accepted	50	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor50	TspE4C2	E	E6	judge	50	neither		0	no		
+E6-minor30	arpA	E	E6	judge	30	both		100	yes		
+E6-minor30	chuA	E	E6	judge	30	major-only	none-accepted	70	yes	F:tm R:tm	F:tm R:tm
+E6-minor30	yjaA	E	E6	judge	30	minor-only	none-accepted	30	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor30	TspE4C2	E	E6	judge	30	neither		0	no		
+E6-minor20	arpA	E	E6	judge	20	both		100	yes		
+E6-minor20	chuA	E	E6	judge	20	major-only	none-accepted	80	yes	F:tm R:tm	F:tm R:tm
+E6-minor20	yjaA	E	E6	judge	20	minor-only	none-accepted	20	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor20	TspE4C2	E	E6	judge	20	neither		0	no		
+E6-minor10	arpA	E	E6	judge	10	both		100	yes		
+E6-minor10	chuA	E	E6	judge	10	major-only	none-accepted	90	yes	F:tm R:tm	F:tm R:tm
+E6-minor10	yjaA	E	E6	judge	10	minor-only	none-accepted	10	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor10	TspE4C2	E	E6	judge	10	neither		0	no		
+E6-minor05	arpA	E	E6	judge	5	both		100	yes		
+E6-minor05	chuA	E	E6	judge	5	major-only	none-accepted	95	yes	F:tm R:tm	F:tm R:tm
+E6-minor05	yjaA	E	E6	judge	5	minor-only	none-accepted	5	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor05	TspE4C2	E	E6	judge	5	neither		0	no		
+E6-minor02	arpA	E	E6	judge	2	both		100	yes		
+E6-minor02	chuA	E	E6	judge	2	major-only	none-accepted	98	yes	F:tm R:tm	F:tm R:tm
+E6-minor02	yjaA	E	E6	judge	2	minor-only	none-accepted	2	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor02	TspE4C2	E	E6	judge	2	neither		0	no		
+E6-minor01	arpA	E	E6	judge	1	both		100	yes		
+E6-minor01	chuA	E	E6	judge	1	major-only	none-accepted	99	yes	F:tm R:tm	F:tm R:tm
+E6-minor01	yjaA	E	E6	judge	1	minor-only	none-accepted	1	yes	F:3prime R:3prime	F:tm R:tm
+E6-minor01	TspE4C2	E	E6	judge	1	neither		0	no		
+pure-ERR1949020	arpA	E	E7	judge	0	both		100	yes		
+pure-ERR1949020	chuA	E	E7	judge	0	neither		0	no		
+pure-ERR1949020	yjaA	E	E7	judge	0	neither		0	no		
+pure-ERR1949020	TspE4C2	E	E7	judge	0	minor-only	one-refused-3prime	0	no	F:3prime	F:3prime
+pure-ERR1949019	arpA	E	E7	judge	100	both		100	yes		
+pure-ERR1949019	chuA	E	E7	judge	100	neither		0	no		
+pure-ERR1949019	yjaA	E	E7	judge	100	neither		0	no		
+pure-ERR1949019	TspE4C2	E	E7	judge	100	minor-only	one-refused-3prime	100	yes	F:3prime	F:3prime
+E7-minor50	arpA	E	E7	judge	50	both		100	yes		
+E7-minor50	chuA	E	E7	judge	50	neither		0	no		
+E7-minor50	yjaA	E	E7	judge	50	neither		0	no		
+E7-minor50	TspE4C2	E	E7	judge	50	minor-only	one-refused-3prime	50	yes	F:3prime	F:3prime
+E7-minor30	arpA	E	E7	judge	30	both		100	yes		
+E7-minor30	chuA	E	E7	judge	30	neither		0	no		
+E7-minor30	yjaA	E	E7	judge	30	neither		0	no		
+E7-minor30	TspE4C2	E	E7	judge	30	minor-only	one-refused-3prime	30	yes	F:3prime	F:3prime
+E7-minor20	arpA	E	E7	judge	20	both		100	yes		
+E7-minor20	chuA	E	E7	judge	20	neither		0	no		
+E7-minor20	yjaA	E	E7	judge	20	neither		0	no		
+E7-minor20	TspE4C2	E	E7	judge	20	minor-only	one-refused-3prime	20	yes	F:3prime	F:3prime
+E7-minor10	arpA	E	E7	judge	10	both		100	yes		
+E7-minor10	chuA	E	E7	judge	10	neither		0	no		
+E7-minor10	yjaA	E	E7	judge	10	neither		0	no		
+E7-minor10	TspE4C2	E	E7	judge	10	minor-only	one-refused-3prime	10	yes	F:3prime	F:3prime
+E7-minor05	arpA	E	E7	judge	5	both		100	yes		
+E7-minor05	chuA	E	E7	judge	5	neither		0	no		
+E7-minor05	yjaA	E	E7	judge	5	neither		0	no		
+E7-minor05	TspE4C2	E	E7	judge	5	minor-only	one-refused-3prime	5	yes	F:3prime	F:3prime
+E7-minor02	arpA	E	E7	judge	2	both		100	yes		
+E7-minor02	chuA	E	E7	judge	2	neither		0	no		
+E7-minor02	yjaA	E	E7	judge	2	neither		0	no		
+E7-minor02	TspE4C2	E	E7	judge	2	minor-only	one-refused-3prime	2	yes	F:3prime	F:3prime
+E7-minor01	arpA	E	E7	judge	1	both		100	yes		
+E7-minor01	chuA	E	E7	judge	1	neither		0	no		
+E7-minor01	yjaA	E	E7	judge	1	neither		0	no		
+E7-minor01	TspE4C2	E	E7	judge	1	minor-only	one-refused-3prime	1	yes	F:3prime	F:3prime
+pure-ERR1949074	arpA	E	E8	judge	0	minor-only	one-refused-tm	0	no	R:tm	R:3prime
+pure-ERR1949074	chuA	E	E8	judge	0	major-only	none-accepted	100	yes	F:3prime R:3prime	F:tm R:tm
+pure-ERR1949074	yjaA	E	E8	judge	0	major-only	none-accepted	100	yes	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1949074	TspE4C2	E	E8	judge	0	both		100	yes		
+pure-ERR1949106	arpA	E	E8	judge	100	minor-only	one-refused-tm	100	yes	R:tm	R:3prime
+pure-ERR1949106	chuA	E	E8	judge	100	major-only	none-accepted	0	no	F:3prime R:3prime	F:tm R:tm
+pure-ERR1949106	yjaA	E	E8	judge	100	major-only	none-accepted	0	no	F:3prime R:3prime	F:3prime R:3prime
+pure-ERR1949106	TspE4C2	E	E8	judge	100	both		100	yes		
+E8-minor50	arpA	E	E8	judge	50	minor-only	one-refused-tm	50	yes	R:tm	R:3prime
+E8-minor50	chuA	E	E8	judge	50	major-only	none-accepted	50	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor50	yjaA	E	E8	judge	50	major-only	none-accepted	50	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor50	TspE4C2	E	E8	judge	50	both		100	yes		
+E8-minor30	arpA	E	E8	judge	30	minor-only	one-refused-tm	30	yes	R:tm	R:3prime
+E8-minor30	chuA	E	E8	judge	30	major-only	none-accepted	70	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor30	yjaA	E	E8	judge	30	major-only	none-accepted	70	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor30	TspE4C2	E	E8	judge	30	both		100	yes		
+E8-minor20	arpA	E	E8	judge	20	minor-only	one-refused-tm	20	yes	R:tm	R:3prime
+E8-minor20	chuA	E	E8	judge	20	major-only	none-accepted	80	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor20	yjaA	E	E8	judge	20	major-only	none-accepted	80	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor20	TspE4C2	E	E8	judge	20	both		100	yes		
+E8-minor10	arpA	E	E8	judge	10	minor-only	one-refused-tm	10	yes	R:tm	R:3prime
+E8-minor10	chuA	E	E8	judge	10	major-only	none-accepted	90	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor10	yjaA	E	E8	judge	10	major-only	none-accepted	90	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor10	TspE4C2	E	E8	judge	10	both		100	yes		
+E8-minor05	arpA	E	E8	judge	5	minor-only	one-refused-tm	5	yes	R:tm	R:3prime
+E8-minor05	chuA	E	E8	judge	5	major-only	none-accepted	95	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor05	yjaA	E	E8	judge	5	major-only	none-accepted	95	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor05	TspE4C2	E	E8	judge	5	both		100	yes		
+E8-minor02	arpA	E	E8	judge	2	minor-only	one-refused-tm	2	yes	R:tm	R:3prime
+E8-minor02	chuA	E	E8	judge	2	major-only	none-accepted	98	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor02	yjaA	E	E8	judge	2	major-only	none-accepted	98	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor02	TspE4C2	E	E8	judge	2	both		100	yes		
+E8-minor01	arpA	E	E8	judge	1	minor-only	one-refused-tm	1	yes	R:tm	R:3prime
+E8-minor01	chuA	E	E8	judge	1	major-only	none-accepted	99	yes	F:3prime R:3prime	F:tm R:tm
+E8-minor01	yjaA	E	E8	judge	1	major-only	none-accepted	99	yes	F:3prime R:3prime	F:3prime R:3prime
+E8-minor01	TspE4C2	E	E8	judge	1	both		100	yes		
+pure-ERR471314	Bru_genus	B	B1	settle	0	both		100	yes		
+pure-ERR471314	BA	B	B1	settle	0	major-only	other-species	100	yes		
+pure-ERR471314	BM_10	B	B1	settle	0	neither		0	no		
+pure-ERR471314	BS	B	B1	settle	0	minor-only	other-species	0	no		
+pure-SRR651210	Bru_genus	B	B1	settle	100	both		100	yes		
+pure-SRR651210	BA	B	B1	settle	100	major-only	other-species	0	no		
+pure-SRR651210	BM_10	B	B1	settle	100	neither		0	no		
+pure-SRR651210	BS	B	B1	settle	100	minor-only	other-species	100	yes		
+B1-minor50	Bru_genus	B	B1	settle	50	both		100	yes		
+B1-minor50	BA	B	B1	settle	50	major-only	other-species	50	yes		
+B1-minor50	BM_10	B	B1	settle	50	neither		0	no		
+B1-minor50	BS	B	B1	settle	50	minor-only	other-species	50	yes		
+B1-minor30	Bru_genus	B	B1	settle	30	both		100	yes		
+B1-minor30	BA	B	B1	settle	30	major-only	other-species	70	yes		
+B1-minor30	BM_10	B	B1	settle	30	neither		0	no		
+B1-minor30	BS	B	B1	settle	30	minor-only	other-species	30	yes		
+B1-minor20	Bru_genus	B	B1	settle	20	both		100	yes		
+B1-minor20	BA	B	B1	settle	20	major-only	other-species	80	yes		
+B1-minor20	BM_10	B	B1	settle	20	neither		0	no		
+B1-minor20	BS	B	B1	settle	20	minor-only	other-species	20	yes		
+B1-minor10	Bru_genus	B	B1	settle	10	both		100	yes		
+B1-minor10	BA	B	B1	settle	10	major-only	other-species	90	yes		
+B1-minor10	BM_10	B	B1	settle	10	neither		0	no		
+B1-minor10	BS	B	B1	settle	10	minor-only	other-species	10	yes		
+B1-minor05	Bru_genus	B	B1	settle	5	both		100	yes		
+B1-minor05	BA	B	B1	settle	5	major-only	other-species	95	yes		
+B1-minor05	BM_10	B	B1	settle	5	neither		0	no		
+B1-minor05	BS	B	B1	settle	5	minor-only	other-species	5	yes		
+B1-minor02	Bru_genus	B	B1	settle	2	both		100	yes		
+B1-minor02	BA	B	B1	settle	2	major-only	other-species	98	yes		
+B1-minor02	BM_10	B	B1	settle	2	neither		0	no		
+B1-minor02	BS	B	B1	settle	2	minor-only	other-species	2	yes		
+B1-minor01	Bru_genus	B	B1	settle	1	both		100	yes		
+B1-minor01	BA	B	B1	settle	1	major-only	other-species	99	yes		
+B1-minor01	BM_10	B	B1	settle	1	neither		0	no		
+B1-minor01	BS	B	B1	settle	1	minor-only	other-species	1	yes		
+pure-SRR867711	Bru_genus	B	B2	judge	0	both		100	yes		
+pure-SRR867711	BA	B	B2	judge	0	minor-only	other-species	0	no		
+pure-SRR867711	BM_10	B	B2	judge	0	neither		0	no		
+pure-SRR867711	BS	B	B2	judge	0	major-only	other-species	100	yes		
+pure-ERR471315	Bru_genus	B	B2	judge	100	both		100	yes		
+pure-ERR471315	BA	B	B2	judge	100	minor-only	other-species	100	yes		
+pure-ERR471315	BM_10	B	B2	judge	100	neither		0	no		
+pure-ERR471315	BS	B	B2	judge	100	major-only	other-species	0	no		
+B2-minor50	Bru_genus	B	B2	judge	50	both		100	yes		
+B2-minor50	BA	B	B2	judge	50	minor-only	other-species	50	yes		
+B2-minor50	BM_10	B	B2	judge	50	neither		0	no		
+B2-minor50	BS	B	B2	judge	50	major-only	other-species	50	yes		
+B2-minor30	Bru_genus	B	B2	judge	30	both		100	yes		
+B2-minor30	BA	B	B2	judge	30	minor-only	other-species	30	yes		
+B2-minor30	BM_10	B	B2	judge	30	neither		0	no		
+B2-minor30	BS	B	B2	judge	30	major-only	other-species	70	yes		
+B2-minor20	Bru_genus	B	B2	judge	20	both		100	yes		
+B2-minor20	BA	B	B2	judge	20	minor-only	other-species	20	yes		
+B2-minor20	BM_10	B	B2	judge	20	neither		0	no		
+B2-minor20	BS	B	B2	judge	20	major-only	other-species	80	yes		
+B2-minor10	Bru_genus	B	B2	judge	10	both		100	yes		
+B2-minor10	BA	B	B2	judge	10	minor-only	other-species	10	yes		
+B2-minor10	BM_10	B	B2	judge	10	neither		0	no		
+B2-minor10	BS	B	B2	judge	10	major-only	other-species	90	yes		
+B2-minor05	Bru_genus	B	B2	judge	5	both		100	yes		
+B2-minor05	BA	B	B2	judge	5	minor-only	other-species	5	yes		
+B2-minor05	BM_10	B	B2	judge	5	neither		0	no		
+B2-minor05	BS	B	B2	judge	5	major-only	other-species	95	yes		
+B2-minor02	Bru_genus	B	B2	judge	2	both		100	yes		
+B2-minor02	BA	B	B2	judge	2	minor-only	other-species	2	yes		
+B2-minor02	BM_10	B	B2	judge	2	neither		0	no		
+B2-minor02	BS	B	B2	judge	2	major-only	other-species	98	yes		
+B2-minor01	Bru_genus	B	B2	judge	1	both		100	yes		
+B2-minor01	BA	B	B2	judge	1	minor-only	other-species	1	yes		
+B2-minor01	BM_10	B	B2	judge	1	neither		0	no		
+B2-minor01	BS	B	B2	judge	1	major-only	other-species	99	yes		
+pure-ERR2938669	Bru_genus	B	B3	settle	0	both		100	yes		
+pure-ERR2938669	BA	B	B3	settle	0	minor-only	other-species	0	no		
+pure-ERR2938669	BM_10	B	B3	settle	0	neither		0	no		
+pure-ERR2938669	BS	B	B3	settle	0	major-only	other-species	100	yes		
+pure-ERR2938678	Bru_genus	B	B3	settle	100	both		100	yes		
+pure-ERR2938678	BA	B	B3	settle	100	minor-only	other-species	100	yes		
+pure-ERR2938678	BM_10	B	B3	settle	100	neither		0	no		
+pure-ERR2938678	BS	B	B3	settle	100	major-only	other-species	0	no		
+B3-minor50	Bru_genus	B	B3	settle	50	both		100	yes		
+B3-minor50	BA	B	B3	settle	50	minor-only	other-species	50	yes		
+B3-minor50	BM_10	B	B3	settle	50	neither		0	no		
+B3-minor50	BS	B	B3	settle	50	major-only	other-species	50	yes		
+B3-minor30	Bru_genus	B	B3	settle	30	both		100	yes		
+B3-minor30	BA	B	B3	settle	30	minor-only	other-species	30	yes		
+B3-minor30	BM_10	B	B3	settle	30	neither		0	no		
+B3-minor30	BS	B	B3	settle	30	major-only	other-species	70	yes		
+B3-minor20	Bru_genus	B	B3	settle	20	both		100	yes		
+B3-minor20	BA	B	B3	settle	20	minor-only	other-species	20	yes		
+B3-minor20	BM_10	B	B3	settle	20	neither		0	no		
+B3-minor20	BS	B	B3	settle	20	major-only	other-species	80	yes		
+B3-minor10	Bru_genus	B	B3	settle	10	both		100	yes		
+B3-minor10	BA	B	B3	settle	10	minor-only	other-species	10	yes		
+B3-minor10	BM_10	B	B3	settle	10	neither		0	no		
+B3-minor10	BS	B	B3	settle	10	major-only	other-species	90	yes		
+B3-minor05	Bru_genus	B	B3	settle	5	both		100	yes		
+B3-minor05	BA	B	B3	settle	5	minor-only	other-species	5	yes		
+B3-minor05	BM_10	B	B3	settle	5	neither		0	no		
+B3-minor05	BS	B	B3	settle	5	major-only	other-species	95	yes		
+B3-minor02	Bru_genus	B	B3	settle	2	both		100	yes		
+B3-minor02	BA	B	B3	settle	2	minor-only	other-species	2	yes		
+B3-minor02	BM_10	B	B3	settle	2	neither		0	no		
+B3-minor02	BS	B	B3	settle	2	major-only	other-species	98	yes		
+B3-minor01	Bru_genus	B	B3	settle	1	both		100	yes		
+B3-minor01	BA	B	B3	settle	1	minor-only	other-species	1	yes		
+B3-minor01	BM_10	B	B3	settle	1	neither		0	no		
+B3-minor01	BS	B	B3	settle	1	major-only	other-species	99	yes		
+pure-ERR2993152	Bru_genus	B	B4	judge	0	both		100	yes		
+pure-ERR2993152	BA	B	B4	judge	0	major-only	other-species	100	yes		
+pure-ERR2993152	BM_10	B	B4	judge	0	neither		0	no		
+pure-ERR2993152	BS	B	B4	judge	0	minor-only	other-species	0	no		
+pure-ERR2993145	Bru_genus	B	B4	judge	100	both		100	yes		
+pure-ERR2993145	BA	B	B4	judge	100	major-only	other-species	0	no		
+pure-ERR2993145	BM_10	B	B4	judge	100	neither		0	no		
+pure-ERR2993145	BS	B	B4	judge	100	minor-only	other-species	100	yes		
+B4-minor50	Bru_genus	B	B4	judge	50	both		100	yes		
+B4-minor50	BA	B	B4	judge	50	major-only	other-species	50	yes		
+B4-minor50	BM_10	B	B4	judge	50	neither		0	no		
+B4-minor50	BS	B	B4	judge	50	minor-only	other-species	50	yes		
+B4-minor30	Bru_genus	B	B4	judge	30	both		100	yes		
+B4-minor30	BA	B	B4	judge	30	major-only	other-species	70	yes		
+B4-minor30	BM_10	B	B4	judge	30	neither		0	no		
+B4-minor30	BS	B	B4	judge	30	minor-only	other-species	30	yes		
+B4-minor20	Bru_genus	B	B4	judge	20	both		100	yes		
+B4-minor20	BA	B	B4	judge	20	major-only	other-species	80	yes		
+B4-minor20	BM_10	B	B4	judge	20	neither		0	no		
+B4-minor20	BS	B	B4	judge	20	minor-only	other-species	20	yes		
+B4-minor10	Bru_genus	B	B4	judge	10	both		100	yes		
+B4-minor10	BA	B	B4	judge	10	major-only	other-species	90	yes		
+B4-minor10	BM_10	B	B4	judge	10	neither		0	no		
+B4-minor10	BS	B	B4	judge	10	minor-only	other-species	10	yes		
+B4-minor05	Bru_genus	B	B4	judge	5	both		100	yes		
+B4-minor05	BA	B	B4	judge	5	major-only	other-species	95	yes		
+B4-minor05	BM_10	B	B4	judge	5	neither		0	no		
+B4-minor05	BS	B	B4	judge	5	minor-only	other-species	5	yes		
+B4-minor02	Bru_genus	B	B4	judge	2	both		100	yes		
+B4-minor02	BA	B	B4	judge	2	major-only	other-species	98	yes		
+B4-minor02	BM_10	B	B4	judge	2	neither		0	no		
+B4-minor02	BS	B	B4	judge	2	minor-only	other-species	2	yes		
+B4-minor01	Bru_genus	B	B4	judge	1	both		100	yes		
+B4-minor01	BA	B	B4	judge	1	major-only	other-species	99	yes		
+B4-minor01	BM_10	B	B4	judge	1	neither		0	no		
+B4-minor01	BS	B	B4	judge	1	minor-only	other-species	1	yes		
+pure-SRR31560207-cut100	Bru_genus	B	B5	settle	100	both		100	yes		
+pure-SRR31560207-cut100	BA	B	B5	settle	100	major-only	other-species	0	no		
+pure-SRR31560207-cut100	BM_10	B	B5	settle	100	minor-only	other-species	100	yes		
+pure-SRR31560207-cut100	BS	B	B5	settle	100	neither		0	no		
+B5-minor50	Bru_genus	B	B5	settle	50	both		100	yes		
+B5-minor50	BA	B	B5	settle	50	major-only	other-species	50	yes		
+B5-minor50	BM_10	B	B5	settle	50	minor-only	other-species	50	yes		
+B5-minor50	BS	B	B5	settle	50	neither		0	no		
+B5-minor30	Bru_genus	B	B5	settle	30	both		100	yes		
+B5-minor30	BA	B	B5	settle	30	major-only	other-species	70	yes		
+B5-minor30	BM_10	B	B5	settle	30	minor-only	other-species	30	yes		
+B5-minor30	BS	B	B5	settle	30	neither		0	no		
+B5-minor20	Bru_genus	B	B5	settle	20	both		100	yes		
+B5-minor20	BA	B	B5	settle	20	major-only	other-species	80	yes		
+B5-minor20	BM_10	B	B5	settle	20	minor-only	other-species	20	yes		
+B5-minor20	BS	B	B5	settle	20	neither		0	no		
+B5-minor10	Bru_genus	B	B5	settle	10	both		100	yes		
+B5-minor10	BA	B	B5	settle	10	major-only	other-species	90	yes		
+B5-minor10	BM_10	B	B5	settle	10	minor-only	other-species	10	yes		
+B5-minor10	BS	B	B5	settle	10	neither		0	no		
+B5-minor05	Bru_genus	B	B5	settle	5	both		100	yes		
+B5-minor05	BA	B	B5	settle	5	major-only	other-species	95	yes		
+B5-minor05	BM_10	B	B5	settle	5	minor-only	other-species	5	yes		
+B5-minor05	BS	B	B5	settle	5	neither		0	no		
+B5-minor02	Bru_genus	B	B5	settle	2	both		100	yes		
+B5-minor02	BA	B	B5	settle	2	major-only	other-species	98	yes		
+B5-minor02	BM_10	B	B5	settle	2	minor-only	other-species	2	yes		
+B5-minor02	BS	B	B5	settle	2	neither		0	no		
+B5-minor01	Bru_genus	B	B5	settle	1	both		100	yes		
+B5-minor01	BA	B	B5	settle	1	major-only	other-species	99	yes		
+B5-minor01	BM_10	B	B5	settle	1	minor-only	other-species	1	yes		
+B5-minor01	BS	B	B5	settle	1	neither		0	no		
+pure-SRR11526759-cut101	Bru_genus	B	B6	judge	100	both		100	yes		
+pure-SRR11526759-cut101	BA	B	B6	judge	100	neither		0	no		
+pure-SRR11526759-cut101	BM_10	B	B6	judge	100	minor-only	other-species	100	yes		
+pure-SRR11526759-cut101	BS	B	B6	judge	100	major-only	other-species	0	no		
+B6-minor50	Bru_genus	B	B6	judge	50	both		100	yes		
+B6-minor50	BA	B	B6	judge	50	neither		0	no		
+B6-minor50	BM_10	B	B6	judge	50	minor-only	other-species	50	yes		
+B6-minor50	BS	B	B6	judge	50	major-only	other-species	50	yes		
+B6-minor30	Bru_genus	B	B6	judge	30	both		100	yes		
+B6-minor30	BA	B	B6	judge	30	neither		0	no		
+B6-minor30	BM_10	B	B6	judge	30	minor-only	other-species	30	yes		
+B6-minor30	BS	B	B6	judge	30	major-only	other-species	70	yes		
+B6-minor20	Bru_genus	B	B6	judge	20	both		100	yes		
+B6-minor20	BA	B	B6	judge	20	neither		0	no		
+B6-minor20	BM_10	B	B6	judge	20	minor-only	other-species	20	yes		
+B6-minor20	BS	B	B6	judge	20	major-only	other-species	80	yes		
+B6-minor10	Bru_genus	B	B6	judge	10	both		100	yes		
+B6-minor10	BA	B	B6	judge	10	neither		0	no		
+B6-minor10	BM_10	B	B6	judge	10	minor-only	other-species	10	yes		
+B6-minor10	BS	B	B6	judge	10	major-only	other-species	90	yes		
+B6-minor05	Bru_genus	B	B6	judge	5	both		100	yes		
+B6-minor05	BA	B	B6	judge	5	neither		0	no		
+B6-minor05	BM_10	B	B6	judge	5	minor-only	other-species	5	yes		
+B6-minor05	BS	B	B6	judge	5	major-only	other-species	95	yes		
+B6-minor02	Bru_genus	B	B6	judge	2	both		100	yes		
+B6-minor02	BA	B	B6	judge	2	neither		0	no		
+B6-minor02	BM_10	B	B6	judge	2	minor-only	other-species	2	yes		
+B6-minor02	BS	B	B6	judge	2	major-only	other-species	98	yes		
+B6-minor01	Bru_genus	B	B6	judge	1	both		100	yes		
+B6-minor01	BA	B	B6	judge	1	neither		0	no		
+B6-minor01	BM_10	B	B6	judge	1	minor-only	other-species	1	yes		
+B6-minor01	BS	B	B6	judge	1	major-only	other-species	99	yes		

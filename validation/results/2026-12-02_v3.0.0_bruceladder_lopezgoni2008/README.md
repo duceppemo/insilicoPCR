@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Bruce-ladder, López-Goñi et al. 2008 (level 2, assemblies)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level2/bruceladder_lopezgoni2008`](../../level2/bruceladder_lopezgoni2008/SOURCE.md).
 Rules: [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -85,3 +88,20 @@ Other sizes are within the 10 bp that `size=` allows: 590 for a published 587 in
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly (the `anyproduct` tables with `--primers-only` and no `--needed-tm`).
+
+1. **The truth here is a pattern by species.** A strain is given the ladder that the paper prints for its
+   species, which is the protocol's wording for level 3, not level 2. The record's figures are to be read that
+   way.
+2. **The extra call is shown, not suspected.** By the review's comparison, the contig that holds the 272-bp
+   product in *B. abortus* B3196 (NZ_GG774515.1, 2,689 bp) is identical over its whole length to *B. suis*
+   biovar 4 strain 40 (GCF_000160275.1, same submitter) and shares almost nothing with any other *B. abortus*
+   assembly. Cause `sequence`.
+3. The seven products of another size than the nominal one carry `truth` in `disagreements.tsv`. A pair
+   without an answer needs no cause, and the bench band is not in doubt. For bp26 in B2/94 the sizes add up:
+   450 + 842 (IS*711*) + 2 = 1,294.
+4. Of the 38 negatives with a 3' penalty of 5 or more, 22 are the *rpsL* primer made for Rev.1 and 16 are
+   BR0953 on strains that have lost the region, where the "site" is a chance one.

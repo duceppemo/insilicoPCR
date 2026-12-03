@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0, the modes of read extension on short reads (part R)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-03. Data set: [`partR/extension_ecoli94`](../../partR/extension_ecoli94/SOURCE.md), committed in
 `a75b0f9` before the runs. Rules: [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -45,3 +48,15 @@ local paths emptied.
   whose *arpA* product is 1,177 bp, is in the read sets of 2 × 94 bases and stays `unconfirmed` in the default
   and in `target`.)
 - The cost of extension on deeper or longer reads: here `target` took three times as long as `off`.
+
+## Corrections of 2026-12-03 (review)
+
+1. **Extension built a product for two bench-negative pairs**, and only the check against read pairs kept
+   them from being reported: *arpA* in IAI66, 400 bp, the expected size, from 2 of 2 reverse-seeded reads; and
+   *yjaA* in IAI15, 2,918 bp. The page did not say so.
+2. `off` loses **28** answers, not 34: six of the 34 `unchecked` pairs had no answer in the default either.
+3. One product in the three runs comes from extension, and it was compared with the assembly by its size
+   only, not by its sequence as the definition promised. `target` equals the default by construction on
+   assays that declare their size and show no other.
+4. The commands above are shortened: the reads are in `reads94`, and `tabulate.py` takes
+   `--out … unreported=… target=… off=…`.

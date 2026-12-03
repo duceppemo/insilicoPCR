@@ -60,3 +60,23 @@ the sites are left as printed.
 `truth.tsv` (kept here): one row for each template, with its class, its call, how many cycles late it was at
 each amount, and the template as printed. The templates as FASTA files and the primer file are written into
 the work folder given to `build.py`, and are not kept.
+
+## Added 2026-12-03, after a review
+
+- Full reference: Knight et al. (2025) *Scientific Reports* 15:16184.
+- **Controls.** 80 of the 223 changed templates were run in an experiment that has no control row and are
+  classed against the mean of the assay's other control runs (China N: 52 of 55, against one run). Where an
+  assay has several control runs they differ by up to 2.8 cycles, so a class decided at the 5-cycle limit can
+  turn on this choice. The rule was fixed beforehand; its weight was not stated.
+- **BVP 501Y.** Experiment SFN-058 was run with primers other than Table 1's: its early templates are those
+  with the Omicron forward site, and the reverse holds in SFN-065 and SFN-066. The ten BVP rows are four
+  distinct sequences. The assay's source (Stanhope et al. 2022) designs probes with locked bases and
+  minor-groove binders; the chemistry of this 13-base probe is not stated, and a plain 13-mer would not work
+  at 55 °C.
+- **Japan N2.** The 14 `JP N2` templates print the genome's base where Table 1's reverse primer has another
+  (the known mismatch of that primer). The rebuilt unchanged template is therefore perfect where the
+  laboratory's probably was not.
+- Templates run as RNA: four of BVP 501Y and two of Yale 69/70 del, by their names. The template `Mut` is
+  listed by the sheet with 2 + 1 differences.
+- Two changed templates are printed without their change (CDCN1_043, CDCN2_047) and are run as printed.
+- The CDC N1 and N2 assays were run from a supplier's premixed primer and probe set, not at 900 and 250 nM.

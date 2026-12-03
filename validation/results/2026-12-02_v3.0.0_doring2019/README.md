@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Döring et al. 2019 (level 1)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level1/doring2019`](../../level1/doring2019/SOURCE.md). Rules:
 [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -100,3 +103,18 @@ The Tm still orders the pairs: nothing without a band is above -5 °C.
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly.
+
+1. **About half of the 99 `unexplained` pairs have a cause.** 60 of them are primers of Set 2 (Tiller). For 50
+   of those, the source's own column `Position_3terminus` puts the nearest mismatch six or more bases from the
+   3' end, and the program reports a site under the Tm: by the protocol's list they are `rule-strict` (Tm).
+   The causes then read about 177 `rule-strict` (Tm about 116, the 3' rule 60, no site 1) and about 49
+   `unexplained`. **In this data set the Tm, not the 3' rule, is the first cause of a miss.**
+2. **Every template holds the reverse primer's site twice**: the spacer that `build.py` adds ends with it. All
+   139 positive pairs therefore show two products. No call changes.
+3. The reaction ran **25 cycles** (`SOURCE.md`).
+4. The Tm of the sites that the 3' rule refuses, which the reports do not give, is now measured:
+   [`../2026-12-03_v3.0.0_three_prime_sites`](../2026-12-03_v3.0.0_three_prime_sites/README.md).

@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Kronenberger et al. 2022, eDNAssay (level 1)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level1/ednassay_kronenberger2022`](../../level1/ednassay_kronenberger2022/SOURCE.md).
 Rules: [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -95,3 +98,23 @@ The table says little here; it is kept for the record (`tables_taqman_primers_al
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly. `results_sybr_conc300.json.gz`, missing until now, is added (the run of
+2026-12-02, paths emptied).
+
+1. **Four of the 21 `not-modelled` pairs are too far under the Tm for a minor-groove binder to explain**: their
+   probe sites melt at 34.2, 38.5, 42.8 and 43.8 °C, and the binder is worth 11 to 15 °C by this record's own
+   figure. They are `rule-strict`: 17 `not-modelled`, 31 `rule-strict`.
+2. **"It is the 3' rule that keeps the other species out" goes too far.** 105 of the 138 pairs that did not
+   amplify have seven or more mismatches, and the reports give no Tm for a site the 3' rule refuses. Measured
+   since ([`../2026-12-03_v3.0.0_three_prime_sites`](../2026-12-03_v3.0.0_three_prime_sites/README.md)): of
+   the 90 non-amplifying pairs listed with a 3' refusal only, 81 have a refused site under the Tm as well.
+3. The table of the probe pairs scored on primers alone (`tables_taqman_primers_alone.md`) has 16 positive
+   calls where the reaction with its probe gave no signal. They are not errors of the primers: all 16
+   amplified with the primers alone at the bench.
+4. "All but six … amplified with the primers alone": the six are absent from the table of primers alone; they
+   are not shown not to amplify.
+5. One template (AP011276.1) has an `N` under the reverse primers of HYPO and CID2, where the laboratory's
+   template had a base. The HYPO miss does not depend on it.

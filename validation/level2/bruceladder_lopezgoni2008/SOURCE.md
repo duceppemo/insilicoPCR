@@ -62,3 +62,14 @@ was typed, and for a vaccine strain the difference can matter.
 ## What is scored
 
 23 strains by 8 pairs, 184 pairs: 131 with a band, 53 without.
+
+## Added 2026-12-03, after a review
+
+- **The supplement** (strain list and protocol) is the journal's supplemental file, supplied by the
+  maintainer as a `.doc`; it is not in the repository. Its *B. suis* biovar 5 strain is ELT80, for which no
+  assembly was taken: that is the fifth biovar of "four of five". Strain 513 and *B. ceti* M644/93/1, which
+  have assemblies, are not in its list.
+- **A strain's truth is the pattern of its species**, read from the paper's Figure 1. The protocol calls that
+  level 3. The data set stays where it is, and its record says so.
+- `primers.tsv`, `patterns.tsv` and `strains.tsv` are typed from the paper and its supplement, which are not
+  under an open licence.

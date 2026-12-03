@@ -134,4 +134,10 @@ is decided afterwards, apart from this record.
 
 ## Changes to this protocol
 
-None yet.
+- **2026-12-03, a wording made exact; no rule changes.** "What the rule is shown against" speaks of a site's
+  Tm less the annealing temperature. Every table of the records gives the Tm less **the Tm a site needs**
+  (the annealing temperature less the margin of 5 °C), which is where the rule draws its line: the two differ
+  by 5 °C throughout.
+- **2026-12-03, a cause the list lacks.** A product that the reads hold and that the program withholds, by
+  its documented check against read pairs, fits no cause of the list (`defect` is for a program that does not
+  do what its documentation says). Such pairs are counted as without an answer and described in the record.

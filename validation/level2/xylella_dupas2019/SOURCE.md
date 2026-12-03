@@ -40,3 +40,12 @@ authors work beside, and several of these genomes were sequenced by the same gro
 
 19 strains by 6 assays, 114 pairs: 45 with a Ct (17.0 to 24.6), 69 with `na`. The paper reports no
 unexpected result among them.
+
+## Added 2026-12-03, after a review
+
+- **Correction.** The statement above that the primer concentrations were set assay by assay is wrong. The
+  paper gives one optimised reaction, 575 nM primers and 200 nM probes, and says its Table 1 was run with it.
+  The second run of the protocol (`--oligo-conc 575`) was made on 2026-12-03 and is in the record.
+- The assays were designed on 58 genomes of this group, and the paper reports their agreement in silico
+  before the bench. The strains are therefore ones the assays were made on or against.
+- XFMO has no positive pair: CFBP 8084, its only positive strain, is left out.

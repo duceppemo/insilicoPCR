@@ -55,3 +55,13 @@ than 12 mismatches; the published matrix holds 829.
 A band was read on a gel after 25 cycles from a plasmid: a strong template. **Pairs with 8 to 12 mismatches
 gave a band in 99 of 537 cases.** Where in the clone the primer lay in those cases is not known, and the
 clone holds sequence that is not published (the rest of the insert, the vector).
+
+## Added 2026-12-03, after a review
+
+- **The matrix is smaller than the paper's data set.** The paper analysed 908 pairs after its cut at 12
+  mismatches (382 amplified); the published matrix holds 829 (365). The 79 others are not in it, and four
+  primers (Opt5_11, 12, 15, 16) keep 17 to 23 of the 47 templates.
+- "All 293 pairs … 279 of 536" above should read 292 and 537.
+- `build.py` says of its spacer that it holds no primer site. It ends with the reverse primer's site, so each
+  template holds that site twice and each positive pair shows two products. No call depends on it.
+- The openPrimeR repository has moved from the address given above.

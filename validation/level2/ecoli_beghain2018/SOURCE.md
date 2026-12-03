@@ -54,3 +54,16 @@ the authors' own collections, sequenced by them in this study, which is the best
 
 A bench `+` is a band read on a gel. The table does not give its size: a product of another size than the
 one published would have been read as it looked.
+
+## Added 2026-12-03, after a review
+
+- "124 … 13" above should read **122 and 15**: ECOR06 and ECOR08 have a read set ending in `x` and are filed
+  in `left_out.tsv` as having none (`build.py` looks for `ECOR6X` where the study writes `ECOR06X`). No pair
+  changes. Strain `042` is left out though a read set titled `O42` exists.
+- **The paper marks four strains as discordant** (`#` in Table S2, which `build.py` strips): IAI17, IAI24,
+  IAI42 and ECOR44. It reports the first sequencing of IAI17 as contaminated, and a longer *arpA* band in
+  IAI42 with an IS*1* in it. IAI17, IAI24 and IAI42 are scored; ECOR44 has no read set under its name.
+- **The group C and group E reactions** were, by Clermont's scheme, also run with a negative result on the
+  strains of the profiles that call for them (49 and 15 strains). Table S2 does not print those, and they are
+  not scored.
+- The read sets "of 2 × 144" are of 144 or 147 bases.

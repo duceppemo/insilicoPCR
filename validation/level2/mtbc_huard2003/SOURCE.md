@@ -39,3 +39,11 @@ in many laboratories, and the genomes come from other groups than the paper's.
 ## What is scored
 
 131 pairs: 83 `+` and 48 `−`. An empty cell of Table 2 is a reaction that was not run, and is not a pair.
+
+## Added 2026-12-03, after a review
+
+- "Seven of the reactions" above lists eight.
+- *M. caprae* CIP 105776 has an assembly under its other name (ATCC BAA-824) and is left out by the rule of
+  the same name; H37Rv is taken for ATCC 27294 through the table's own column.
+- The tables in `source/` are the paper's Tables 1 and 2. The article is free to read at PubMed Central; it
+  is not under an open licence.

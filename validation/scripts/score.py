@@ -43,7 +43,11 @@ def number(value):
 
 
 def score(truth, results, primers_only):
-    calls = {(c["Sample"], c["Assay"]): c for c in results["calls"]}
+    calls = {}
+    for c in results["calls"]:
+        if (c["Sample"], c["Assay"]) in calls:
+            raise SystemExit("two calls for %s %s in the results" % (c["Sample"], c["Assay"]))
+        calls[(c["Sample"], c["Assay"])] = c
     products = {}
     for product in results["products"]:
         products.setdefault((product["Sample"], product["Assay"]), []).append(product)
@@ -52,8 +56,14 @@ def score(truth, results, primers_only):
         rejected.setdefault((row["Sample"], row["Assay"]), []).append(row)
 
     pairs = []
+    seen = set()
     for row in truth:
         key = (row["sample"], row["assay"])
+        if key in seen:
+            raise SystemExit("two rows for %s %s in the truth table" % key)
+        seen.add(key)
+        if row["lab_call"] not in ("positive", "negative", "not-scored"):
+            raise SystemExit("lab_call must be positive, negative or not-scored: " + row["lab_call"])
         call = calls.get(key)
         if call is None:
             raise SystemExit("no call for %s %s: was the sample or the assay left out of the run?" % key)
@@ -159,7 +169,10 @@ def tables(pairs, title):
             for as_call, label in (("negative", "failed"), ("positive", "working")):
                 moved = [dict(p) for p in pairs]
                 for p in moved:
-                    if p["lab_class"] == "impaired" and p["in_silico"] != "no-answer":
+                    if p["lab_class"] == "impaired" and p["in_silico"] == "no-answer":
+                        p["lab_call"] = as_call
+                        p["outcome"] = "no-answer"
+                    elif p["lab_class"] == "impaired":
                         p["lab_call"] = as_call
                         p["outcome"] = {("positive", "positive"): "agree-positive", ("positive", "negative"): "missed",
                                         ("negative", "negative"): "agree-negative", ("negative", "positive"): "extra"}[
@@ -225,7 +238,10 @@ def main():
         results = json.load(handle)
     if results["schema"] != "insilicoPCR/results/1":
         raise SystemExit("unknown schema: " + results["schema"])
-    pairs = score(read_truth(args.truth), results, args.primers_only)
+    truth = read_truth(args.truth)
+    if not truth:
+        raise SystemExit("the truth table has no row: " + args.truth)
+    pairs = score(truth, results, args.primers_only)
     if args.needed_tm is not None:
         for p in pairs:
             if p["needed_tm"] == "":

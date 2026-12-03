@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Huard et al. 2003 (level 2, assemblies)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level2/mtbc_huard2003`](../../level2/mtbc_huard2003/SOURCE.md). Rules:
 [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -54,3 +57,18 @@ counted as agreement.
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly.
+
+1. The six pairs without an answer are in **four** draft assemblies, not three.
+2. **Five of the six are not a break between two primer sites.** In those five a primer has no accepted site;
+   the call `across-ends` comes from a stretch of 12 or so bases of a primer at the very end of a contig,
+   which the program names as a primer cut by the end (documented since 0.15.3). The notes say so in their own
+   way: "at least 26 / 28 / 31 / 38 bp" is less than two primers. Only IS*1561* in *M. africanum* (at least
+   983 bp) is a break between two sites. So **four bench negatives lose their answer to chance matches at
+   contig ends**: without them the exclusivity would read 48 of 48.
+3. The *rpoB* site is 6.8 °C under what is needed, which is not a small margin; a misprint of the primer in
+   the paper would explain the seven pairs as well as `rule-strict` does.
+4. "Every product is of the published size" holds within the tolerance of 10 bp: RD9 gives 595 for 600.

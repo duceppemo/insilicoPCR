@@ -21,6 +21,7 @@ run. Read it first.
 | 3 | `level3/brucella_hoover2026` | Hoover et al. 2026, [doi:10.1128/spectrum.02974-25](https://doi.org/10.1128/spectrum.02974-25) | Four real-time assays on genomes of known species: 31 control genomes, then 1,794 RefSeq genomes | [3.0.0](results/2026-12-02_v3.0.0_brucella_hoover2026/README.md), [3.0.0, RefSeq](results/2026-12-02_v3.0.0_brucella_hoover2026_refseq/README.md) |
 | R | `partR/mixtures_2026` | Made here from public read sets | Two read sets mixed at known shares, 50 to 1%: 14 pairs of strains, not scored as the levels are | [3.0.0](results/2026-12-03_v3.0.0_partR_mixtures_2026/README.md) |
 | R | `partR/extension_ecoli94` | The 77 read sets of 2 × 94 bases of Beghain et al. 2018 | The bench table, for each mode of read extension | [3.0.0](results/2026-12-03_v3.0.0_partR_extension_ecoli94/README.md) |
+| – | `results/2026-12-03_v3.0.0_three_prime_sites` | The stored records | The Tm of the sites that the 3' rule refuses, measured on the sequences | [3.0.0](results/2026-12-03_v3.0.0_three_prime_sites/README.md) |
 
 The levels are described in the protocol. At level 3 the expected result is what the assay is published to
 detect in a genome of that species, not a bench result for that genome.
@@ -30,7 +31,7 @@ detect in a genome of that species, not a bench result for that genome.
 | Path | What it holds |
 |---|---|
 | `PROTOCOL.md` | The rules, fixed beforehand |
-| `scripts/` | What every data set shares: running the program, scoring, the tables |
+| `scripts/` | What every data set shares: scoring, the tables, scoring every record again (`rescore_all.sh`) |
 | `level<N>/<data set>/` | The source, the truth table, and the script that builds the inputs from the source's files |
 | `results/<date>_v<version>_<data set>/` | One record for each run: never rewritten |
 

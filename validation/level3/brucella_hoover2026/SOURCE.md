@@ -28,3 +28,18 @@ each genome's species was checked by distance and MLST. Eight are of species the
 
 40 cycles of 3 s at 95 °C and 30 s at **62 °C**; primers 500 nM, probes 250 nM. The assays are given `ta=62`;
 the second run of the protocol uses `--oligo-conc 500`.
+
+## Added 2026-12-03, after a review
+
+- **These data are not independent of the program.** The paper's Methods: "All primers and probes were further
+  assessed using in_silico_PCR v0.5 (https://github.com/duceppemo/insilicoPCR) employing 1,160 genome
+  assemblies of classical Brucella species and 194 assemblies of closely related non-Brucella species from the
+  NCBI RefSeq database". One of the paper's authors maintains the program. The 31 control genomes are among
+  the 46 that BrucellaID's curation ran with insilicoPCR 0.10.1 and these assays on 2026-11-06, and the RefSeq
+  panel was screened with them by primer-finder. An agreement here says that 3.0.0 repeats those results.
+- **The RefSeq panel** (`build_refseq.py`, `refseq_panel.tsv`, `expected_refseq.tsv`) was not described above.
+  `mislabelled_in_brucellaid.txt` is every accession that BrucellaID's `curation/mislabelled_records.md`
+  mentions, whatever the document concludes about it: some it clears. The record gives the figures with and
+  without them.
+- The primer file declares no `size=`; the paper's Table 1 prints 93, 75, 147 and 102 bp.
+- Crossref lists the article under CC BY 4.0.

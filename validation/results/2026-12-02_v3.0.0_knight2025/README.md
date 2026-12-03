@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Knight et al. 2025 (level 1)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level1/knight2025`](../../level1/knight2025/SOURCE.md). Rules:
 [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`, before this run.
 
@@ -106,3 +109,32 @@ program reports a product of the primer pair, and for none of the 85 others. The
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly. What changes is what is said about them.
+
+1. **The headline counts templates that match by construction.** The 15 unchanged templates are rebuilt from
+   the oligos themselves, and two "changed" templates are printed without their change (CDCN1_043,
+   CDCN2_047). On the changed templates alone the figure is **122 of 153, 79.7%** (`tables_primary.md`, kind
+   `changed`), and 120 of 151 without those two.
+2. **The figure depends on which control a template is compared with.** 80 of the 223 changed templates were
+   run in an experiment without a control and are classed against the mean of the assay's other control runs
+   (for China N, 52 of 55 against a single run). By the review's recount, one cycle more or less on those
+   templates moves the result from 134 of 159 (84.3%) to 137 of 180 (76.1%). The interval printed above does
+   not carry this.
+3. **The misses sit in three assays**: CDC N1 12, China N 10, BVP 501Y 6, of 32. Pairs of one assay are not
+   independent.
+4. **BVP 501Y.** Experiment SFN-058 was run with primers other than Table 1's (its early templates are those
+   with the Omicron forward site). So BVP501Y_007, from that experiment, is doubtful truth like _004 and _010:
+   the 3' rule accounts for **22** missed pairs, not 23, and `truth` for 3. The assay's 13-base probe is very
+   likely one with locked bases or a minor-groove binder (its source designs such probes), which the program
+   does not model: the miss of the unchanged template (probe at 44.7 °C) is then `not-modelled`, not
+   `rule-strict`. On primers alone that template is called (60.3 and 59.9 °C); the five other scored BVP
+   templates are refused at a primer.
+5. **"181 of the 223 changed templates"** in four assays is 176 (CDC N1 50, CDC N2 53, China N 55, C4 ORF8 18).
+6. **The second run raised the probes too.** `--oligo-conc 900` sets every oligo to 900 nM, and the paper has
+   the probes at 250 nM. Two templates of C4 ORF8 change call through the probe alone: with the probes at
+   250 nM the second run would read 140 of 168, and 10 of the 62 impaired called positive. The CDC N1 and N2
+   assays were run from a supplier's premixed set, whose concentrations are not in the sources kept here.
+7. `impaired` covers templates that are late **or** not detected at a low amount.

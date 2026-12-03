@@ -93,3 +93,13 @@ $APP/run-insilicoPCR.sh -i $WORK/B/input -p $WORK/B/primers.fasta -o $WORK/B/out
 
 Defaults throughout (`--read-min-fraction 0.3`, `--read-extension unreported`). The primer files are those of
 the two data sets (the four quadruplex reactions; the four Hoover assays).
+
+## Added 2026-12-03, after a review
+
+- **Two read sets taken as pure were not.** BrucellaID's table of 2026-11-06 (insilicoPCR 0.10.1) already
+  shows the *B. abortus* product in SRR651210 and SRR867711, the signal for which SRR642185 is set aside
+  above. Pairs B1, B2 and B6 use them.
+- No rule is given above for how the read sets of set B were chosen among those on disk; three *B. suis*
+  sets on which 0.10.1 did not give BS alone were not counted.
+- **The two parts share a read set**: ERR471315 is the minor of B2 (`judge`) and the major of B5 (`settle`).
+- B4 mixes read sets of unlike length: 30% of its pairs is 27% of its bases.

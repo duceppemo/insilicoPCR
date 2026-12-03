@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on the Hoover 2026 assays, the RefSeq panel of the genus (level 3)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level3/brucella_hoover2026`](../../level3/brucella_hoover2026/SOURCE.md)
 (`build_refseq.py`, `refseq_panel.tsv`). Rules: [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -85,3 +88,33 @@ product and 20 a species product.
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly. Several statements above do not stand.
+
+1. **This record is not independent of the program.** The paper assessed these assays with an earlier version
+   of this program (`in_silico_PCR v0.5`) on 1,160 RefSeq assemblies, one of its authors maintains the
+   program, and the panel used here had been screened with these assays by primer-finder, which runs
+   insilicoPCR. What the record shows is that 3.0.0 reproduces that screen on today's RefSeq.
+2. **The list of genomes left out is not what the page says.** `mislabelled_in_brucellaid.txt` holds every
+   accession that BrucellaID's document mentions, including genomes it clears. Five of them carry the label of
+   a species the paper ran, and three of those were known beforehand to disagree with their label. Scored with
+   the panel's labels, the figures are **2,607 of 2,626** and **2,866 of 2,875**, with 3 pairs unanswered:
+   two more missed (BM_10 in GCF_000292145.1, BA in GCF_000292205.1), two more extra (BS in GCF_000662015.2,
+   BM_10 in GCF_000292205.1), one more without an answer.
+3. **"In every one the primers' sites reach the Tm needed" was not known**: the reports give no Tm for a site
+   the 3' rule refuses. All 2,857 expected negatives are species assays; 2,855 list a 3' refusal only, at a
+   penalty of 2 (1,606), 3 (1,194) or 4 (55, both primers). Measured since
+   ([`../2026-12-03_v3.0.0_three_prime_sites`](../2026-12-03_v3.0.0_three_prime_sites/README.md)): the
+   refused site reaches the 57 °C needed in **2,800** of them (BA-R 59.0 °C, BS-F 61.8 °C, BM_10-R 57.2 °C)
+   and is under it in 55. BM_10 is at the line: 0.2 °C.
+4. **Biovar 5.** What sets the four genomes apart is their distance to *B. melitensis* 16M (0.0023, against
+   0.0031 for the other *B. suis*), not their distance to 1330. The paper gives the reason itself: its unique
+   sequences were found across biovars 1 to 4. `mash_distances.tsv` (added; Mash 2.3, sketches of 10,000,
+   the 19 differing genomes against 16M, 1330, 9-941, *B. canis* ATCC 23365 and *B. ovis* ATCC 25840) holds
+   the distances quoted on this page.
+5. The 315 relatives also hold seven *Paenochrobactrum*.
+6. No run at the paper's 500 nM was made for this panel.
+7. The wording of this page was changed once after its commit without a dated note (a82d22a: the counts of
+   genomes not scored).

@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on read mixtures at known shares (part R)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-03. Data set: [`partR/mixtures_2026`](../../partR/mixtures_2026/SOURCE.md), committed in `a75b0f9`
 before any mixture was run. Rules: [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -126,3 +129,33 @@ may be settled; E4 to E8, B2, B4 and B6 are the part it is judged on. Nothing wa
 - At this depth, 5% of a sample is under three times a genome. What the program says of a small share in a
   deep read set is not tested here.
 - Fourteen pairs, three assays in set B: a few units carry each line of the tables.
+
+## Corrections of 2026-12-03 (review)
+
+The cells of the stored tables recount exactly. Several sentences above do not stand.
+
+1. **Two of the "pure" *Brucella* read sets were already known to hold another species' product.**
+   BrucellaID's own table from insilicoPCR 0.10.1 records the *B. abortus* product in SRR651210 (3 of 11
+   reads) and SRR867711. They should not have been taken as pure. The true share is therefore wrong for every
+   unit of pairs **B1, B2 and B6**, and B4 is the only clean pair of set B in the `judge` part. Without those
+   three pairs, the minor's product reads 78% alone and 32, 18, 17 and 8% at a true 50, 30, 20 and 10%.
+   The definition gives no rule for how the read sets of set B were chosen.
+2. **The two smaller pairs are not at 30 times the genome**: B3 is at about 70 and B4 at about 80, their reads
+   being longer.
+3. **"The answer follows depth more than share" cannot be shown here.** The total is fixed, so the share of
+   the minor and its depth are one variable in this design. And "reported down to 20%" is the lowest share at
+   which anything is reported: at 20%, 4 of the 11 units of set E are reported, 5 withheld and 2 negative.
+4. **Set E, the counts of reads.** 52 of the 136 products of the mini-assembly do carry a count, and the
+   counts go up to 6 of 6. The notes of the withheld products are not all alike: "held by" runs from 0 to 9,
+   three are a single whole read, and one is refused as a repeat.
+5. **Set B, "a pure sample reads 81 to 88%"** is the read sets of 251 and 301 bases (99 of 121, and the impure
+   SRR651210 among them); the sets of 100 bases read 44 of 46. The table above stops at 10%: at 5 and 2% the
+   one unit with a count reads 21 and 14%, above the true share. Of the four units withheld at a true 50%,
+   two are withheld for the 30% limit and two for another reason.
+6. **The two parts leak.** ERR471315 is the minor of B2 (`judge`) and the major of B5 (`settle`), and the
+   oddities this page describes (B6, E4, B4) are in `judge` pairs. A rework prompted by them would be settled
+   on data meant to judge it.
+7. The strains of set E were chosen among those the level 2 record calls as the bench does, from reads and
+   from their assembly. "No product where there is none" is on strains chosen that way.
+8. The commands above are shortened: the folders are `E/input` and `B/input`, and `tabulate.py` takes
+   `--results … --set E|B --out …`.

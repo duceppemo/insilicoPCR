@@ -53,3 +53,11 @@ between the two primers and each template. Counted again here on the GenBank rec
 - `truth_taqman.tsv`: the 130 pairs that were run with a probe (the 124 that amplified with the primers, and 6
   the primer table does not hold): 59 amplified, 71 did not. The 138 pairs that were not run with a probe are
   not in it.
+
+## Added 2026-12-03, after a review
+
+- **The paper's testing set is left out**: six more assays, run on genomic DNA from tissue, whose tables carry
+  no accession. Only the training set, on synthetic templates of known sequence, is level 1.
+- `truth_sybr.tsv` and `truth_taqman.tsv` are built from the authors' CSV files (call and mismatch counts for
+  each pair), which are not kept here.
+- AP011276.1 has an `N` under the reverse primers of HYPO and CID2; the template made for the bench had a base.

@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on Beghain et al. 2018 (level 2, reads and assemblies)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level2/ecoli_beghain2018`](../../level2/ecoli_beghain2018/SOURCE.md). Rules:
 [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -114,3 +117,32 @@ In each, the program found something in the reads and did not report it, by its 
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+The stored tables re-score exactly.
+
+1. **IAI42, *arpA*: the program's withheld product is the right one.** The paper itself reports a longer
+   *arpA* band in this strain and, by Sanger sequencing, an IS*1* of about 800 bp in it. The 1,177 bp built
+   from the reads is 400 + 768 + 9. So the bench `+` is a band of about 1.2 kb, the program has no answer with
+   either input, and the cause is not `sequence`. (The heading "Assemblies only" is wrong for this pair.)
+2. **IAI15 and IAI17, *yjaA*: the reads hold both primers.** The forward primer is in 33 and 360 reads, the
+   reverse in 36 and 303, exactly; neither SKESA assembly holds the forward site. The 2,918-bp product is
+   most likely the locus with an insertion, which the bench would not show as its 211-bp band. The
+   assemblies' plain negative is right for the wrong reason. Cause: none of the list fits.
+3. **The eight bench negatives with the product in a few reads** carry `sequence`; the record itself calls
+   that a reading. By the list they are `unexplained`. What can be said: the seeded reads number 1 to 5 where
+   a locus that is there gives hundreds.
+4. **The three bench positives withheld from reads** carry `rule-strict`, which the protocol defines for a
+   site. The program did what its documentation says (the check against read pairs), so `defect` does not fit
+   either: no listed cause fits, and the pairs are simply products that are there and are not reported.
+5. **"190 by the 3' rule alone" misleads.** The best site reported is often a chance one. Measured since
+   ([`../2026-12-03_v3.0.0_three_prime_sites`](../2026-12-03_v3.0.0_three_prime_sites/README.md)): in 188 of
+   the 190 a refused site is also under the Tm; two rest on the 3' rule. The penalties run from 1 to 6.
+6. **The group C and group E reactions.** By Clermont's scheme they were run, and were negative, on 49 and 15
+   more strains that Table S2 does not mark. The program calls 48 of the 49 and 15 of the 15 negative in both
+   primary runs: 63 agreeing negatives that the record does not count. The group C reaction is also called
+   `target` in 35 (reads) and 36 (assemblies) strains on which the bench did not run it, 106 at 1,000 nM;
+   those are not errors, and "no positive call where the bench has none" is about scored pairs only. At
+   1,000 nM, 48 of the 49 implied negatives become `across-ends` or `one-primer`.
+7. Three read sets were run in a pilot before the full run, with the same primer file and defaults.

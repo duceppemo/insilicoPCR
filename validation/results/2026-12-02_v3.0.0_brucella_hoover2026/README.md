@@ -1,5 +1,8 @@
 # insilicoPCR 3.0.0 on the Hoover 2026 assays, genomes of known species (level 3)
 
+> **Corrections of 2026-12-03.** A review of the records found statements below that need correcting. They are
+> listed at the end of this page; the text and the tables above them are left as first written.
+
 2026-12-02. Data set: [`level3/brucella_hoover2026`](../../level3/brucella_hoover2026/SOURCE.md). Rules:
 [`PROTOCOL.md`](../../PROTOCOL.md) as committed in `a81e924`.
 
@@ -37,3 +40,16 @@ species, by its label, less the records known to be mislabelled) and would say m
 In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
 of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
 them is changed; the commands above say what each one was.
+
+## Corrections of 2026-12-03 (review)
+
+1. **This record is not blind, and should have said so.** The paper assessed these primers and probes with an
+   earlier version of this program (`in_silico_PCR v0.5`) on 1,160 RefSeq assemblies of the classical species,
+   and one of its authors maintains the program. The 31 control genomes are from a set that BrucellaID's
+   curation had already run with insilicoPCR 0.10.1 and these assays, with the same outcome. So 11 of 11 and
+   21 of 21 repeat a result known beforehand: they show that 3.0.0 gives it too, and nothing about the bench.
+2. The command, which the page lacked:
+   `python3 -I validation/scripts/score.py --truth validation/level3/brucella_hoover2026/expected.tsv --results $WORK/out_primary/results.json --out $RECORD --label primary --needed-tm 57`.
+   `results_conc500.json.gz`, missing until now, is added (the run of 2026-12-02, paths emptied).
+3. The wording of this page was changed once after its commit without a dated note (467a004: which genomes
+   the 18 not scored are).

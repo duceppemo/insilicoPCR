@@ -38,3 +38,9 @@ the reads is compared with the product of the same pair in the assembly's run.
 A rework of the extension default is settled on the `settle` half and judged on the `judge` half
 (`runs.tsv`: the runs in the order of their accession, alternately). This run of 3.0.0 tunes nothing and
 reports both.
+
+## Added 2026-12-03, after a review
+
+- The product of the group C reaction is 220 bp in these genomes (published as 219), and the tables are made
+  by `tabulate.py`, not by `scripts/score.py`.
+- The one product that extension gives is compared with the assembly by size, not by sequence.

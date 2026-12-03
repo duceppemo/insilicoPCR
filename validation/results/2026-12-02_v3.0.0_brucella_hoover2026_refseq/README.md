@@ -79,3 +79,9 @@ For description: the genus assay gives a product in 15 of the 17 genomes of the 
 relatives (the species that were *Ochrobactrum*, *Pseudochrobactrum*, *Falsochrobactrum*); no species assay
 gives a product in any of those. Among the 86 *Brucella* sp. without a species name, 50 give the genus
 product and 20 a species product.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

@@ -94,3 +94,9 @@ The Tm still orders the pairs: nothing without a band is above -5 °C.
   rule made to say what a diagnostic assay detects.
 - The templates are rebuilt in part: only the forward primer's site is the experiment's own sequence.
 - 20 primers, one reverse primer, one gene family: pairs of one primer are not independent.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

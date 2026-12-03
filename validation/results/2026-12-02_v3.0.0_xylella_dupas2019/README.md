@@ -47,3 +47,9 @@ the species. It does not test the line the rule draws: no pair lies near it.
 
 - 19 strains, all *X. fastidiosa*. The 30 strains of other bacteria of the paper are not in it.
 - Whether each assembly is of the culture that was tested is not stated in the paper.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

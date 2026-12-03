@@ -79,3 +79,9 @@ Other sizes are within the 10 bp that `size=` allows: 590 for a published 587 in
   printed.
 - These are reference strains, sequenced by other laboratories than those that typed them.
 - A multiplex is declared with `mix=`: no product of two pairs' primers together was reported in any strain.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

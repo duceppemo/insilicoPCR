@@ -108,3 +108,9 @@ In each, the program found something in the reads and did not report it, by its 
   the program reproduces a well-working typing PCR from reads and from assemblies, and little about where
   the limit of its rule should lie.
 - The group C and group E reactions are scored on their printed positives only (17 pairs).
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

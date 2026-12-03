@@ -48,3 +48,9 @@ counted as agreement.
 
 - Ten strains, and reference strains: whether each assembly is of the culture that was tested is not known.
 - A band was read on a gel after 25 cycles from genomic DNA.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

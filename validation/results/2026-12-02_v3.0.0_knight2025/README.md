@@ -100,3 +100,9 @@ around the line, on both sides.
 the best Tm over every position on both strands, and the best among positions that pair with the oligo's last
 five bases. Both primers have such a position reaching 50 °C for exactly the 153 templates on which the
 program reports a product of the primer pair, and for none of the 85 others. The result above is unchanged.
+
+## Added 2026-12-02: local paths blanked
+
+In the copies of the program's output kept here (`results_*.json.gz`), the three fields that named folders
+of the computer the run was made on (`Input`, `Primer file`, `Output folder`) are emptied. Nothing else in
+them is changed; the commands above say what each one was.

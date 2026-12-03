@@ -18,6 +18,8 @@ run. Read it first.
 | 2 | `level2/bruceladder_lopezgoni2008` | López-Goñi et al. 2008, [doi:10.1128/JCM.00837-08](https://doi.org/10.1128/JCM.00837-08) | The eight primer pairs of the multiplex on 23 sequenced reference strains, bands by species | [3.0.0](results/2026-12-02_v3.0.0_bruceladder_lopezgoni2008/README.md) |
 | 2 | `level2/ecoli_beghain2018` | Beghain et al. 2018, [doi:10.1099/mgen.0.000192](https://doi.org/10.1099/mgen.0.000192) | The phylogroup PCRs on 196 strains, from their reads and from assemblies of those reads | [3.0.0](results/2026-12-02_v3.0.0_ecoli_beghain2018/README.md) |
 | 3 | `level3/brucella_hoover2026` | Hoover et al. 2026, [doi:10.1128/spectrum.02974-25](https://doi.org/10.1128/spectrum.02974-25) | Four real-time assays on genomes of known species: 31 control genomes, then 1,794 RefSeq genomes | [3.0.0](results/2026-12-02_v3.0.0_brucella_hoover2026/README.md), [3.0.0, RefSeq](results/2026-12-02_v3.0.0_brucella_hoover2026_refseq/README.md) |
+| R | `partR/mixtures_2026` | Made here from public read sets | Two read sets mixed at known shares, 50 to 1%: 14 pairs of strains, not scored as the levels are | [3.0.0](results/2026-12-03_v3.0.0_partR_mixtures_2026/README.md) |
+| R | `partR/extension_ecoli94` | The 77 read sets of 2 × 94 bases of Beghain et al. 2018 | The bench table, for each mode of read extension | [3.0.0](results/2026-12-03_v3.0.0_partR_extension_ecoli94/README.md) |
 
 The levels are described in the protocol. At level 3 the expected result is what the assay is published to
 detect in a genome of that species, not a bench result for that genome.

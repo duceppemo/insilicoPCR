@@ -47,3 +47,12 @@ in many laboratories, and the genomes come from other groups than the paper's.
   the same name; H37Rv is taken for ATCC 27294 through the table's own column.
 - The tables in `source/` are the paper's Tables 1 and 2. The article is free to read at PubMed Central; it
   is not under an open licence.
+
+## Added 2026-12-05: source and terms
+
+- The article is under ASM's terms (Crossref: a non-commercial text and data mining licence), not an open
+  licence. **The two tables that were in `source/` (copies of Tables 1 and 2) are no longer in the
+  repository**, and were taken out of its history before it was published. `build.py` now takes them from
+  the article's page at PubMed Central (or from a copy of that page given as its second argument) and stops
+  unless each is, to the byte, the table the data set was built from (sha256 in the script). Built that way
+  on 2026-12-05, `truth.tsv` is unchanged and `primers.fasta` is the one the runs used.

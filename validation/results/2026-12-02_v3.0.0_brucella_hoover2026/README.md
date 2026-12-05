@@ -53,3 +53,9 @@ them is changed; the commands above say what each one was.
    `results_conc500.json.gz`, missing until now, is added (the run of 2026-12-02, paths emptied).
 3. The wording of this page was changed once after its commit without a dated note (467a004: which genomes
    the 18 not scored are).
+
+## Added 2026-12-05
+
+Before the repository's `validation` branch was published, its history was rewritten to empty the local
+paths in the results stored by its first commits; nothing else in them changed, and `a81e924` (the protocol)
+keeps its name. The commit named above as `467a004` is now `589d488`.

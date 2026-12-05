@@ -49,3 +49,8 @@ unexpected result among them.
 - The assays were designed on 58 genomes of this group, and the paper reports their agreement in silico
   before the bench. The strains are therefore ones the assays were made on or against.
 - XFMO has no positive pair: CFBP 8084, its only positive strain, is left out.
+
+## Added 2026-12-05: source and terms
+
+- The article is under CC BY 4.0 (Crossref, checked 2026-12-05); the two tables in `source/` are its Tables 1
+  and 3.

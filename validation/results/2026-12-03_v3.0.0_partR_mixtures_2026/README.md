@@ -159,3 +159,9 @@ The cells of the stored tables recount exactly. Several sentences above do not s
    from their assembly. "No product where there is none" is on strains chosen that way.
 8. The commands above are shortened: the folders are `E/input` and `B/input`, and `tabulate.py` takes
    `--results … --set E|B --out …`.
+
+## Added 2026-12-05
+
+Before the repository's `validation` branch was published, its history was rewritten to empty the local
+paths in the results stored by its first commits; nothing else in them changed, and `a81e924` (the protocol)
+keeps its name. The commit named above as `a75b0f9` is now `9aadcde`.

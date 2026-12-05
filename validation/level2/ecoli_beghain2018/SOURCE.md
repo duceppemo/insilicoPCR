@@ -67,3 +67,9 @@ one published would have been read as it looked.
   strains of the profiles that call for them (49 and 15 strains). Table S2 does not print those, and they are
   not scored.
 - The read sets "of 2 × 144" are of 144 or 147 bases.
+
+## Added 2026-12-05: source and terms
+
+- The article and its supplement are under CC BY 4.0 (Crossref, checked 2026-12-05). The ENA's list of read sets
+  is public metadata. The cycling conditions are those of Clermont et al. 2013 (doi:10.1111/1758-2229.12019,
+  the publisher's terms), stated here as facts, not copied.

@@ -103,3 +103,8 @@ the two data sets (the four quadruplex reactions; the four Hoover assays).
   sets on which 0.10.1 did not give BS alone were not counted.
 - **The two parts share a read set**: ERR471315 is the minor of B2 (`judge`) and the major of B5 (`settle`).
 - B4 mixes read sets of unlike length: 30% of its pairs is 27% of its bases.
+
+## Added 2026-12-05: source and terms
+
+- No paper. The read sets are public at the ENA and SRA; only their accessions, sizes and checksums are kept
+  here.

@@ -65,3 +65,8 @@ clone holds sequence that is not published (the rest of the insert, the vector).
 - `build.py` says of its spacer that it holds no primer site. It ends with the reverse primer's site, so each
   template holds that site twice and each positive pair shows two products. No call depends on it.
 - The openPrimeR repository has moved from the address given above.
+
+## Added 2026-12-05: source and terms
+
+- The article is under CC BY 4.0 (Crossref, checked 2026-12-05). `source/feature_matrix.csv` is under CC BY 4.0
+  by the DataCite record of doi:10.6084/m9.figshare.6736232.v1 (figshare's own API shows no licence for it).

@@ -44,3 +44,8 @@ reports both.
 - The product of the group C reaction is 220 bp in these genomes (published as 219), and the tables are made
   by `tabulate.py`, not by `scripts/score.py`.
 - The one product that extension gives is compared with the assembly by size, not by sequence.
+
+## Added 2026-12-05: source and terms
+
+- No paper. The read sets are those of `level2/ecoli_beghain2018`, public at the ENA; only their accessions are
+  kept here.

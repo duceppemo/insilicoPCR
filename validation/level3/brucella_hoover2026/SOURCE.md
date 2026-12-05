@@ -43,3 +43,8 @@ the second run of the protocol uses `--oligo-conc 500`.
   without them.
 - The primer file declares no `size=`; the paper's Table 1 prints 93, 75, 147 and 102 bp.
 - Crossref lists the article under CC BY 4.0.
+
+## Added 2026-12-05: source and terms
+
+- The article is under CC BY 4.0 (Crossref, checked 2026-12-05). The genomes and their labels are NCBI's public
+  records; the curation they are checked against is BrucellaID's, a repository of this project's maintainer.

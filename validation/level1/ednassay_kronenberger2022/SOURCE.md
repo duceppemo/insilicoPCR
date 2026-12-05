@@ -61,3 +61,10 @@ between the two primers and each template. Counted again here on the GenBank rec
 - `truth_sybr.tsv` and `truth_taqman.tsv` are built from the authors' CSV files (call and mismatch counts for
   each pair), which are not kept here.
 - AP011276.1 has an `N` under the reverse primers of HYPO and CID2; the template made for the bench had a base.
+
+## Added 2026-12-05: source and terms
+
+- The article is under the publisher's (Wiley) terms, not an open licence (Crossref, checked 2026-12-05). The
+  authors' repository states no licence (GitHub, checked 2026-12-05). None of their files is kept here: the
+  truth tables hold, for each assay and template, the `Amp` or `NoAmp` call of their CSV files at commit
+  `d89711f`, with this program's own columns; `oligos.tsv` holds the sequences of the paper's Table 1.

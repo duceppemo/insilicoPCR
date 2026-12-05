@@ -60,3 +60,9 @@ local paths emptied.
    assays that declare their size and show no other.
 4. The commands above are shortened: the reads are in `reads94`, and `tabulate.py` takes
    `--out … unreported=… target=… off=…`.
+
+## Added 2026-12-05
+
+Before the repository's `validation` branch was published, its history was rewritten to empty the local
+paths in the results stored by its first commits; nothing else in them changed, and `a81e924` (the protocol)
+keeps its name. The commit named above as `a75b0f9` is now `9aadcde`.

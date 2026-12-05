@@ -80,3 +80,8 @@ the work folder given to `build.py`, and are not kept.
   listed by the sheet with 2 + 1 differences.
 - Two changed templates are printed without their change (CDCN1_043, CDCN2_047) and are run as printed.
 - The CDC N1 and N2 assays were run from a supplier's premixed primer and probe set, not at 900 and 250 nM.
+
+## Added 2026-12-05: source and terms
+
+- The article is under CC BY 4.0 (Crossref, checked 2026-12-05). The two tables in `source/` are sheets of its
+  Supplementary File 1, published with it; `oligos.tsv` holds the sequences of its Table 1.

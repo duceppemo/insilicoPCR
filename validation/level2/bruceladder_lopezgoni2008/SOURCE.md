@@ -73,3 +73,9 @@ was typed, and for a vaccine strain the difference can matter.
   level 3. The data set stays where it is, and its record says so.
 - `primers.tsv`, `patterns.tsv` and `strains.tsv` are typed from the paper and its supplement, which are not
   under an open licence.
+
+## Added 2026-12-05: source and terms
+
+- The article is under ASM's terms (Crossref: a non-commercial text and data mining licence), not an open
+  licence. Nothing of it is kept here as published: `primers.tsv`, `patterns.tsv` and `strains.tsv` are the
+  facts this data set needs (sequences, sizes, bands, strain names), typed in this repository's own layout.

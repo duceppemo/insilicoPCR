@@ -118,3 +118,9 @@ The stored tables re-score exactly. Several statements above do not stand.
 6. No run at the paper's 500 nM was made for this panel.
 7. The wording of this page was changed once after its commit without a dated note (a82d22a: the counts of
    genomes not scored).
+
+## Added 2026-12-05
+
+Before the repository's `validation` branch was published, its history was rewritten to empty the local
+paths in the results stored by its first commits; nothing else in them changed, and `a81e924` (the protocol)
+keeps its name. The commit named above as `a82d22a` is now `918b1ee`.

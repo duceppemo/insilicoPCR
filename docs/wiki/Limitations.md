@@ -4,7 +4,7 @@
 
 Within those rules, a few cases make the report say less than a real PCR would. Each is named in the output, so a negative can be told apart from "could not tell".
 
-![Six cases where insilicoPCR can miss a product](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/limitations.svg)
+![Six of the cases where insilicoPCR can miss a product](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/limitations.svg)
 
 ## Assemblies (FASTA)
 

@@ -147,8 +147,18 @@ public final class SiteFinder {
      *                   0 for any distance
      * @param everywhere whether the inner oligos are also looked up by their words along the whole sequence, as
      *                   the other oligos are: for reads, which can hold a probe without its primers
+     * @param strictly   whether the rules accept a site without a flag line (since 3.1): {@link #holds} less the
+     *                   flagged sites; {@code null} for {@link #holds} itself
      */
-    public record Inner(Predicate<Candidate> holds, int reach, boolean everywhere) {
+    public record Inner(Predicate<Candidate> holds, int reach, boolean everywhere, Predicate<Candidate> strictly) {
+        public Inner {
+            strictly = strictly == null ? holds : strictly;
+        }
+
+        /** Rules without a flag line: what holds a site is all there is to say of it. */
+        public Inner(Predicate<Candidate> holds, int reach, boolean everywhere) {
+            this(holds, reach, everywhere, holds);
+        }
     }
 
     private final List<Oligo> oligos;
@@ -257,6 +267,18 @@ public final class SiteFinder {
     /** Whether the rules accept a site, as far as the finder is told ({@link Inner#holds}); true when it is not told. */
     public boolean holds(Candidate site) {
         return inner == null || inner.holds().test(site);
+    }
+
+    /**
+     * What the rules say of a site, as a rank: 2 accepted outright, 1 accepted as a flagged site (since 3.1: the 3'
+     * rule alone refuses it, the flag line keeps it; {@link Inner#strictly} says no where {@link Inner#holds} says
+     * yes), 0 rejected. Of two readings of one place, the higher rank is its site.
+     */
+    public int standing(Candidate site) {
+        if (inner == null) {
+            return 2;
+        }
+        return !inner.holds().test(site) ? 0 : inner.strictly() == inner.holds() || inner.strictly().test(site) ? 2 : 1;
     }
 
     /** Whether some oligo is looked for between the sites of its group: {@link Scan#between} has work to do. */

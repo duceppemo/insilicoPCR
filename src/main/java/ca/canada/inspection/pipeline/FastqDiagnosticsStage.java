@@ -99,8 +99,28 @@ public final class FastqDiagnosticsStage {
      * @param notes    samples that could not be checked, with the reason
      */
     public record Result(Path file, List<Finding> findings, List<String> notes) {
+        /**
+         * The findings of {@code status} whose assay has no product in the report: not those whose mini-assembly
+         * holds one the 3' rule alone refuses ({@link #threePrimeOnContigs}), which the groups of negatives left out.
+         */
         public List<Finding> withStatus(Status status) {
-            return findings.stream().filter(finding -> finding.status() == status).toList();
+            return findings.stream().filter(finding -> finding.status() == status
+                    && finding.assembly() != FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT).toList();
+        }
+
+        /**
+         * The findings whose mini-assembly holds the assay's product as a 3' mismatch (since 3.1): listed in the
+         * report, neither positive nor negative, whatever the reads say (they keep the 3' rule as up to 3.0).
+         */
+        public List<Finding> threePrimeOnContigs() {
+            return findings.stream()
+                    .filter(finding -> finding.assembly() == FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT).toList();
+        }
+
+        /** The heading of {@link #threePrimeOnContigs}, {@code n} of them. */
+        static String threePrimeHeading(int n) {
+            return "FASTQ mode: " + n + " assay(s) have, on the mini-assembly, only a product the 3' rule alone"
+                    + " refuses (a 3' mismatch in the report; the reads keep the 3' rule as up to 3.0):";
         }
 
         /** Lines for the console or GUI log: per status ({@link #LOG}), in its order, then the notes. */
@@ -113,6 +133,10 @@ public final class FastqDiagnosticsStage {
                 } else if (!found.isEmpty()) {
                     lines.add(entry.level() + ": " + found.size() + entry.count() + file);
                 }
+            }
+            if (!threePrimeOnContigs().isEmpty()) {
+                lines.add("FASTQ mode: " + threePrimeOnContigs().size() + " assay(s) have, on the mini-assembly,"
+                        + " only a product the 3' rule alone refuses, listed as a 3' mismatch; see " + file);
             }
             notes.forEach(note -> lines.add("Warning: " + note));
             return lines;
@@ -135,6 +159,11 @@ public final class FastqDiagnosticsStage {
                         found.forEach(finding -> lines.add("  " + finding.message()));
                     }
                 }
+            }
+            List<Finding> threePrime = threePrimeOnContigs();
+            if (!threePrime.isEmpty()) {
+                lines.add(threePrimeHeading(threePrime.size()));
+                threePrime.forEach(finding -> lines.add("  " + finding.message()));
             }
             // Every status has its lines above (FastqDiagnosticsStageTest.everyStatusHasItsLinesInTheLog).
             if (findings.isEmpty()) {

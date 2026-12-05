@@ -120,6 +120,15 @@ class SiteTableTest {
         List<Site> accepted = hits.byOligo().get("assay-F");
         assertEquals(List.of("contig1", "contig3"), accepted.stream().map(Site::sequenceId).toList());
 
+        // A flagged site whose Tm fails fails the 3' rule too: its near miss says so, with its Tm (since 3.1).
+        Hits low = new Hits();
+        SiteTable.read(new BufferedReader(new StringReader(SiteTable.HEADER + "\n" + line("contig2", ended) + "\n")),
+                low, PRIMERS, AmpliconOptions.builder().tmGate(TmGate.at(99)).build(), line -> { }, false);
+        ca.canada.inspection.model.NearMiss miss = low.nearMisses().get("assay-F");
+        org.junit.jupiter.api.Assertions.assertTrue(miss.failsThreePrimeRule() && Double.isFinite(miss.tm()),
+                miss.toString());
+        assertEquals(java.util.Map.of(), low.nearestToAccepted(), "no site passing the 3' rule");
+
         // The default flag line (3, since 3.1) keeps the site whose last base alone does not pair (an A/T
         // mismatch on the terminal base, 3), in the table's order.
         Hits flagged = new Hits();

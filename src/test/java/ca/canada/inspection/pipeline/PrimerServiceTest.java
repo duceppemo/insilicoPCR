@@ -147,6 +147,14 @@ class PrimerServiceTest {
         PipelineConfig plainConfig = PipelineConfig.builder(dir.resolve("in"), dir.resolve("out"), plain).build();
         assertEquals(java.util.Set.of("a"), PrimerService.withAnnealTemps(plainConfig,
                 PrimerService.load(plainConfig, warning -> { })).ampliconOptions().strictThreePrime());
+        // A key starting with a digit is read as one: a mistyped 3prime=strict is said, not left as free text.
+        java.nio.file.Path typo = java.nio.file.Files.writeString(dir.resolve("typo.fasta"),
+                ">a-F 3prime=strict\nACGTACGTAC\n>a-R\nTTGGCCAATT\n");
+        PrimerService.PrimerFile typoRead = PrimerService.read(typo);
+        assertTrue(typoRead.strictThreePrime().isEmpty());
+        assertEquals(1, typoRead.warnings().size(), typoRead.warnings().toString());
+        assertTrue(typoRead.warnings().getFirst().contains("holds 3prime=strict, which insilicoPCR does not read"),
+                typoRead.warnings().getFirst());
         // One value only: another stops the run, naming the primer.
         java.nio.file.Path wrong = java.nio.file.Files.writeString(dir.resolve("wrong.fasta"),
                 ">a-F 3p=lenient\nACGTACGTAC\n>a-R\nTTGGCCAATT\n");

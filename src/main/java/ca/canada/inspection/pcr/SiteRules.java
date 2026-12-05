@@ -83,7 +83,9 @@ public final class SiteRules {
         Site primer = site.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         int penalty = primer.threePrimePenalty(options.threePrimeWindow());
         boolean primes = penalty <= options.maxThreePrimePenalty();
-        boolean flagged = !primes && options.flags(primer.oligoId(), penalty);
+        // A 3' base past the end of the sequence is not known to mismatch: such a site is no flagged one, but one a
+        // product could span the break from (cutBySequenceEnd), as without a flag line.
+        boolean flagged = !primes && options.flags(primer.oligoId(), penalty) && primer.threePrimeUncovered() == 0;
         return new Judged(primer, primes || flagged ? TmGate.placement(primer) : null, penalty, primes, flagged);
     }
 

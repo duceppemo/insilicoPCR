@@ -180,9 +180,9 @@ Values are in bp:
 Rules:
 
 - Put the words on the header of any one primer of the assay (`-F`, `-R` or `-P`), after the ID. The keys
-  `size`, `other`, `mix` and `ta` are read in any letter case (`Size=434` is `size=434`). Other words on the header
+  `size`, `other`, `mix`, `ta` and `3p` (since 3.1) are read in any letter case (`Size=434` is `size=434`). Other words on the header
   are free text and are ignored; since 1.0, a word of the form `key=value` with another key (`Tm=60`, a mistyped
-  `sise=420`) is named in a warning (`Warning: the header of primer ... holds Tm=60, which insilicoPCR does not
+  `sise=420`, and since 3.1 a key that starts with a digit, such as `3prime=strict`) is named in a warning (`Warning: the header of primer ... holds Tm=60, which insilicoPCR does not
   read ...`) and ignored: a later release might read it, and a mistyped key was ignored without a word. Write
   such a note otherwise (`Tm 60`).
 - `size=` and `other=` can sit on different primers of the same assay. Giving the same word twice for one
@@ -230,7 +230,7 @@ Its sites that fail the 3' rule are refused whatever their Tm, as up to 3.0: suc
 
 - Each assay on its own: assays sharing a reaction (`mix=`) are not made strict together.
 - `3p=` takes one value, `strict` (any case); another value stops the run with a message naming the primer.
-- The run's messages, `log.txt` and the HTML report's run details name the assays that declare it.
+- The run's messages, `log.txt` and the HTML report's run details name the assays that declare it, when the flag line is on (with `--3p-flag-penalty 0` no assay is flagged, and none is named).
 
 ## Assays in one reaction (multiplex)
 

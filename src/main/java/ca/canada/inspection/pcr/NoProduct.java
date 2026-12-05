@@ -181,6 +181,16 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     // are not "elsewhere": it is given its reason for the product without it, as in a sample
                     // without that version (it read "its accepted sites lie elsewhere", without its best site).
                     boolean acceptedInMinorityOnly = probe && probeInMinority.contains(key);
+                    // A primer whose only sites are flagged ones (since 3.1: the 3' rule alone refuses them), which
+                    // pair into no product: named, with its best such site. Read as "has a site", it was left out
+                    // and the assay's row said its sites did not face each other.
+                    List<Site> ofRole = probe || inReads ? List.of() : role.stream()
+                            .flatMap(id -> accepted.getOrDefault(id, List.of()).stream()).toList();
+                    if (!ofRole.isEmpty() && ofRole.stream().allMatch(site -> SiteRules.flagged(site, options))) {
+                        everyOligoHasASite = false;
+                        found.add(onlyFlagged(sample.getName(), assay, ofRole, gate, options, where, alone));
+                        continue;
+                    }
                     if (!acceptedInMinorityOnly && role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of())
                             .isEmpty()) || inReads && !probe) {
                         continue;
@@ -257,6 +267,22 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 held.contig() + ":" + probe.start() + "-" + probe.end(), below(probe.tm(), needed), needed);
     }
 
+    /**
+     * Why a primer whose only accepted sites are flagged ones ({@code sites}, since 3.1) gives no product: the 3' rule
+     * alone refuses them, and they pair into none. Named with the best of them, the highest-melting.
+     */
+    private static NoProduct onlyFlagged(String sample, String assay, List<Site> sites, TmGate gate,
+                                         AmpliconOptions options, String where, String alone) {
+        Site best = sites.stream().max(java.util.Comparator.comparingDouble(Site::tm)).orElseThrow();
+        String oligo = best.oligoId();
+        double needed = gate.minimumTm(oligo);
+        return new NoProduct(sample, assay, oligo, String.format(Locale.ROOT, "its only sites%s fail the 3' rule,"
+                        + " kept by the flag line %d (--3p-flag-penalty) as 3' mismatches, and give no product; the"
+                        + " best melts at %s °C with a 3' penalty of %d%s", where, options.threePrimeFlagPenalty(),
+                Numbers.tenth(best.tm()), SiteRules.threePrimePenalty(best, options), binding(best)) + alone,
+                site(best), best.tm(), needed);
+    }
+
     /** {@code  within 5000 bp (--max-length)}: the product sizes the run allows; empty for any. */
     private static String lengths(AmpliconOptions options) {
         int min = options.minAmpliconLength();
@@ -326,7 +352,10 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         // The Tm of a site the 3' rule refuses is not worked out as the sites are judged (most such places are
         // short chance stretches): it is here, for the one site named, so that the reason says whether the 3' rule
         // alone refuses it (since 3.1).
-        double tm = best.failsThreePrimeRule() ? gate.siteTm(hit, TmGate.placement(hit)) : below(best.tm(), needed);
+        // A flagged site whose Tm fails has its Tm already. The column and the reason give the same figure: cut
+        // below the Tm needed when it would round to it, as for any site.
+        double tm = below(best.failsThreePrimeRule() && Double.isNaN(best.tm())
+                ? gate.siteTm(hit, TmGate.placement(hit)) : best.tm(), needed);
         String reason = best.failsThreePrimeRule()
                 ? "no site is accepted" + where + "; the best fails the 3' rule, with a 3' penalty of "
                 + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)"
@@ -355,7 +384,10 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             return PrimerId.isProbe(oligo) ? "" : ", and its assay declares 3p=strict";
         }
         return penalty > options.threePrimeFlagPenalty()
-                ? " and the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty)" : "";
+                ? " and the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty)"
+                // Within the line: its Tm fails too. Were it to reach the Tm, the product would be a 3' mismatch.
+                : ", within the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty): reaching the"
+                + " Tm needed, it would give a 3' mismatch, not a product that counts";
     }
 
     /**

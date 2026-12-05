@@ -91,8 +91,11 @@ public final class SiteOligos {
                                          boolean everywhere) {
         int longest = oligos.stream().mapToInt(oligo -> oligo.sequence().length()).max().orElse(0);
         int reach = options.maxAmpliconLength() > 0 ? options.maxAmpliconLength() + 2 * longest : 0;
+        // Without a flag line, what passes the 3' rule: of two readings of a place, that one before a flagged one.
+        AmpliconOptions strictly = options.withoutThreePrimeFlag();
         return new SiteFinder.Inner(place -> SiteRules.accepts(SiteTable.site("", oligos.get(place.oligo()), place,
-                primers), options), reach, everywhere);
+                primers), options), reach, everywhere, strictly == options ? null : place -> SiteRules.accepts(
+                SiteTable.site("", oligos.get(place.oligo()), place, primers), strictly));
     }
 
     /**

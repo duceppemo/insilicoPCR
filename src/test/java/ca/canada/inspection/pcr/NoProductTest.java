@@ -136,10 +136,33 @@ class NoProductTest {
                 PRIMER.substring(0, 18) + "-A", PRIMER), 3));
         NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
         // Since 3.1 its Tm is worked out, for the site named, and said.
+        // Within the flag line (3), its Tm too low: the reason says what it would be at the Tm needed.
         assertTrue(reverse.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty"
-                + " of 3, more than 0 (--3p-penalty) (1 mismatch or indel); it melts at "), reverse.reason());
+                + " of 3, more than 0 (--3p-penalty), within the flag line 3 (--3p-flag-penalty): reaching the Tm"
+                + " needed, it would give a 3' mismatch, not a product that counts (1 mismatch or indel); it melts at "),
+                reverse.reason());
         assertTrue(Double.isFinite(reverse.siteTm()));
         assertTrue(reverse.reason().endsWith(Numbers.tenth(reverse.siteTm()) + " °C"), reverse.reason());
+    }
+
+    @Test
+    void aPrimerWhoseOnlySitesAreFlaggedOnesThatGiveNoProductIsNamed() {
+        // Since 3.1: the reverse primer's only site is a flagged one (its last base), on another contig than the
+        // forward's: no product. Read as "has a site", it was left out, and the row said the sites face no other.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        String ended = PRIMER.substring(0, 19) + (PRIMER.charAt(19) == 'A' ? 'C' : 'A');
+        // On the plus strand, as the helpers make a site's 3' end; on another contig, so that it pairs with nothing.
+        Site flagged = TestHits.plusHit("a-R", "c2", 400, ended, PRIMER).withTm(58.4);
+        assertTrue(SiteRules.flagged(flagged, GATED));
+        sample.hits().add("a-R", flagged);
+        List<NoProduct> found = of(panel("a-F", PRIMER, "a-R", PRIMER), sample);
+        assertEquals(List.of("a-R"), found.stream().map(NoProduct::oligo).toList());
+        assertTrue(found.getFirst().reason().startsWith("its only sites fail the 3' rule, kept by the flag line 3"
+                + " (--3p-flag-penalty) as 3' mismatches, and give no product; the best melts at 58.4 °C with a 3'"
+                + " penalty of "), found.getFirst().reason());
+        assertEquals("c2:400-419(+)", found.getFirst().site());
+        assertEquals(58.4, found.getFirst().siteTm());
     }
 
     @Test

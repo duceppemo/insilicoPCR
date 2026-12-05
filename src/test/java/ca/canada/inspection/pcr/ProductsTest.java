@@ -56,6 +56,51 @@ class ProductsTest {
     }
 
     @Test
+    void aProductTheThreePrimeRuleAcceptsIsListedBeforeAFlaggedOneOfTheSameMolecule() {
+        // Two forward primers make the same product: toxA-F_1 with one mismatch, flagged (its last base); toxA-F_2
+        // with two mismatches outside the 3' window. A tube with both makes it through toxA-F_2: that row is kept,
+        // and the assay is positive (the fewest mismatches made it a 3' mismatch).
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("toxA-F_1", PRIMER_20);
+        sequences.put("toxA-F_2", PRIMER_20);
+        sequences.put("toxA-R", PRIMER_20);
+        PrimerPanel primers = PrimerPanel.of(sequences);
+        Sample sample = new Sample("S");
+        sample.hits().add("toxA-F_1", plusHit("toxA-F_1", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("toxA-F_2", plusHit("toxA-F_2", "c1", 101, "ACGTACCTACGTAGGTACGT", PRIMER_20));
+        sample.hits().add("toxA-R", minusHit("toxA-R", "c1", 581));
+
+        List<ReportRow> rows = Products.of(sample, primers, AmpliconOptions.defaults());
+        assertEquals(List.of("toxA-F_2"), rows.stream().map(ReportRow::forwardPrimer).toList());
+        assertTrue(rows.getFirst().counted());
+    }
+
+    @Test
+    void ofTwoAssaysOfAReactionMakingOneMoleculeTheOneTheThreePrimeRuleAcceptsIsListed() {
+        // aaa-F's site is flagged, bbb-F's perfect, at one place, with the same reverse primer, in one reaction: the
+        // molecule is listed under bbb, which makes it as the 3' rule accepts (it was listed under aaa, the first
+        // by name, flagged, and bbb read "reported under aaa" beside a row that does not count).
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("aaa-F", PRIMER_20);
+        sequences.put("aaa-R", PRIMER_20);
+        sequences.put("bbb-F", PRIMER_20);
+        sequences.put("bbb-R", PRIMER_20);
+        PrimerPanel primers = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("aaa-F", "mix=m1", "bbb-F", "mix=m1")));
+        Sample sample = new Sample("S");
+        sample.hits().add("aaa-F", plusHit("aaa-F", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("bbb-F", plusHit("bbb-F", "c1", 101));
+        sample.hits().add("aaa-R", minusHit("aaa-R", "c1", 581));
+        sample.hits().add("bbb-R", minusHit("bbb-R", "c1", 581));
+
+        List<ReportRow> designed = Products.of(sample, primers, AmpliconOptions.defaults()).stream()
+                .filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED).toList();
+        assertEquals(List.of("bbb"), designed.stream().map(ReportRow::assay).distinct().toList(),
+                designed.toString());
+        assertTrue(designed.stream().allMatch(ReportRow::counted));
+    }
+
+    @Test
     void aProductOfSeveralVariantsIsOneRowWhateverOrderTheHitsCameIn() {
         // Twelve variants make the same product: one row, the same one every run.
         Sample sample = new Sample("S");

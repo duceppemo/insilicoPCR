@@ -38,6 +38,15 @@ public record NearMiss(Site site, int threePrimePenalty, double neededTm, boolea
         return new NearMiss(site.withTm(Double.NaN), threePrimePenalty, neededTm, true);
     }
 
+    /**
+     * A site that fails the 3' rule and melts at {@code tm} °C below the {@code neededTm} it needs: one the flag line
+     * would keep at that Tm (since 3.1), so its Tm was worked out. It fails both rules; the 3' rule is said of it, as
+     * of any site that fails it.
+     */
+    public static NearMiss failingBoth(Site site, double tm, int threePrimePenalty, double neededTm) {
+        return new NearMiss(site.withTm(tm), threePrimePenalty, neededTm, true);
+    }
+
     /** {@link #failingThreePrimeRule(Site, int, double)} of a site whose needed Tm is unknown. */
     public static NearMiss failingThreePrimeRule(Site site, int threePrimePenalty) {
         return failingThreePrimeRule(site, threePrimePenalty, Double.NaN);

@@ -56,6 +56,11 @@ final class GelText {
                             + tm(row.probe().tm(), ", Tm ") : "no site in the product")
                     .append(row.detected() ? "" : " (not detected)");
         }
+        if (row.threePrime()) {
+            // Said of the product: a report read back gives its penalty, not which primer's site it is (since 3.1).
+            text.append(lineStart).append("3' mismatch: a primer site fails the 3' rule, 3' penalty ")
+                    .append(row.threePrimePenalty()).append(" (kept up to --3p-flag-penalty)");
+        }
         Weakest weakest = weakest(row);
         if (weakest != null) {
             text.append(lineStart).append("Weakest site: ").append(weakest.oligo()).append(tm(weakest.tm(), ", "));
@@ -70,9 +75,7 @@ final class GelText {
         }
         return lineStart + role + " " + binding.primer() + ": "
                 + differences(binding.mismatches(), binding.threePrime(), binding.unpaired())
-                + tm(binding.tm(), ", Tm ")
-                // Its site refused by the 3' rule alone, kept by the flag line (since 3.1).
-                + (binding.flagged() > 0 ? ", 3' mismatch (3' penalty " + binding.flagged() + ")" : "");
+                + tm(binding.tm(), ", Tm ");
     }
 
     /**

@@ -89,8 +89,8 @@ final class Observed {
                 continue;
             }
             // And a product the 3' rule alone refuses (since 3.1, a flagged site): listed, labelled, no positive.
-            // Its assay has no row of no_product.tsv; the 3' rule is what refuses it, as the reason says there of
-            // a site above the flag line.
+            // An assay whose designed product it is has no row of no_product.tsv: the 3' rule is what refuses it,
+            // as the reason says there of a site above the flag line.
             String flagged = row.get("ThreePrimePenalty");
             if (flagged != null && !flagged.isEmpty()) {
                 threePrime.add(new Key(row.get("Sample"), row.get("Assay")));
@@ -147,13 +147,13 @@ final class Observed {
         return notAnalysed.contains(sample);
     }
 
+    /** The reason of a site the 3' rule refuses, and of an assay whose only products it alone refuses (since 3.1). */
+    static final String THREE_PRIME = "3' rule";
+
     /**
      * A reason of {@code no_product.tsv} as a few words: the sentence up to its first number or detail, which
      * change from site to site.
      */
-    /** The reason of an assay whose only products the 3' rule alone refuses (flagged, since 3.1). */
-    static final String THREE_PRIME = "3' rule";
-
     static String reason(String text) {
         if (text == null) {
             return "";
@@ -161,8 +161,9 @@ final class Observed {
         if (text.startsWith("no site: ")) {
             return "no site found";
         }
-        if (text.contains("fails the 3' rule")) {
-            return "3' rule";
+        // A primer whose only sites are flagged ones (since 3.1) says "its only sites ... fail the 3' rule".
+        if (text.contains("fails the 3' rule") || text.startsWith("its only sites")) {
+            return THREE_PRIME;
         }
         // A probe's reason says where it was looked for (since 3.0): "no site between its primers' sites reaches".
         if (text.startsWith("no site reaches") || text.startsWith("no site between its primers' sites reaches")) {

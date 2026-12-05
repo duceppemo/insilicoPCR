@@ -270,7 +270,9 @@ public final class PrimerService {
         return warnings;
     }
 
-    private static final java.util.regex.Pattern UNKNOWN_KEY = java.util.regex.Pattern.compile("([A-Za-z][A-Za-z0-9_]*)=.*");
+    // A key may start with a digit (since 3.1, 3p=): a mistyped 3prime=strict was taken for free text, and the assay
+    // flagged without a word.
+    private static final java.util.regex.Pattern UNKNOWN_KEY = java.util.regex.Pattern.compile("([A-Za-z0-9][A-Za-z0-9_]*)=.*");
 
     /** Fails on an assay that lacks a forward or a reverse primer, naming the primers it lacks. */
     private static void checkAssaysComplete(Iterable<String> ids, Path file) {

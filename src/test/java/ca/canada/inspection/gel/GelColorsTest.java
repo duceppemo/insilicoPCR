@@ -94,8 +94,11 @@ class GelColorsTest {
         assertEquals(List.of("q", GelColors.THREE_PRIME_NAME),
                 List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted, flagged), genes).keySet()));
         assertTrue(!GelColorMode.GENE.group(counted).equals(GelColorMode.GENE.group(flagged)));
-        assertTrue(GelText.tooltip(List.of(flagged)).contains("3' mismatch (3' penalty 2)"),
-                GelText.tooltip(List.of(flagged)));
+        // Said once, of the product: read back from a report, which primer's site it is is not known.
+        String tooltip = GelText.tooltip(List.of(flagged));
+        assertTrue(tooltip.contains("\n3' mismatch: a primer site fails the 3' rule, 3' penalty 2"), tooltip);
+        assertTrue(!tooltip.contains("Tm 58.0 °C, 3' mismatch"), tooltip);
+        assertTrue(GelText.tooltip(List.of(flagged, counted)).contains("3' mismatch (3' penalty 2)"));
         assertTrue(GelText.searchText(List.of(flagged)).contains("3' mismatch"));
         assertTrue(!GelText.searchText(List.of(counted)).contains("3' mismatch"));
     }

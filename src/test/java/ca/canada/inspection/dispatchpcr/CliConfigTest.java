@@ -141,8 +141,8 @@ class CliConfigTest {
     @Test
     void allFlagsAreParsed() throws Exception {
         PipelineConfig config = parse("-t", "3", "--anneal-temp", "62",
-                "-l", "0", "--min-length", "80", "--3p-window", "6", "--3p-penalty", "4", "-g", "--force",
-                "--keep-work");
+                "-l", "0", "--min-length", "80", "--3p-window", "6", "--3p-penalty", "4", "--3p-flag-penalty", "5",
+                "-g", "--force", "--keep-work");
         assertEquals(3, config.threads());
         assertTrue(config.gel());
         // One run, one folder (3.0): replacing the run a folder holds, and keeping the working files, are asked for.
@@ -154,6 +154,11 @@ class CliConfigTest {
         assertEquals(80, options.minAmpliconLength());
         assertEquals(6, options.threePrimeWindow());
         assertEquals(4, options.maxThreePrimePenalty());
+        assertEquals(5, options.threePrimeFlagPenalty());
+        assertEquals(AmpliconOptions.DEFAULT_THREE_PRIME_FLAG_PENALTY, parse().ampliconOptions().threePrimeFlagPenalty());
+        assertEquals(0, parse("--3p-flag-penalty", "0").ampliconOptions().threePrimeFlagPenalty());
+        assertThrows(IllegalArgumentException.class, () -> parse("--3p-flag-penalty", "-1"));
+        assertThrows(IllegalArgumentException.class, () -> parse("--3p-flag-penalty", "two"));
     }
 
     @Test

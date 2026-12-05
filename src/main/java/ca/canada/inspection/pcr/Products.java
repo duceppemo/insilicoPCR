@@ -356,10 +356,12 @@ public final class Products {
             }
         }
         // Of the designed products at one place, one for each probe the assays ask (one for all those that ask
-        // none): the one its probe detects before one its probe does not, then the first assay by name. Without a
-        // designed product, a product of one primer before one of two assays, as before.
+        // none): the one its probe detects before one its probe does not, one whose primer sites the 3' rule
+        // accepts before one it alone refuses (since 3.1), then the first assay by name. Without a designed
+        // product, a product of one primer before one of two assays, as before.
         java.util.Comparator<ReportRow> preference = java.util.Comparator.comparing(ReportRow::pairing)
-                .thenComparing((ReportRow row) -> !row.detected()).thenComparing(ReportRow::assay);
+                .thenComparing((ReportRow row) -> !row.detected()).thenComparing(ReportRow::threePrime)
+                .thenComparing(ReportRow::assay);
         java.util.function.Function<ReportRow, List<Object>> keyOf = row -> {
             List<Object> place = placeOf.apply(row);
             if (place == null) {
@@ -416,6 +418,8 @@ public final class Products {
                             .add(new Shared(row, designedHere));
                 }
             }
+            // (A row the 3' rule accepts is kept before a flagged one: a flagged row merged into another is that
+            // assay's product made through its flagged site, a 3' mismatch of its own, which its cell says.)
             if (keptHere != null && row.pairing() == ReportRow.Pairing.DESIGNED && row.detected()
                     && keptHere.detected() && !keptHere.assay().equals(row.assay())) {
                 // The assay made its product, reported under the other's. Not one whose probe does not detect
@@ -503,13 +507,15 @@ public final class Products {
 
     /**
      * One row per product: of the rows that differ only by which primers or probe (variants
-     * of a degenerate oligo, or several oligos of one role) made the same amplicon, the one
-     * that binds best ({@link ReportRow#BEST_BOUND}, then {@link ReportRow#VARIANT_ORDER}), as
-     * a call from reads shows. Products keep the order they were found in.
+     * of a degenerate oligo, or several oligos of one role) made the same amplicon, one whose primer sites the
+     * 3' rule accepts before one it alone refuses (since 3.1: a tube with both primers makes it through the one
+     * it accepts), then the one that binds best ({@link ReportRow#BEST_BOUND}, then
+     * {@link ReportRow#VARIANT_ORDER}), as a call from reads shows. Products keep the order they were found in.
      */
     private static List<ReportRow> bestPerProduct(List<ReportRow> rows) {
         Map<List<Object>, ReportRow> best = new java.util.LinkedHashMap<>();
-        java.util.Comparator<ReportRow> order = ReportRow.BEST_BOUND.thenComparing(ReportRow.VARIANT_ORDER)
+        java.util.Comparator<ReportRow> order = java.util.Comparator.comparing(ReportRow::threePrime)
+                .thenComparing(ReportRow.BEST_BOUND).thenComparing(ReportRow.VARIANT_ORDER)
                 .thenComparing(ReportRow.PROBE_FIRST);
         for (ReportRow row : rows) {
             // The size too: the start is clamped to 1 at a contig start, where primers of different

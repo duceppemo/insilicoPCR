@@ -148,6 +148,12 @@ class SiteRulesTest {
                 AmpliconOptions.builder().threePrimePenalty(3).tmGate(TmGate.at(10)).build());
         assertTrue(accepted.isPresent());
         assertEquals(1, accepted.get().primerMismatches());
+        // A base past the end is not known to mismatch: no flagged site (since 3.1), and a product could span the
+        // break from it, as without a flag line.
+        SiteRules.Judged judged = SiteRules.judge(site, needing(10));
+        assertFalse(judged.flagged() || judged.primes());
+        assertFalse(SiteRules.accepts(site, needing(10)));
+        assertTrue(SiteRules.cutBySequenceEnd(site, needing(10), 1000, false).isEmpty(), "not past the end of 1000");
     }
 
     @Test

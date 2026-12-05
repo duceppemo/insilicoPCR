@@ -75,8 +75,8 @@ class HtmlReportTest {
         assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.WITHHELD, cell.state().kind().group());
         assertFalse(cell.state().kind().isPositive());
         assertEquals(List.of(436), cell.sizes());
-        assertEquals("3' mismatch: a product whose primer sites melt high enough, but a primer has a mismatch near"
-                + " its 3' end that the 3' rule refuses (3' penalty 2, kept up to --3p-flag-penalty). Neither positive"
+        assertEquals("3' mismatch: a product whose primer sites melt high enough, but the 3' rule refuses a primer's"
+                + " site for a mismatch near its 3' end (3' penalty 2, kept up to --3p-flag-penalty). Neither positive"
                 + " nor negative: a reaction may make it late or weakly, or not at all.", cell.note());
         assertEquals("three-prime", ResultsFile.call(cell.state()));
         assertEquals("withheld", ResultsFile.group(cell.state()));
@@ -96,13 +96,39 @@ class HtmlReportTest {
                 beside.note());
         assertEquals("2 more products (500, 575 bp) are refused by the 3' rule alone (3' mismatch), and not counted.",
                 HtmlReport.threePrimeBeside(2, List.of(500, 575)));
-        // What the reads say decides the cell, and the note says both.
+        // A product is in hand: its state, whatever the reads say of one the 3' rule would accept, which the note
+        // adds after its own.
         ca.canada.inspection.pcr.SplitAcrossContigs.Split split = null;
         Cell notes = HtmlReport.cell("its", List.of(flagged("its", 436, 2)), SIZES, finding(Status.WEAK_READ_SUPPORT,
                 1000), split);
-        assertEquals(State.INCONCLUSIVE, notes.state());
-        assertTrue(notes.note().startsWith("3' mismatch: a product") && notes.note().contains("Not reported:"),
-                notes.note());
+        assertEquals(State.THREE_PRIME, notes.state());
+        assertEquals(List.of(436), notes.sizes());
+        assertTrue(notes.note().startsWith("3' mismatch: a product") && notes.note().contains(
+                " For a product the 3' rule would accept: Not reported:"), notes.note());
+
+        // A minority product decides its cell, and its note names a flagged product beside it.
+        ReportRow few = product("its", 436).row().calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true), "reads");
+        Cell minority = HtmlReport.cell("its", List.of(new Product(few, 20, 20,
+                ca.canada.inspection.pcr.ExpectedSizes.Label.TARGET), flagged("its", 575, 2)), SIZES, null, null);
+        assertEquals(State.MINORITY, minority.state());
+        assertTrue(minority.note().endsWith(" 1 more product (575 bp) is refused by the 3' rule alone (3' mismatch),"
+                + " and not counted."), minority.note());
+
+        // A product of one primer alone whose site is a flagged one says so.
+        ReportRow alone = ofOnePrimer("its", 436).row();
+        ReportRow aloneFlagged = new ReportRow(alone.sample(), alone.assay(), alone.site(), alone.forward(),
+                new ReportRow.Binding(alone.reverse().primer(), 1, 1, 0, 57.0, "", 2), alone.probe(), alone.source());
+        Cell onePrimer = HtmlReport.cell("its", List.of(new Product(aloneFlagged, 0, 0, SIZES.label("its", 436))),
+                SIZES, null, null);
+        assertEquals(State.ONE_PRIMER, onePrimer.state());
+        assertTrue(onePrimer.note().contains("A site of it fails the 3' rule for a mismatch near the primer's 3' end"
+                + " (3' penalty 2, kept up to --3p-flag-penalty)."), onePrimer.note());
+        // Beside a counted product, it is named too.
+        Cell besideOnePrimer = HtmlReport.cell("its", List.of(new Product(aloneFlagged, 0, 0, SIZES.label("its", 436)),
+                product("its", 434)), SIZES, null, null);
+        assertEquals(State.TARGET, besideOnePrimer.state());
+        assertEquals("1 more product (436 bp) is refused by the 3' rule alone (3' mismatch), and not counted.",
+                besideOnePrimer.note());
     }
 
     @Test
@@ -931,6 +957,27 @@ class HtmlReportTest {
 
         assertTrue(page.contains("<span class=\"tag\">mini-assembly</span> contig_0</td>"), "tagged");
         assertTrue(page.contains("434 bp (target), from the mini-assembly"), "said in the grid cell's tooltip");
+    }
+
+    @Test
+    void aProductTheThreePrimeRuleAloneRefusesIsMarkedInTheAmpliconTable() throws IOException {
+        // Since 3.1: no tick and green of a positive; its size, a tag with its penalty, and the hover text says so.
+        ca.canada.inspection.pcr.ReportRow flagged = new ca.canada.inspection.pcr.ReportRow("a", "its",
+                new ca.canada.inspection.pcr.ReportRow.Site(11, 444, 434, "c1", "", '+'),
+                new ca.canada.inspection.pcr.ReportRow.Binding("its-F", 0, 0, 0, 59.6),
+                new ca.canada.inspection.pcr.ReportRow.Binding("its-R", 1, 1, 0, 56.0, "", 2), null,
+                ca.canada.inspection.pcr.ReportRow.Source.ASSEMBLY);
+        Path tsv = ConsolidatedReport.write(dir.resolve("report.tsv"), List.of(flagged),
+                panel(List.of("its-F", "its-R"), SIZES));
+        String page = Files.readString(HtmlReport.write(new HtmlReport.Input(tsv, ReportTsv.read(tsv), List.of("a"),
+                Set.of(), panel(List.of("its-F", "its-R"), SIZES), List.of(), DETAILS, List.of(), List.of(),
+                List.of())));
+
+        assertTrue(page.contains("<span class=\"chip size_only\" title=\"" + HtmlReport.escape(
+                HtmlReport.THREE_PRIME_SIZE_ONLY) + "\">target</span>"), "its size only");
+        assertFalse(page.contains("<span class=\"chip target\">✓ target</span>"), "not the look of a positive");
+        assertTrue(page.contains(">3&#39; mismatch (2)</span>"), "tagged with its penalty");
+        assertTrue(page.contains("434 bp (target); 3&#39; mismatch, 3&#39; penalty 2"), "said in the cell's tooltip");
     }
 
     @Test

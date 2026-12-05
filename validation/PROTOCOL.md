@@ -141,3 +141,27 @@ is decided afterwards, apart from this record.
 - **2026-12-03, a cause the list lacks.** A product that the reads hold and that the program withholds, by
   its documented check against read pairs, fits no cause of the list (`defect` is for a program that does not
   do what its documentation says). Such pairs are counted as without an answer and described in the record.
+- **2026-12-05, a judgement of the call for products the 3' rule alone refuses, fixed before its data are
+  run.** The maintainer decided on 2026-12-05 to add a call (`three-prime`, group `withheld`, `Positive`
+  null) for a product whose primer sites all reach the Tm needed and of which at least one fails the 3' rule
+  at a penalty above `--3p-penalty` and at most a flag line (`--3p-flag-penalty`, default 3), and an attribute
+  `3p=strict` for assays that rely on a 3' mismatch. The line was chosen on the scored records of this
+  validation (the table of `results/2026-12-03_v3.0.0_three_prime_sites`), so it is judged on data no version
+  of the program had been run on: [`level1/kayama2021`](level1/kayama2021/SOURCE.md), 72 primer sets on 31
+  templates, 2,232 gel results. Its result pictures were looked at while the results were read from them,
+  after the line was fixed; nothing was counted against any rule.
+  - **Runs**: release 3.0.0, as a baseline, and the first build that carries the call (named in the record
+    by its commit), each with the defaults and `ta=56` (primary), and again with `--oligo-conc 500` (the
+    paper's primer concentration; Mg2+ and dNTP are not printed and stay at the defaults). No `3p=strict`.
+  - **The in silico call** of each pair is read as above (`Positive`), and for the new build also its `Call`.
+    A product of the pair of any size counts (the paper prints no size).
+  - **Reported**, for each run: the table above; for the new build, every pair by `Group` and `Call` against
+    the gel; for the pairs called `three-prime`, how many the gel shows amplified (with the 95% Wilson
+    interval), in all and by the pair's 3' penalty (1, 2, 3: the highest of its primers'); for the pairs called
+    `none` whose only reasons are 3' refusals of sites that reach the Tm needed (penalty above 3), the same;
+    each also by primer set, with the number of sets behind it.
+  - **Too few to judge**: if fewer than 30 pairs, or pairs of fewer than 5 primer sets, are called
+    `three-prime`, the record says that the data cannot judge the call, and the call is shipped off by default
+    (flag line 0) until another data set judges it.
+  - **No pass mark**: the numbers are reported and the maintainer decides. The design (the line, the call, the
+    attribute) is not changed on these numbers; a design changed after this run is judged on other data.

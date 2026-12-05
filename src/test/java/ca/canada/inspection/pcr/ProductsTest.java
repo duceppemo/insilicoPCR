@@ -29,6 +29,33 @@ class ProductsTest {
     }
 
     @Test
+    void aProductOfAFlaggedSiteIsListedButIsNoSignOfTheAssaysOwnProduct() {
+        // Since 3.1: the forward primer's last base does not pair (an A/T mismatch on the terminal base, a 3'
+        // penalty of 3), its site kept by the flag line. The product is listed, flagged, not counted; the steps
+        // that ask whether the assay has its product (the reads, the split check) are told it has none.
+        PrimerPanel primers = PrimerPanel.of(Map.of("toxA-F", PRIMER_20, "toxA-R", PRIMER_20));
+        Sample sample = new Sample("S");
+        sample.hits().add("toxA-F", plusHit("toxA-F", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("toxA-R", minusHit("toxA-R", "c1", 581));
+        AmpliconOptions options = AmpliconOptions.defaults();
+
+        List<ReportRow> rows = Products.of(sample, primers, options);
+        assertEquals(1, rows.size());
+        ReportRow row = rows.getFirst();
+        assertEquals(3, row.forward().flagged());
+        assertEquals(0, row.reverse().flagged());
+        assertEquals(3, row.threePrimePenalty());
+        assertTrue(row.threePrime() && row.detected() && !row.counted());
+        assertTrue(Products.designed(sample, primers, options).isEmpty());
+        assertTrue(Products.sizes(sample, primers, options).isEmpty());
+        assertTrue(Products.undetected(sample, primers, options).isEmpty());
+        // A product of the mini-assembly the 3' rule alone refuses gets no read counts: the reads keep the rule.
+        ReportRow mini = row.withSource(ReportRow.Source.MINI_ASSEMBLY);
+        assertSame(mini, ReadLevelCaller.withReadSupport(List.of(mini),
+                new ReadLevelCaller.ReadEvidence(Map.of(), Map.of(), Map.of())).getFirst());
+    }
+
+    @Test
     void aProductOfSeveralVariantsIsOneRowWhateverOrderTheHitsCameIn() {
         // Twelve variants make the same product: one row, the same one every run.
         Sample sample = new Sample("S");

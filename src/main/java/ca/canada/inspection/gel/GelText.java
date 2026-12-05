@@ -70,7 +70,9 @@ final class GelText {
         }
         return lineStart + role + " " + binding.primer() + ": "
                 + differences(binding.mismatches(), binding.threePrime(), binding.unpaired())
-                + tm(binding.tm(), ", Tm ");
+                + tm(binding.tm(), ", Tm ")
+                // Its site refused by the 3' rule alone, kept by the flag line (since 3.1).
+                + (binding.flagged() > 0 ? ", 3' mismatch (3' penalty " + binding.flagged() + ")" : "");
     }
 
     /**
@@ -153,6 +155,7 @@ final class GelText {
         int unpaired = row.forwardUnpaired() + row.reverseUnpaired();
         // Said of each amplicon of a band of several: one its probe does not detect can run with one it does.
         return (row.detected() ? "" : ", probe not detected") + (row.minority() ? ", minority product" : "")
+                + (row.threePrime() ? ", 3' mismatch (3' penalty " + row.threePrimePenalty() + ")" : "")
                 + (weakest == null ? "" : tm(weakest.tm(), ", weakest site "))
                 + (mismatches + threePrime + unpaired == 0 ? "" : ", " + differences(mismatches, threePrime, unpaired));
     }
@@ -211,7 +214,8 @@ final class GelText {
                         + (gelBand.sizeCheck() == null ? "" : "\t" + gelBand.sizeCheck().text())
                         + (gelBand.pairingTag().isEmpty() ? "" : "\t" + gelBand.pairingTag())
                         + (gelBand.detected() ? "" : "\tprobe not detected")
-                        + (gelBand.minority() ? "\tminority product" : ""))
+                        + (gelBand.minority() ? "\tminority product" : "")
+                        + (gelBand.threePrime() ? "\t3' mismatch" : ""))
                 .collect(Collectors.joining("\n"));
     }
 
@@ -230,7 +234,8 @@ final class GelText {
                         // Found by what the legend calls it; "detected" alone finds these too, as it reads.
                         + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME)
                         + (gelBand.minority() ? " " + GelColors.MINORITY_NAME : "")
-                        + (gelBand.onePrimer() ? " " + GelColors.ONE_PRIMER_NAME : ""))
+                        + (gelBand.onePrimer() ? " " + GelColors.ONE_PRIMER_NAME : "")
+                        + (gelBand.threePrime() ? " " + GelColors.THREE_PRIME_NAME : ""))
                 .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
     }

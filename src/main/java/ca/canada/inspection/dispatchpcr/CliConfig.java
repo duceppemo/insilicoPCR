@@ -53,6 +53,7 @@ public final class CliConfig {
         AmpliconOptions.Builder amplicon = AmpliconOptions.builder();
         ifGiven(cmd, "3p-window", amplicon::threePrimeWindow);
         ifGiven(cmd, "3p-penalty", amplicon::threePrimePenalty);
+        ifGiven(cmd, "3p-flag-penalty", amplicon::threePrimeFlagPenalty);
         ifGiven(cmd, "min-length", amplicon::minLength);
         ifGiven(cmd, "max-length", amplicon::maxLength);
         amplicon.tmGate(tmGate(cmd));

@@ -4,6 +4,7 @@ import ca.canada.inspection.pcr.HeaderLabels;
 import ca.canada.inspection.util.Iupac;
 import ca.canada.inspection.util.SequenceFileUtils;
 import ca.canada.inspection.pcr.AnnealTemps;
+import ca.canada.inspection.pcr.StrictThreePrime;
 import ca.canada.inspection.pcr.ExpectedSizes;
 import ca.canada.inspection.pcr.MixGroups;
 import ca.canada.inspection.pcr.PrimerId;
@@ -33,11 +34,12 @@ public final class PrimerService {
      * @param expectedSizes product sizes the headers declare ({@code size=}, {@code other=})
      * @param mixGroups     the assays the headers say share a reaction ({@code mix=})
      * @param annealTemps   the assays' annealing temperatures the headers declare ({@code ta=})
+     * @param strictThreePrime the assays whose headers declare {@code 3p=strict}
      * @param warnings      what the run says of the file without refusing it: a {@code key=value} word in a header
      *                      that the program does not read
      */
     public record PrimerFile(Map<String, String> sequences, ExpectedSizes expectedSizes, MixGroups mixGroups,
-                             AnnealTemps annealTemps, List<String> warnings) {
+                             AnnealTemps annealTemps, java.util.Set<String> strictThreePrime, List<String> warnings) {
     }
 
     /** The {@code key=value} words of a primer header the program reads: the rest is free text. */
@@ -67,8 +69,8 @@ public final class PrimerService {
         ca.canada.inspection.util.FileStamp stamp = ca.canada.inspection.util.FileStamp.withChecksum(config.primers());
         PrimerFile file = read(config.primers());
         file.warnings().forEach(warning);
-        return PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(), file.annealTemps())
-                .readFrom(stamp);
+        return PrimerPanel.of(prepare(file.sequences()), file.expectedSizes(), file.mixGroups(), file.annealTemps(),
+                file.strictThreePrime()).readFrom(stamp);
     }
 
     /** Writes {@code panel} as the read bait takes it, among the run's working files. */
@@ -78,11 +80,16 @@ public final class PrimerService {
 
     /**
      * {@code config} with the Tm rule judging the sites of each assay whose primers declare {@code ta=} at that
-     * temperature; the others stay at {@code --anneal-temp}.
+     * temperature (the others stay at {@code --anneal-temp}), and with the assays that declare {@code 3p=strict}
+     * (since 3.1).
      */
     static PipelineConfig withAnnealTemps(PipelineConfig config, PrimerPanel primers) {
         AnnealTemps temps = primers.annealTemps();
         var options = config.ampliconOptions();
+        if (!primers.strictThreePrime().isEmpty()) {
+            options = options.withStrictThreePrime(primers.strictThreePrime());
+            config = config.withAmpliconOptions(options);
+        }
         if (temps.isEmpty()) {
             return config;
         }
@@ -180,7 +187,8 @@ public final class PrimerService {
             MixGroups mixGroups = MixGroups.fromHeaders(descriptions);
             mixGroups.checkNames(PrimerId.byAssay(fasta.keySet()).keySet());
             return new PrimerFile(fasta, ExpectedSizes.fromHeaders(descriptions), mixGroups,
-                    AnnealTemps.fromHeaders(descriptions, mixGroups), unknownKeys(descriptions));
+                    AnnealTemps.fromHeaders(descriptions, mixGroups), StrictThreePrime.fromHeaders(descriptions),
+                    unknownKeys(descriptions));
         } catch (IllegalArgumentException e) {
             // The message says it all; without the cause, which reads as a bug (RunFailure).
             throw new PipelineException(e.getMessage() + " (primer file " + file + ")");

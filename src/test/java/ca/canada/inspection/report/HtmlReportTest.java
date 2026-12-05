@@ -57,6 +57,54 @@ class HtmlReportTest {
     @TempDir
     Path dir;
 
+    /** {@code size} bp of {@code assay}, a primer site of it flagged at {@code penalty} (since 3.1). */
+    private static Product flagged(String assay, int size, int penalty) {
+        ReportRow row = TestRows.row("S", assay, 11, 10 + size, "c1", "");
+        ReportRow.Binding forward = row.forward();
+        ReportRow three = new ReportRow(row.sample(), row.assay(), row.site(), new ReportRow.Binding(forward.primer(),
+                forward.mismatches(), 1, forward.unpaired(), 58.0, "", penalty), row.reverse(), row.probe(),
+                row.source());
+        return new Product(three, 0, 0, SIZES.label(assay, size));
+    }
+
+    @Test
+    void aProductTheThreePrimeRuleAloneRefusesIsListedAndIsNeitherAPositiveNorANegative() {
+        // Since 3.1: its primer sites melt high enough, the 3' rule refuses one of them up to the flag line.
+        Cell cell = HtmlReport.cell("its", List.of(flagged("its", 436, 2)), SIZES, null, null);
+        assertEquals(State.THREE_PRIME, cell.state());
+        assertEquals(ca.canada.inspection.pcr.AssayVerdict.Kind.Group.WITHHELD, cell.state().kind().group());
+        assertFalse(cell.state().kind().isPositive());
+        assertEquals(List.of(436), cell.sizes());
+        assertEquals("3' mismatch: a product whose primer sites melt high enough, but a primer has a mismatch near"
+                + " its 3' end that the 3' rule refuses (3' penalty 2, kept up to --3p-flag-penalty). Neither positive"
+                + " nor negative: a reaction may make it late or weakly, or not at all.", cell.note());
+        assertEquals("three-prime", ResultsFile.call(cell.state()));
+        assertEquals("withheld", ResultsFile.group(cell.state()));
+        assertEquals(null, ResultsFile.positive(ResultsFile.group(cell.state())));
+        // Several: the highest penalty, and both sizes.
+        Cell two = HtmlReport.cell("its", List.of(flagged("its", 436, 1), flagged("its", 575, 3)), SIZES, null, null);
+        assertEquals(State.THREE_PRIME, two.state());
+        assertEquals(List.of(436, 575), two.sizes());
+        assertTrue(two.note().startsWith("3' mismatch: products whose") && two.note().contains("3' penalty 3")
+                && two.note().contains("make them late"), two.note());
+
+        // Beside a product that counts, the assay keeps its outcome; the note names the flagged one.
+        Cell beside = HtmlReport.cell("its", List.of(flagged("its", 575, 2), product("its", 434)), SIZES, null, null);
+        assertEquals(State.TARGET, beside.state());
+        assertEquals(List.of(434), beside.sizes());
+        assertEquals("1 more product (575 bp) is refused by the 3' rule alone (3' mismatch), and not counted.",
+                beside.note());
+        assertEquals("2 more products (500, 575 bp) are refused by the 3' rule alone (3' mismatch), and not counted.",
+                HtmlReport.threePrimeBeside(2, List.of(500, 575)));
+        // What the reads say decides the cell, and the note says both.
+        ca.canada.inspection.pcr.SplitAcrossContigs.Split split = null;
+        Cell notes = HtmlReport.cell("its", List.of(flagged("its", 436, 2)), SIZES, finding(Status.WEAK_READ_SUPPORT,
+                1000), split);
+        assertEquals(State.INCONCLUSIVE, notes.state());
+        assertTrue(notes.note().startsWith("3' mismatch: a product") && notes.note().contains("Not reported:"),
+                notes.note());
+    }
+
     @Test
     void aMinorityProductIsListedAndIsNeitherAPositiveNorANegative() {
         // Called from reads, in 3 of 12 of those that could hold it: the cell has a state of its own, with the

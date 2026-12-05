@@ -217,6 +217,21 @@ Its sites are then judged at that temperature: `hly702`'s need 50 °C, `hlyQ`'s 
 - A value that is not a temperature of 0 to 100 °C, or two different values for one assay, stops the run with a message naming the primer.
 - The run's messages, `log.txt` and the HTML report's run details list the assays and their temperatures; the run's messages and `log.txt` also list each oligo's Tm on a perfect match with the Tm its sites need.
 
+## Assays that rely on a 3' mismatch (optional)
+
+Since 3.1 a product whose primer sites reach the Tm but which the 3' rule alone refuses, up to `--3p-flag-penalty` (default 3), is listed as a **3' mismatch** (call `three-prime`), neither positive nor negative ([Amplicon Calling](Amplicon-Calling#the-flag-line---3p-flag-penalty-since-31)). An assay that relies on a mismatch at a primer's 3' end to stay negative, such as an allele-specific or species-discriminating assay, is not read that way: declare it with `3p=strict` after a primer's ID, on any one of its primers:
+
+```text
+>BA-F ta=62 3p=strict
+...
+```
+
+Its sites that fail the 3' rule are refused whatever their Tm, as up to 3.0: such a product is no product of it, and `no_product.tsv` gives the reason (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*).
+
+- Each assay on its own: assays sharing a reaction (`mix=`) are not made strict together.
+- `3p=` takes one value, `strict` (any case); another value stops the run with a message naming the primer.
+- The run's messages, `log.txt` and the HTML report's run details name the assays that declare it.
+
 ## Assays in one reaction (multiplex)
 
 A primer file can hold assays run on their own and assays run together in one tube. To say that assays share a reaction, give them the same `mix=<name>` after a primer's ID, on any one of each assay's primers:

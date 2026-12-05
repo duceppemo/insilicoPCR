@@ -63,7 +63,7 @@ The pipeline delegates the scientific decisions to one JavaFX-free package:
 |---|---|
 | `PrimerId` | The primer naming rule (`<assay>-F`, `-R`, `-P`): reads an ID into its assay and role, and groups a run's primers by assay |
 | `PrimerPanel` | The primers of a run, read once by `PrimerService`: each oligo's sequence (a degenerate one as it is written, and the sequences it stands for, which are what is searched: `expanded`, `searched`), the assays they form, which have a probe, and the product sizes the file declares; passed to every step that needs the primers |
-| `AmpliconOptions` | Immutable knobs: the Tm rule (`TmGate`), 3' window/penalty, product size limits |
+| `AmpliconOptions` | Immutable knobs: the Tm rule (`TmGate`), 3' window/penalty, the flag line (`--3p-flag-penalty`, since 3.1) and the assays that declare `3p=strict` (`StrictThreePrime`), product size limits |
 | `TmGate` | The Tm rule (`--anneal-temp`, `--tm-margin`, the reaction): a site's Tm on the template under it, by `thermo.Thal`, against the annealing temperature (the run's, or the assay's `ta=`, `AnnealTemps`) less the margin; each oligo's Tm on a perfect match for the log |
 | `NoProduct` | Why an assay made no product in a sample: the oligo without an accepted site, its best site and the rule it fails, or sites that pair into no product; written as `no_product.tsv` |
 | `SiteRules` | The rules a site is accepted by: a primer's weighted 3' penalty, then the site's Tm by `TmGate` (probes are exempt from the 3' rule); and the primer sites cut by a contig's end, kept apart for the split warning |
@@ -77,6 +77,7 @@ The pipeline delegates the scientific decisions to one JavaFX-free package:
 | `PairSupport` | FASTQ mode: checks a product found on extended reads against the sample's read pairs (every window inside enough fragments; no repeat longer than the window), so that a wrong turn through a repeat is not reported |
 | `FastqDiagnostics` | FASTQ mode: explains assays the mini-assembly did not report though their oligos are in the reads. Its statuses say which are called from reads and which withheld (`Status.isCalled`, `isWithheld`). Its `SPLIT_ACROSS_CONTIGS` means the primers hit the mini-assembly's contigs but never the same one, with each hit's distance to its contig end (measured as by `SplitAcrossContigs`); unlike the assemblies' "primers at contig ends", it does not require them to point off the ends |
 | `ExpectedSizes` | Product sizes declared in primer FASTA headers (`size=`, `other=`); labels report rows `target` / `other` / `unexpected` and never filters |
+| `StrictThreePrime` | The assays whose primer FASTA headers declare `3p=strict` (since 3.1): none of their sites is flagged by the flag line |
 | `AssayVerdict` | What a sample shows for an assay (target size, other product, minority product, seen in too few reads, primers at contig ends, ...), with why; also which kinds count as positive, how they group (positive, other size, withheld, negative) and which product sizes decide each. The HTML report draws it and counts by these, with no rule of its own |
 | `SplitAcrossContigs` | Assemblies: assays without a product whose primers point off the ends of two contigs (or both ends of one), with the smallest product joining them would give |
 

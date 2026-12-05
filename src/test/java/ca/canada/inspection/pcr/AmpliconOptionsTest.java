@@ -3,8 +3,10 @@ package ca.canada.inspection.pcr;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AmpliconOptionsTest {
 
@@ -17,6 +19,41 @@ class AmpliconOptionsTest {
         assertEquals(5000, options.maxAmpliconLength());
         assertSame(TmGate.DEFAULT, options.tmGate());
         assertEquals(5, AmpliconOptions.FIVE_PRIME_FREE);
+        assertEquals(3, options.threePrimeFlagPenalty());
+        assertTrue(options.strictThreePrime().isEmpty());
+    }
+
+    @Test
+    void theFlagLineKeepsWhatTheThreePrimeRuleAloneRefusesUpToIt() {
+        AmpliconOptions options = AmpliconOptions.defaults();
+        assertTrue(options.flagsAny());
+        assertFalse(options.flags("a-F", 0), "accepted by the 3' rule");
+        assertTrue(options.flags("a-F", 1) && options.flags("a-R", 3));
+        assertFalse(options.flags("a-F", 4), "above the line");
+        assertFalse(options.flags("a-P", 2), "a probe does not extend");
+        assertTrue(options.flagsSitesOf("a-F") && !options.flagsSitesOf("a-P"));
+        // An ID without a role is its own assay.
+        assertTrue(options.flagsSitesOf("loose"));
+
+        // An assay that declares 3p=strict is never flagged; the others are.
+        AmpliconOptions strict = options.withStrictThreePrime(java.util.Set.of("a"));
+        assertFalse(strict.flags("a-F", 2) || strict.flagsSitesOf("a-R"));
+        assertTrue(strict.flags("b-F", 2));
+        assertEquals(java.util.Set.of("a"), strict.strictThreePrime());
+        assertEquals(java.util.Set.of("a"), strict.withTmGate(TmGate.at(55)).strictThreePrime(), "kept");
+
+        // Off: a line of 0, or at or below --3p-penalty; and without a line, as the reads take it in 3.1.
+        AmpliconOptions off = options.withoutThreePrimeFlag();
+        assertEquals(0, off.threePrimeFlagPenalty());
+        assertFalse(off.flagsAny() || off.flags("a-F", 1));
+        assertSame(off, off.withoutThreePrimeFlag());
+        assertFalse(AmpliconOptions.builder().threePrimePenalty(3).build().flagsAny());
+        assertTrue(AmpliconOptions.builder().threePrimePenalty(1).build().flags("a-F", 2));
+        assertFalse(AmpliconOptions.builder().threePrimePenalty(1).build().flags("a-F", 1), "accepted");
+        // The constructor of 3.0's fields gives no line.
+        assertEquals(0, new AmpliconOptions(5, 0, 0, 5000, TmGate.DEFAULT).threePrimeFlagPenalty());
+        assertThrows(IllegalArgumentException.class,
+                () -> AmpliconOptions.builder().threePrimeFlagPenalty(-1).build());
     }
 
     @Test

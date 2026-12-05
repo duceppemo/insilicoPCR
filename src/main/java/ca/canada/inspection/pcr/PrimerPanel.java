@@ -23,9 +23,11 @@ public final class PrimerPanel {
     private final ExpectedSizes expectedSizes;
     private final MixGroups mixGroups;
     private final AnnealTemps annealTemps;
+    /** The assays that declare {@code 3p=strict} ({@link StrictThreePrime}). */
+    private final Set<String> strictThreePrime;
 
     private PrimerPanel(Map<String, String> sequences, ExpectedSizes expectedSizes, MixGroups mixGroups,
-                        AnnealTemps annealTemps) {
+                        AnnealTemps annealTemps, Set<String> strictThreePrime) {
         this.sequences = Collections.unmodifiableMap(new LinkedHashMap<>(sequences));
         Map<String, Searched> each = new LinkedHashMap<>();
         this.sequences.forEach((id, sequence) -> {
@@ -63,6 +65,7 @@ public final class PrimerPanel {
         this.expectedSizes = Objects.requireNonNull(expectedSizes, "expectedSizes");
         this.mixGroups = Objects.requireNonNull(mixGroups, "mixGroups");
         this.annealTemps = Objects.requireNonNull(annealTemps, "annealTemps");
+        this.strictThreePrime = Set.copyOf(strictThreePrime);
     }
 
     /** A panel declaring no product sizes. */
@@ -81,7 +84,13 @@ public final class PrimerPanel {
 
     public static PrimerPanel of(Map<String, String> sequences, ExpectedSizes expectedSizes, MixGroups mixGroups,
                                  AnnealTemps annealTemps) {
-        return new PrimerPanel(sequences, expectedSizes, mixGroups, annealTemps);
+        return of(sequences, expectedSizes, mixGroups, annealTemps, Set.of());
+    }
+
+    /** As the primer file declares it, {@code 3p=strict} included ({@link StrictThreePrime}). */
+    public static PrimerPanel of(Map<String, String> sequences, ExpectedSizes expectedSizes, MixGroups mixGroups,
+                                 AnnealTemps annealTemps, Set<String> strictThreePrime) {
+        return new PrimerPanel(sequences, expectedSizes, mixGroups, annealTemps, strictThreePrime);
     }
 
     /** The primer file as it was when this panel was read from it; {@code null} for a panel not read from a file. */
@@ -188,5 +197,10 @@ public final class PrimerPanel {
     /** The annealing temperatures the primer file declares ({@code ta=}), by assay. */
     public AnnealTemps annealTemps() {
         return annealTemps;
+    }
+
+    /** The assays whose primer file declares {@code 3p=strict} (since 3.1, {@link StrictThreePrime}). */
+    public Set<String> strictThreePrime() {
+        return strictThreePrime;
     }
 }

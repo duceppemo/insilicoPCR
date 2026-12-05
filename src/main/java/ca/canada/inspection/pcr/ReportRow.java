@@ -53,8 +53,16 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
      * @param sequence   the primer's bases as it is read on its site, upper case: of a degenerate primer, the
      *                   sequence found there; empty when not known (a row read back from a report, which does
      *                   not hold it)
+     * @param flagged    the 3' penalty of a flagged site (since 3.1: the 3' rule refuses it, the flag line
+     *                   {@code --3p-flag-penalty} keeps it); 0 for a site the 3' rule accepts
      */
-    public record Binding(String primer, int mismatches, int threePrime, int unpaired, double tm, String sequence) {
+    public record Binding(String primer, int mismatches, int threePrime, int unpaired, double tm, String sequence,
+                          int flagged) {
+        /** A binding on a site the 3' rule accepts. */
+        public Binding(String primer, int mismatches, int threePrime, int unpaired, double tm, String sequence) {
+            this(primer, mismatches, threePrime, unpaired, tm, sequence, 0);
+        }
+
         /** A binding whose sequence is not known. */
         public Binding(String primer, int mismatches, int threePrime, int unpaired, double tm) {
             this(primer, mismatches, threePrime, unpaired, tm, "");
@@ -359,12 +367,30 @@ public record ReportRow(String sample, String assay, Site site, Binding forward,
 
     /**
      * Whether the product counts for its assay: its probe detects it (or the assay has none), it is not a
-     * minority product, and it is not the product of one primer alone (since 3.0: one primer binding in both
+     * minority product, it is not the product of one primer alone (since 3.0: one primer binding in both
      * directions makes a product, listed, that is not the one its assay was designed to give; counted, it made
-     * the sample positive for the assay, beside a row saying the assay's own pair gave none).
+     * the sample positive for the assay, beside a row saying the assay's own pair gave none), and no primer site of
+     * it is a flagged one ({@link #threePrime}, since 3.1).
      */
     public boolean counted() {
-        return detected() && !minority() && pairing() != Pairing.ONE_PRIMER;
+        return detected() && !minority() && pairing() != Pairing.ONE_PRIMER && !threePrime();
+    }
+
+    /**
+     * The 3' penalty of the product's flagged primer site, the higher of two (since 3.1, {@code --3p-flag-penalty}):
+     * the 3' rule refuses it, the flag line keeps it; 0 for a product whose primer sites the 3' rule accepts.
+     */
+    public int threePrimePenalty() {
+        return Math.max(forward.flagged(), reverse.flagged());
+    }
+
+    /**
+     * Whether a primer site of the product is a flagged one ({@link #threePrimePenalty}, since 3.1): the Tm allows
+     * the product and the 3' rule alone refuses it. Listed, it does not count for its assay: a reaction may make it
+     * late or weakly, or not at all.
+     */
+    public boolean threePrime() {
+        return threePrimePenalty() > 0;
     }
 
     /** The same amplicon, confirmed by this probe. */

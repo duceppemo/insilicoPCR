@@ -84,7 +84,7 @@ class PrimerServiceTest {
         java.util.List<String> warnings = PrimerService.read(keys).warnings();
         assertEquals(2, warnings.size(), warnings.toString());
         assertTrue(warnings.get(0).startsWith("Warning: the header of primer a-F holds Tm=60, which insilicoPCR does not"
-                + " read (it reads size=, other=, mix= and ta=)"), warnings.get(0));
+                + " read (it reads size=, other=, mix=, ta= and 3p=)"), warnings.get(0));
         assertTrue(warnings.get(1).contains("primer a-R holds sise=300"), warnings.get(1));
 
         // ta = 60: three words of free text, the temperature not set without a word.
@@ -121,6 +121,37 @@ class PrimerServiceTest {
         PipelineException refused = assertThrows(PipelineException.class,
                 () -> PrimerService.withAnnealTemps(wide, panel));
         assertTrue(refused.getMessage().contains("a has ta=55") && refused.getMessage().contains(file.toString()),
+                refused.getMessage());
+    }
+
+    @Test
+    void anAssayThatReliesOnAThreePrimeMismatchSaysSo(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        // Since 3.1: 3p=strict on any one of an assay's primers, in any case; each assay on its own, also in a mix.
+        java.nio.file.Path file = java.nio.file.Files.writeString(dir.resolve("p.fasta"),
+                ">a-F ta=62 3P=Strict mix=m\nACGTACGTAC\n>a-R\nTTGGCCAATT\n>b-F mix=m\nACGTACGTAC\n>b-R\nTTGGCCAATT\n");
+        PrimerService.PrimerFile read = PrimerService.read(file);
+        assertTrue(read.warnings().isEmpty(), read.warnings().toString());
+        assertEquals(java.util.Set.of("a"), read.strictThreePrime());
+        PipelineConfig config = PipelineConfig.builder(dir.resolve("in"), dir.resolve("out"), file).build();
+        PrimerPanel panel = PrimerService.load(config, warning -> { });
+        assertEquals(java.util.Set.of("a"), panel.strictThreePrime());
+        ca.canada.inspection.pcr.AmpliconOptions options = PrimerService.withAnnealTemps(config, panel)
+                .ampliconOptions();
+        assertEquals(java.util.Set.of("a"), options.strictThreePrime());
+        assertEquals(57.0, options.tmGate().minimumTm("a-F"), "ta= kept beside it");
+        assertTrue(!options.flagsSitesOf("a-R") && options.flagsSitesOf("b-F"));
+        // Without ta=, it is set all the same.
+        java.nio.file.Path plain = java.nio.file.Files.writeString(dir.resolve("plain.fasta"),
+                ">a-F 3p=strict\nACGTACGTAC\n>a-R\nTTGGCCAATT\n");
+        PipelineConfig plainConfig = PipelineConfig.builder(dir.resolve("in"), dir.resolve("out"), plain).build();
+        assertEquals(java.util.Set.of("a"), PrimerService.withAnnealTemps(plainConfig,
+                PrimerService.load(plainConfig, warning -> { })).ampliconOptions().strictThreePrime());
+        // One value only: another stops the run, naming the primer.
+        java.nio.file.Path wrong = java.nio.file.Files.writeString(dir.resolve("wrong.fasta"),
+                ">a-F 3p=lenient\nACGTACGTAC\n>a-R\nTTGGCCAATT\n");
+        PipelineException refused = assertThrows(PipelineException.class, () -> PrimerService.read(wrong));
+        assertTrue(refused.getMessage().startsWith("Primer a-F declares 3p=lenient: 3p= takes one value, strict"),
                 refused.getMessage());
     }
 

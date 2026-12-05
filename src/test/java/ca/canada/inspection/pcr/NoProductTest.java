@@ -4,6 +4,7 @@ import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.NearMiss;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.report.NoProductReport;
+import ca.canada.inspection.util.Numbers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -134,9 +135,40 @@ class NoProductTest {
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 600,
                 PRIMER.substring(0, 18) + "-A", PRIMER), 3));
         NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
-        assertEquals("no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0"
-                + " (--3p-penalty) (1 mismatch or indel)", reverse.reason());
-        assertTrue(Double.isNaN(reverse.siteTm()));
+        // Since 3.1 its Tm is worked out, for the site named, and said.
+        assertTrue(reverse.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty"
+                + " of 3, more than 0 (--3p-penalty) (1 mismatch or indel); it melts at "), reverse.reason());
+        assertTrue(Double.isFinite(reverse.siteTm()));
+        assertTrue(reverse.reason().endsWith(Numbers.tenth(reverse.siteTm()) + " °C"), reverse.reason());
+    }
+
+    @Test
+    void aSiteTheFlagLineDoesNotKeepSaysWhy() {
+        // Since 3.1. Above the line: a G/C mismatch on the terminal base (4), its Tm reached. And the same site of an
+        // assay that declares 3p=strict, whose sites are never flagged.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        // On the plus strand, as the helpers make a whole site: what is judged here is the reason's wording.
+        Site hit = TestHits.plusHit("a-R", "c1", 400, PRIMER, PRIMER)
+                .withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
+        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(hit, 4));
+        Map<String, Sample> samples = Map.of("s", sample);
+        PrimerPanel primers = panel("a-F", PRIMER, "a-R", PRIMER);
+
+        NoProduct above = NoProduct.of(samples, primers, GATED, List.of()).getFirst();
+        assertTrue(above.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty of 4,"
+                + " more than 0 (--3p-penalty) and the flag line 3 (--3p-flag-penalty); it melts at "), above.reason());
+        assertTrue(above.reason().endsWith(", so the 3' rule alone refuses it"), above.reason());
+        assertTrue(above.siteTm() >= above.neededTm());
+
+        AmpliconOptions strict = GATED.withStrictThreePrime(java.util.Set.of("a"));
+        NoProduct declared = NoProduct.of(samples, primers, strict, List.of()).getFirst();
+        assertTrue(declared.reason().contains(" (--3p-penalty), and its assay declares 3p=strict; it melts at "),
+                declared.reason());
+        // Without a flag line, neither is said.
+        NoProduct off = NoProduct.of(samples, primers, GATED.withoutThreePrimeFlag(), List.of()).getFirst();
+        assertTrue(off.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty of 4,"
+                + " more than 0 (--3p-penalty); it melts at "), off.reason());
     }
 
     @Test
@@ -154,7 +186,11 @@ class NoProductTest {
 
         NoProduct forward = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
 
-        assertTrue(forward.reason().endsWith(" (1 mismatch or indel, 1 unpaired 5' base)"), forward.reason());
+        assertTrue(forward.reason().contains(" (1 mismatch or indel, 1 unpaired 5' base); it melts at "),
+                forward.reason());
+        // It reaches the Tm needed: the 3' rule alone refuses it, and says so.
+        assertTrue(forward.siteTm() >= forward.neededTm(), forward.reason());
+        assertTrue(forward.reason().endsWith(", so the 3' rule alone refuses it"), forward.reason());
     }
 
     @Test

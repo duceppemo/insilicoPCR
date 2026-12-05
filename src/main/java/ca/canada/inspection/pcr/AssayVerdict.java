@@ -35,6 +35,13 @@ public record AssayVerdict(Kind kind, String note) {
          * is neither positive nor negative. Decided where the products are known ({@code HtmlReport.cell}).
          */
         MINORITY,
+        /**
+         * Products whose primer sites the Tm allows and the 3' rule alone refuses (a flagged site, since 3.1,
+         * {@code --3p-flag-penalty}), and none that counts: listed, the assay is neither positive nor negative. A
+         * reaction may make them late or weakly, or not at all. Decided where the products are known
+         * ({@code HtmlReport.cell}).
+         */
+        THREE_PRIME,
         /** A complete amplicon in too few of the reads to be reported (FASTQ input): in one read. */
         INCONCLUSIVE,
         /** Extended reads join the primers, but read pairs do not confirm the product (FASTQ input). */
@@ -57,7 +64,10 @@ public record AssayVerdict(Kind kind, String note) {
             POSITIVE,
             /** Products, none that is the assay's target: of another size, or made by one primer alone. */
             OTHER_SIZE,
-            /** A product the evidence shows that does not make the sample positive: not reported, or a minority's. */
+            /**
+             * A product the evidence shows that does not make the sample positive: not reported, a minority's, or
+             * one the 3' rule alone refuses.
+             */
             WITHHELD,
             /** No product reported or withheld. */
             NEGATIVE
@@ -67,7 +77,7 @@ public record AssayVerdict(Kind kind, String note) {
             return switch (this) {
                 case TARGET, AMPLIFIED -> Group.POSITIVE;
                 case OTHER, UNEXPECTED, ONE_PRIMER -> Group.OTHER_SIZE;
-                case MINORITY, INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
+                case MINORITY, THREE_PRIME, INCONCLUSIVE, UNCONFIRMED -> Group.WITHHELD;
                 case ACROSS_ENDS, UNCHECKED, NOT_DETECTED, NONE -> Group.NEGATIVE;
             };
         }

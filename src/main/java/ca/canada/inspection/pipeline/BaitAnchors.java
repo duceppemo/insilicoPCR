@@ -44,7 +44,9 @@ final class BaitAnchors {
             Hits accepted = new Hits();
             if (records > 0) {
                 SitesFile.search(query, threads, hits);
-                SitesFile.keepAccepted(hits, context.primers(), context.config().ampliconOptions(), accepted);
+                // Reads keep the 3' rule as up to 3.0 (no flag line).
+                SitesFile.keepAccepted(hits, context.primers(),
+                        context.config().ampliconOptions().withoutThreePrimeFlag(), accepted);
             }
             // Read r of the first baiting is query r; a read with a site keeps its mate (paired reads come as
             // mates one after the other).

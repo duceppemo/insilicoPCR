@@ -27,7 +27,8 @@ import java.util.TreeMap;
  * @param reason    why, in words
  * @param site      the oligo's best rejected site, {@code contig:start-end(strand)}; empty for none
  * @param siteTm    its Tm, °C; one that would round to {@code neededTm} or above is cut to 0.1 °C below it (49.98
- *                  is 49.9 when 50 is needed); {@code NaN} for none, or a site that fails the 3' rule
+ *                  is 49.9 when 50 is needed), unless the site fails the 3' rule: its Tm as it is then (since
+ *                  3.1; {@code NaN} up to 3.0); {@code NaN} for none
  * @param neededTm  the Tm a site of the assay needs, °C ({@link TmGate#minimumTm(String)})
  */
 public record NoProduct(String sample, String assay, String oligo, String reason, String site, double siteTm,
@@ -322,9 +323,14 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         Site hit = best.site();
         String binding = binding(hit);
         double needed = gate.minimumTm(closest);
+        // The Tm of a site the 3' rule refuses is not worked out as the sites are judged (most such places are
+        // short chance stretches): it is here, for the one site named, so that the reason says whether the 3' rule
+        // alone refuses it (since 3.1).
+        double tm = best.failsThreePrimeRule() ? gate.siteTm(hit, TmGate.placement(hit)) : below(best.tm(), needed);
         String reason = best.failsThreePrimeRule()
                 ? "no site is accepted" + where + "; the best fails the 3' rule, with a 3' penalty of "
-                + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)" + binding
+                + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)"
+                + flagLine(best.threePrimePenalty(), closest, options) + binding + threePrimeAlone(tm, needed)
                 : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %s °C%s",
                 Numbers.plain(needed), where, Numbers.tenth(below(best.tm(), needed)), binding);
         // The best site is the one most like the oligo, its own site: said beside it, a site of another place that
@@ -333,8 +339,35 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         String another = nearer != null && !nearer.samePlaceAs(best) && needed - nearer.tm() <= NEAR_ACCEPTED
                 ? String.format(Locale.ROOT, "; another site comes nearer to being accepted: it melts at %s °C (%s)",
                 Numbers.tenth(below(nearer.tm(), needed)), site(nearer.site())) : "";
-        return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), below(best.tm(), needed),
-                needed);
+        return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), tm, needed);
+    }
+
+    /**
+     * Why a site whose 3' penalty is {@code penalty} is not kept as a flagged one, when a flag line could keep sites
+     * of {@code oligo} ({@code --3p-flag-penalty}, since 3.1): its penalty is above the line, or its assay declares
+     * {@code 3p=strict}. Empty without a flag line.
+     */
+    private static String flagLine(int penalty, String oligo, AmpliconOptions options) {
+        if (!options.flagsAny()) {
+            return "";
+        }
+        if (!options.flagsSitesOf(oligo)) {
+            return PrimerId.isProbe(oligo) ? "" : ", and its assay declares 3p=strict";
+        }
+        return penalty > options.threePrimeFlagPenalty()
+                ? " and the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty)" : "";
+    }
+
+    /**
+     * What the Tm of a site the 3' rule refuses says (since 3.1): {@code ; it melts at 59.0 °C, so the 3' rule alone
+     * refuses it} when it reaches {@code needed}, {@code ; it melts at 48.2 °C} otherwise.
+     */
+    private static String threePrimeAlone(double tm, double needed) {
+        if (!Double.isFinite(tm)) {
+            return "";
+        }
+        return String.format(Locale.ROOT, "; it melts at %s °C", Numbers.tenth(below(tm, needed)))
+                + (tm >= needed ? ", so the 3' rule alone refuses it" : "");
     }
 
     /** {@code  (2 mismatches, 5 unpaired 5' bases)}: how the site differs from the oligo; empty for none. */

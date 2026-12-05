@@ -204,7 +204,7 @@ public final class SiteTable {
             }
             SiteRules.Judged site = SiteRules.judge(found.get(), options);
             String oligo = site.site().oligoId();
-            if (!site.primes()) {
+            if (!site.needsTm()) {
                 // No Tm: it would not decide, and many short stretches fail the 3' rule.
                 into.nearMiss(oligo, NearMiss.failingThreePrimeRule(site.site(), site.threePrimePenalty(),
                         gate.minimumTm(oligo)));

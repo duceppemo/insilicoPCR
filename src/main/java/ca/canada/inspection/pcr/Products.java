@@ -243,7 +243,10 @@ public final class Products {
                 // A product without its probe is reported, but is not the assay's product: the assay is not
                 // detected, and the steps that ask whether it has one (the read steps, the split check, the report
                 // of the assays without a product) are told it has none.
-                if (row.pairing() == ReportRow.Pairing.DESIGNED) {
+                // A product the 3' rule alone refuses (a flagged site, since 3.1) is listed, but is no sign of the
+                // assay's own product: the read steps look further for that one (a chance product kept it out of
+                // read extension, as one of a lenient 3' rule did), and the split check asks of it.
+                if (row.pairing() == ReportRow.Pairing.DESIGNED && !row.threePrime()) {
                     // Each assay's own, before a reaction's products are reported once: the steps that ask what
                     // the sample already shows for an assay ask of these.
                     (row.detected() ? designed : undetected).computeIfAbsent(assayName, ignored -> new ArrayList<>())
@@ -668,7 +671,8 @@ public final class Products {
 
     private static ReportRow.Binding binding(String primer, Site hit, AmpliconOptions options, HitIndex hits) {
         return new ReportRow.Binding(primer, hit.primerMismatches(), hit.threePrimeMismatches(options.threePrimeWindow()),
-                hit.fivePrimeUnpairedBases(), hit.tm(), hit.oligo().toUpperCase(java.util.Locale.ROOT));
+                hit.fivePrimeUnpairedBases(), hit.tm(), hit.oligo().toUpperCase(java.util.Locale.ROOT),
+                SiteRules.flagged(hit, options) ? SiteRules.threePrimePenalty(hit, options) : 0);
     }
 
     /**

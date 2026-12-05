@@ -83,7 +83,13 @@ public enum ReportColumn {
      * ({@code --read-min-fraction}). Listed, it does not make its assay positive
      * (since 3.0; before, such a product was not reported). Empty otherwise.
      */
-    MINORITY("Minority", row -> row.minority() ? "yes" : "");
+    MINORITY("Minority", row -> row.minority() ? "yes" : ""),
+    /**
+     * For a product whose primer site the 3' rule refuses and the flag line keeps ({@code --3p-flag-penalty},
+     * since 3.1), the 3' penalty of that site (the higher of two): the Tm allows the product, the 3' rule alone
+     * refuses it. Listed, it does not make its assay positive. Empty otherwise.
+     */
+    THREE_PRIME_PENALTY("ThreePrimePenalty", row -> row.threePrime() ? String.valueOf(row.threePrimePenalty()) : "");
 
     /** Whether the row's probe has a site in the product, accepted or not. */
     private static boolean located(ReportRow row) {

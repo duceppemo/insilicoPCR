@@ -185,8 +185,9 @@ public final class InSilicoPcrPipeline {
         ReadLevelStage.Settings search = ReadLevelStage.Settings.of(context);
         Map<String, ReadEvidence> readEvidence = Map.of();
         if (context.hasFastqSamples()) {
+            // Reads keep the 3' rule as up to 3.0 (no flag line, since 3.1): their products are not flagged yet.
             readEvidence = ReadLevelStage.run(search, directories, sampleMap, context.primers(),
-                    settings.ampliconOptions());
+                    settings.ampliconOptions().withoutThreePrimeFlag());
             monitor.info("Completed read-level amplicon search");
         }
         done(Step.READ_SEARCH);
@@ -195,7 +196,7 @@ public final class InSilicoPcrPipeline {
         ReadExtensionStage.Result extension = ReadExtensionStage.Result.NONE;
         if (context.hasFastqSamples() && config.readExtension() != ReadExtensionCaller.Mode.OFF) {
             extension = ReadExtensionStage.run(ReadExtensionStage.Settings.of(context, search), directories,
-                    sampleMap, context.primers(), settings.ampliconOptions(), readEvidence);
+                    sampleMap, context.primers(), settings.ampliconOptions().withoutThreePrimeFlag(), readEvidence);
             monitor.info("Completed read extension");
         }
         done(Step.READ_EXTENSION);

@@ -21,6 +21,12 @@ import java.util.function.IntBinaryOperator;
  * ({@link SiteFinder.Oligo#anchored}), and no accepted site is missed. A primer under a rule that tolerates 3'
  * mismatches is looked up by every short word it holds.</p>
  *
+ * <p>A flag line ({@code --3p-flag-penalty}, since 3.1) does not change how a primer is looked up: an anchored
+ * primer's places where its last bases do not pair are found too, every one within {@link SiteFinder#NEAR_SUBSTITUTIONS}
+ * substitutions of it and those sharing {@link SiteFinder#LONG_WORD} bases in a row with it, and are proposed when
+ * they melt high enough; the rules then keep those the flag line keeps. Looked up by every short word, a primer's
+ * search took 11 to 17 times as long on assemblies.</p>
+ *
  * <p><b>Probes.</b> A probe counts only inside a product of its assay: on contigs it is aligned at every base
  * between the sites of its assay's primers that the rules accept ({@link #inner}), and nowhere else. On reads,
  * which can hold a probe without its primers, it is also looked up by its short words.</p>

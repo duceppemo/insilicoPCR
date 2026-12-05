@@ -72,6 +72,7 @@ final class Observed {
      */
     static Observed ofText(String report, String noProduct, String qaLog, String diagnostics, String samples) {
         Observed observed = new Observed();
+        Set<Key> threePrime = new LinkedHashSet<>();
         for (Map<String, String> row : rows(samples)) {
             if ("not-analysed".equals(row.get("Status"))) {
                 observed.notAnalysed.add(row.get("Sample"));
@@ -87,6 +88,14 @@ final class Observed {
             if ("yes".equals(row.get("Minority"))) {
                 continue;
             }
+            // And a product the 3' rule alone refuses (since 3.1, a flagged site): listed, labelled, no positive.
+            // Its assay has no row of no_product.tsv; the 3' rule is what refuses it, as the reason says there of
+            // a site above the flag line.
+            String flagged = row.get("ThreePrimePenalty");
+            if (flagged != null && !flagged.isEmpty()) {
+                threePrime.add(new Key(row.get("Sample"), row.get("Assay")));
+                continue;
+            }
             observed.products.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new ArrayList<>())
                     .add(new Product(Integer.parseInt(row.get("AmpliconSize")), row.getOrDefault("Source", ""),
                             row.getOrDefault("Pairing", "")));
@@ -97,6 +106,7 @@ final class Observed {
             reasons.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new LinkedHashSet<>())
                     .add(reason(row.get("Reason")));
         }
+        threePrime.forEach(key -> reasons.computeIfAbsent(key, ignored -> new LinkedHashSet<>()).add(THREE_PRIME));
         reasons.forEach((key, texts) -> observed.said.put(key, String.join(" + ", texts)));
         qaLog.lines().forEach(line -> {
             java.util.regex.Matcher split = CONTIG_ENDS.matcher(line);
@@ -141,6 +151,9 @@ final class Observed {
      * A reason of {@code no_product.tsv} as a few words: the sentence up to its first number or detail, which
      * change from site to site.
      */
+    /** The reason of an assay whose only products the 3' rule alone refuses (flagged, since 3.1). */
+    static final String THREE_PRIME = "3' rule";
+
     static String reason(String text) {
         if (text == null) {
             return "";

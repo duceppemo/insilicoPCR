@@ -36,7 +36,9 @@ class SitesFileTest {
     /** Keeps the accepted hits of {@code tsv}, and gives them as taken: one pass for the table and the hits. */
     private static ca.canada.inspection.model.Hits keep(Path tsv) {
         ca.canada.inspection.model.Hits hits = new ca.canada.inspection.model.Hits();
-        SitesFile.keepAccepted(tsv, PRIMERS, ca.canada.inspection.pcr.AmpliconOptions.defaults(), hits);
+        // The 3' rule as up to 3.0 (no flag line): the site whose 3' end does not pair is refused.
+        SitesFile.keepAccepted(tsv, PRIMERS, ca.canada.inspection.pcr.AmpliconOptions.builder()
+                .threePrimeFlagPenalty(0).build(), hits);
         return hits;
     }
 

@@ -1,0 +1,125 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+GCA_000739315.1	Bru_genus	abortus		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_000739315.1	BA	abortus		positive	amplified	positive	positive	agree-positive	75		61.5	61.3	68.0	57.0	61.3
+GCA_000739315.1	BM_10	abortus		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000739315.1	BS	abortus		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_044987085.1	Bru_genus	amazoniensis		not-scored	amplified	positive	positive	not-scored	93		61.9	62.1	68.5	57.0	61.9
+GCA_044987085.1	BA	amazoniensis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_044987085.1	BM_10	amazoniensis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_044987085.1	BS	amazoniensis		not-scored	none	negative	negative	not-scored		F:3prime				57.0	
+GCA_012103185.1	Bru_genus	anthropi		not-scored	none	negative	negative	not-scored		F:tm R:tm	46.4	43.8		57.0	43.8
+GCA_012103185.1	BA	anthropi		not-scored	none	negative	negative	not-scored		F:tm R:tm	47.1	38.4		57.0	38.4
+GCA_012103185.1	BM_10	anthropi		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_012103185.1	BS	anthropi		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_056582615.1	Bru_genus	canis		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_056582615.1	BA	canis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_056582615.1	BM_10	canis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_056582615.1	BS	canis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				57.0	
+GCA_000158775.1	Bru_genus	ceti		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_000158775.1	BA	ceti		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000158775.1	BM_10	ceti		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000158775.1	BS	ceti		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_041930145.1	Bru_genus	ciceri		not-scored	none	negative	negative	not-scored		F:tm R:tm	52.8	50.8		57.0	50.8
+GCA_041930145.1	BA	ciceri		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_041930145.1	BM_10	ciceri		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_041930145.1	BS	ciceri		not-scored	none	negative	negative	not-scored		F:tm R:tm	36.1	46.8		57.0	36.1
+GCA_041930165.1	Bru_genus	cytisi		not-scored	none	negative	negative	not-scored		F:tm R:tm	38.3	46.0		57.0	38.3
+GCA_041930165.1	BA	cytisi		not-scored	none	negative	negative	not-scored		F:tm R:3prime	47.1			57.0	47.1
+GCA_041930165.1	BM_10	cytisi		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_041930165.1	BS	cytisi		not-scored	none	negative	negative	not-scored		F:3prime R:tm		46.0		57.0	46.0
+GCA_012103095.1	Bru_genus	daejeonensis		not-scored	none	negative	negative	not-scored		F:tm R:3prime	45.4			57.0	45.4
+GCA_012103095.1	BA	daejeonensis		not-scored	none	negative	negative	not-scored		F:tm R:3prime	50.6			57.0	50.6
+GCA_012103095.1	BM_10	daejeonensis		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_012103095.1	BS	daejeonensis		not-scored	none	negative	negative	not-scored		F:3prime R:tm		46.8		57.0	46.8
+GCA_042679345.1	Bru_genus	gallinifaecis		not-scored	none	negative	negative	not-scored		F:3prime R:tm		46.3		57.0	46.3
+GCA_042679345.1	BA	gallinifaecis		not-scored	none	negative	negative	not-scored		assay:other				57.0	
+GCA_042679345.1	BM_10	gallinifaecis		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_042679345.1	BS	gallinifaecis		not-scored	none	negative	negative	not-scored		F:tm R:tm	44.3	35.5		57.0	35.5
+GCA_041930085.1	Bru_genus	grignonensis		not-scored	none	negative	negative	not-scored		F:tm R:tm	46.3	43.5		57.0	43.5
+GCA_041930085.1	BA	grignonensis		not-scored	none	negative	negative	not-scored		F:tm R:tm	44.2	49.2		57.0	44.2
+GCA_041930085.1	BM_10	grignonensis		not-scored	none	negative	negative	not-scored		F:tm R:3prime	47.9			57.0	47.9
+GCA_041930085.1	BS	grignonensis		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_012103105.1	Bru_genus	haematophila		not-scored	none	negative	negative	not-scored		F:tm R:tm	41.9	42.3		57.0	41.9
+GCA_012103105.1	BA	haematophila		not-scored	none	negative	negative	not-scored		F:3prime R:tm		40.7		57.0	40.7
+GCA_012103105.1	BM_10	haematophila		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_012103105.1	BS	haematophila		not-scored	none	negative	negative	not-scored		F:tm R:3prime	43.3			57.0	43.3
+GCA_000182725.1	Bru_genus	inopinata		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000182725.1	BA	inopinata		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000182725.1	BM_10	inopinata		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000182725.1	BS	inopinata		not-scored	none	negative	negative	not-scored		F:3prime				57.0	
+GCA_900454225.1	Bru_genus	intermedia		not-scored	none	negative	negative	not-scored		F:tm R:tm	37.7	46.5		57.0	37.7
+GCA_900454225.1	BA	intermedia		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_900454225.1	BM_10	intermedia		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_900454225.1	BS	intermedia		not-scored	none	negative	negative	not-scored		F:tm R:tm	36.1	46.8		57.0	36.1
+GCA_053713455.1	Bru_genus	lupini		not-scored	none	negative	negative	not-scored		F:tm R:3prime	46.4			57.0	46.4
+GCA_053713455.1	BA	lupini		not-scored	none	negative	negative	not-scored		F:tm R:tm	47.1	38.4		57.0	38.4
+GCA_053713455.1	BM_10	lupini		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_053713455.1	BS	lupini		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_003516085.1	Bru_genus	melitensis		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_003516085.1	BA	melitensis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_003516085.1	BM_10	melitensis		positive	amplified	positive	positive	agree-positive	147		61.4	62.0	64.2	57.0	61.4
+GCA_003516085.1	BS	melitensis		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_000022745.1	Bru_genus	microti		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_000022745.1	BA	microti		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000022745.1	BM_10	microti		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000022745.1	BS	microti		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_000742255.1	Bru_genus	neotomae		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_000742255.1	BA	neotomae		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000742255.1	BM_10	neotomae		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000742255.1	BS	neotomae		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_041929965.1	Bru_genus	oryzae		not-scored	none	negative	negative	not-scored		F:tm R:tm	45.3	46.4		57.0	45.3
+GCA_041929965.1	BA	oryzae		not-scored	none	negative	negative	not-scored		F:tm R:tm	55.1	49.2		57.0	49.2
+GCA_041929965.1	BM_10	oryzae		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_041929965.1	BS	oryzae		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_900446135.1	Bru_genus	ovis		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_900446135.1	BA	ovis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_900446135.1	BM_10	ovis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_900446135.1	BS	ovis		negative	none	negative	negative	agree-negative		F:3prime				57.0	
+GCA_000163135.1	Bru_genus	papionis		not-scored	amplified	positive	positive	not-scored	93		61.9	62.1	68.5	57.0	61.9
+GCA_000163135.1	BA	papionis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000163135.1	BM_10	papionis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000163135.1	BS	papionis		not-scored	none	negative	negative	not-scored		F:3prime				57.0	
+GCA_014197065.1	Bru_genus	pecoris		not-scored	none	negative	negative	not-scored		F:3prime R:tm		32.7		57.0	32.7
+GCA_014197065.1	BA	pecoris		not-scored	none	negative	negative	not-scored		F:tm R:3prime	49.4			57.0	49.4
+GCA_014197065.1	BM_10	pecoris		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_014197065.1	BS	pecoris		not-scored	none	negative	negative	not-scored		F:3prime R:tm		41.1		57.0	41.1
+GCA_000740275.1	Bru_genus	pinnipedialis		not-scored	amplified	positive	positive	not-scored	93		61.9	62.1	68.5	57.0	61.9
+GCA_000740275.1	BA	pinnipedialis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000740275.1	BM_10	pinnipedialis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_000740275.1	BS	pinnipedialis		not-scored	none	negative	negative	not-scored		F:3prime				57.0	
+GCA_003049685.2	Bru_genus	pituitosa		not-scored	none	negative	negative	not-scored		F:3prime R:tm		50.3		57.0	50.3
+GCA_003049685.2	BA	pituitosa		not-scored	none	negative	negative	not-scored		F:3prime R:tm		53.8		57.0	53.8
+GCA_003049685.2	BM_10	pituitosa		not-scored	none	negative	negative	not-scored		F:tm R:3prime	52.9			57.0	52.9
+GCA_003049685.2	BS	pituitosa		not-scored	none	negative	negative	not-scored		F:tm R:tm	39.2	34.2		57.0	34.2
+GCA_042697365.1	Bru_genus	pseudintermedia		not-scored	none	negative	negative	not-scored		F:tm R:tm	38.3	37.7		57.0	37.7
+GCA_042697365.1	BA	pseudintermedia		not-scored	none	negative	negative	not-scored		F:tm R:tm	34.3	46.0		57.0	34.3
+GCA_042697365.1	BM_10	pseudintermedia		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_042697365.1	BS	pseudintermedia		not-scored	none	negative	negative	not-scored		F:3prime R:tm		46.8		57.0	46.8
+GCA_041929945.1	Bru_genus	pseudogrignonensis		not-scored	none	negative	negative	not-scored		F:tm R:tm	45.2	50.3		57.0	45.2
+GCA_041929945.1	BA	pseudogrignonensis		not-scored	none	negative	negative	not-scored		F:3prime R:tm		47.5		57.0	47.5
+GCA_041929945.1	BM_10	pseudogrignonensis		not-scored	none	negative	negative	not-scored		F:3prime R:tm		50.3		57.0	50.3
+GCA_041929945.1	BS	pseudogrignonensis		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_042685525.1	Bru_genus	rhizosphaerae		not-scored	none	negative	negative	not-scored		F:tm R:tm	46.3	47.2		57.0	46.3
+GCA_042685525.1	BA	rhizosphaerae		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_042685525.1	BM_10	rhizosphaerae		not-scored	none	negative	negative	not-scored		F:tm R:tm	53.3	46.9		57.0	46.9
+GCA_042685525.1	BS	rhizosphaerae		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_026014005.1	Bru_genus	sp.		not-scored	none	negative	negative	not-scored		F:tm R:tm	46.4	43.8		57.0	43.8
+GCA_026014005.1	BA	sp.		not-scored	none	negative	negative	not-scored		F:tm R:tm	47.1	45.2		57.0	45.2
+GCA_026014005.1	BM_10	sp.		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_026014005.1	BS	sp.		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_000755105.1	Bru_genus	suis		positive	amplified	positive	positive	agree-positive	93		61.9	62.1	68.5	57.0	61.9
+GCA_000755105.1	BA	suis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000755105.1	BM_10	suis		negative	none	negative	negative	agree-negative		R:3prime				57.0	
+GCA_000755105.1	BS	suis		positive	amplified	positive	positive	agree-positive	102		61.6	61.7	68.6	57.0	61.6
+GCA_041930025.1	Bru_genus	thiophenivorans		not-scored	none	negative	negative	not-scored		F:tm R:tm	40.1	47.2		57.0	40.1
+GCA_041930025.1	BA	thiophenivorans		not-scored	none	negative	negative	not-scored		F:tm R:tm	33.9	54.8		57.0	33.9
+GCA_041930025.1	BM_10	thiophenivorans		not-scored	none	negative	negative	not-scored		F:tm R:tm	55.7	48.6		57.0	48.6
+GCA_041930025.1	BS	thiophenivorans		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_012395245.1	Bru_genus	tritici		not-scored	none	negative	negative	not-scored		F:tm R:tm	46.4	48.6		57.0	46.4
+GCA_012395245.1	BA	tritici		not-scored	none	negative	negative	not-scored		F:3prime R:tm		46.0		57.0	46.0
+GCA_012395245.1	BM_10	tritici		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_012395245.1	BS	tritici		not-scored	none	negative	negative	not-scored		F:3prime R:3prime				57.0	
+GCA_001511795.1	Bru_genus	vulpis		not-scored	amplified	positive	positive	not-scored	93		61.9	62.1	68.5	57.0	61.9
+GCA_001511795.1	BA	vulpis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_001511795.1	BM_10	vulpis		not-scored	none	negative	negative	not-scored		R:3prime				57.0	
+GCA_001511795.1	BS	vulpis		not-scored	none	negative	negative	not-scored		F:3prime				57.0	

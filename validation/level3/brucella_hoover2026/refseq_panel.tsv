@@ -1,0 +1,1795 @@
+accession	organism	species	group	level	contigs	revised	note
+GCF_000007125.1	Brucella melitensis bv. 1 str. 16M	melitensis	melitensis	Complete Genome	2		
+GCF_000007505.1	Brucella suis 1330	suis	suis	Complete Genome	2		
+GCF_000008145.1	Brucella abortus bv. 1 str. 9-941	abortus	abortus	Complete Genome	2		
+GCF_000016845.1	Brucella ovis ATCC 25840	ovis	ovis	Complete Genome	2		
+GCF_000017405.1	Brucella anthropi ATCC 49188	ochrobactrum_anthropi	non_classical	Complete Genome	6		
+GCF_000018525.1	Brucella canis ATCC 23365	canis	canis	Complete Genome	2		
+GCF_000018725.1	Brucella abortus S19	abortus	abortus	Complete Genome	2		
+GCF_000018905.1	Brucella suis ATCC 23445	suis	suis	Complete Genome	2		
+GCF_000022625.1	Brucella melitensis ATCC 23457	melitensis	melitensis	Complete Genome	2		
+GCF_000022745.1	Brucella microti CCM 4915	microti	microti	Complete Genome	2		
+GCF_000054005.1	Brucella abortus 2308	abortus	abortus	Complete Genome	2		
+GCF_000157675.1	Brucella abortus bv. 6 str. 870	abortus	abortus	Scaffold	55		
+GCF_000157695.1	Brucella abortus bv. 4 str. 292	abortus	abortus	Scaffold	47		
+GCF_000157715.1	Brucella abortus bv. 3 str. Tulya	abortus	abortus	Scaffold	60		
+GCF_000157735.1	Brucella abortus bv. 2 str. 86/8/59	abortus	abortus	Scaffold	130		
+GCF_000157755.1	Brucella suis bv. 5 str. 513	suis	suis	Scaffold	113		
+GCF_000157775.1	Brucella suis bv. 3 str. 686	suis	suis	Scaffold	129		
+GCF_000157795.1	Brucella pinnipedialis M163/99/10	pinnipedialis	classical_extra	Scaffold	418		
+GCF_000157815.1	Brucella pinnipedialis B2/94	pinnipedialis	classical_extra	Scaffold	94		
+GCF_000157835.1	Brucella ceti M644/93/1	ceti	ceti	Scaffold	104		
+GCF_000157855.1	Brucella ceti M13/05/1	ceti	ceti	Scaffold	118		
+GCF_000157875.1	Brucella sp. 83/13	sp.	held_out	Scaffold	77		
+GCF_000158675.1	Brucella pinnipedialis M292/94/1	pinnipedialis	classical_extra	Scaffold	80		
+GCF_000158695.1	Brucella melitensis bv. 1 str. Rev.1	melitensis	melitensis	Scaffold	93		
+GCF_000158715.1	Brucella neotomae 5K33	neotomae	neotomae	Scaffold	68		
+GCF_000158735.1	Brucella melitensis bv. 3 str. Ether	melitensis	melitensis	Scaffold	105		
+GCF_000158755.1	Brucella ceti M490/95/1	ceti	ceti	Scaffold	142		
+GCF_000158775.1	Brucella ceti B1/94	ceti	ceti	Scaffold	102		
+GCF_000158795.1	Brucella abortus bv. 9 str. C68	abortus	abortus	Scaffold	50		
+GCF_000158995.1	Brucella sp. F5/99	sp.	held_out	Scaffold	85		
+GCF_000160255.1	Brucella abortus NCTC 8038	abortus	abortus	Scaffold	45		
+GCF_000160275.1	Brucella suis bv. 4 str. 40	suis	suis	Scaffold	44		
+GCF_000160295.1	Brucella melitensis bv. 1 str. 16M	melitensis	melitensis	Scaffold	56		
+GCF_000163115.1	Brucella abortus bv. 5 str. B3196	abortus	abortus	Scaffold	130		
+GCF_000163135.1	Brucella sp. NVSL 07-0026	sp.	held_out	Scaffold	87		
+GCF_000177135.1	Brucella sp. BO2	sp.	held_out	Contig	174		
+GCF_000177155.1	Brucella sp. NF 2653	sp.	held_out	Contig	113		
+GCF_000182235.1	Brucella melitensis bv. 2 str. 63/9	melitensis	melitensis	Contig	60		
+GCF_000182625.1	Brucella abortus str. 2308 A	abortus	abortus	Contig	9		
+GCF_000182645.1	Brucella intermedia LMG 3301	ochrobactrum_intermedia	non_classical	Scaffold	4		
+GCF_000182725.1	Brucella inopinata BO1	inopinata	classical_extra	Contig	55		
+GCF_000192725.1	Brucella melitensis M28	melitensis	melitensis	Complete Genome	2		
+GCF_000192885.1	Brucella melitensis M5-90	melitensis	melitensis	Complete Genome	2		
+GCF_000209575.2	Brucella melitensis bv. 1 str. M5	melitensis	melitensis	Contig	30		
+GCF_000209595.2	Brucella melitensis bv. 1 str. M28-12	melitensis	melitensis	Contig	29		
+GCF_000209615.2	Brucella melitensis bv. 1 str. M111	melitensis	melitensis	Contig	32		
+GCF_000209635.2	Brucella suis bv. 1 str. S2	suis	suis	Contig	28		
+GCF_000221005.1	Brucella pinnipedialis B2/94	pinnipedialis	classical_extra	Complete Genome	2		
+GCF_000223195.1	Brucella suis 1330	suis	suis	Complete Genome	2		
+GCF_000227645.1	Brucella melitensis NI	melitensis	melitensis	Complete Genome	2		
+GCF_000236255.1	Brucella suis VBI22	suis	suis	Complete Genome	2		
+GCF_000238175.1	Brucella abortus A13334	abortus	abortus	Complete Genome	2		
+GCF_000238195.1	Brucella canis HSK A52141	canis	canis	Complete Genome	2		
+GCF_000245835.1	Brucella abortus bv. 1 str. NI435a	abortus	abortus	Scaffold	15		
+GCF_000245855.1	Brucella abortus bv. 1 str. NI486	abortus	abortus	Scaffold	21		
+GCF_000245875.1	Brucella abortus bv. 1 str. NI474	abortus	abortus	Scaffold	15		
+GCF_000245895.1	Brucella abortus bv. 1 str. NI488	abortus	abortus	Scaffold	31		
+GCF_000245915.1	Brucella abortus bv. 1 str. NI010	abortus	abortus	Scaffold	14		
+GCF_000245935.1	Brucella abortus bv. 1 str. NI016	abortus	abortus	Scaffold	12		
+GCF_000245955.1	Brucella abortus bv. 1 str. NI021	abortus	abortus	Scaffold	17		
+GCF_000245975.1	Brucella abortus bv. 1 str. NI259	abortus	abortus	Scaffold	13		
+GCF_000250775.1	Brucella melitensis S66	suis	suis	Contig	73	yes	
+GCF_000250795.1	Brucella melitensis bv. 1 str. 16M	melitensis	melitensis	Contig	75		
+GCF_000250815.1	Brucella melitensis 16M1W	melitensis	melitensis	Contig	83		
+GCF_000250835.1	Brucella melitensis 16M13W	abortus	abortus	Contig	77	yes	
+GCF_000251205.1	Brucella anthropi CTS-325	ochrobactrum_anthropi	non_classical	Scaffold	47		
+GCF_000292005.1	Brucella suis bv. 1 str. BCB025	suis	suis	Contig	290		over_fragmented
+GCF_000292025.1	Brucella abortus bv. 2 str. BCB034	abortus	abortus	Contig	149		
+GCF_000292045.1	Brucella abortus 104M	abortus	abortus	Contig	97		
+GCF_000292065.1	Brucella melitensis M5-10	melitensis	melitensis	Contig	81		
+GCF_000292085.1	Brucella melitensis bv. 1 str. BCB033	melitensis	melitensis	Contig	164		
+GCF_000292105.1	Brucella suis bv. 2 str. BCB032	suis	suis	Contig	271		over_fragmented
+GCF_000292125.1	Brucella suis S2-30	melitensis	melitensis	Contig	86	yes	
+GCF_000292145.1	Brucella abortus bv. 1 str. BCB027	melitensis	melitensis	Contig	292	yes	
+GCF_000292165.1	Brucella melitensis bv. 1 str. BCB028	melitensis	melitensis	Contig	127		
+GCF_000292185.1	Brucella canis BCB018	canis	canis	Contig	170		
+GCF_000292205.1	Brucella abortus bv. 1 str. BCB013	abortus	abortus	Contig	297		
+GCF_000298575.1	Brucella canis 118	canis	canis	Contig	154		
+GCF_000298595.1	Brucella melitensis bv. 1 str. 133	melitensis	melitensis	Contig	173		
+GCF_000298615.1	Brucella melitensis bv. 3 str. 128	melitensis	melitensis	Contig	123		
+GCF_000298635.1	Brucella abortus bv. 1 str. 134	abortus	abortus	Contig	141		
+GCF_000331635.1	Brucella suis 019	suis	suis	Scaffold	722		
+GCF_000331655.1	Brucella melitensis 043	melitensis	melitensis	Scaffold	480		
+GCF_000332835.1	Brucella intermedia M86	ochrobactrum_intermedia	non_classical	Contig	148		
+GCF_000348645.1	Brucella melitensis M5	melitensis	melitensis	Contig	91		
+GCF_000365565.1	Brucella suis F8/06-2	suis	suis	Contig	17		
+GCF_000365585.1	Brucella suis F5/03-2	suis	suis	Contig	9		
+GCF_000365605.1	Brucella abortus F2/06-8	abortus	abortus	Contig	4		
+GCF_000365625.1	Brucella abortus LEVI237	abortus	abortus	Contig	4		
+GCF_000365645.1	Brucella abortus levi gila	abortus	abortus	Contig	6		
+GCF_000365665.1	Brucella abortus NI240	abortus	abortus	Contig	7		
+GCF_000365685.1	Brucella abortus NI388	abortus	abortus	Contig	3		
+GCF_000365705.1	Brucella suis F4/06-146	suis	suis	Contig	11		
+GCF_000365725.1	Brucella abortus F3/07-1	abortus	abortus	Contig	6		
+GCF_000365745.1	Brucella abortus F3/01-300	abortus	abortus	Contig	3		
+GCF_000365765.1	Brucella abortus F6/05-2	abortus	abortus	Contig	12		
+GCF_000365785.1	Brucella abortus F1/06 B1	abortus	abortus	Contig	6		
+GCF_000365805.1	Brucella abortus NI274	abortus	abortus	Contig	7		
+GCF_000365825.1	Brucella abortus NI492	abortus	abortus	Contig	4		
+GCF_000365845.1	Brucella melitensis F15/06-7	melitensis	melitensis	Contig	12		
+GCF_000365865.1	Brucella melitensis B115	melitensis	melitensis	Contig	5		
+GCF_000365885.1	Brucella ovis IntaBari-2006-46-332	ovis	ovis	Contig	30		
+GCF_000365905.1	Brucella ovis IntaBari-2010-47-871	ovis	ovis	Contig	22		
+GCF_000365925.1	Brucella ovis IntaBari-2002-82-58	ovis	ovis	Contig	23		
+GCF_000365945.1	Brucella ovis IntaBari-2001-319-5096	ovis	ovis	Contig	36		
+GCF_000365965.1	Brucella ovis IntaBari-2001-319-4082	ovis	ovis	Contig	21		
+GCF_000365985.1	Brucella ovis IntaBari-2008-114-542	ovis	ovis	Contig	22		
+GCF_000366005.1	Brucella ovis IntaBari-1993-758	ovis	ovis	Contig	24		
+GCF_000366025.1	Brucella abortus RB51-AHVLA	abortus	abortus	Contig	2		
+GCF_000366045.1	Brucella ovis IntaBari-2009-88-4	ovis	ovis	Contig	21		
+GCF_000366065.1	Brucella ovis IntaBari-2006-46-348	ovis	ovis	Contig	38		
+GCF_000366085.1	Brucella suis 63/252	suis	suis	Contig	8		
+GCF_000366105.1	Brucella abortus 65/110	abortus	abortus	Contig	11		
+GCF_000366125.1	Brucella abortus CNGB 752	abortus	abortus	Contig	3		
+GCF_000366145.1	Brucella abortus CNGB 759	abortus	abortus	Contig	3		
+GCF_000366165.1	Brucella abortus CNGB 966	abortus	abortus	Contig	2		
+GCF_000366185.1	Brucella abortus NI380	abortus	abortus	Contig	2		
+GCF_000366205.1	Brucella suis 92/29	suis	suis	Contig	10		
+GCF_000366225.1	Brucella suis 92/63	suis	suis	Contig	2		
+GCF_000366245.1	Brucella suis 94/11	suis	suis	Contig	11		
+GCF_000366265.1	Brucella suis CNGB 786	suis	suis	Contig	8		
+GCF_000366285.1	Brucella abortus 64/122	abortus	abortus	Contig	4		
+GCF_000366305.1	Brucella abortus 67/781	abortus	abortus	Contig	4		
+GCF_000366325.1	Brucella abortus 78/36	abortus	abortus	Contig	6		
+GCF_000366345.1	Brucella abortus 80/102	abortus	abortus	Contig	5		
+GCF_000366365.1	Brucella abortus 80/108	abortus	abortus	Contig	3		
+GCF_000366385.1	Brucella abortus 85/140	abortus	abortus	Contig	7		
+GCF_000366405.1	Brucella abortus 863/67	abortus	abortus	Contig	6		
+GCF_000366425.1	Brucella abortus 88/19	abortus	abortus	Contig	4		
+GCF_000366445.1	Brucella abortus 88/226	abortus	abortus	Contig	3		
+GCF_000366465.1	Brucella abortus 90/50	abortus	abortus	Contig	4		
+GCF_000366485.1	Brucella abortus 93/1	abortus	abortus	Contig	4		
+GCF_000366505.1	Brucella abortus CNGB 1011	abortus	abortus	Contig	2		
+GCF_000366525.1	Brucella abortus CNGB 1432	abortus	abortus	Contig	4		
+GCF_000366545.1	Brucella abortus CNGB 308	abortus	abortus	Contig	4		
+GCF_000366565.1	Brucella abortus CNGB 436	abortus	abortus	Contig	3		
+GCF_000366585.1	Brucella melitensis UK22/06	melitensis	melitensis	Contig	12		
+GCF_000366605.1	Brucella abortus 63/59	abortus	abortus	Contig	5		
+GCF_000366625.1	Brucella melitensis CNGB 1076	melitensis	melitensis	Contig	6		
+GCF_000366645.1	Brucella abortus NI518	abortus	abortus	Contig	2		
+GCF_000366665.1	Brucella abortus NI628	abortus	abortus	Contig	6		
+GCF_000366685.1	Brucella abortus NI593	abortus	abortus	Contig	3		
+GCF_000366705.1	Brucella abortus NI639	abortus	abortus	Contig	4		
+GCF_000366725.1	Brucella abortus NI622	abortus	abortus	Contig	2		
+GCF_000366745.1	Brucella abortus NI613	abortus	abortus	Contig	6		
+GCF_000366765.1	Brucella abortus NI633	abortus	abortus	Contig	4		
+GCF_000366785.1	Brucella abortus NI645	abortus	abortus	Contig	4		
+GCF_000366805.1	Brucella abortus NI649	abortus	abortus	Contig	6		
+GCF_000366825.1	Brucella canis UK10/02	canis	canis	Contig	2		
+GCF_000366845.1	Brucella melitensis 64/150	melitensis	melitensis	Contig	16		
+GCF_000366865.1	Brucella melitensis 66/59	melitensis	melitensis	Contig	12		
+GCF_000366885.1	Brucella melitensis CNGB 1120	melitensis	melitensis	Contig	4		
+GCF_000366905.1	Brucella melitensis CNGB 290	melitensis	melitensis	Contig	9		
+GCF_000366925.1	Brucella melitensis F10/05-2	melitensis	melitensis	Contig	28		
+GCF_000366945.1	Brucella melitensis F2/06-6	melitensis	melitensis	Contig	15		
+GCF_000366965.1	Brucella melitensis F3/02	melitensis	melitensis	Contig	12		
+GCF_000366985.1	Brucella melitensis F5/07-239A	melitensis	melitensis	Contig	9		
+GCF_000367005.1	Brucella melitensis F6/05-6	melitensis	melitensis	Contig	10		
+GCF_000367025.1	Brucella melitensis R3/07-2	melitensis	melitensis	Contig	10		
+GCF_000367045.1	Brucella melitensis UK19/04	melitensis	melitensis	Contig	7		
+GCF_000367065.1	Brucella ovis 80/125	ovis	ovis	Contig	23		
+GCF_000367085.1	Brucella ovis F8/05B	ovis	ovis	Contig	35		
+GCF_000367105.1	Brucella sp. UK5/01	sp.	held_out	Contig	34		
+GCF_000367125.1	Brucella sp. UK38/05	sp.	held_out	Contig	49		
+GCF_000367265.1	Brucella canis CNGB 1172	canis	canis	Contig	2		
+GCF_000367285.1	Brucella canis CNGB 1324	canis	canis	Contig	2		
+GCF_000367305.1	Brucella canis F7/05A	canis	canis	Contig	3		
+GCF_000369905.1	Brucella abortus 225/65	abortus	abortus	Scaffold	6		
+GCF_000369925.1	Brucella abortus 355/78	abortus	abortus	Scaffold	8		
+GCF_000369945.1	Brucella abortus 544	abortus	abortus	Scaffold	10		
+GCF_000369965.1	Brucella abortus 600/64	abortus	abortus	Scaffold	12		
+GCF_000369985.1	Brucella abortus 63/130	abortus	abortus	Scaffold	13		
+GCF_000370005.1	Brucella abortus 63/138	abortus	abortus	Scaffold	9		
+GCF_000370025.1	Brucella abortus 63/144	abortus	abortus	Scaffold	7		
+GCF_000370045.1	Brucella abortus 63/168	abortus	abortus	Scaffold	11		
+GCF_000370065.1	Brucella abortus 63/294	abortus	abortus	Scaffold	33		
+GCF_000370085.1	Brucella abortus 64/108	abortus	abortus	Scaffold	3		
+GCF_000370105.1	Brucella abortus 64/81	abortus	abortus	Scaffold	11		
+GCF_000370125.1	Brucella abortus 65/157	abortus	abortus	Scaffold	7		
+GCF_000370145.1	Brucella abortus 65/63	abortus	abortus	Scaffold	12		
+GCF_000370165.1	Brucella abortus 67/93	abortus	abortus	Scaffold	10		
+GCF_000370185.1	Brucella abortus 78/14	abortus	abortus	Scaffold	8		
+GCF_000370205.1	Brucella abortus 78/32	abortus	abortus	Scaffold	10		
+GCF_000370225.1	Brucella abortus 80/101	abortus	abortus	Scaffold	10		
+GCF_000370245.1	Brucella abortus 80/28	abortus	abortus	Scaffold	9		
+GCF_000370265.1	Brucella abortus 84/26	abortus	abortus	Scaffold	10		
+GCF_000370285.1	Brucella abortus 85/69	abortus	abortus	Scaffold	7		
+GCF_000370305.1	Brucella abortus 87/28	abortus	abortus	Scaffold	7		
+GCF_000370325.1	Brucella abortus 877/67	abortus	abortus	Scaffold	10		
+GCF_000370345.1	Brucella abortus 88/217	abortus	abortus	Scaffold	11		
+GCF_000370365.1	Brucella abortus F1/06-B21	abortus	abortus	Scaffold	11		
+GCF_000370385.1	Brucella abortus F10/05-11	abortus	abortus	Scaffold	10		
+GCF_000370405.1	Brucella abortus F10/06-3	abortus	abortus	Scaffold	11		
+GCF_000370425.1	Brucella abortus F5/04-7	abortus	abortus	Scaffold	10		
+GCF_000370445.1	Brucella abortus F6/05-3	abortus	abortus	Scaffold	14		
+GCF_000370465.1	Brucella abortus F6/05-4	abortus	abortus	Scaffold	14		
+GCF_000370485.1	Brucella abortus F6/05-9	abortus	abortus	Scaffold	14		
+GCF_000370505.1	Brucella abortus NI352	abortus	abortus	Scaffold	5		
+GCF_000370525.1	Brucella abortus NI422	abortus	abortus	Scaffold	5		
+GCF_000370545.1	Brucella abortus NI495a	abortus	abortus	Scaffold	6		
+GCF_000370565.1	Brucella abortus R42-08	abortus	abortus	Scaffold	10		
+GCF_000370585.1	Brucella canis 79/122	canis	canis	Scaffold	5		
+GCF_000370605.1	Brucella canis CNGB 513	canis	canis	Scaffold	7		
+GCF_000370625.1	Brucella melitensis BG2 (S27)	melitensis	melitensis	Scaffold	11		
+GCF_000370645.1	Brucella melitensis F1/06 B10	melitensis	melitensis	Scaffold	10		
+GCF_000370665.1	Brucella melitensis F10/06-16	melitensis	melitensis	Scaffold	5		
+GCF_000370685.1	Brucella melitensis F8/01-155	melitensis	melitensis	Scaffold	12		
+GCF_000370705.1	Brucella melitensis F9/05	melitensis	melitensis	Scaffold	13		
+GCF_000370725.1	Brucella melitensis UK14/06	melitensis	melitensis	Scaffold	8		
+GCF_000370745.1	Brucella melitensis UK22/04	melitensis	melitensis	Scaffold	37		
+GCF_000370765.1	Brucella melitensis UK23/06	melitensis	melitensis	Scaffold	7		
+GCF_000370785.1	Brucella melitensis Uk24/06	melitensis	melitensis	Scaffold	8		
+GCF_000370805.1	Brucella melitensis UK29/05	melitensis	melitensis	Scaffold	6		
+GCF_000370825.1	Brucella melitensis UK3/06	melitensis	melitensis	Scaffold	7		
+GCF_000370845.1	Brucella melitensis UK31/99	melitensis	melitensis	Scaffold	10		
+GCF_000370865.1	Brucella melitensis UK37/05	melitensis	melitensis	Scaffold	11		
+GCF_000370885.1	Brucella ovis 63/96	ovis	ovis	Scaffold	13		
+GCF_000370905.1	Brucella ovis 81/8	ovis	ovis	Scaffold	25		
+GCF_000370925.1	Brucella sp. 56/94	sp.	held_out	Scaffold	23		
+GCF_000370945.1	Brucella sp. 63/311	sp.	held_out	Scaffold	21		
+GCF_000370965.1	Brucella sp. F23/97	sp.	held_out	Scaffold	59		
+GCF_000370985.1	Brucella sp. F5/06	sp.	held_out	Scaffold	20		
+GCF_000371005.1	Brucella sp. F8/99	sp.	held_out	Scaffold	34		
+GCF_000371025.1	Brucella sp. F96/2	sp.	held_out	Scaffold	36		
+GCF_000371045.1	Brucella sp. UK1/97	sp.	held_out	Scaffold	55		
+GCF_000371065.1	Brucella sp. UK40/99	sp.	held_out	Scaffold	43		
+GCF_000371085.1	Brucella suis 01-5744	suis	suis	Scaffold	13		
+GCF_000371105.1	Brucella suis 63/198	suis	suis	Scaffold	16		
+GCF_000371125.1	Brucella suis 63/261	suis	suis	Scaffold	10		
+GCF_000371145.1	Brucella suis CNGB 247	suis	suis	Scaffold	10		
+GCF_000371165.1	Brucella suis F12/02	suis	suis	Scaffold	4		
+GCF_000371185.1	Brucella suis F5/05-10	suis	suis	Scaffold	23		
+GCF_000371205.1	Brucella suis F5/05-4	suis	suis	Scaffold	13		
+GCF_000371225.1	Brucella suis F7/06-1	suis	suis	Scaffold	12		
+GCF_000371245.1	Brucella suis F7/06-2	suis	suis	Scaffold	19		
+GCF_000371265.1	Brucella suis F7/06-5	suis	suis	Scaffold	25		
+GCF_000371285.1	Brucella suis F8/06-1	suis	suis	Scaffold	20		
+GCF_000371305.1	Brucella suis F8/06-3	suis	suis	Scaffold	9		
+GCF_000371325.1	Brucella suis F9/06-1	suis	suis	Scaffold	21		
+GCF_000371345.1	Brucella ovis IntaBari-2010-47-268	ovis	ovis	Scaffold	24		
+GCF_000398805.1	Brucella abortus 93/2	abortus	abortus	Scaffold	18		
+GCF_000399725.1	Brucella abortus I103_(UK3/01)	abortus	abortus	Contig	6		
+GCF_000409565.1	Pseudochrobactrum sp. AO18b	pseudochrobactrum_sp.	non_classical	Contig	506		
+GCF_000409625.1	Brucella anthropi 60a	ochrobactrum_anthropi	non_classical	Contig	1004		
+GCF_000413495.1	Brucella abortus 76-1413	abortus	abortus	Contig	4		
+GCF_000413515.1	Brucella ovis IntaBari-2009-88-3	ovis	ovis	Contig	107		
+GCF_000413535.1	Brucella abortus 68-3396P	abortus	abortus	Contig	4		
+GCF_000413555.1	Brucella abortus 82-3893	abortus	abortus	Contig	4		
+GCF_000413575.1	Brucella abortus 84-0928	abortus	abortus	Contig	4		
+GCF_000413595.1	Brucella abortus 85-1058	abortus	abortus	Contig	4		
+GCF_000413615.1	Brucella abortus 87-0095	abortus	abortus	Contig	4		
+GCF_000413635.1	Brucella abortus 90-0962	abortus	abortus	Contig	4		
+GCF_000413655.1	Brucella abortus 90-0742	abortus	abortus	Contig	5		
+GCF_000413675.1	Brucella abortus 90-0775	abortus	abortus	Contig	4		
+GCF_000413695.1	Brucella abortus 90-0737	abortus	abortus	Contig	4		
+GCF_000413715.1	Brucella abortus 90-1280	abortus	abortus	Contig	4		
+GCF_000413735.1	Brucella abortus 94-1313	abortus	abortus	Contig	5		
+GCF_000413755.1	Brucella abortus 01-0648	abortus	abortus	Contig	5		
+GCF_000413775.1	Brucella abortus 01-0585	abortus	abortus	Contig	5		
+GCF_000413795.1	Brucella abortus 01-0065	abortus	abortus	Contig	4		
+GCF_000413815.1	Brucella abortus B10-0018	abortus	abortus	Contig	4		
+GCF_000413835.1	Brucella abortus B10-0973	abortus	abortus	Contig	4		
+GCF_000413955.1	Brucella abortus B10-0091	abortus	abortus	Scaffold	5		
+GCF_000413975.1	Brucella abortus 89-0363	abortus	abortus	Scaffold	5		
+GCF_000413995.1	Brucella abortus 87-2211	abortus	abortus	Scaffold	5		
+GCF_000414015.1	Brucella abortus 82-2330	abortus	abortus	Scaffold	5		
+GCF_000472245.1	Brucella abortus S99	abortus	abortus	Contig	25		
+GCF_000477635.1	Brucella abortus BC95	abortus	abortus	Scaffold	77		
+GCF_000478665.1	Brucella abortus 80-1399	abortus	abortus	Contig	7		
+GCF_000479955.1	Brucella abortus 01-4165	abortus	abortus	Contig	12		
+GCF_000479975.1	Brucella melitensis 02-7258	melitensis	melitensis	Contig	14		
+GCF_000479995.1	Brucella abortus 03-2770-11	abortus	abortus	Contig	5		
+GCF_000480015.1	Brucella abortus 90-12178	abortus	abortus	Contig	6		
+GCF_000480035.1	Brucella suis 06-791-1309	suis	suis	Contig	11		
+GCF_000480055.1	Brucella suis 04-0115	suis	suis	Scaffold	7		
+GCF_000480075.1	Brucella abortus 03-4923-239-D	abortus	abortus	Scaffold	24		
+GCF_000480095.1	Brucella melitensis 02-5863-1	melitensis	melitensis	Scaffold	12		
+GCF_000480115.1	Brucella abortus 99-9971-159	abortus	abortus	Contig	21		
+GCF_000480135.1	Brucella suis 06-997-1672	suis	suis	Contig	20		
+GCF_000480155.1	Brucella suis 97-9757	suis	suis	Contig	25		
+GCF_000480175.1	Brucella abortus 89-2646-1238	abortus	abortus	Contig	4		
+GCF_000480195.1	Brucella sp. 04-5288	sp.	held_out	Scaffold	65		
+GCF_000480215.1	Brucella melitensis 11-1823-3434	melitensis	melitensis	Contig	13		
+GCF_000480235.1	Brucella abortus 07-0994-2411	abortus	abortus	Contig	30		
+GCF_000480255.1	Brucella abortus 99-9971-135	abortus	abortus	Contig	39		
+GCF_000480275.1	Brucella canis 96-7258	canis	canis	Contig	4		
+GCF_000480295.1	Brucella canis 04-2330-1	canis	canis	Contig	4		
+GCF_000480315.1	Brucella suis 06-988-1656	suis	suis	Scaffold	10		
+GCF_000530495.1	Brucella canis str. Oliveri	canis	canis	Chromosome	22		
+GCF_000559065.1	Brucella rhizosphaerae SJY1	ochrobactrum_rhizosphaerae	non_classical	Contig	198		
+GCF_000585655.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	48		
+GCF_000590795.1	Brucella ceti TE10759-12	ceti	ceti	Complete Genome	2		
+GCF_000600055.1	Brucella suis bv. 1 str. S2	suis	suis	Complete Genome	2		
+GCF_000612245.1	Brucella intermedia 2745-2	ochrobactrum_intermedia	non_classical	Contig	95		
+GCF_000662015.2	Brucella inopinata BO1	canis	canis	Contig	212	yes	
+GCF_000685375.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	102		
+GCF_000691585.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_000698245.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_000698285.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_000698325.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_000698345.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_000699025.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_000712255.1	Brucella neotomae 5K33	neotomae	neotomae	Contig	177		
+GCF_000740135.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_000740155.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_000740175.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_000740195.1	Brucella abortus bv. 9 str. C68	abortus	abortus	Complete Genome	2		
+GCF_000740215.1	Brucella abortus bv. 6 str. 870	abortus	abortus	Complete Genome	2		
+GCF_000740235.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_000740255.1	Brucella suis bv. 3 str. 686	suis	suis	Complete Genome	2		
+GCF_000740275.1	Brucella pinnipedialis	pinnipedialis	classical_extra	Complete Genome	2		
+GCF_000740295.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_000740315.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_000740335.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_000740355.1	Brucella melitensis bv. 3 str. Ether	melitensis	melitensis	Complete Genome	2		
+GCF_000740375.1	Brucella abortus bv. 2 str. 86/8/59	abortus	abortus	Complete Genome	2		
+GCF_000740395.1	Brucella melitensis bv. 2 str. 63/9	melitensis	melitensis	Chromosome	3		
+GCF_000740415.1	Brucella melitensis bv. 1 str. 16M	melitensis	melitensis	Complete Genome	2		
+GCF_000740435.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_000740945.1	Brucella abortus	abortus	abortus	Chromosome	2		
+GCF_000741995.1	Brucella suis	suis	suis	Scaffold	5		
+GCF_000742005.1	Brucella suis 1330	suis	suis	Scaffold	16		
+GCF_000742055.1	Brucella suis	suis	suis	Scaffold	10		
+GCF_000742195.1	Brucella abortus 2308	abortus	abortus	Scaffold	12		
+GCF_000742215.1	Brucella abortus	abortus	abortus	Scaffold	5		
+GCF_000742255.1	Brucella neotomae 5K33	neotomae	neotomae	Scaffold	7		
+GCF_000742275.1	Brucella abortus bv. 4 str. 292	abortus	abortus	Contig	43		
+GCF_000742955.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	4		
+GCF_000755085.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_000755105.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_000755125.1	Brucella abortus	abortus	abortus	Chromosome	27		
+GCF_000875695.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_000878465.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	116		
+GCF_000988815.1	Brucella melitensis	melitensis	melitensis	Contig	21		
+GCF_001043295.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_001078335.1	Brucella canis	canis	canis	Scaffold	60		
+GCF_001267725.1	Brucella abortus	abortus	abortus	Contig	52		
+GCF_001296965.1	Brucella abortus 104M	abortus	abortus	Complete Genome	2		
+GCF_001307425.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_001307475.2	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_001401915.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_001401925.1	Brucella abortus	abortus	abortus	Contig	16		
+GCF_001401935.1	Brucella abortus	abortus	abortus	Contig	13		
+GCF_001401945.1	Brucella abortus	abortus	abortus	Contig	14		
+GCF_001401995.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_001402005.1	Brucella abortus	abortus	abortus	Contig	18		
+GCF_001402025.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_001402055.1	Brucella abortus	abortus	abortus	Contig	16		
+GCF_001402075.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_001402095.1	Brucella abortus	abortus	abortus	Contig	9		
+GCF_001402105.1	Brucella abortus	abortus	abortus	Scaffold	19		
+GCF_001431745.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_001511795.1	Brucella vulpis	vulpis	classical_extra	Chromosome	7		
+GCF_001575075.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	17		
+GCF_001594165.1	Brucella suis 019	suis	suis	Chromosome	4		
+GCF_001608355.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_001608425.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_001641495.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	47		
+GCF_001652485.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Complete Genome	2		
+GCF_001702255.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_001702305.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_001702315.1	Brucella melitensis	melitensis	melitensis	Contig	49		
+GCF_001702335.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_001702375.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_001715365.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_001715385.1	Brucella sp. 2002734562	sp.	held_out	Complete Genome	2		
+GCF_001715405.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_001715425.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_001715445.1	Brucella canis	canis	canis	Chromosome	3		
+GCF_001715465.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_001715485.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_001742815.1	Brucella sp. B13-0095	sp.	held_out	Scaffold	50		
+GCF_001758265.1	Brucella canis	canis	canis	Contig	12		
+GCF_001766405.1	Brucella sp. CMUL 013	sp.	held_out	Contig	55		
+GCF_001766425.1	Brucella sp. CMUL 010	sp.	held_out	Contig	53		
+GCF_001766475.1	Brucella sp. CMUL 018	sp.	held_out	Contig	67		
+GCF_001856185.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_001856195.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_001856205.1	Brucella abortus	abortus	abortus	Contig	26		
+GCF_001856215.1	Brucella abortus	abortus	abortus	Contig	26		
+GCF_001856265.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_001856285.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_001856295.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_001856305.1	Brucella abortus	abortus	abortus	Contig	28		
+GCF_001856345.1	Brucella abortus	abortus	abortus	Contig	29		
+GCF_001856365.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_001866335.1	Brucella abortus RB51-AHVLA	abortus	abortus	Scaffold	664		
+GCF_001876955.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Scaffold	194		
+GCF_001917355.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	38		
+GCF_001937795.1	Brucella sp. CMUL 025	sp.	held_out	Contig	34		
+GCF_001937805.1	Brucella sp. CMUL 003	sp.	held_out	Contig	37		
+GCF_001937825.1	Brucella sp. CMUL 015	sp.	held_out	Contig	80		
+GCF_001937875.1	Brucella sp. CMUL 027	sp.	held_out	Contig	36		
+GCF_001937885.1	Brucella sp. CMUL 036	sp.	held_out	Contig	43		
+GCF_001937895.1	Brucella sp. CMUL 004	sp.	held_out	Contig	55		
+GCF_001937915.1	Brucella sp. CMUL 014	sp.	held_out	Contig	34		
+GCF_001938045.1	Brucella sp. CMUL 08	sp.	held_out	Contig	56		
+GCF_001938135.1	Brucella sp. CMUL 024	sp.	held_out	Contig	32		
+GCF_001938165.1	Brucella sp. CMUL 026	sp.	held_out	Contig	51		
+GCF_001938175.1	Brucella sp. CMUL 029	sp.	held_out	Contig	38		
+GCF_001939785.1	Pseudochrobactrum sp. B5	pseudochrobactrum_sp.	non_classical	Contig	19		
+GCF_001940595.1	Brucella abortus	abortus	abortus	Contig	243		
+GCF_001971625.1	Brucella sp. 09RB8471	sp.	held_out	Complete Genome	2		
+GCF_001971805.1	Brucella sp. 09RB8910	sp.	held_out	Complete Genome	2		
+GCF_001996385.1	Brucella intermedia M86	ochrobactrum_intermedia	non_classical	Contig	121		
+GCF_002016635.1	Ochrobactrum sp. P6BS-III	ochrobactrum_sp.	non_classical	Contig	65		
+GCF_002025625.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Complete Genome	4		
+GCF_002150345.1	Brucella sp. CMUL 030	sp.	held_out	Contig	44		
+GCF_002150355.1	Brucella sp. CMUL 031	sp.	held_out	Contig	35		
+GCF_002150395.1	Brucella sp. CMUL 034	sp.	held_out	Contig	55		
+GCF_002150445.1	Brucella sp. CMUL 035	sp.	held_out	Contig	41		
+GCF_002191235.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191255.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191275.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191295.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191315.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191335.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191355.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191375.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191395.1	Brucella melitensis	melitensis	melitensis	Chromosome	6		
+GCF_002191415.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191435.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191455.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191475.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191495.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191515.1	Brucella melitensis	melitensis	melitensis	Chromosome	6		
+GCF_002191535.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191555.1	Brucella melitensis	melitensis	melitensis	Chromosome	7		
+GCF_002191575.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191595.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191615.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191635.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191655.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191675.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191695.1	Brucella melitensis	melitensis	melitensis	Chromosome	6		
+GCF_002191715.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191735.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191755.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191775.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191795.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191815.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191835.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191855.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191875.1	Brucella melitensis	melitensis	melitensis	Chromosome	5		
+GCF_002191895.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002191915.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002191935.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002191995.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002192015.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002192035.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002192055.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002192075.1	Brucella melitensis	melitensis	melitensis	Chromosome	4		
+GCF_002192095.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002192115.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002192135.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002192155.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002192175.1	Brucella melitensis	melitensis	melitensis	Chromosome	3		
+GCF_002192195.1	Brucella melitensis	melitensis	melitensis	Chromosome	5		
+GCF_002204265.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_002204295.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_002204335.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_002204345.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_002245205.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_002245225.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_002245235.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_002245555.1	Brucella ceti	ceti	ceti	Contig	76		
+GCF_002252445.1	Brucella thiophenivorans	ochrobactrum_thiophenivorans	non_classical	Contig	77		
+GCF_002252475.1	Brucella rhizosphaerae	ochrobactrum_rhizosphaerae	non_classical	Contig	36		
+GCF_002252505.1	Brucella grignonensis	ochrobactrum_grignonensis	non_classical	Contig	169		
+GCF_002252525.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	53		
+GCF_002252535.1	Brucella lupini	ochrobactrum_lupini	non_classical	Contig	65		
+GCF_002262955.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002262975.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_002262995.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_002263015.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002278035.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Complete Genome	4		
+GCF_002290125.1	Brucella melitensis	melitensis	melitensis	Chromosome	31		
+GCF_002290725.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_002290765.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_002290785.1	Brucella abortus	abortus	abortus	Chromosome	29		
+GCF_002291345.1	Brucella abortus	abortus	abortus	Chromosome	41		
+GCF_002591255.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_002749475.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_002763615.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002803535.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Scaffold	21		
+GCF_002871075.1	Brucella melitensis	melitensis	melitensis	Contig	2		
+GCF_002895105.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002895125.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002895145.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_002943495.1	Brucella oryzae	ochrobactrum_oryzae	non_classical	Contig	289		
+GCF_002953595.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_002975205.1	Ochrobactrum vermis	ochrobactrum_vermis	non_classical	Contig	3		
+GCF_002975235.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	3		
+GCF_002979215.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	18		
+GCF_002979295.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	20		
+GCF_002994775.1	Brucella sp. BCCN 84-3	sp.	held_out	Contig	63		
+GCF_003010715.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_003049685.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	10		
+GCF_003149535.1	Falsochrobactrum shanghaiense	falsochrobactrum_shanghaiense	non_classical	Contig	47		
+GCF_003176975.1	Ochrobactrum sp. POC9	ochrobactrum_sp.	non_classical	Contig	255		
+GCF_003194755.1	Brucella abortus	abortus	abortus	Contig	25		
+GCF_003194765.1	Brucella abortus	abortus	abortus	Contig	23		
+GCF_003194795.1	Brucella abortus	abortus	abortus	Contig	23		
+GCF_003194805.1	Brucella abortus	abortus	abortus	Contig	26		
+GCF_003205535.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_003244395.3	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_003259955.1	Falsochrobactrum ovis	falsochrobactrum_ovis	non_classical	Scaffold	42		
+GCF_003290345.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_003314995.1	Pseudochrobactrum asaccharolyticum	pseudochrobactrum_asaccharolyticum	non_classical	Scaffold	45		
+GCF_003325675.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	26		
+GCF_003332115.1	Ochrobactrum sp. 3-3	ochrobactrum_sp.	non_classical	Contig	36		
+GCF_003432005.1	Brucella melitensis	melitensis	melitensis	Contig	21		
+GCF_003516045.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_003516065.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_003516085.1	Brucella melitensis	melitensis	melitensis	Complete Genome	1		
+GCF_003664555.1	Ochrobactrum soli	ochrobactrum_soli	non_classical	Contig	48		
+GCF_003675365.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_003856415.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_003937425.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	43		
+GCF_003937445.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	82		
+GCF_003965935.1	Brucella abortus	abortus	abortus	Contig	50		
+GCF_003965945.1	Brucella abortus	abortus	abortus	Contig	38		
+GCF_003984745.1	Brucella abortus	abortus	abortus	Contig	45		
+GCF_003984755.1	Brucella abortus	abortus	abortus	Contig	58		
+GCF_003989635.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_003989725.1	Brucella abortus	abortus	abortus	Scaffold	45		
+GCF_003989875.1	Brucella melitensis	melitensis	melitensis	Scaffold	36		
+GCF_003989885.1	Brucella melitensis	melitensis	melitensis	Scaffold	35		
+GCF_003989895.1	Brucella melitensis	melitensis	melitensis	Scaffold	31		
+GCF_003989955.1	Brucella abortus	abortus	abortus	Contig	36		
+GCF_003991385.1	Brucella melitensis	melitensis	melitensis	Scaffold	24		
+GCF_003993825.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	26		
+GCF_003993855.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	26		
+GCF_003993875.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	26		
+GCF_003993895.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	24		
+GCF_003993905.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	25		
+GCF_003993935.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	25		
+GCF_003993955.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	26		
+GCF_003993965.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	25		
+GCF_003993995.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	25		
+GCF_003994015.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	26		
+GCF_003994025.1	Brucella abortus bv. 3	abortus	abortus	Contig	17		
+GCF_003994045.1	Brucella suis bv. 1	suis	suis	Contig	22		
+GCF_003994075.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_003994095.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	26		
+GCF_003994105.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	24		
+GCF_003994115.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	25		
+GCF_003994155.1	Brucella abortus bv. 1	abortus	abortus	Contig	16		
+GCF_003994175.1	Brucella suis bv. 1	suis	suis	Contig	28		
+GCF_003994185.1	Brucella melitensis bv. 1	melitensis	melitensis	Contig	26		
+GCF_003994205.1	Brucella melitensis bv. 3	melitensis	melitensis	Contig	21		
+GCF_003994435.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_004127195.1	Brucella canis	canis	canis	Scaffold	137		
+GCF_004127225.1	Brucella canis	canis	canis	Scaffold	225		
+GCF_004137225.1	Brucella abortus	abortus	abortus	Contig	43		
+GCF_004137275.1	Brucella abortus	abortus	abortus	Contig	19		
+GCF_004208655.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_004208675.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_004208695.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_004684165.1	Brucella suis	suis	suis	Contig	37		
+GCF_004704905.2	Brucella abortus	abortus	abortus	Contig	24		
+GCF_005938105.1	Brucella haematophila	ochrobactrum_haematophila	non_classical	Contig	55		
+GCF_006345815.1	Ochrobactrum sp. CGA5	ochrobactrum_sp.	non_classical	Scaffold	55		
+GCF_006376675.1	Brucella pecoris	ochrobactrum_pecoris	non_classical	Contig	61		
+GCF_006376685.1	Ochrobactrum teleogrylli	ochrobactrum_teleogrylli	non_classical	Contig	43		
+GCF_006476605.1	Brucella gallinifaecis	ochrobactrum_gallinifaecis	non_classical	Scaffold	38		
+GCF_006505895.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_006505925.1	Brucella melitensis	melitensis	melitensis	Contig	50		
+GCF_006505935.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006505995.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506005.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506015.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006506025.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_006506035.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006506095.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_006506105.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006506115.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506125.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006506135.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506195.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_006506205.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506215.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006506225.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506235.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506295.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006506385.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006506395.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006506425.1	Brucella melitensis	melitensis	melitensis	Contig	171		
+GCF_006506435.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006506465.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506485.1	Brucella melitensis	melitensis	melitensis	Contig	64		
+GCF_006506505.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006506515.1	Brucella melitensis	melitensis	melitensis	Contig	195		
+GCF_006506545.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_006506565.1	Brucella melitensis	melitensis	melitensis	Contig	77		
+GCF_006506575.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_006506605.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006506625.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006506635.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_006506665.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506675.1	Brucella melitensis	melitensis	melitensis	Contig	114		
+GCF_006506685.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006506725.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_006506735.1	Brucella melitensis	melitensis	melitensis	Contig	138		
+GCF_006506745.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506785.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006506815.1	Brucella melitensis	melitensis	melitensis	Contig	84		
+GCF_006506835.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506855.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006506875.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006506895.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006506925.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006506935.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_006506965.1	Brucella melitensis	melitensis	melitensis	Contig	60		
+GCF_006506975.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006506985.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006506995.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_006507015.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_006507065.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_006507075.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507105.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_006507125.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_006507135.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_006507165.1	Brucella melitensis	melitensis	melitensis	Contig	92		
+GCF_006507175.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006507185.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006507225.1	Brucella melitensis	melitensis	melitensis	Contig	59		
+GCF_006507235.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507245.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006507285.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_006507295.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006507325.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_006507335.1	Brucella melitensis	melitensis	melitensis	Contig	64		
+GCF_006507345.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006507365.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_006507375.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006507425.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_006507445.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006507455.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507465.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006507475.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507495.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_006507545.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006507555.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006507565.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_006507585.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_006507595.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507645.1	Brucella melitensis	melitensis	melitensis	Contig	50		
+GCF_006507665.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006507675.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_006507685.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_006507695.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_006507745.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_006507765.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_006507775.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006507815.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006507825.1	Brucella melitensis	melitensis	melitensis	Contig	57		
+GCF_006507855.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_006507875.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_006507905.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_006507915.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_006507945.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_006507965.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_006507975.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_006508005.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_006508015.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006508025.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_006508035.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_006517295.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006517305.1	Brucella melitensis	melitensis	melitensis	Contig	57		
+GCF_006517315.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_006517325.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_006517335.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_007829595.1	Ochrobactrum sp. J50	ochrobactrum_sp.	non_classical	Scaffold	64		
+GCF_008728025.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Contig	77		
+GCF_008761575.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_008761595.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_008761615.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_008801705.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	60		
+GCF_008801715.1	Pseudochrobactrum saccharolyticum	pseudochrobactrum_saccharolyticum	non_classical	Contig	12		
+GCF_008932275.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	141		
+GCF_008932285.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	44		
+GCF_008932295.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	153		
+GCF_008932305.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	74		
+GCF_008932375.2	Brucella haematophila	ochrobactrum_haematophila	non_classical	Complete Genome	6		
+GCF_008932385.1	Brucella lupini	ochrobactrum_lupini	non_classical	Contig	100		
+GCF_008932425.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	35		
+GCF_008932435.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	45		
+GCF_008932475.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	67		
+GCF_008932485.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	60		
+GCF_008932495.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	36		
+GCF_008932505.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	99		
+GCF_008932555.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	26		
+GCF_008932575.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	83		
+GCF_008932585.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	12		
+GCF_008932615.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	70		
+GCF_008932625.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	10		
+GCF_008932635.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	20		
+GCF_008932675.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	23		
+GCF_008932685.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	76		
+GCF_008932705.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	161		
+GCF_008932725.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	41		
+GCF_008932745.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	33		
+GCF_008932765.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	37		
+GCF_008932785.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	31		
+GCF_008932815.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	51		
+GCF_008932825.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	27		
+GCF_008932835.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	65		
+GCF_008932875.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	72		
+GCF_008932885.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	21		
+GCF_008932905.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	17		
+GCF_009017375.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	2		
+GCF_009361155.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	33		
+GCF_009601725.1	Brucella sp. 2280	sp.	held_out	Complete Genome	2		
+GCF_009664915.1	Brucella sp. 10RB9213	sp.	held_out	Contig	61		
+GCF_009664925.1	Brucella sp. 09RB8913	sp.	held_out	Contig	109		
+GCF_009664935.1	Brucella sp. 09RB8918	sp.	held_out	Contig	100		
+GCF_009664965.1	Brucella sp. 10RB9210	sp.	held_out	Contig	146		
+GCF_009665015.1	Brucella sp. 10RB9212	sp.	held_out	Contig	106		
+GCF_009665065.1	Brucella sp. 10RB9214	sp.	held_out	Contig	98		
+GCF_009728165.1	Brucella abortus	abortus	abortus	Contig	126		
+GCF_009728185.1	Brucella abortus	abortus	abortus	Contig	42		
+GCF_009733175.1	Brucella abortus	abortus	abortus	Contig	48		
+GCF_009733195.1	Brucella abortus	abortus	abortus	Contig	47		
+GCF_009733205.1	Brucella abortus	abortus	abortus	Contig	49		
+GCF_009733215.1	Brucella abortus	abortus	abortus	Contig	47		
+GCF_009733255.1	Brucella abortus	abortus	abortus	Contig	44		
+GCF_009733275.1	Brucella abortus	abortus	abortus	Contig	87		
+GCF_009733285.1	Brucella abortus	abortus	abortus	Contig	42		
+GCF_009733335.1	Brucella abortus	abortus	abortus	Contig	60		
+GCF_009733365.1	Brucella abortus	abortus	abortus	Contig	38		
+GCF_009733375.1	Brucella abortus	abortus	abortus	Contig	48		
+GCF_009733435.1	Brucella abortus	abortus	abortus	Contig	42		
+GCF_009733455.1	Brucella abortus	abortus	abortus	Contig	46		
+GCF_009733465.1	Brucella abortus	abortus	abortus	Contig	40		
+GCF_009733495.1	Brucella abortus	abortus	abortus	Contig	47		
+GCF_009789215.1	Brucella abortus	abortus	abortus	Contig	68		
+GCF_009789295.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789305.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789335.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_009789345.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789365.1	Brucella abortus	abortus	abortus	Contig	28		
+GCF_009789395.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789415.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789435.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_009789445.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009789465.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_009797905.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_009823695.1	Brucella melitensis	suis	suis	Contig	22	yes	
+GCF_009823705.1	Brucella melitensis	melitensis	melitensis	Contig	19		
+GCF_011801185.1	Brucella abortus RB51-AHVLA	abortus	abortus	Complete Genome	2		
+GCF_012241515.1	Ochrobactrum sp. MC-1LL	ochrobactrum_sp.	non_classical	Contig	5		
+GCF_013087535.1	Ochrobactrum soli	ochrobactrum_soli	non_classical	Contig	104		
+GCF_013109225.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	9		
+GCF_013375275.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	82		
+GCF_013409355.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	19		
+GCF_013425785.1	Brucella abortus	abortus	abortus	Contig	38		
+GCF_014084005.1	Brucella sp. BO3	sp.	held_out	Complete Genome	2		
+GCF_014138065.1	Ochrobactrum sp. P6BSIII	ochrobactrum_sp.	non_classical	Scaffold	50		
+GCF_014138095.1	Ochrobactrum sp. RH2CCR150	ochrobactrum_sp.	non_classical	Scaffold	41		
+GCF_014138145.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	29		
+GCF_014138165.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	29		
+GCF_014193785.1	Brucella ceti	ceti	ceti	Contig	83		
+GCF_014197065.1	Brucella pecoris	ochrobactrum_pecoris	non_classical	Scaffold	58		
+GCF_014199265.1	Brucella daejeonensis	ochrobactrum_daejeonensis	non_classical	Contig	55		
+GCF_014203195.1	Pseudochrobactrum saccharolyticum	pseudochrobactrum_saccharolyticum	non_classical	Scaffold	19		
+GCF_014205685.1	Paenochrobactrum gallinarii	paenochrobactrum_gallinarii	non_classical	Scaffold	86		
+GCF_014270005.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_014397025.1	Ochrobactrum sp. Marseille-Q0166	ochrobactrum_sp.	non_classical	Contig	3		
+GCF_014495725.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	2		
+GCF_014495905.1	Brucella sp. 6810	sp.	held_out	Complete Genome	3		
+GCF_014884405.1	Brucella suis bv. 2	suis	suis	Complete Genome	2		
+GCF_014884485.1	Brucella suis bv. 5	suis	suis	Complete Genome	2		
+GCF_014884505.1	Brucella suis bv. 4	suis	suis	Complete Genome	2		
+GCF_014884525.1	Brucella suis bv. 3	suis	suis	Complete Genome	2		
+GCF_014884545.1	Brucella suis bv. 1	suis	suis	Complete Genome	2		
+GCF_014884565.1	Brucella suis bv. 1	suis	suis	Complete Genome	2		
+GCF_015326295.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	3		
+GCF_015624465.1	Brucella pinnipedialis	pinnipedialis	classical_extra	Complete Genome	2		
+GCF_015832115.1	Brucella sp. BO2	sp.	held_out	Complete Genome	2		
+GCF_016091955.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_016091965.1	Brucella abortus	abortus	abortus	Contig	37		
+GCF_016107505.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_016126075.1	Brucella abortus	abortus	abortus	Contig	25		
+GCF_016126095.1	Brucella abortus	abortus	abortus	Contig	35		
+GCF_016126105.1	Brucella abortus	abortus	abortus	Contig	27		
+GCF_016126115.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_016126135.1	Brucella abortus	abortus	abortus	Contig	28		
+GCF_016126175.1	Brucella abortus	abortus	abortus	Contig	27		
+GCF_016126195.1	Brucella abortus	abortus	abortus	Contig	46		
+GCF_016126205.1	Brucella abortus	abortus	abortus	Contig	37		
+GCF_016126215.1	Brucella abortus	abortus	abortus	Contig	28		
+GCF_016126245.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_016128015.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	5		
+GCF_016411965.1	Brucella melitensis	melitensis	melitensis	Scaffold	24		
+GCF_016427605.1	Ochrobactrum sp. Q0168	ochrobactrum_sp.	non_classical	Scaffold	54		
+GCF_016483915.1	Brucella abortus	abortus	abortus	Contig	28		
+GCF_016483965.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_016483975.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_016484065.1	Brucella abortus	abortus	abortus	Contig	40		
+GCF_016484075.1	Brucella abortus	abortus	abortus	Contig	32		
+GCF_016484145.1	Brucella abortus	abortus	abortus	Contig	37		
+GCF_016806105.1	Brucella melitensis	melitensis	melitensis	Scaffold	24		
+GCF_016887525.1	Brucella melitensis	melitensis	melitensis	Chromosome	2		
+GCF_016887905.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	6		
+GCF_017139975.1	Brucella melitensis	melitensis	melitensis	Chromosome	123		
+GCF_017140095.1	Brucella melitensis	melitensis	melitensis	Chromosome	95		
+GCF_017177315.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_017177325.1	Brucella melitensis	melitensis	melitensis	Contig	76		
+GCF_017177355.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_017177365.1	Brucella melitensis	melitensis	melitensis	Contig	169		
+GCF_017177395.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_017177415.2	Brucella melitensis	melitensis	melitensis	Contig	263		
+GCF_017177425.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_017177445.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_017177475.2	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_017177485.2	Brucella melitensis	melitensis	melitensis	Contig	72		
+GCF_017177515.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_017177535.2	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_017177615.2	Brucella melitensis	melitensis	melitensis	Contig	55		
+GCF_017177675.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_017177695.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_017177715.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_017177735.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_017177745.2	Brucella melitensis	melitensis	melitensis	Contig	72		
+GCF_017177815.2	Brucella melitensis	melitensis	melitensis	Contig	85		
+GCF_017177825.2	Brucella melitensis	melitensis	melitensis	Contig	82		
+GCF_017177855.2	Brucella melitensis	melitensis	melitensis	Contig	51		
+GCF_017177875.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_017177895.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_017311425.1	Brucella melitensis bv. 3	melitensis	melitensis	Scaffold	27		
+GCF_017355465.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	24		
+GCF_017797885.1	Brucella sp. 458	sp.	held_out	Complete Genome	2		
+GCF_018066705.1	Ochrobactrum sp. AP1BH01-1	ochrobactrum_sp.	non_classical	Contig	15		
+GCF_018138325.1	Brucella oryzae	ochrobactrum_oryzae	non_classical	Contig	81		
+GCF_018436065.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Complete Genome	5		
+GCF_018436125.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Complete Genome	5		
+GCF_018436245.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Complete Genome	5		
+GCF_018437805.1	Ochrobactrum sp. WY7	ochrobactrum_sp.	non_classical	Complete Genome	3		
+GCF_018604785.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_018798825.1	Ochrobactrum sp. BTU1	ochrobactrum_sp.	non_classical	Complete Genome	4		
+GCF_019100495.1	Falsochrobactrum tianjinense	falsochrobactrum_tianjinense	non_classical	Contig	21		
+GCF_019464455.1	Pseudochrobactrum sp. Wa41.01b-1	pseudochrobactrum_sp.	non_classical	Complete Genome	1		
+GCF_019730395.1	Ochrobactrum sp. SFR4	ochrobactrum_sp.	non_classical	Contig	1519		
+GCF_019998625.1	Brucella suis	suis	suis	Chromosome	7		
+GCF_020341615.1	Pseudochrobactrum sp. XF203	pseudochrobactrum_sp.	non_classical	Complete Genome	2		
+GCF_020524305.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	28		
+GCF_020526685.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	29		
+GCF_021083425.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	26		
+GCF_021165815.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	4		
+GCF_021733655.1	Pseudochrobactrum asaccharolyticum	pseudochrobactrum_asaccharolyticum	non_classical	Contig	39		
+GCF_022024335.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Complete Genome	3		
+GCF_022426845.1	Brucella abortus	abortus	abortus	Contig	54		
+GCF_022426885.1	Brucella abortus	abortus	abortus	Contig	32		
+GCF_022426895.1	Brucella abortus	abortus	abortus	Contig	33		
+GCF_022488005.1	Ochrobactrum sp. A-1	ochrobactrum_sp.	non_classical	Contig	10		
+GCF_022538045.1	Brucella ciceri	ochrobactrum_ciceri	non_classical	Contig	32		
+GCF_022627935.1	Ochrobactrum sp. C6C9	ochrobactrum_sp.	non_classical	Contig	157		
+GCF_023093775.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_023108915.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	6		
+GCF_023130505.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	82		
+GCF_023650975.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_023650995.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_023651015.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_023651035.1	Brucella abortus	abortus	abortus	Chromosome	33		
+GCF_023651055.1	Brucella abortus	abortus	abortus	Chromosome	33		
+GCF_023651075.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_023651095.1	Brucella abortus	abortus	abortus	Chromosome	39		
+GCF_023651115.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_023651135.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_023651155.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_023651175.1	Brucella abortus	abortus	abortus	Chromosome	40		
+GCF_023651195.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023651215.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023651235.1	Brucella abortus	abortus	abortus	Chromosome	31		
+GCF_023651255.1	Brucella abortus	abortus	abortus	Chromosome	36		
+GCF_023651275.1	Brucella abortus	abortus	abortus	Chromosome	43		
+GCF_023651295.1	Brucella abortus	abortus	abortus	Chromosome	40		
+GCF_023651315.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_023651355.1	Brucella abortus	abortus	abortus	Chromosome	36		
+GCF_023651375.1	Brucella abortus	abortus	abortus	Chromosome	36		
+GCF_023651415.1	Brucella abortus	abortus	abortus	Chromosome	39		
+GCF_023651435.1	Brucella abortus	abortus	abortus	Chromosome	35		
+GCF_023651455.1	Brucella abortus	abortus	abortus	Chromosome	32		
+GCF_023651475.1	Brucella abortus	abortus	abortus	Chromosome	36		
+GCF_023651495.1	Brucella abortus	abortus	abortus	Chromosome	33		
+GCF_023651515.1	Brucella abortus	abortus	abortus	Chromosome	36		
+GCF_023651535.1	Brucella abortus	abortus	abortus	Chromosome	32		
+GCF_023651555.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023651575.1	Brucella abortus	abortus	abortus	Chromosome	39		
+GCF_023651595.1	Brucella abortus	abortus	abortus	Chromosome	33		
+GCF_023651615.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023651635.1	Brucella abortus	abortus	abortus	Chromosome	32		
+GCF_023651655.1	Brucella abortus	abortus	abortus	Chromosome	40		
+GCF_023651675.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023651695.1	Brucella abortus	abortus	abortus	Chromosome	29		
+GCF_023651805.1	Brucella abortus	abortus	abortus	Chromosome	34		
+GCF_023651845.1	Brucella abortus	abortus	abortus	Chromosome	39		
+GCF_023704275.1	Brucella abortus	abortus	abortus	Chromosome	37		
+GCF_023796775.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_024126535.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	37		
+GCF_024127925.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	103		
+GCF_024539785.1	Ochrobactrum sp. BTU2	ochrobactrum_sp.	non_classical	Contig	98		
+GCF_024701725.1	Ochrobactrum sp. XJ1	ochrobactrum_sp.	non_classical	Scaffold	86		
+GCF_024720755.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	68		
+GCF_024799785.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	5		
+GCF_024802385.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_024970345.1	Brucella sp. 2716	sp.	held_out	Complete Genome	2		
+GCF_024970695.1	Brucella sp. 1315	sp.	held_out	Complete Genome	2		
+GCF_024970895.1	Brucella sp. 2594	sp.	held_out	Complete Genome	2		
+GCF_025118245.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Complete Genome	2		
+GCF_025490555.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	3		
+GCF_025846885.2	Brucella sp. HL-2	sp.	held_out	Contig	82		
+GCF_025908475.1	Brucella sp. MAB-22	sp.	held_out	Complete Genome	4		
+GCF_026014005.1	Brucella sp. JSBI001	sp.	held_out	Complete Genome	2		
+GCF_026241335.1	Ochrobactrum chromiisoli	ochrobactrum_chromiisoli	non_classical	Contig	52		
+GCF_026256505.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	80		
+GCF_026256545.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	113		
+GCF_026256565.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	296		
+GCF_026256585.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	79		
+GCF_026256595.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	75		
+GCF_026256925.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	678		
+GCF_026413105.1	Brucella melitensis	melitensis	melitensis	Scaffold	196		
+GCF_026586705.1	Brucella melitensis	melitensis	melitensis	Scaffold	39		
+GCF_027625455.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_028129055.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_028129065.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_028129075.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_028129085.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_028620645.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	101		
+GCF_028620865.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	140		
+GCF_028620895.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	141		
+GCF_028620965.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	141		
+GCF_028621035.1	Brucella gallinifaecis	ochrobactrum_gallinifaecis	non_classical	Contig	142		
+GCF_028621395.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	220		
+GCF_029324845.1	Brucella abortus	abortus	abortus	Scaffold	19		
+GCF_029324855.1	Brucella abortus	abortus	abortus	Scaffold	24		
+GCF_029324865.1	Brucella abortus	abortus	abortus	Contig	23		
+GCF_029324875.1	Brucella abortus	abortus	abortus	Contig	26		
+GCF_029324915.1	Brucella abortus	abortus	abortus	Scaffold	19		
+GCF_029324945.1	Brucella abortus	abortus	abortus	Scaffold	22		
+GCF_029452315.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452385.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029452405.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029452425.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029452465.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029452475.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452545.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452585.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029452595.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029452625.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452665.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029452685.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452695.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029452725.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452745.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452765.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452785.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029452805.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452825.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452845.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452865.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452885.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452905.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029452925.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029452945.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452965.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029452985.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029452995.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453025.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_029453045.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029453065.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029453085.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029453095.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453125.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453145.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029453165.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029453185.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_029453205.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029453225.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453245.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029453265.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029453275.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029453305.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029453325.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029453345.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029453365.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_029453385.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453405.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029453425.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_029532195.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029532215.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_029532235.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029532255.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029532275.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_029532295.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_029532315.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_029532335.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_029532355.1	Brucella melitensis	melitensis	melitensis	Contig	22		
+GCF_029532375.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_029834515.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	2		
+GCF_029835385.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	60		
+GCF_029836675.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	93		
+GCF_029837975.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	90		
+GCF_029840335.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	87		
+GCF_029844765.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	93		
+GCF_029855085.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	2		
+GCF_029909865.1	Ochrobactrum sp. 19YEA23	ochrobactrum_sp.	non_classical	Contig	25		
+GCF_029909885.1	Ochrobactrum sp. AN78	ochrobactrum_sp.	non_classical	Contig	41		
+GCF_030067775.1	Ochrobactrum sp. SSR	ochrobactrum_sp.	non_classical	Chromosome	3		
+GCF_030157885.1	Brucella sp. bbatCR03	sp.	held_out	Complete Genome	2		
+GCF_030264775.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	21		
+GCF_030268145.1	Brucella sp. NBRC 12950	sp.	held_out	Scaffold	102		
+GCF_030270765.1	Brucella inopinata	inopinata	classical_extra	Scaffold	42		
+GCF_030362795.1	Pseudochrobactrum kiredjianiae	pseudochrobactrum_kiredjianiae	non_classical	Contig	45		
+GCF_030370715.1	Brucella melitensis	melitensis	melitensis	Contig	386		
+GCF_030376605.1	Pseudochrobactrum sp. sp1633	pseudochrobactrum_sp.	non_classical	Contig	56		
+GCF_030518775.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	2		
+GCF_030685275.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Chromosome	3		
+GCF_030761275.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761295.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761315.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761335.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761355.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761375.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761395.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761415.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761435.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761455.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761555.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761595.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761615.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761635.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761655.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761715.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761735.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761755.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761775.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761795.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761815.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761835.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761855.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761875.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761895.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761915.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761935.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761955.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761975.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030761995.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762015.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762035.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762055.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762075.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762095.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762115.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762135.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762155.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762185.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762215.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762235.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762255.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762275.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762295.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762315.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762335.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762355.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762375.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762395.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762415.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762435.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030762555.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_030766685.1	Pseudochrobactrum saccharolyticum	pseudochrobactrum_saccharolyticum	non_classical	Contig	16		
+GCF_031454375.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	28		
+GCF_032007605.1	Brucella sp.	sp.	held_out	Scaffold	219		
+GCF_032066345.1	Brucella sp.	sp.	held_out	Scaffold	52		
+GCF_032190615.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	7		
+GCF_032250335.1	Brucella melitensis	melitensis	melitensis	Contig	49		
+GCF_032250355.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_032250375.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_032250395.1	Brucella melitensis	melitensis	melitensis	Contig	50		
+GCF_032250415.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_032250435.1	Brucella melitensis	melitensis	melitensis	Scaffold	34		
+GCF_032250455.1	Brucella melitensis	melitensis	melitensis	Contig	84		
+GCF_032250475.1	Brucella melitensis	melitensis	melitensis	Contig	61		
+GCF_032252515.1	Brucella melitensis	melitensis	melitensis	Contig	52		
+GCF_032252535.1	Brucella melitensis	melitensis	melitensis	Contig	49		
+GCF_032252555.1	Brucella melitensis	melitensis	melitensis	Contig	64		
+GCF_032252575.1	Brucella melitensis	melitensis	melitensis	Contig	61		
+GCF_032252595.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_032252615.1	Brucella melitensis	melitensis	melitensis	Scaffold	31		
+GCF_032252635.1	Brucella melitensis	melitensis	melitensis	Scaffold	37		
+GCF_032252655.1	Brucella melitensis	melitensis	melitensis	Contig	63		
+GCF_032252675.1	Brucella melitensis	melitensis	melitensis	Contig	65		
+GCF_032252695.1	Brucella melitensis	melitensis	melitensis	Scaffold	32		
+GCF_032252715.1	Brucella melitensis	melitensis	melitensis	Contig	49		
+GCF_032252735.1	Brucella melitensis	melitensis	melitensis	Contig	75		
+GCF_032424095.1	Brucella abortus	abortus	abortus	Scaffold	62		
+GCF_033799005.1	Brucella sp. NBRC 113783	sp.	held_out	Contig	266		
+GCF_034296205.1	Brucella melitensis	melitensis	melitensis	Contig	20		
+GCF_036287805.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_036320855.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_036454765.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454775.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036454785.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454795.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454805.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454865.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036454875.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454885.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036454895.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_036454905.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036454965.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454975.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036454985.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_036454995.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036455005.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036455065.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036455075.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036455085.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_036455095.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036455105.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_036455165.1	Brucella melitensis	melitensis	melitensis	Contig	69		
+GCF_036455185.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_036455195.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_036967195.1	Brucella melitensis bv. 3	melitensis	melitensis	Complete Genome	2		
+GCF_037450695.1	Brucella abortus	abortus	abortus	Contig	73		
+GCF_037479275.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	3		
+GCF_037479295.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	3		
+GCF_037479355.1	Ochrobactrum vermis	ochrobactrum_vermis	non_classical	Contig	3		
+GCF_037479515.1	Ochrobactrum sp. MYb379	ochrobactrum_sp.	non_classical	Contig	47		
+GCF_037482325.1	Ochrobactrum teleogrylli	ochrobactrum_teleogrylli	non_classical	Contig	3		
+GCF_037990555.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	3		
+GCF_038420175.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_038420185.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_038420195.1	Brucella abortus	abortus	abortus	Complete Genome	5		
+GCF_038433355.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Contig	55		
+GCF_039522165.1	Paenochrobactrum glaciei	paenochrobactrum_glaciei	non_classical	Contig	56		
+GCF_039545455.1	Brucella sp. BE17	sp.	held_out	Complete Genome	2		
+GCF_039631535.1	Ochrobactrum sp. WV_118_8	ochrobactrum_sp.	non_classical	Contig	7		
+GCF_039649295.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_039649315.1	Brucella melitensis	melitensis	melitensis	Contig	287		
+GCF_039649495.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_039649515.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_039649525.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_039649545.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_039649575.1	Brucella abortus	abortus	abortus	Contig	159		
+GCF_039649615.1	Brucella abortus	abortus	abortus	Contig	83		
+GCF_039672885.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	43		
+GCF_039673405.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	25		
+GCF_039673925.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	111		
+GCF_039674265.1	Brucella sp. TWI559	sp.	held_out	Contig	103		
+GCF_039674385.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	112		
+GCF_039674445.1	Brucella sp. TWI432	sp.	held_out	Contig	80		
+GCF_039674665.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	106		
+GCF_039674685.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Contig	111		
+GCF_039674745.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	38		
+GCF_039748015.1	Brucella abortus	abortus	abortus	Scaffold	189		
+GCF_039756635.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_040105175.1	Brucella melitensis	melitensis	melitensis	Scaffold	31		
+GCF_040105185.1	Brucella melitensis	melitensis	melitensis	Scaffold	33		
+GCF_040105215.1	Brucella melitensis	melitensis	melitensis	Scaffold	32		
+GCF_040105225.1	Brucella melitensis	melitensis	melitensis	Scaffold	58		
+GCF_040105235.1	Brucella melitensis	melitensis	melitensis	Scaffold	28		
+GCF_040250265.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	2		
+GCF_040366835.1	Brucella sp. NBRC 12951	sp.	held_out	Contig	22		
+GCF_040368495.1	Brucella sp. NBRC 12952	sp.	held_out	Contig	29		
+GCF_040369775.1	Brucella sp. NBRC 12953	sp.	held_out	Contig	21		
+GCF_040370055.1	Brucella sp. NBRC 13694	sp.	held_out	Contig	44		
+GCF_040371715.1	Brucella sp. NBRC 14130	sp.	held_out	Contig	68		
+GCF_040372265.1	Brucella sp. NBRC 113783	sp.	held_out	Contig	24		
+GCF_040406615.1	Brucella suis	suis	suis	Contig	32		
+GCF_040956035.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	41		
+GCF_041861985.1	Brucella abortus	abortus	abortus	Contig	24		
+GCF_041929805.1	Pseudochrobactrum saccharolyticum	pseudochrobactrum_saccharolyticum	non_classical	Scaffold	34		
+GCF_041929825.1	Paenochrobactrum glaciei	paenochrobactrum_glaciei	non_classical	Scaffold	48		
+GCF_041929845.1	Paenochrobactrum pullorum	paenochrobactrum_pullorum	non_classical	Scaffold	67		
+GCF_041929865.1	Pseudochrobactrum lubricantis	pseudochrobactrum_lubricantis	non_classical	Scaffold	68		
+GCF_041929885.1	Pseudochrobactrum asaccharolyticum	pseudochrobactrum_asaccharolyticum	non_classical	Scaffold	55		
+GCF_041929905.1	Paenochrobactrum gallinarii	paenochrobactrum_gallinarii	non_classical	Scaffold	119		
+GCF_041929925.1	Pseudochrobactrum kiredjianiae	pseudochrobactrum_kiredjianiae	non_classical	Scaffold	67		
+GCF_041929945.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	88		
+GCF_041929965.1	Brucella oryzae	ochrobactrum_oryzae	non_classical	Scaffold	89		
+GCF_041929985.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Scaffold	52		
+GCF_041930005.1	Brucella rhizosphaerae	ochrobactrum_rhizosphaerae	non_classical	Scaffold	50		
+GCF_041930025.1	Brucella thiophenivorans	ochrobactrum_thiophenivorans	non_classical	Scaffold	100		
+GCF_041930045.1	Brucella lupini	ochrobactrum_lupini	non_classical	Scaffold	79		
+GCF_041930065.1	Brucella haematophila	ochrobactrum_haematophila	non_classical	Scaffold	80		
+GCF_041930085.1	Brucella grignonensis	ochrobactrum_grignonensis	non_classical	Scaffold	56		
+GCF_041930105.1	Brucella daejeonensis	ochrobactrum_daejeonensis	non_classical	Scaffold	91		
+GCF_041930145.1	Brucella ciceri	ochrobactrum_ciceri	non_classical	Scaffold	44		
+GCF_041930165.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Scaffold	88		
+GCF_041930225.1	Falsochrobactrum ovis	falsochrobactrum_ovis	non_classical	Scaffold	49		
+GCF_042271025.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Scaffold	63		
+GCF_042432585.1	Falsochrobactrum ovis	falsochrobactrum_ovis	non_classical	Scaffold	53		
+GCF_042647805.1	Falsochrobactrum ovis	falsochrobactrum_ovis	non_classical	Contig	15		
+GCF_042662705.1	Brucella rhizosphaerae	ochrobactrum_rhizosphaerae	non_classical	Contig	4		
+GCF_042678965.1	Pseudochrobactrum kiredjianiae	pseudochrobactrum_kiredjianiae	non_classical	Contig	49		
+GCF_042679345.1	Brucella gallinifaecis	ochrobactrum_gallinifaecis	non_classical	Contig	46		
+GCF_042681285.1	Ochrobactrum teleogrylli	ochrobactrum_teleogrylli	non_classical	Contig	51		
+GCF_042685525.1	Brucella rhizosphaerae	ochrobactrum_rhizosphaerae	non_classical	Contig	4		
+GCF_042697365.1	Brucella pseudintermedia	ochrobactrum_pseudintermedia	non_classical	Complete Genome	4		
+GCF_042741075.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	25		
+GCF_042741145.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	30		
+GCF_043420855.1	Brucella abortus	abortus	abortus	Contig	29		
+GCF_043420865.1	Brucella abortus	abortus	abortus	Contig	23		
+GCF_043420895.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_043420995.1	Brucella abortus	abortus	abortus	Contig	17		
+GCF_044435015.1	Ochrobactrum sp. S1502_03	ochrobactrum_sp.	non_classical	Contig	110		
+GCF_044900405.1	Ochrobactrum teleogrylli	ochrobactrum_teleogrylli	non_classical	Contig	43		
+GCF_044901305.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	40		
+GCF_044923465.1	Brucella amazoniensis	amazoniensis	classical_extra	Chromosome	29		
+GCF_044987085.1	Brucella amazoniensis	amazoniensis	classical_extra	Chromosome	28		
+GCF_044987565.1	Paenochrobactrum sp. BZR 588	paenochrobactrum_sp.	non_classical	Contig	60		
+GCF_044987585.2	Paenochrobactrum sp. BZR 201-1	paenochrobactrum_sp.	non_classical	Contig	53		
+GCF_044987635.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Contig	153		
+GCF_045032515.1	Brucella sp. ZJ1_1	sp.	held_out	Scaffold	23		
+GCF_045798385.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_045798425.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_045798465.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_045798485.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_045798505.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_045798525.1	Brucella melitensis	melitensis	melitensis	Contig	236		
+GCF_045945455.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Complete Genome	4		
+GCF_046097035.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Complete Genome	5		
+GCF_046531905.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_046531915.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_046630315.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	39		
+GCF_046718895.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_046722485.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046722495.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_046722505.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_046722555.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046722565.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_046722575.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_046722595.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_046722655.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_046722675.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_046722685.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_046722715.1	Brucella melitensis	melitensis	melitensis	Contig	23		
+GCF_046722725.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046722745.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_046722775.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_046722795.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_046722805.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_046722815.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_046722825.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046722875.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_046722895.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_046722915.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_046722925.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_046722935.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_046722955.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046722995.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_046723015.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_046723025.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046723035.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_046723055.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_046723065.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_046723115.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_046723135.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_046723145.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_046723165.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_046723185.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_047308065.1	Brucella sp. H1_1004	sp.	held_out	Contig	6		
+GCF_047324095.1	Brucella ceti	ceti	ceti	Complete Genome	2		
+GCF_047324105.1	Brucella ceti	ceti	ceti	Complete Genome	2		
+GCF_047324115.1	Brucella ceti	ceti	ceti	Complete Genome	2		
+GCF_047612765.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_047612945.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_047612965.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_047612985.1	Brucella melitensis	melitensis	melitensis	Contig	28		
+GCF_047612995.1	Brucella melitensis	melitensis	melitensis	Scaffold	29		
+GCF_047613025.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_047613045.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_047613055.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_047613065.1	Brucella melitensis	melitensis	melitensis	Scaffold	32		
+GCF_047613285.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_047708795.1	Brucella sp. BZ	sp.	held_out	Contig	18		
+GCF_047975965.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	22		
+GCF_048398275.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	2		
+GCF_048884725.1	Brucella melitensis	melitensis	melitensis	Contig	323		
+GCF_048884745.1	Brucella melitensis	melitensis	melitensis	Contig	216		
+GCF_048914685.1	Pseudochrobactrum mosebachae	pseudochrobactrum_mosebachae	non_classical	Complete Genome	2		
+GCF_049065255.1	Brucella ciceri	ochrobactrum_ciceri	non_classical	Contig	53		
+GCF_049065635.1	Brucella sp. SA075A	sp.	held_out	Contig	37		
+GCF_049065735.1	Brucella sp. IR073	sp.	held_out	Contig	34		
+GCF_049065885.1	Brucella sp. IR068	sp.	held_out	Contig	50		
+GCF_049198885.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	31		
+GCF_049198905.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Contig	76		
+GCF_049198915.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	33		
+GCF_049198945.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Scaffold	78		
+GCF_049198965.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	35		
+GCF_049198975.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Scaffold	74		
+GCF_049199085.1	Ochrobactrum sp. EDr1-4	ochrobactrum_sp.	non_classical	Contig	50		
+GCF_049726565.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Scaffold	5		
+GCF_050039785.1	Brucella canis	canis	canis	Contig	32		
+GCF_050353195.1	Brucella sp. NF 2653	sp.	held_out	Contig	3		
+GCF_050410755.1	Brucella sp. NF 2815	sp.	held_out	Chromosome	2		
+GCF_050410765.1	Brucella sp. NF 2810	sp.	held_out	Chromosome	1		
+GCF_050496115.1	Brucella abortus	abortus	abortus	Chromosome	137		
+GCF_050496145.1	Brucella canis	canis	canis	Chromosome	70		
+GCF_050496155.1	Brucella suis	suis	suis	Chromosome	41		
+GCF_050496165.1	Brucella ovis	ovis	ovis	Chromosome	86		
+GCF_050496175.1	Brucella melitensis	melitensis	melitensis	Chromosome	71		
+GCF_050496205.1	Brucella melitensis	melitensis	melitensis	Chromosome	78		
+GCF_050496215.1	Brucella abortus	abortus	abortus	Chromosome	60		
+GCF_050496265.1	Brucella melitensis	melitensis	melitensis	Chromosome	69		
+GCF_050496275.1	Brucella melitensis	melitensis	melitensis	Chromosome	141		
+GCF_050496325.1	Brucella melitensis	melitensis	melitensis	Chromosome	84		
+GCF_050496335.1	Brucella melitensis	melitensis	melitensis	Chromosome	193		
+GCF_050496365.1	Brucella suis	suis	suis	Chromosome	43		
+GCF_050496375.1	Brucella abortus	abortus	abortus	Chromosome	56		
+GCF_050496385.1	Brucella abortus	abortus	abortus	Chromosome	57		
+GCF_050496395.1	Brucella melitensis	melitensis	melitensis	Chromosome	66		
+GCF_050496985.1	Brucella melitensis	melitensis	melitensis	Chromosome	63		
+GCF_050497015.1	Brucella abortus	abortus	abortus	Chromosome	74		
+GCF_050497565.1	Brucella abortus	abortus	abortus	Chromosome	60		
+GCF_050497595.1	Brucella abortus	abortus	abortus	Chromosome	107		
+GCF_050498085.1	Brucella abortus	abortus	abortus	Chromosome	145		
+GCF_050498095.1	Brucella abortus	abortus	abortus	Chromosome	43		
+GCF_050726115.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	61		
+GCF_050815205.1	Brucella ceti	ceti	ceti	Chromosome	45		
+GCF_050870815.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	3		
+GCF_050971665.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	21		
+GCF_050982715.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	3		
+GCF_050990685.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	2		
+GCF_050990715.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Complete Genome	3		
+GCF_051016495.1	Brucella abortus	abortus	abortus	Contig	44		
+GCF_051133335.1	Brucella canis	canis	canis	Contig	29		
+GCF_051451765.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_051451985.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	6		
+GCF_051486465.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	66		
+GCF_051486905.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	51		
+GCF_051486925.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	50		
+GCF_051487065.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	52		
+GCF_051487085.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	52		
+GCF_051487105.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	53		
+GCF_051487265.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	51		
+GCF_051487325.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	53		
+GCF_051487385.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	50		
+GCF_051487405.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	54		
+GCF_051487445.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	52		
+GCF_051851455.1	Pseudochrobactrum albidum	pseudochrobactrum_albidum	non_classical	Contig	24		
+GCF_051905025.1	Brucella melitensis	melitensis	melitensis	Chromosome	22		
+GCF_052045675.1	Brucella sp. 22210	sp.	held_out	Scaffold	207		
+GCF_052246815.1	Brucella sp. RRSP16	sp.	held_out	Contig	74		
+GCF_052512005.2	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_052584155.1	Brucella abortus	abortus	abortus	Contig	80		
+GCF_052584285.1	Brucella abortus	abortus	abortus	Contig	76		
+GCF_052585545.1	Brucella abortus	abortus	abortus	Contig	79		
+GCF_052585625.1	Brucella abortus	abortus	abortus	Contig	77		
+GCF_052585645.1	Brucella abortus	abortus	abortus	Contig	83		
+GCF_052585705.1	Brucella abortus	abortus	abortus	Contig	77		
+GCF_052585745.1	Brucella abortus	abortus	abortus	Contig	73		
+GCF_052585765.1	Brucella abortus	abortus	abortus	Contig	56		
+GCF_052585825.1	Brucella abortus	abortus	abortus	Contig	60		
+GCF_052585865.1	Brucella abortus	abortus	abortus	Contig	59		
+GCF_052585885.1	Brucella abortus	abortus	abortus	Contig	57		
+GCF_052585965.1	Brucella abortus	abortus	abortus	Scaffold	36		
+GCF_052618705.1	Pseudochrobactrum asaccharolyticum	pseudochrobactrum_asaccharolyticum	non_classical	Complete Genome	3		
+GCF_052929915.2	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_052930475.2	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_052954995.1	Brucella abortus	abortus	abortus	Contig	18		
+GCF_052955015.1	Brucella melitensis	melitensis	melitensis	Contig	24		
+GCF_052976585.2	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_053470785.1	Brucella melitensis	melitensis	melitensis	Scaffold	38		
+GCF_053470805.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_053470825.1	Brucella melitensis	melitensis	melitensis	Scaffold	26		
+GCF_053470845.1	Brucella melitensis	melitensis	melitensis	Scaffold	31		
+GCF_053570555.1	Brucella amazoniensis	amazoniensis	classical_extra	Scaffold	48		
+GCF_053609045.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Scaffold	40		
+GCF_053617095.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Scaffold	58		
+GCF_053619275.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Scaffold	43		
+GCF_053713455.1	Brucella lupini	ochrobactrum_lupini	non_classical	Contig	93		
+GCF_054871705.1	Brucella sp. LJL56	sp.	held_out	Contig	22		
+GCF_055189575.1	Brucella melitensis	melitensis	melitensis	Scaffold	22		
+GCF_055382265.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Complete Genome	3		
+GCF_055388155.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_055388685.1	Brucella melitensis biovar Melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_055389085.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_055389475.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_055405445.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Scaffold	84		
+GCF_055632575.1	Brucella amazoniensis	amazoniensis	classical_extra	Contig	32		
+GCF_055657665.1	Brucella suis	suis	suis	Complete Genome	2		
+GCF_055755155.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Complete Genome	2		
+GCF_055816855.1	Ochrobactrum sp. PL_is483	ochrobactrum_sp.	non_classical	Contig	40		
+GCF_055816895.1	Ochrobactrum sp. PL_is501	ochrobactrum_sp.	non_classical	Contig	40		
+GCF_055817565.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	28		
+GCF_056033465.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	49		
+GCF_056033505.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	34		
+GCF_056033605.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	54		
+GCF_056033665.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	60		
+GCF_056476905.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	66		
+GCF_056582615.1	Brucella canis	canis	canis	Complete Genome	2		
+GCF_056711705.1	Brucella lupini	ochrobactrum_lupini	non_classical	Contig	36		
+GCF_056790215.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	67		
+GCF_056872435.1	Brucella abortus	abortus	abortus	Contig	34		
+GCF_056872455.1	Brucella abortus	abortus	abortus	Contig	25		
+GCF_056880355.1	Brucella abortus	abortus	abortus	Contig	26		
+GCF_057334275.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	77		
+GCF_057384085.1	Brucella suis	suis	suis	Contig	29		
+GCF_057384095.1	Brucella suis	suis	suis	Contig	33		
+GCF_057384125.1	Brucella suis	suis	suis	Contig	34		
+GCF_057384205.1	Brucella suis	suis	suis	Contig	29		
+GCF_057384215.1	Brucella suis	suis	suis	Contig	29		
+GCF_057384235.1	Brucella suis	suis	suis	Contig	30		
+GCF_057384305.1	Brucella suis	suis	suis	Contig	29		
+GCF_057384345.1	Brucella suis	suis	suis	Contig	32		
+GCF_057384365.1	Brucella suis	suis	suis	Contig	31		
+GCF_057384445.1	Brucella suis	suis	suis	Contig	32		
+GCF_057384465.1	Brucella suis	suis	suis	Contig	32		
+GCF_057384485.1	Brucella suis	suis	suis	Contig	30		
+GCF_057384565.1	Brucella suis	suis	suis	Contig	29		
+GCF_057387935.1	Brucella suis	suis	suis	Contig	31		
+GCF_057388045.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388105.1	Brucella suis	suis	suis	Contig	32		
+GCF_057388145.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388155.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388185.1	Brucella suis	suis	suis	Contig	28		
+GCF_057388265.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388275.1	Brucella suis	suis	suis	Contig	31		
+GCF_057388345.1	Brucella suis	suis	suis	Contig	33		
+GCF_057388385.1	Brucella suis	suis	suis	Contig	29		
+GCF_057388395.1	Brucella suis	suis	suis	Contig	28		
+GCF_057388485.1	Brucella suis	suis	suis	Contig	28		
+GCF_057388505.1	Brucella suis	suis	suis	Contig	34		
+GCF_057388515.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388585.1	Brucella suis	suis	suis	Contig	28		
+GCF_057388645.1	Brucella suis	suis	suis	Contig	28		
+GCF_057388655.1	Brucella suis	suis	suis	Contig	30		
+GCF_057388725.1	Brucella suis	suis	suis	Contig	29		
+GCF_057655125.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	18		
+GCF_057655255.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	21		
+GCF_057655495.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	20		
+GCF_057655555.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	18		
+GCF_057655795.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	31		
+GCF_057655895.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	45		
+GCF_057656215.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	41		
+GCF_057656235.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	35		
+GCF_057656395.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Scaffold	39		
+GCF_057799335.1	Ochrobactrum quorumnocens	ochrobactrum_quorumnocens	non_classical	Contig	60		
+GCF_058245555.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Contig	197		
+GCF_058556215.1	Brucella melitensis	melitensis	melitensis	Contig	328		
+GCF_058796175.1	Brucella sp. GW823-FHT04E01	sp.	held_out	Scaffold	15		
+GCF_059399965.1	Brucella melitensis	melitensis	melitensis	Contig	52		
+GCF_059399975.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_059399985.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_059400085.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_059400095.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_059400105.1	Brucella melitensis	melitensis	melitensis	Contig	55		
+GCF_059400205.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_059400215.1	Brucella melitensis	melitensis	melitensis	Contig	182		
+GCF_059400235.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_059400325.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_059400335.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_059400355.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_059400445.1	Brucella melitensis	melitensis	melitensis	Contig	53		
+GCF_059400465.1	Brucella melitensis	melitensis	melitensis	Contig	55		
+GCF_059400535.1	Brucella melitensis	melitensis	melitensis	Contig	58		
+GCF_059400565.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_059400615.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_059400655.1	Brucella melitensis	melitensis	melitensis	Contig	83		
+GCF_059400745.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_059400755.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_059400775.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_059400865.1	Brucella melitensis	melitensis	melitensis	Contig	13		
+GCF_059400875.1	Brucella melitensis	melitensis	melitensis	Contig	13		
+GCF_059400895.1	Brucella melitensis	melitensis	melitensis	Contig	51		
+GCF_059400975.1	Brucella melitensis	melitensis	melitensis	Contig	17		
+GCF_059401015.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_059401075.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_059401095.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_059401185.1	Brucella melitensis	melitensis	melitensis	Contig	52		
+GCF_059694605.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	39		
+GCF_059694625.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	58		
+GCF_059995225.1	Brucella cytisi	ochrobactrum_cytisi	non_classical	Complete Genome	3		
+GCF_059995445.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_060446325.1	Brucella melitensis bv. 1	melitensis	melitensis	Chromosome	31		
+GCF_061244415.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	77		
+GCF_061325275.1	Brucella melitensis	melitensis	melitensis	Chromosome	171		
+GCF_061325295.1	Brucella melitensis	melitensis	melitensis	Chromosome	52		
+GCF_061325345.1	Brucella melitensis	melitensis	melitensis	Chromosome	96		
+GCF_061325395.1	Brucella melitensis	melitensis	melitensis	Chromosome	160		
+GCF_061325415.1	Brucella melitensis	melitensis	melitensis	Chromosome	101		
+GCF_061325435.1	Brucella melitensis	melitensis	melitensis	Chromosome	122		
+GCF_061325495.1	Brucella melitensis	melitensis	melitensis	Chromosome	616		
+GCF_061325505.1	Brucella melitensis	melitensis	melitensis	Chromosome	67		
+GCF_061325515.1	Brucella melitensis	melitensis	melitensis	Chromosome	61		
+GCF_061325575.1	Brucella melitensis	melitensis	melitensis	Chromosome	593		
+GCF_061325615.1	Brucella melitensis	melitensis	melitensis	Chromosome	107		
+GCF_061325635.1	Brucella melitensis	melitensis	melitensis	Chromosome	59		
+GCF_061325655.1	Brucella melitensis	melitensis	melitensis	Chromosome	232		
+GCF_061325695.1	Brucella melitensis	melitensis	melitensis	Chromosome	189		
+GCF_061325755.1	Brucella melitensis	melitensis	melitensis	Chromosome	131		
+GCF_061325775.1	Brucella melitensis	melitensis	melitensis	Chromosome	426		
+GCF_061339055.1	Brucella sp. RCAD1684	sp.	held_out	Contig	78		
+GCF_061550065.1	Brucella melitensis	melitensis	melitensis	Chromosome	1093		
+GCF_061550105.1	Brucella melitensis	melitensis	melitensis	Chromosome	230		
+GCF_061550155.1	Brucella melitensis	melitensis	melitensis	Chromosome	566		
+GCF_062009673.1	Pseudochrobactrum sp. BJQ-1	pseudochrobactrum_sp.	non_classical	Contig	16		
+GCF_062009675.1	Pseudochrobactrum sp. BJQ-2	pseudochrobactrum_sp.	non_classical	Scaffold	42		
+GCF_062026567.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Complete Genome	3		
+GCF_900000005.1	Brucella vulpis	vulpis	classical_extra	Complete Genome	2		
+GCF_900092405.1	Brucella sp. 10RB9215	sp.	held_out	Complete Genome	2		
+GCF_900095085.1	Brucella abortus	abortus	abortus	Chromosome	7		
+GCF_900095155.1	Brucella inopinata	inopinata	classical_extra	Complete Genome	2		
+GCF_900236335.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236345.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236355.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236365.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236375.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236385.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236395.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236405.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236415.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236425.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236435.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236445.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236455.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236465.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236485.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236495.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236515.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236525.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236535.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236545.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236555.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236565.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236575.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900236585.1	Brucella melitensis	melitensis	melitensis	Complete Genome	2		
+GCF_900243435.1	Ochrobactrum soli	ochrobactrum_soli	non_classical	Contig	5		
+GCF_900417195.1	Brucella melitensis	melitensis	melitensis	Scaffold	30		
+GCF_900417205.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_900417215.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_900417225.1	Brucella melitensis	melitensis	melitensis	Scaffold	31		
+GCF_900417235.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_900417245.1	Brucella melitensis	melitensis	melitensis	Contig	25		
+GCF_900417255.1	Brucella melitensis	melitensis	melitensis	Scaffold	25		
+GCF_900446005.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_900446015.1	Brucella abortus	abortus	abortus	Contig	3		
+GCF_900446025.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_900446035.1	Brucella melitensis	melitensis	melitensis	Contig	19		
+GCF_900446045.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_900446055.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_900446065.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_900446085.1	Brucella melitensis	melitensis	melitensis	Contig	27		
+GCF_900446095.1	Brucella melitensis	melitensis	melitensis	Contig	4		
+GCF_900446105.1	Brucella neotomae	neotomae	neotomae	Contig	38		
+GCF_900446115.1	Brucella neotomae	neotomae	neotomae	Contig	49		
+GCF_900446125.1	Brucella neotomae	neotomae	neotomae	Contig	2		
+GCF_900446135.1	Brucella ovis	ovis	ovis	Contig	2		
+GCF_900446145.1	Brucella suis	suis	suis	Contig	18		
+GCF_900454225.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	3		
+GCF_900454235.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_900460605.1	Brucella suis	suis	suis	Contig	2		
+GCF_900491895.1	Brucella canis	canis	canis	Scaffold	26		
+GCF_900491905.1	Brucella canis	canis	canis	Contig	26		
+GCF_900491915.1	Brucella canis	canis	canis	Contig	29		
+GCF_900491925.1	Brucella canis	canis	canis	Scaffold	25		
+GCF_900497665.1	Brucella canis	canis	canis	Contig	33		
+GCF_902807045.1	Brucella microti	microti	microti	Contig	29		
+GCF_902825325.1	Brucella tritici	ochrobactrum_tritici	non_classical	Contig	115		
+GCF_903131625.1	Brucella sp. 191011898	sp.	held_out	Contig	72		
+GCF_904066045.1	Brucella suis	suis	suis	Contig	2		
+GCF_904066055.1	Brucella suis	suis	suis	Contig	2		
+GCF_904066065.1	Brucella suis	suis	suis	Contig	2		
+GCF_904066075.1	Brucella suis	suis	suis	Contig	2		
+GCF_907164595.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Contig	5		
+GCF_907164615.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Contig	5		
+GCF_907164635.1	Pseudochrobactrum algeriensis	pseudochrobactrum_algeriensis	non_classical	Contig	5		
+GCF_921446785.1	Brucella melitensis	melitensis	melitensis	Contig	50		
+GCF_921446795.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_921446805.1	Brucella melitensis	melitensis	melitensis	Contig	57		
+GCF_921446815.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921446825.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_921446835.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_921446845.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_921446855.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921446865.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_921446875.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_921446885.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_921446895.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921446905.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_921446915.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921446925.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_921446935.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_921446945.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921446955.1	Brucella melitensis	melitensis	melitensis	Contig	89		
+GCF_921446965.1	Brucella melitensis	melitensis	melitensis	Contig	52		
+GCF_921446975.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_921446985.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_921446995.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_921447005.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921447015.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_921447025.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_921447035.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921447045.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_921447055.1	Brucella melitensis	melitensis	melitensis	Contig	53		
+GCF_921447065.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_921447075.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_921447085.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_921447095.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_921447105.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921447115.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_921447125.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_921447135.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921447145.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_921447155.1	Brucella melitensis	melitensis	melitensis	Contig	72		
+GCF_921447165.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447175.1	Brucella melitensis	melitensis	melitensis	Contig	54		
+GCF_921447185.1	Brucella melitensis	melitensis	melitensis	Contig	65		
+GCF_921447195.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_921447205.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447215.1	Brucella melitensis	melitensis	melitensis	Contig	50		
+GCF_921447225.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921447235.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_921447245.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_921447255.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447265.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_921447275.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_921447285.1	Brucella melitensis	melitensis	melitensis	Contig	45		
+GCF_921447295.1	Brucella melitensis	melitensis	melitensis	Contig	58		
+GCF_921447305.1	Brucella melitensis	melitensis	melitensis	Contig	26		
+GCF_921447315.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_921447325.1	Brucella melitensis	melitensis	melitensis	Contig	54		
+GCF_921447335.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447345.1	Brucella melitensis	melitensis	melitensis	Contig	39		
+GCF_921447355.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_921447365.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_921447375.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921447385.1	Brucella melitensis	melitensis	melitensis	Contig	91		
+GCF_921447395.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_921447405.1	Brucella melitensis	melitensis	melitensis	Contig	42		
+GCF_921447415.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_921447425.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447435.1	Brucella melitensis	melitensis	melitensis	Contig	54		
+GCF_921447445.1	Brucella melitensis	melitensis	melitensis	Contig	38		
+GCF_921447455.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_921447465.1	Brucella melitensis	melitensis	melitensis	Contig	51		
+GCF_921447475.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_921447485.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_921447495.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_921447505.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_921447515.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447525.1	Brucella melitensis	melitensis	melitensis	Contig	37		
+GCF_921447535.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_921447545.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_921447555.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_921447565.1	Brucella melitensis	melitensis	melitensis	Contig	134		
+GCF_921447575.1	Brucella melitensis	melitensis	melitensis	Contig	49		
+GCF_921447585.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_921447595.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921447605.1	Brucella melitensis	melitensis	melitensis	Contig	59		
+GCF_921447615.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_921447625.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_921447635.1	Brucella melitensis	melitensis	melitensis	Contig	46		
+GCF_921447645.1	Brucella melitensis	melitensis	melitensis	Contig	48		
+GCF_921447655.1	Brucella melitensis	melitensis	melitensis	Contig	43		
+GCF_921447665.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447675.1	Brucella melitensis	melitensis	melitensis	Contig	47		
+GCF_921447685.1	Brucella melitensis	melitensis	melitensis	Contig	41		
+GCF_921447695.1	Brucella melitensis	melitensis	melitensis	Contig	40		
+GCF_921447705.1	Brucella melitensis	melitensis	melitensis	Contig	44		
+GCF_949711795.1	Brucella suis bv. 1	suis	suis	Contig	2		
+GCF_949836965.1	Brucella suis	suis	suis	Contig	62		
+GCF_949836995.1	Brucella suis	suis	suis	Contig	48		
+GCF_949837105.1	Brucella suis	suis	suis	Contig	52		
+GCF_949837185.1	Brucella suis	suis	suis	Contig	69		
+GCF_949837395.1	Brucella suis	suis	suis	Contig	58		
+GCF_949837415.1	Brucella suis	suis	suis	Contig	64		
+GCF_949837565.1	Brucella suis	suis	suis	Contig	59		
+GCF_949837635.1	Brucella suis	suis	suis	Contig	65		
+GCF_949837685.1	Brucella suis	suis	suis	Contig	60		
+GCF_951802155.1	Brucella suis bv. 5	suis	suis	Contig	2		
+GCF_963555505.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_963693135.1	Brucella ceti	ceti	ceti	Contig	114		
+GCF_963693145.1	Brucella ceti	ceti	ceti	Contig	118		
+GCF_963693155.1	Brucella ceti	ceti	ceti	Contig	556		
+GCF_963693165.1	Brucella ceti	ceti	ceti	Contig	150		
+GCF_963693175.1	Brucella ceti	ceti	ceti	Contig	130		
+GCF_963693185.1	Brucella ceti	ceti	ceti	Contig	107		
+GCF_963693195.1	Brucella ceti	ceti	ceti	Contig	121		
+GCF_963693205.1	Brucella pinnipedialis	pinnipedialis	classical_extra	Contig	90		
+GCF_963693215.1	Brucella ceti	ceti	ceti	Contig	73		
+GCF_963693225.1	Brucella pinnipedialis	pinnipedialis	classical_extra	Contig	94		
+GCF_963693235.1	Brucella ceti	ceti	ceti	Contig	120		
+GCF_963693245.1	Brucella ceti	ceti	ceti	Contig	105		
+GCF_963990305.1	Brucella abortus	abortus	abortus	Complete Genome	2		
+GCF_964185835.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_964185935.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_964185975.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_964185985.1	Brucella melitensis	melitensis	melitensis	Contig	55		
+GCF_964185995.1	Brucella melitensis	melitensis	melitensis	Contig	29		
+GCF_964186015.1	Brucella melitensis	melitensis	melitensis	Contig	36		
+GCF_964186025.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_964186095.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_964186115.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_964186155.1	Brucella melitensis	melitensis	melitensis	Contig	31		
+GCF_964186185.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_964186215.1	Brucella melitensis	melitensis	melitensis	Contig	30		
+GCF_964186505.1	Brucella melitensis	melitensis	melitensis	Contig	32		
+GCF_964186515.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_964186525.1	Brucella melitensis	melitensis	melitensis	Contig	35		
+GCF_964186555.1	Brucella melitensis	melitensis	melitensis	Contig	33		
+GCF_964186575.1	Brucella melitensis	melitensis	melitensis	Contig	34		
+GCF_964187125.1	Brucella canis	canis	canis	Contig	92		
+GCF_964187135.1	Brucella canis	canis	canis	Contig	89		
+GCF_964187145.1	Brucella canis	canis	canis	Contig	86		
+GCF_964187155.1	Brucella canis	canis	canis	Contig	91		
+GCF_964187165.1	Brucella canis	canis	canis	Contig	88		
+GCF_964187175.1	Brucella canis	canis	canis	Contig	84		
+GCF_964187185.1	Brucella canis	canis	canis	Contig	90		
+GCF_964187195.1	Brucella canis	canis	canis	Contig	96		
+GCF_964187205.1	Brucella canis	canis	canis	Contig	83		
+GCF_964187215.1	Brucella canis	canis	canis	Contig	56		
+GCF_964187225.1	Brucella canis	canis	canis	Contig	84		
+GCF_964187235.1	Brucella canis	canis	canis	Contig	50		
+GCF_964187245.1	Brucella canis	canis	canis	Contig	86		
+GCF_964187255.1	Brucella canis	canis	canis	Contig	86		
+GCF_964187265.1	Brucella canis	canis	canis	Contig	90		
+GCF_964187275.1	Brucella canis	canis	canis	Contig	57		
+GCF_964187285.1	Brucella canis	canis	canis	Contig	53		
+GCF_964187295.1	Brucella canis	canis	canis	Contig	49		
+GCF_964187305.1	Brucella canis	canis	canis	Contig	57		
+GCF_964187315.1	Brucella canis	canis	canis	Contig	55		
+GCF_964187325.1	Brucella canis	canis	canis	Contig	56		
+GCF_964187335.1	Brucella canis	canis	canis	Contig	58		
+GCF_964187345.1	Brucella canis	canis	canis	Contig	58		
+GCF_964187355.1	Brucella canis	canis	canis	Contig	58		
+GCF_964187365.1	Brucella canis	canis	canis	Contig	55		
+GCF_964187375.1	Brucella canis	canis	canis	Contig	58		
+GCF_964187385.1	Brucella canis	canis	canis	Contig	51		
+GCF_964187395.1	Brucella canis	canis	canis	Contig	53		
+GCF_964187405.1	Brucella canis	canis	canis	Contig	53		
+GCF_964187415.1	Brucella canis	canis	canis	Contig	56		
+GCF_964187425.1	Brucella canis	canis	canis	Contig	49		
+GCF_964187435.1	Brucella canis	canis	canis	Contig	52		
+GCF_964187445.1	Brucella canis	canis	canis	Contig	53		
+GCF_964187455.1	Brucella canis	canis	canis	Contig	54		
+GCF_964187465.1	Brucella canis	canis	canis	Contig	54		
+GCF_964187475.1	Brucella canis	canis	canis	Contig	52		
+GCF_964187485.1	Brucella canis	canis	canis	Contig	50		
+GCF_964187495.1	Brucella canis	canis	canis	Contig	51		
+GCF_964187615.1	Brucella canis	canis	canis	Contig	84		
+GCF_964187625.1	Brucella canis	canis	canis	Contig	50		
+GCF_964253645.1	Brucella pseudogrignonensis	ochrobactrum_pseudogrignonensis	non_classical	Contig	4		
+GCF_965209795.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_965231655.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_965231665.1	Brucella abortus	abortus	abortus	Contig	33		
+GCF_965231675.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_965231685.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_965231695.1	Brucella abortus	abortus	abortus	Contig	35		
+GCF_965231705.1	Brucella abortus	abortus	abortus	Contig	30		
+GCF_965231715.1	Brucella abortus	abortus	abortus	Contig	31		
+GCF_965577835.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Complete Genome	3		
+GCF_965579335.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Complete Genome	4		
+GCF_965579345.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Complete Genome	4		
+GCF_965579405.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Complete Genome	3		
+GCF_966194465.1	Brucella microti	microti	microti	Contig	2		
+GCF_966194545.1	Brucella microti	microti	microti	Contig	2		
+GCF_966194825.1	Brucella microti	microti	microti	Contig	2		
+GCF_977007125.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_977007145.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_977007265.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	5		
+GCF_977011815.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	2		
+GCF_977011825.1	Brucella intermedia	ochrobactrum_intermedia	non_classical	Contig	2		
+GCF_977011915.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	9		
+GCF_977011945.1	Brucella anthropi	ochrobactrum_anthropi	non_classical	Contig	8		
+GCF_977012045.1	Brucella pituitosa	ochrobactrum_pituitosa	non_classical	Contig	3		
+GCF_977014235.1	Ochrobactrum teleogrylli	ochrobactrum_teleogrylli	non_classical	Contig	5		
+GCF_977969735.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_977969745.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_977969815.1	Brucella abortus	abortus	abortus	Contig	2		
+GCF_979492545.1	Brucella ciceri	ochrobactrum_ciceri	non_classical	Contig	16		
+GCF_979502475.1	Brucella lupini	ochrobactrum_lupini	non_classical	Contig	29		
+GCF_987113995.1	Brucella melitensis	melitensis	melitensis	Scaffold	230		
+GCF_987114005.1	Brucella melitensis	melitensis	melitensis	Scaffold	101		
+GCF_987114015.1	Brucella melitensis	melitensis	melitensis	Scaffold	160		
+GCF_987114045.1	Brucella melitensis	melitensis	melitensis	Scaffold	232		
+GCF_987114055.1	Brucella melitensis	melitensis	melitensis	Scaffold	67		
+GCF_987114065.1	Brucella melitensis	melitensis	melitensis	Scaffold	566		
+GCF_987114075.1	Brucella melitensis	melitensis	melitensis	Scaffold	189		
+GCF_987114085.1	Brucella melitensis	melitensis	melitensis	Scaffold	171		
+GCF_987114105.1	Brucella melitensis	melitensis	melitensis	Scaffold	426		
+GCF_987114115.1	Brucella melitensis	melitensis	melitensis	Scaffold	1093		
+GCF_987114125.1	Brucella melitensis	melitensis	melitensis	Scaffold	59		
+GCF_987114135.1	Brucella melitensis	melitensis	melitensis	Scaffold	107		
+GCF_987114145.1	Brucella melitensis	melitensis	melitensis	Scaffold	122		
+GCF_987114155.1	Brucella melitensis	melitensis	melitensis	Scaffold	593		
+GCF_987114165.1	Brucella melitensis	melitensis	melitensis	Scaffold	131		
+GCF_987114175.1	Brucella melitensis	melitensis	melitensis	Scaffold	61		
+GCF_987114185.1	Brucella melitensis	melitensis	melitensis	Scaffold	616		
+GCF_987114195.1	Brucella melitensis	melitensis	melitensis	Scaffold	96		
+GCF_987114205.1	Brucella melitensis	melitensis	melitensis	Scaffold	52		

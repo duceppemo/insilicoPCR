@@ -1,0 +1,115 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+GCF_000007245.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_000007245.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_000007245.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_000007245.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000007245.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_000007245.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_055766035.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_055766035.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_055766035.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_055766035.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_055766035.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_055766035.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_055766025.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_055766025.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_055766025.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_055766025.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_055766025.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_055766025.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_004016295.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_004016295.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_004016295.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_004016295.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_004016295.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_004016295.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_055765255.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_055765255.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_055765255.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_055765255.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_055765255.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_055765255.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_028227635.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_028227635.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_028227635.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_028227635.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_028227635.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_028227635.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_028228155.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_028228155.1	XFF			positive	target	positive	positive	agree-positive	100		65.0	64.6	74.8	55.0	64.6
+GCF_028228155.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	48.2		55.0	44.9
+GCF_028228155.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_028228155.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_028228155.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_004016365.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	68.4	55.0	65.0
+GCF_004016365.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_004016365.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_004016365.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_004016365.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_004016365.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_028640775.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	68.4	55.0	65.0
+GCF_028640775.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_028640775.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_028640775.1	XFMO			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.7			55.0	49.7
+GCF_028640775.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_028640775.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_018069645.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_018069645.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_018069645.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_018069645.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_018069645.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_018069645.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_018069665.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_018069665.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_018069665.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_018069665.1	XFMO			negative	none	negative	negative	agree-negative		F:tm R:3prime	44.3			55.0	44.3
+GCF_018069665.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_018069665.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_053901405.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	68.4	55.0	65.0
+GCF_053901405.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_053901405.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_053901405.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_053901405.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_053901405.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_001971475.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	68.4	55.0	65.0
+GCF_001971475.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_001971475.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_001971475.1	XFMO			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.7			55.0	49.7
+GCF_001971475.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_001971475.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_028752755.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	68.4	55.0	65.0
+GCF_028752755.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_028752755.1	XFM			positive	target	positive	positive	agree-positive	88		65.0	65.0	74.3	55.0	65.0
+GCF_028752755.1	XFMO			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.7			55.0	49.7
+GCF_028752755.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_028752755.1	XFFSL			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_001469345.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_001469345.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_001469345.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	47.6	37.9		55.0	37.9
+GCF_001469345.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_001469345.1	XFP			positive	target	positive	positive	agree-positive	154		65.1	64.7	74.0	55.0	64.7
+GCF_001469345.1	XFFSL			negative	none	negative	negative	agree-negative		F:3prime R:tm		46.7		55.0	46.7
+GCF_048564955.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_048564955.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_048564955.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	47.6	37.9		55.0	37.9
+GCF_048564955.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_048564955.1	XFP			positive	target	positive	positive	agree-positive	154		65.1	64.7	74.0	55.0	64.7
+GCF_048564955.1	XFFSL			negative	none	negative	negative	agree-negative		F:3prime R:tm		46.7		55.0	46.7
+GCF_053901285.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_053901285.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_053901285.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	47.6	37.9		55.0	37.9
+GCF_053901285.1	XFMO			negative	none	negative	negative	agree-negative		F:tm R:3prime	44.3			55.0	44.3
+GCF_053901285.1	XFP			positive	target	positive	positive	agree-positive	154		65.1	64.7	74.0	55.0	64.7
+GCF_053901285.1	XFFSL			negative	none	negative	negative	agree-negative		R:tm		46.7		55.0	46.7
+GCF_004016415.2	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_004016415.2	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_004016415.2	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	29.6		55.0	29.6
+GCF_004016415.2	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_004016415.2	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_004016415.2	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8
+GCF_032594475.1	XF			positive	target	positive	positive	agree-positive	118		65.0	65.1	73.8	55.0	65.0
+GCF_032594475.1	XFF			negative	none	negative	negative	agree-negative		F:tm R:3prime	45.5			55.0	45.5
+GCF_032594475.1	XFM			negative	none	negative	negative	agree-negative		F:tm R:tm	44.9	29.6		55.0	29.6
+GCF_032594475.1	XFMO			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_032594475.1	XFP			negative	none	negative	negative	agree-negative		F:tm R:tm	45.5	54.8		55.0	45.5
+GCF_032594475.1	XFFSL			positive	target	positive	positive	agree-positive	75		65.4	64.8	73.6	55.0	64.8

@@ -1,0 +1,949 @@
+mode	sample	strain	part	assay	lab_call	call	group	in_silico	outcome	sizes	source	assembly_call	assembly_sizes	same_size_as_assembly	status	note
+unreported	ERR1948963	ECOR02	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948963	ECOR02	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948963	ECOR02	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1948963	ECOR02	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948964	ECOR04	judge	arpA	positive	target	positive	positive	agree-positive	400	extension	target	400	yes	CALLED_BY_EXTENSION	
+unreported	ERR1948964	ECOR04	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948964	ECOR04	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 4 forward-seeded and 7 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948964	ECOR04	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 4 forward-seeded and 65 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948970	ECOR11	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948970	ECOR11	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948970	ECOR11	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1948970	ECOR11	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 2 forward-seeded and 51 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948973	ECOR14	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948973	ECOR14	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948973	ECOR14	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1948973	ECOR14	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948975	ECOR16	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948975	ECOR16	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948975	ECOR16	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948975	ECOR16	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948980	ECOR21	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948980	ECOR21	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948980	ECOR21	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1948980	ECOR21	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948984	ECOR25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948984	ECOR25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948984	ECOR25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1948984	ECOR25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948985	ECOR26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948985	ECOR26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948985	ECOR26	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948985	ECOR26	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1948986	ECOR27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948986	ECOR27	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948986	ECOR27	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 63 bp; extending 3 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948986	ECOR27	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1948991	ECOR38	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948991	ECOR38	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948991	ECOR38	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948991	ECOR38	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948992	ECOR39	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948992	ECOR39	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948992	ECOR39	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948992	ECOR39	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948993	ECOR40	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948993	ECOR40	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948993	ECOR40	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948993	ECOR40	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948994	ECOR41	settle	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 25 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948994	ECOR41	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948994	ECOR41	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948994	ECOR41	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1948995	ECOR42	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948995	ECOR42	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948995	ECOR42	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1948995	ECOR42	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1948995	ECOR42	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+unreported	ERR1948998	ECOR46	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1948998	ECOR46	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1948998	ECOR46	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 42 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1948998	ECOR46	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949001	ECOR50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949001	ECOR50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949001	ECOR50	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949001	ECOR50	judge	TspE4C2	positive	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 152 bp (2 of 2 forward-seeded and 0 of 50 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 1, 10 needed
+unreported	ERR1949002	ECOR52	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949002	ECOR52	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949002	ECOR52	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949002	ECOR52	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949003	ECOR53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949003	ECOR53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949003	ECOR53	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949003	ECOR53	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949004	ECOR54	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949004	ECOR54	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949004	ECOR54	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949004	ECOR54	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949006	ECOR57	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949006	ECOR57	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949006	ECOR57	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949006	ECOR57	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949007	ECOR58	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949007	ECOR58	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949007	ECOR58	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949007	ECOR58	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949009	ECOR60	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 42 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949009	ECOR60	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949009	ECOR60	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949009	ECOR60	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949010	ECOR63	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949010	ECOR63	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949010	ECOR63	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949010	ECOR63	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949013	ECOR67	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949013	ECOR67	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 67 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949013	ECOR67	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949013	ECOR67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949015	ECOR69	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949015	ECOR69	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949015	ECOR69	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949015	ECOR69	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949016	ECOR70	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949016	ECOR70	judge	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949016	ECOR70	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949016	ECOR70	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949016	ECOR70	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949018	ECOR72	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949018	ECOR72	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949018	ECOR72	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949018	ECOR72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949023	IAI06	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949023	IAI06	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 2 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949023	IAI06	judge	yjaA	positive	unconfirmed	withheld	no-answer	no-answer			target	211		EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 211 bp (27 of 27 forward-seeded and 24 of 24 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 6, 10 needed
+unreported	ERR1949023	IAI06	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 1 forward-seeded and 65 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949025	IAI08	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949025	IAI08	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949025	IAI08	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949025	IAI08	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 1 forward-seeded and 52 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949025	IAI08	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949027	IAI10	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949027	IAI10	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949027	IAI10	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949027	IAI10	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949031	IAI14	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949031	IAI14	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949031	IAI14	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949031	IAI14	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 1 forward-seeded and 38 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949032	IAI15	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949032	IAI15	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949032	IAI15	judge	yjaA	negative	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 90 bp; extended reads hold a product of 2918 bp (33 of 33 forward-seeded and 0 of 37 reverse-seeded reads), not reported: the 250-base window at 34-283 is held by 7 read pairs, against 91 for the median window
+unreported	ERR1949032	IAI15	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949035	IAI18	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949035	IAI18	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949035	IAI18	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949035	IAI18	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949035	IAI18	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949037	IAI20	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949037	IAI20	judge	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949037	IAI20	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949037	IAI20	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949038	IAI21	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949038	IAI21	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949038	IAI21	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949038	IAI21	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949040	IAI23	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949040	IAI23	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949040	IAI23	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 87 bp; extending 2 forward-seeded and 3 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949040	IAI23	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949042	IAI25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949042	IAI25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949042	IAI25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949042	IAI25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949043	IAI26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949043	IAI26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949043	IAI26	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949043	IAI26	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949044	IAI27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949044	IAI27	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949044	IAI27	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949044	IAI27	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949045	IAI28	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949045	IAI28	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949045	IAI28	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949045	IAI28	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949047	IAI31	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949047	IAI31	settle	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 77 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949047	IAI31	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949047	IAI31	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949050	IAI35	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 23 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer; too few to report: 400 bp in 0 of 23 forward-seeded and 1 of 2 reverse-seeded reads
+unreported	ERR1949050	IAI35	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949050	IAI35	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949050	IAI35	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949051	IAI36	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949051	IAI36	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949051	IAI36	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949051	IAI36	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949052	IAI37	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949052	IAI37	judge	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949052	IAI37	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949052	IAI37	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949053	IAI38	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949053	IAI38	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949053	IAI38	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949053	IAI38	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949055	IAI41	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949055	IAI41	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949055	IAI41	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949055	IAI41	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949055	IAI41	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949056	IAI42	settle	arpA	positive	unconfirmed	withheld	no-answer	no-answer			across-ends			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extended reads hold a product of 1177 bp (0 of 46 forward-seeded and 21 of 21 reverse-seeded reads), not reported: the 250-base window at 894-1143 is held by 5 read pairs, against 81 for the median window
+unreported	ERR1949056	IAI42	settle	chuA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949056	IAI42	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949056	IAI42	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 1 forward-seeded and 37 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949056	IAI42	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949057	IAI43	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949057	IAI43	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 90 bp; extending 3 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949057	IAI43	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949057	IAI43	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949057	IAI43	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+unreported	ERR1949058	IAI44	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949058	IAI44	settle	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 83 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949058	IAI44	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949058	IAI44	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949059	IAI46	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 55 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949059	IAI46	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949059	IAI46	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949059	IAI46	judge	TspE4C2	positive	unconfirmed	withheld	no-answer	no-answer			target	152		EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 152 bp (29 of 29 forward-seeded and 20 of 32 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 2, 10 needed
+unreported	ERR1949062	IAI49	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949062	IAI49	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949062	IAI49	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949062	IAI49	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949063	IAI50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+unreported	ERR1949063	IAI50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949063	IAI50	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949063	IAI50	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 2 forward-seeded and 21 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949063	IAI50	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+unreported	ERR1949064	IAI51	settle	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 45 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer; too few to report: 400 bp in 0 of 45 forward-seeded and 1 of 1 reverse-seeded reads
+unreported	ERR1949064	IAI51	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949064	IAI51	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949064	IAI51	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949065	IAI53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949065	IAI53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949065	IAI53	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949065	IAI53	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949067	IAI55	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949067	IAI55	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949067	IAI55	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949067	IAI55	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949068	IAI56	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949068	IAI56	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949068	IAI56	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949068	IAI56	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949070	IAI58	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949070	IAI58	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949070	IAI58	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 43 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949070	IAI58	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 91 bp; extending 2 forward-seeded and 18 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949071	IAI59	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949071	IAI59	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949071	IAI59	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949071	IAI59	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949073	IAI61	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949073	IAI61	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949073	IAI61	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949073	IAI61	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949077	IAI65	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949077	IAI65	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949077	IAI65	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949077	IAI65	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949078	IAI66	settle	arpA	negative	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extended reads hold a product of 400 bp (0 of 68 forward-seeded and 2 of 2 reverse-seeded reads), not reported: the 150-base window at 1-150 is held by 0 read pairs, against 12 for the median window
+unreported	ERR1949078	IAI66	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949078	IAI66	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949078	IAI66	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949079	IAI67	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949079	IAI67	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949079	IAI67	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949079	IAI67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949080	IAI68	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949080	IAI68	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949080	IAI68	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949080	IAI68	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949081	IAI69	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949081	IAI69	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949081	IAI69	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949081	IAI69	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949082	IAI70	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949082	IAI70	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949082	IAI70	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949082	IAI70	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949083	IAI71	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949083	IAI71	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949083	IAI71	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949083	IAI71	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+unreported	ERR1949084	IAI72	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949084	IAI72	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949084	IAI72	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949084	IAI72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949085	IAI73	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 91 bp; extending 32 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949085	IAI73	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949085	IAI73	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949085	IAI73	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949086	IAI74	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949086	IAI74	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949086	IAI74	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949086	IAI74	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949087	IAI75	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949087	IAI75	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949087	IAI75	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949087	IAI75	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949088	IAI76	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949088	IAI76	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949088	IAI76	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949088	IAI76	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949089	IAI77	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949089	IAI77	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949089	IAI77	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949089	IAI77	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949090	IAI78	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949090	IAI78	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949090	IAI78	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949090	IAI78	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949091	IAI79	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949091	IAI79	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949091	IAI79	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949091	IAI79	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949092	IAI80	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949092	IAI80	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949092	IAI80	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949092	IAI80	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949093	IAI81	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 45 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+unreported	ERR1949093	IAI81	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949093	IAI81	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949093	IAI81	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+unreported	ERR1949094	IAI82	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+unreported	ERR1949094	IAI82	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+unreported	ERR1949094	IAI82	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+unreported	ERR1949094	IAI82	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1948963	ECOR02	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948963	ECOR02	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948963	ECOR02	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1948963	ECOR02	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948964	ECOR04	judge	arpA	positive	target	positive	positive	agree-positive	400	extension	target	400	yes	CALLED_BY_EXTENSION	
+target	ERR1948964	ECOR04	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948964	ECOR04	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 4 forward-seeded and 7 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948964	ECOR04	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 4 forward-seeded and 65 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948970	ECOR11	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948970	ECOR11	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948970	ECOR11	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1948970	ECOR11	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 2 forward-seeded and 51 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948973	ECOR14	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948973	ECOR14	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948973	ECOR14	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1948973	ECOR14	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948975	ECOR16	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948975	ECOR16	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948975	ECOR16	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948975	ECOR16	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948980	ECOR21	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948980	ECOR21	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948980	ECOR21	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1948980	ECOR21	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948984	ECOR25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948984	ECOR25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948984	ECOR25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1948984	ECOR25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948985	ECOR26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948985	ECOR26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948985	ECOR26	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948985	ECOR26	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1948986	ECOR27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948986	ECOR27	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948986	ECOR27	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 63 bp; extending 3 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948986	ECOR27	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1948991	ECOR38	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948991	ECOR38	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948991	ECOR38	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948991	ECOR38	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948992	ECOR39	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948992	ECOR39	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948992	ECOR39	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948992	ECOR39	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948993	ECOR40	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948993	ECOR40	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948993	ECOR40	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948993	ECOR40	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948994	ECOR41	settle	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 25 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948994	ECOR41	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948994	ECOR41	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948994	ECOR41	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1948995	ECOR42	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948995	ECOR42	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948995	ECOR42	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1948995	ECOR42	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1948995	ECOR42	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+target	ERR1948998	ECOR46	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1948998	ECOR46	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1948998	ECOR46	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 42 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1948998	ECOR46	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949001	ECOR50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949001	ECOR50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949001	ECOR50	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949001	ECOR50	judge	TspE4C2	positive	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 152 bp (2 of 2 forward-seeded and 0 of 50 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 1, 10 needed
+target	ERR1949002	ECOR52	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949002	ECOR52	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949002	ECOR52	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949002	ECOR52	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949003	ECOR53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949003	ECOR53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949003	ECOR53	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949003	ECOR53	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949004	ECOR54	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949004	ECOR54	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949004	ECOR54	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949004	ECOR54	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949006	ECOR57	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949006	ECOR57	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949006	ECOR57	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949006	ECOR57	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949007	ECOR58	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949007	ECOR58	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949007	ECOR58	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949007	ECOR58	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949009	ECOR60	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 42 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949009	ECOR60	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949009	ECOR60	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949009	ECOR60	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+target	ERR1949010	ECOR63	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949010	ECOR63	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949010	ECOR63	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949010	ECOR63	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949013	ECOR67	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949013	ECOR67	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 67 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949013	ECOR67	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949013	ECOR67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949015	ECOR69	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949015	ECOR69	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949015	ECOR69	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949015	ECOR69	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949016	ECOR70	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949016	ECOR70	judge	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949016	ECOR70	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949016	ECOR70	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949016	ECOR70	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949018	ECOR72	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949018	ECOR72	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949018	ECOR72	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949018	ECOR72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949023	IAI06	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949023	IAI06	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 2 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949023	IAI06	judge	yjaA	positive	unconfirmed	withheld	no-answer	no-answer			target	211		EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 211 bp (27 of 27 forward-seeded and 24 of 24 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 6, 10 needed
+target	ERR1949023	IAI06	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 1 forward-seeded and 65 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949025	IAI08	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949025	IAI08	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949025	IAI08	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949025	IAI08	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 1 forward-seeded and 52 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949025	IAI08	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949027	IAI10	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949027	IAI10	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949027	IAI10	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949027	IAI10	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949031	IAI14	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949031	IAI14	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949031	IAI14	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949031	IAI14	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 1 forward-seeded and 38 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949032	IAI15	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949032	IAI15	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949032	IAI15	judge	yjaA	negative	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 90 bp; extended reads hold a product of 2918 bp (33 of 33 forward-seeded and 0 of 37 reverse-seeded reads), not reported: the 250-base window at 34-283 is held by 7 read pairs, against 91 for the median window
+target	ERR1949032	IAI15	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949035	IAI18	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949035	IAI18	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949035	IAI18	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949035	IAI18	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949035	IAI18	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949037	IAI20	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949037	IAI20	judge	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949037	IAI20	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949037	IAI20	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949038	IAI21	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949038	IAI21	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949038	IAI21	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949038	IAI21	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949040	IAI23	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949040	IAI23	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949040	IAI23	judge	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 87 bp; extending 2 forward-seeded and 3 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949040	IAI23	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949042	IAI25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949042	IAI25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949042	IAI25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949042	IAI25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949043	IAI26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949043	IAI26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949043	IAI26	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949043	IAI26	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949044	IAI27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949044	IAI27	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949044	IAI27	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949044	IAI27	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949045	IAI28	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949045	IAI28	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949045	IAI28	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949045	IAI28	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949047	IAI31	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949047	IAI31	settle	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 77 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949047	IAI31	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949047	IAI31	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949050	IAI35	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 88 bp; extending 23 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer; too few to report: 400 bp in 0 of 23 forward-seeded and 1 of 2 reverse-seeded reads
+target	ERR1949050	IAI35	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949050	IAI35	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949050	IAI35	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949051	IAI36	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949051	IAI36	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949051	IAI36	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949051	IAI36	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949052	IAI37	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949052	IAI37	judge	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949052	IAI37	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949052	IAI37	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949053	IAI38	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949053	IAI38	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949053	IAI38	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949053	IAI38	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949055	IAI41	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949055	IAI41	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949055	IAI41	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949055	IAI41	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949055	IAI41	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949056	IAI42	settle	arpA	positive	unconfirmed	withheld	no-answer	no-answer			across-ends			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extended reads hold a product of 1177 bp (0 of 46 forward-seeded and 21 of 21 reverse-seeded reads), not reported: the 250-base window at 894-1143 is held by 5 read pairs, against 81 for the median window
+target	ERR1949056	IAI42	settle	chuA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949056	IAI42	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949056	IAI42	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 1 forward-seeded and 37 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949056	IAI42	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949057	IAI43	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949057	IAI43	judge	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 90 bp; extending 3 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949057	IAI43	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949057	IAI43	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949057	IAI43	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+target	ERR1949058	IAI44	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949058	IAI44	settle	chuA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 83 bp; extending 1 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949058	IAI44	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949058	IAI44	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949059	IAI46	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 55 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949059	IAI46	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949059	IAI46	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949059	IAI46	judge	TspE4C2	positive	unconfirmed	withheld	no-answer	no-answer			target	152		EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extended reads hold a product of 152 bp (29 of 29 forward-seeded and 20 of 32 reverse-seeded reads), not reported: too few read pairs to verify it: the median 100-base window is held by 2, 10 needed
+target	ERR1949062	IAI49	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949062	IAI49	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949062	IAI49	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+target	ERR1949062	IAI49	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949063	IAI50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+target	ERR1949063	IAI50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949063	IAI50	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949063	IAI50	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 92 bp; extending 2 forward-seeded and 21 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949063	IAI50	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+target	ERR1949064	IAI51	settle	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extending 45 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer; too few to report: 400 bp in 0 of 45 forward-seeded and 1 of 1 reverse-seeded reads
+target	ERR1949064	IAI51	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949064	IAI51	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949064	IAI51	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949065	IAI53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949065	IAI53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949065	IAI53	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949065	IAI53	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949067	IAI55	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949067	IAI55	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949067	IAI55	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949067	IAI55	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949068	IAI56	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949068	IAI56	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949068	IAI56	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949068	IAI56	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949070	IAI58	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949070	IAI58	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949070	IAI58	settle	yjaA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 43 bp; extending 1 forward-seeded and 2 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949070	IAI58	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 91 bp; extending 2 forward-seeded and 18 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949071	IAI59	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949071	IAI59	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949071	IAI59	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949071	IAI59	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949073	IAI61	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949073	IAI61	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949073	IAI61	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949073	IAI61	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949077	IAI65	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949077	IAI65	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949077	IAI65	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949077	IAI65	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949078	IAI66	settle	arpA	negative	unconfirmed	withheld	no-answer	no-answer			none			EXTENSION_NOT_SUPPORTED_BY_PAIRS	Not reported: no complete amplicon in the reads, which could hold amplicons up to 94 bp; extended reads hold a product of 400 bp (0 of 68 forward-seeded and 2 of 2 reverse-seeded reads), not reported: the 150-base window at 1-150 is held by 0 read pairs, against 12 for the median window
+target	ERR1949078	IAI66	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949078	IAI66	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949078	IAI66	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949079	IAI67	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949079	IAI67	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949079	IAI67	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949079	IAI67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949080	IAI68	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949080	IAI68	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949080	IAI68	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949080	IAI68	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949081	IAI69	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949081	IAI69	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949081	IAI69	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949081	IAI69	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949082	IAI70	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949082	IAI70	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949082	IAI70	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949082	IAI70	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949083	IAI71	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949083	IAI71	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949083	IAI71	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949083	IAI71	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+target	ERR1949084	IAI72	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949084	IAI72	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949084	IAI72	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949084	IAI72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949085	IAI73	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 91 bp; extending 32 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949085	IAI73	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949085	IAI73	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949085	IAI73	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949086	IAI74	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949086	IAI74	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949086	IAI74	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949086	IAI74	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949087	IAI75	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949087	IAI75	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949087	IAI75	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949087	IAI75	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949088	IAI76	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949088	IAI76	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949088	IAI76	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949088	IAI76	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949089	IAI77	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949089	IAI77	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949089	IAI77	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949089	IAI77	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949090	IAI78	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949090	IAI78	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949090	IAI78	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949090	IAI78	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949091	IAI79	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949091	IAI79	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949091	IAI79	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949091	IAI79	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949092	IAI80	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949092	IAI80	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949092	IAI80	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949092	IAI80	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949093	IAI81	judge	arpA	negative	none	negative	negative	agree-negative			none			NOT_CLOSED_BY_EXTENSION	Both primers are in the reads: no complete amplicon in the reads, which could hold amplicons up to 93 bp; extending 45 forward-seeded and 1 reverse-seeded read(s) through the reads baited in rounds, by up to 5000 bases each way, gave no product held by at least 2 extended reads seeded from one primer
+target	ERR1949093	IAI81	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949093	IAI81	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949093	IAI81	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+target	ERR1949094	IAI82	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+target	ERR1949094	IAI82	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+target	ERR1949094	IAI82	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+target	ERR1949094	IAI82	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1948963	ECOR02	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948963	ECOR02	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948963	ECOR02	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1948963	ECOR02	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948964	ECOR04	judge	arpA	positive	unchecked	undetermined	no-answer	no-answer			target	400		NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1948964	ECOR04	judge	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (92 bp). Confirm on an assembly of the reads.
+off	ERR1948964	ECOR04	judge	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (92 bp). Confirm on an assembly of the reads.
+off	ERR1948964	ECOR04	judge	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1948970	ECOR11	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948970	ECOR11	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948970	ECOR11	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1948970	ECOR11	settle	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1948973	ECOR14	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948973	ECOR14	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948973	ECOR14	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1948973	ECOR14	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948975	ECOR16	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948975	ECOR16	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948975	ECOR16	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948975	ECOR16	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948980	ECOR21	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948980	ECOR21	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948980	ECOR21	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1948980	ECOR21	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948984	ECOR25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948984	ECOR25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948984	ECOR25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1948984	ECOR25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948985	ECOR26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948985	ECOR26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948985	ECOR26	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948985	ECOR26	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1948986	ECOR27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948986	ECOR27	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948986	ECOR27	settle	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (63 bp). Confirm on an assembly of the reads.
+off	ERR1948986	ECOR27	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1948991	ECOR38	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948991	ECOR38	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948991	ECOR38	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948991	ECOR38	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948992	ECOR39	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948992	ECOR39	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948992	ECOR39	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948992	ECOR39	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948993	ECOR40	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948993	ECOR40	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948993	ECOR40	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948993	ECOR40	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948994	ECOR41	settle	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (88 bp). Confirm on an assembly of the reads.
+off	ERR1948994	ECOR41	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948994	ECOR41	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948994	ECOR41	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1948995	ECOR42	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948995	ECOR42	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948995	ECOR42	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1948995	ECOR42	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1948995	ECOR42	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+off	ERR1948998	ECOR46	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1948998	ECOR46	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1948998	ECOR46	settle	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (42 bp). Confirm on an assembly of the reads.
+off	ERR1948998	ECOR46	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949001	ECOR50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949001	ECOR50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949001	ECOR50	judge	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (88 bp). Confirm on an assembly of the reads.
+off	ERR1949001	ECOR50	judge	TspE4C2	positive	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949002	ECOR52	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949002	ECOR52	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949002	ECOR52	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949002	ECOR52	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949003	ECOR53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949003	ECOR53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949003	ECOR53	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949003	ECOR53	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949004	ECOR54	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949004	ECOR54	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949004	ECOR54	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949004	ECOR54	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949006	ECOR57	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949006	ECOR57	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949006	ECOR57	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949006	ECOR57	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949007	ECOR58	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949007	ECOR58	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949007	ECOR58	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949007	ECOR58	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949009	ECOR60	judge	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949009	ECOR60	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949009	ECOR60	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949009	ECOR60	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+off	ERR1949010	ECOR63	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949010	ECOR63	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949010	ECOR63	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949010	ECOR63	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949013	ECOR67	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949013	ECOR67	judge	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (67 bp). Confirm on an assembly of the reads.
+off	ERR1949013	ECOR67	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949013	ECOR67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949015	ECOR69	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949015	ECOR69	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949015	ECOR69	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949015	ECOR69	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949016	ECOR70	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949016	ECOR70	judge	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949016	ECOR70	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949016	ECOR70	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949016	ECOR70	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949018	ECOR72	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949018	ECOR72	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949018	ECOR72	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949018	ECOR72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949023	IAI06	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949023	IAI06	judge	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949023	IAI06	judge	yjaA	positive	unchecked	undetermined	no-answer	no-answer			target	211		NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949023	IAI06	judge	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949025	IAI08	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949025	IAI08	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949025	IAI08	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949025	IAI08	settle	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949025	IAI08	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949027	IAI10	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949027	IAI10	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949027	IAI10	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949027	IAI10	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949031	IAI14	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949031	IAI14	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949031	IAI14	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949031	IAI14	settle	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949032	IAI15	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949032	IAI15	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949032	IAI15	judge	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (90 bp). Confirm on an assembly of the reads.
+off	ERR1949032	IAI15	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949035	IAI18	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949035	IAI18	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949035	IAI18	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949035	IAI18	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949035	IAI18	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949037	IAI20	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949037	IAI20	judge	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949037	IAI20	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949037	IAI20	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949038	IAI21	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949038	IAI21	settle	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949038	IAI21	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949038	IAI21	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949040	IAI23	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949040	IAI23	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949040	IAI23	judge	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (87 bp). Confirm on an assembly of the reads.
+off	ERR1949040	IAI23	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949042	IAI25	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949042	IAI25	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949042	IAI25	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949042	IAI25	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949043	IAI26	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949043	IAI26	judge	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949043	IAI26	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949043	IAI26	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949044	IAI27	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949044	IAI27	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949044	IAI27	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949044	IAI27	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949045	IAI28	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949045	IAI28	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949045	IAI28	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949045	IAI28	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949047	IAI31	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949047	IAI31	settle	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (77 bp). Confirm on an assembly of the reads.
+off	ERR1949047	IAI31	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949047	IAI31	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949050	IAI35	judge	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (88 bp). Confirm on an assembly of the reads.
+off	ERR1949050	IAI35	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949050	IAI35	judge	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949050	IAI35	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949051	IAI36	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949051	IAI36	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949051	IAI36	settle	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949051	IAI36	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949052	IAI37	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949052	IAI37	judge	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949052	IAI37	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949052	IAI37	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949053	IAI38	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949053	IAI38	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949053	IAI38	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949053	IAI38	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949055	IAI41	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949055	IAI41	judge	chuA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949055	IAI41	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949055	IAI41	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949055	IAI41	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949056	IAI42	settle	arpA	positive	unchecked	undetermined	no-answer	no-answer			across-ends			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949056	IAI42	settle	chuA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949056	IAI42	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949056	IAI42	settle	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949056	IAI42	settle	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949057	IAI43	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949057	IAI43	judge	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (90 bp). Confirm on an assembly of the reads.
+off	ERR1949057	IAI43	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949057	IAI43	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949057	IAI43	judge	GpC	positive	target	positive	positive	agree-positive	220	mini-assembly	target	220	yes		
+off	ERR1949058	IAI44	settle	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949058	IAI44	settle	chuA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 278-298 bp) is longer than any read could hold (83 bp). Confirm on an assembly of the reads.
+off	ERR1949058	IAI44	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949058	IAI44	settle	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949059	IAI46	judge	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (92 bp). Confirm on an assembly of the reads.
+off	ERR1949059	IAI46	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949059	IAI46	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949059	IAI46	judge	TspE4C2	positive	unchecked	undetermined	no-answer	no-answer			target	152		NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949062	IAI49	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949062	IAI49	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949062	IAI49	settle	yjaA	negative	none	negative	negative	agree-negative			none				
+off	ERR1949062	IAI49	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949063	IAI50	judge	arpA	positive	target	positive	positive	agree-positive	400	mini-assembly	target	400	yes		
+off	ERR1949063	IAI50	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949063	IAI50	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949063	IAI50	judge	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (92 bp). Confirm on an assembly of the reads.
+off	ERR1949063	IAI50	judge	GpE	positive	target	positive	positive	agree-positive	301	mini-assembly	target	301	yes		
+off	ERR1949064	IAI51	settle	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949064	IAI51	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949064	IAI51	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949064	IAI51	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949065	IAI53	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949065	IAI53	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949065	IAI53	judge	yjaA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949065	IAI53	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949067	IAI55	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949067	IAI55	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949067	IAI55	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949067	IAI55	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949068	IAI56	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949068	IAI56	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949068	IAI56	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949068	IAI56	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949070	IAI58	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949070	IAI58	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949070	IAI58	settle	yjaA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 201-221 bp) is longer than any read could hold (43 bp). Confirm on an assembly of the reads.
+off	ERR1949070	IAI58	settle	TspE4C2	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 142-162 bp) is longer than any read could hold (91 bp). Confirm on an assembly of the reads.
+off	ERR1949071	IAI59	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949071	IAI59	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949071	IAI59	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949071	IAI59	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949073	IAI61	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949073	IAI61	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949073	IAI61	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949073	IAI61	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949077	IAI65	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949077	IAI65	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949077	IAI65	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949077	IAI65	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949078	IAI66	settle	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (94 bp). Confirm on an assembly of the reads.
+off	ERR1949078	IAI66	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949078	IAI66	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949078	IAI66	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949079	IAI67	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949079	IAI67	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949079	IAI67	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949079	IAI67	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949080	IAI68	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949080	IAI68	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949080	IAI68	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949080	IAI68	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949081	IAI69	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949081	IAI69	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949081	IAI69	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949081	IAI69	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949082	IAI70	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949082	IAI70	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949082	IAI70	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949082	IAI70	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949083	IAI71	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949083	IAI71	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949083	IAI71	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949083	IAI71	judge	TspE4C2	negative	none	negative	negative	agree-negative			none				
+off	ERR1949084	IAI72	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949084	IAI72	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949084	IAI72	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949084	IAI72	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949085	IAI73	judge	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (91 bp). Confirm on an assembly of the reads.
+off	ERR1949085	IAI73	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949085	IAI73	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949085	IAI73	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949086	IAI74	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949086	IAI74	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949086	IAI74	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949086	IAI74	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949087	IAI75	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949087	IAI75	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949087	IAI75	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949087	IAI75	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949088	IAI76	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949088	IAI76	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949088	IAI76	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949088	IAI76	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949089	IAI77	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949089	IAI77	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949089	IAI77	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949089	IAI77	judge	TspE4C2	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949090	IAI78	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949090	IAI78	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949090	IAI78	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949090	IAI78	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949091	IAI79	judge	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949091	IAI79	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949091	IAI79	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949091	IAI79	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949092	IAI80	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949092	IAI80	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949092	IAI80	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949092	IAI80	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949093	IAI81	judge	arpA	negative	unchecked	undetermined	no-answer	no-answer			none			NOT_IN_READS	Both primers are in the reads, but the mini-assembly did not join them, and a product of the declared size (target 390-410 bp) is longer than any read could hold (93 bp). Confirm on an assembly of the reads.
+off	ERR1949093	IAI81	judge	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949093	IAI81	judge	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949093	IAI81	judge	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		
+off	ERR1949094	IAI82	settle	arpA	negative	none	negative	negative	agree-negative			none			PARTIAL_BAIT	
+off	ERR1949094	IAI82	settle	chuA	positive	target	positive	positive	agree-positive	288	mini-assembly	target	288	yes		
+off	ERR1949094	IAI82	settle	yjaA	positive	target	positive	positive	agree-positive	211	mini-assembly	target	211	yes		
+off	ERR1949094	IAI82	settle	TspE4C2	positive	target	positive	positive	agree-positive	152	mini-assembly	target	152	yes		

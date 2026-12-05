@@ -1,0 +1,185 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+GCF_000369945.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000369945.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000369945.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000369945.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000369945.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000369945.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000369945.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000369945.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000054005.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000054005.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000054005.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000054005.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000054005.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000054005.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000054005.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000054005.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740375.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740375.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740375.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000740375.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740375.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740375.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740375.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740375.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000157715.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000157715.1	bp26	abortus		positive	unexpected	other-size	no-answer	no-answer	845		59.8	62.2		59.0	59.8
+GCF_000157715.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000157715.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000157715.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000157715.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000157715.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000157715.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000157695.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000157695.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000157695.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000157695.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000157695.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000157695.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000157695.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000157695.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000163115.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000163115.1	bp26	abortus		positive	target	positive	positive	agree-positive	451		59.8	62.2		59.0	59.8
+GCF_000163115.1	omp31	abortus		negative	across-ends	undetermined	no-answer	no-answer		assay:other				59.0	
+GCF_000163115.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000163115.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000163115.1	BR0953	abortus		negative	target	positive	positive	extra	272		63.3	60.0		59.0	60.0
+GCF_000163115.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000163115.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740215.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740215.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740215.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000740215.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740215.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740215.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740215.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740215.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740195.1	wboA	abortus		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740195.1	bp26	abortus		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740195.1	omp31	abortus		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000740195.1	BMEI1435	abortus		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740195.1	eryC	abortus		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740195.1	BR0953	abortus		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740195.1	rpsL	abortus		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740195.1	BMEII0987	abortus		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000018725.1	wboA	S19		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000018725.1	bp26	S19		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000018725.1	omp31	S19		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_000018725.1	BMEI1435	S19		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000018725.1	eryC	S19		negative	none	negative	negative	agree-negative		R:tm		42.4		59.0	42.4
+GCF_000018725.1	BR0953	S19		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000018725.1	rpsL	S19		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000018725.1	BMEII0987	S19		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_011801185.1	wboA	RB51		positive	target	positive	positive	agree-positive	2526		59.6	61.3		59.0	59.6
+GCF_011801185.1	bp26	RB51		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_011801185.1	omp31	RB51		negative	none	negative	negative	agree-negative		F:tm R:tm	35.8	27.3		59.0	27.3
+GCF_011801185.1	BMEI1435	RB51		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_011801185.1	eryC	RB51		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_011801185.1	BR0953	RB51		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_011801185.1	rpsL	RB51		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_011801185.1	BMEII0987	RB51		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740415.1	wboA	melitensis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740415.1	bp26	melitensis		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740415.1	omp31	melitensis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000740415.1	BMEI1435	melitensis		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740415.1	eryC	melitensis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740415.1	BR0953	melitensis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740415.1	rpsL	melitensis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740415.1	BMEII0987	melitensis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740395.1	wboA	melitensis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740395.1	bp26	melitensis		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740395.1	omp31	melitensis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000740395.1	BMEI1435	melitensis		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740395.1	eryC	melitensis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740395.1	BR0953	melitensis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740395.1	rpsL	melitensis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740395.1	BMEII0987	melitensis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740355.1	wboA	melitensis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740355.1	bp26	melitensis		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000740355.1	omp31	melitensis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000740355.1	BMEI1435	melitensis		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000740355.1	eryC	melitensis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740355.1	BR0953	melitensis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000740355.1	rpsL	melitensis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740355.1	BMEII0987	melitensis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000158695.1	wboA	Rev.1		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000158695.1	bp26	Rev.1		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000158695.1	omp31	Rev.1		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000158695.1	BMEI1435	Rev.1		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000158695.1	eryC	Rev.1		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000158695.1	BR0953	Rev.1		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000158695.1	rpsL	Rev.1		positive	none	negative	negative	missed		R:3prime				59.0	
+GCF_000158695.1	BMEII0987	Rev.1		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000223195.1	wboA	suis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000223195.1	bp26	suis		positive	target	positive	positive	agree-positive	451		59.8	62.2		59.0	59.8
+GCF_000223195.1	omp31	suis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000223195.1	BMEI1435	suis		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000223195.1	eryC	suis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000223195.1	BR0953	suis		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000223195.1	rpsL	suis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000223195.1	BMEII0987	suis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000018905.1	wboA	suis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000018905.1	bp26	suis		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000018905.1	omp31	suis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000018905.1	BMEI1435	suis		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000018905.1	eryC	suis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000018905.1	BR0953	suis		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000018905.1	rpsL	suis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000018905.1	BMEII0987	suis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740255.1	wboA	suis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740255.1	bp26	suis		positive	target	positive	positive	agree-positive	451		59.8	62.2		59.0	59.8
+GCF_000740255.1	omp31	suis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000740255.1	BMEI1435	suis		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000740255.1	eryC	suis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740255.1	BR0953	suis		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000740255.1	rpsL	suis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740255.1	BMEII0987	suis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000160275.1	wboA	suis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000160275.1	bp26	suis		positive	target	positive	positive	agree-positive	453		59.8	62.2		59.0	59.8
+GCF_000160275.1	omp31	suis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000160275.1	BMEI1435	suis		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000160275.1	eryC	suis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000160275.1	BR0953	suis		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000160275.1	rpsL	suis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000160275.1	BMEII0987	suis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000016845.1	wboA	ovis		negative	none	negative	negative	agree-negative		F:tm R:tm	25.1	35.1		59.0	25.1
+GCF_000016845.1	bp26	ovis		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000016845.1	omp31	ovis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000016845.1	BMEI1435	ovis		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000016845.1	eryC	ovis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000016845.1	BR0953	ovis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000016845.1	rpsL	ovis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000016845.1	BMEII0987	ovis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000740335.1	wboA	canis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000740335.1	bp26	canis		positive	target	positive	positive	agree-positive	451		59.8	62.2		59.0	59.8
+GCF_000740335.1	omp31	canis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000740335.1	BMEI1435	canis		negative	none	negative	negative	agree-negative		R:tm		49.4		59.0	49.4
+GCF_000740335.1	eryC	canis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000740335.1	BR0953	canis		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000740335.1	rpsL	canis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000740335.1	BMEII0987	canis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5
+GCF_000742255.1	wboA	neotomae		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000742255.1	bp26	neotomae		positive	target	positive	positive	agree-positive	450		59.8	62.2		59.0	59.8
+GCF_000742255.1	omp31	neotomae		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000742255.1	BMEI1435	neotomae		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000742255.1	eryC	neotomae		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000742255.1	BR0953	neotomae		positive	target	positive	positive	agree-positive	272		63.3	60.0		59.0	60.0
+GCF_000742255.1	rpsL	neotomae		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000742255.1	BMEII0987	neotomae		negative	none	negative	negative	agree-negative		F:tm R:3prime	38.1			59.0	38.1
+GCF_000158775.1	wboA	ceti		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000158775.1	bp26	ceti		positive	unexpected	other-size	no-answer	no-answer	1123		59.8	62.2		59.0	59.8
+GCF_000158775.1	omp31	ceti		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000158775.1	BMEI1435	ceti		positive	target	positive	positive	agree-positive	794		64.3	60.7		59.0	60.7
+GCF_000158775.1	eryC	ceti		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000158775.1	BR0953	ceti		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000158775.1	rpsL	ceti		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000158775.1	BMEII0987	ceti		positive	target	positive	positive	agree-positive	151		61.5	62.2		59.0	61.5
+GCF_000221005.1	wboA	pinnipedialis		positive	target	positive	positive	agree-positive	1682		59.6	61.3		59.0	59.6
+GCF_000221005.1	bp26	pinnipedialis		positive	unexpected	other-size	no-answer	no-answer	1294		59.8	62.2		59.0	59.8
+GCF_000221005.1	omp31	pinnipedialis		positive	target	positive	positive	agree-positive	1071		60.8	60.9		59.0	60.8
+GCF_000221005.1	BMEI1435	pinnipedialis		positive	unexpected	other-size	no-answer	no-answer	813		64.3	60.7		59.0	60.7
+GCF_000221005.1	eryC	pinnipedialis		positive	target	positive	positive	agree-positive	590		61.5	61.5		59.0	61.5
+GCF_000221005.1	BR0953	pinnipedialis		negative	none	negative	negative	agree-negative		F:3prime R:3prime				59.0	
+GCF_000221005.1	rpsL	pinnipedialis		negative	none	negative	negative	agree-negative		R:3prime				59.0	
+GCF_000221005.1	BMEII0987	pinnipedialis		positive	target	positive	positive	agree-positive	152		61.5	62.2		59.0	61.5

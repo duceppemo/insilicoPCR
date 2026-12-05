@@ -1,0 +1,131 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+MK572142_1	CID1	probe		positive	amplified	positive	positive	agree-positive	83		65.1	64.7	57.4	55.0	57.4
+JN027119_1	CID1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX224167_1	CID1	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+JN027564_1	CID1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027602_1	CID1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN024859_1	CID2	probe		negative	not-detected	negative	negative	agree-negative	157	P:tm	62.9	57.2	26.5	55.0	26.5
+KX459330_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MK572142_1	CID2	probe		positive	amplified	positive	positive	agree-positive	157		62.9	64.5	55.4	55.0	55.4
+HQ557202_1	CID2	probe		negative	none	negative	negative	agree-negative		F:tm	49.6			55.0	49.6
+MG570427_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+HQ557461_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime R:tm		50.0		55.0	50.0
+JN026761_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG806762_1	CID2	probe		negative	not-detected	negative	negative	agree-negative	157	P:tm	62.9	57.2	18.7	55.0	18.7
+MG806763_1	CID2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+MG806771_1	CID2	probe		negative	not-detected	negative	negative	agree-negative	157	P:tm	56.5	57.2	27.9	55.0	27.9
+JN027105_1	CID2	probe		negative	none	negative	negative	agree-negative		R:tm		50.0		55.0	50.0
+JN027119_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JN027125_1	CID2	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+KX224167_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JN027361_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JN027429_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime R:tm		54.0		55.0	54.0
+KF930186_1	CID2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+JN027479_1	CID2	probe		positive	none	negative	negative	missed		R:tm		54.0		55.0	54.0
+JN027564_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027622_1	CID2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+MG806805_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime R:tm		49.8		55.0	49.8
+EU524390_1	CID2	probe		negative	none	negative	negative	agree-negative		F:3prime R:tm		50.0		55.0	50.0
+KF827974_1	FVR1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872937_1	FVR1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872952_1	FVR1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872940_1	FVR1	probe		negative	none	negative	negative	agree-negative		F:3prime R:tm		53.4		55.0	53.4
+KT959458_1	FVR1	probe		positive	amplified	positive	positive	agree-positive	126		65.7	64.3	58.8	55.0	58.8
+KF827974_1	FVR2	probe		negative	none	negative	negative	agree-negative		F:tm R:3prime	54.6			55.0	54.6
+KC163626_1	FVR2	probe		negative	none	negative	negative	agree-negative		P:tm R:3prime			34.5	55.0	34.5
+KC163622_1	FVR2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+KX238159_1	FVR2	probe		negative	none	negative	negative	agree-negative		F:tm R:3prime	54.9			55.0	54.9
+MG872930_1	FVR2	probe		positive	none	negative	negative	missed		R:3prime				55.0	
+MG872950_1	FVR2	probe		negative	none	negative	negative	agree-negative		P:tm R:3prime			54.0	55.0	54.0
+MT192786_1	FVR2	probe		positive	not-detected	negative	negative	missed	175	P:tm	58.5	62.5	50.6	55.0	50.6
+MG872937_1	FVR2	probe		positive	not-detected	negative	negative	missed	175	P:tm	62.8	62.5	54.0	55.0	54.0
+MG872952_1	FVR2	probe		positive	none	negative	negative	missed		P:tm R:3prime			48.9	55.0	48.9
+MG872940_1	FVR2	probe		positive	not-detected	negative	negative	missed	175	P:tm	62.8	62.5	48.9	55.0	48.9
+KT959458_1	FVR2	probe		positive	amplified	positive	positive	agree-positive	175		62.8	64.1	55.3	55.0	55.3
+KF827990_1	FVR2	probe		negative	none	negative	negative	agree-negative		F:tm	50.6			55.0	50.6
+KX238171_1	FVR2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+KX238176_1	FVR2	probe		negative	not-detected	negative	negative	agree-negative	175	P:tm	55.5	60.7	24.3	55.0	24.3
+KX238195_1	FVR2	probe		negative	not-detected	negative	negative	agree-negative	175	P:tm	55.5	64.1	24.4	55.0	24.4
+KX238201_1	FVR2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+JF737536_1	FVR2	probe		negative	not-detected	negative	negative	agree-negative	175	P:tm	55.2	62.5	20.6	55.0	20.6
+KX238227_1	FVR2	probe		negative	none	negative	negative	agree-negative		F:tm R:3prime	54.2			55.0	54.2
+JF737745_1	FVR2	probe		negative	none	negative	negative	agree-negative		F:tm R:3prime	51.4			55.0	51.4
+JN024859_1	HYPO	probe		negative	none	negative	negative	agree-negative		F:tm R:tm	47.5	52.2		55.0	47.5
+KX459330_1	HYPO	probe		negative	none	negative	negative	agree-negative		F:tm	46.0			55.0	46.0
+AP011276_1	HYPO	probe		positive	none	negative	negative	missed		F:tm R:3prime	52.2			55.0	52.2
+MG570427_1	HYPO	probe		positive	not-detected	negative	negative	missed	118	P:tm	58.7	59.5	54.0	55.0	54.0
+JN026761_1	HYPO	probe		positive	none	negative	negative	missed		R:tm		54.8		55.0	54.8
+MG806762_1	HYPO	probe		negative	not-detected	negative	negative	agree-negative	118	P:tm	58.2	55.7	45.0	55.0	45.0
+JN026790_1	HYPO	probe		positive	none	negative	negative	missed		F:tm	50.1			55.0	50.1
+MG806763_1	HYPO	probe		positive	none	negative	negative	missed		R:3prime				55.0	
+KX224153_1	HYPO	probe		positive	amplified	positive	positive	agree-positive	118		66.0	65.2	56.0	55.0	56.0
+MG806771_1	HYPO	probe		negative	not-detected	negative	negative	agree-negative	118	P:tm	57.8	55.0	41.7	55.0	41.7
+JN027119_1	HYPO	probe		positive	none	negative	negative	missed		F:tm	51.8			55.0	51.8
+JN027125_1	HYPO	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+KX224167_1	HYPO	probe		negative	not-detected	negative	negative	agree-negative	118	P:tm	64.0	56.5	32.4	55.0	32.4
+JN027361_1	HYPO	probe		negative	none	negative	negative	agree-negative		F:tm R:tm	51.9	41.3		55.0	41.3
+JN027429_1	HYPO	probe		positive	none	negative	negative	missed		F:tm	47.2			55.0	47.2
+JN027479_1	HYPO	probe		positive	not-detected	negative	negative	missed	118	P:tm	62.1	57.1	43.8	55.0	43.8
+JN027602_1	HYPO	probe		positive	not-detected	negative	negative	missed	118	P:tm	58.4	55.7	54.3	55.0	54.3
+JN027622_1	HYPO	probe		positive	amplified	positive	positive	agree-positive	118		59.5	59.6	55.2	55.0	55.2
+JN027730_1	HYPO	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+JX517077_1	HYPO	probe		negative	not-detected	negative	negative	agree-negative	118	P:tm	60.1	55.0	27.6	55.0	27.6
+EU524390_1	HYPO	probe		negative	none	negative	negative	agree-negative		F:tm R:tm	48.5	54.0		55.0	48.5
+MK773653_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KC163622_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+EU583561_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238171_1	PCLA	probe		negative	not-detected	negative	negative	agree-negative	86	P:tm	61.8	64.0	24.4	55.0	24.4
+KX238176_1	PCLA	probe		negative	not-detected	negative	negative	agree-negative	86	P:tm	63.5	59.7	23.6	55.0	23.6
+KX238179_1	PCLA	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+KP976369_1	PCLA	probe		positive	not-detected	negative	negative	missed	86	P:tm	63.5	64.0	51.6	55.0	51.6
+KX238195_1	PCLA	probe		positive	not-detected	negative	negative	missed	86	P:tm	60.9	60.3	34.2	55.0	34.2
+KX238201_1	PCLA	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+KX238203_1	PCLA	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+JF737536_1	PCLA	probe		negative	not-detected	negative	negative	agree-negative	86	P:tm	60.9	56.7	33.7	55.0	33.7
+KX238219_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KX238227_1	PCLA	probe		positive	not-detected	negative	negative	missed	86	P:tm	57.4	64.0	46.1	55.0	46.1
+JF737745_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX417113_1	PCLA	probe		negative	none	negative	negative	agree-negative		F:tm	50.8			55.0	50.8
+LT827406_1	TSC1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+LT827413_1	TSC1	probe		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+LT827423_1	TSC1	probe		positive	not-detected	negative	negative	missed	107	P:tm	64.8	61.3	38.5	55.0	38.5
+LT827433_1	TSC1	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+LT827474_1	TSC1	probe		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+GQ395710_1	TSC1	probe		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HE590319_1	TSC1	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+HE590338_1	TSC1	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+FR717131_1	TSC1	probe		positive	not-detected	negative	negative	missed	107	P:tm	64.8	64.5	53.9	55.0	53.9
+EU787049_1	TSC2	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+FJ770587_1	TSC2	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+EU787026_1	TSC2	probe		negative	not-detected	negative	negative	agree-negative	147	P:tm	55.9	58.2	36.8	55.0	36.8
+HE590299_1	TSC2	probe		negative	none	negative	negative	agree-negative		R:tm		43.8		55.0	43.8
+EU787034_1	TSC2	probe		negative	not-detected	negative	negative	agree-negative	147	P:tm	56.2	58.2	39.3	55.0	39.3
+FJ770594_1	TSC2	probe		positive	not-detected	negative	negative	missed	147	P:tm	62.9	56.8	47.8	55.0	47.8
+LT827406_1	TSC2	probe		positive	not-detected	negative	negative	missed	147	P:tm	59.6	61.9	52.0	55.0	52.0
+LT827423_1	TSC2	probe		positive	not-detected	negative	negative	missed	147	P:tm	59.6	56.7	52.0	55.0	52.0
+LT827474_1	TSC2	probe		positive	not-detected	negative	negative	missed	147	P:tm	59.6	61.9	52.0	55.0	52.0
+HE590305_1	TSC2	probe		positive	amplified	positive	positive	agree-positive	147		59.6	61.9	57.0	55.0	57.0
+GQ395715_1	TSC2	probe		positive	none	negative	negative	missed		R:tm		52.1		55.0	52.1
+HE590338_1	TSC2	probe		positive	amplified	positive	positive	agree-positive	147		58.0	58.0	56.5	55.0	56.5
+FR717131_1	TSC2	probe		positive	amplified	positive	positive	agree-positive	147		62.9	61.9	56.5	55.0	56.5
+EU787049_1	TSC3	probe		negative	none	negative	negative	agree-negative		F:tm R:3prime	50.8			55.0	50.8
+FJ770587_1	TSC3	probe		negative	not-detected	negative	negative	agree-negative	151	P:tm	55.5	62.5	38.9	55.0	38.9
+EU787034_1	TSC3	probe		positive	none	negative	negative	missed		F:tm R:3prime	43.3			55.0	43.3
+FJ770594_1	TSC3	probe		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+LT827406_1	TSC3	probe		positive	none	negative	negative	missed		R:3prime				55.0	
+LT827413_1	TSC3	probe		positive	not-detected	negative	negative	missed	151	P:tm	55.5	62.5	50.5	55.0	50.5
+LT827429_1	TSC3	probe		positive	not-detected	negative	negative	missed	151	P:tm	55.5	62.5	42.8	55.0	42.8
+LT827433_1	TSC3	probe		positive	not-detected	negative	negative	missed	151	P:tm	55.5	62.5	51.6	55.0	51.6
+HE590305_1	TSC3	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+GQ395715_1	TSC3	probe		positive	none	negative	negative	missed		R:3prime				55.0	
+GQ395710_1	TSC3	probe		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+HE590319_1	TSC3	probe		positive	none	negative	negative	missed		R:3prime				55.0	
+HE590338_1	TSC3	probe		positive	not-detected	negative	negative	missed	151	P:tm	55.5	62.5	51.6	55.0	51.6
+FR717131_1	TSC3	probe		positive	amplified	positive	positive	agree-positive	151		63.5	62.5	55.8	55.0	55.8
+LT827406_1	TSC4	probe		positive	none	negative	negative	missed		F:3prime				55.0	
+LT827423_1	TSC4	probe		positive	none	negative	negative	missed		R:tm		51.8		55.0	51.8
+HE590305_1	TSC4	probe		positive	none	negative	negative	missed		R:tm		51.8		55.0	51.8
+HE590319_1	TSC4	probe		positive	not-detected	negative	negative	missed	90	P:tm	58.3	57.6	47.0	55.0	47.0
+HE590338_1	TSC4	probe		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+HE590350_1	TSC4	probe		positive	not-detected	negative	negative	missed	90	P:tm	64.2	59.4	50.3	55.0	50.3
+FR717131_1	TSC4	probe		positive	amplified	positive	positive	agree-positive	90		64.2	63.9	56.4	55.0	56.4

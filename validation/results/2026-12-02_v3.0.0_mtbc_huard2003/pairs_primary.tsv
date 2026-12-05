@@ -1,0 +1,132 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+GCF_000008585.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_000008585.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_000008585.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_000008585.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_000008585.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_000008585.1	IS1561			positive	target	positive	positive	agree-positive	943		76.0	76.2			76.0
+GCF_000008585.1	RD1			positive	target	positive	positive	agree-positive	998		72.6	72.5			72.5
+GCF_000008585.1	RD4			positive	target	positive	positive	agree-positive	1032		68.5	70.5			68.5
+GCF_000008585.1	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_000008585.1	RD13			positive	target	positive	positive	agree-positive	456		72.2	71.7			71.7
+GCF_000008585.1	RD7			positive	target	positive	positive	agree-positive	1116		71.0	70.7			70.7
+GCF_000008585.1	RD8			positive	target	positive	positive	agree-positive	956		72.0	70.8			70.8
+GCF_000008585.1	RD9			positive	target	positive	positive	agree-positive	595		68.9	74.3			68.9
+GCF_000008585.1	RD10			positive	target	positive	positive	agree-positive	666		72.2	71.0			71.0
+GCF_000195955.2	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_000195955.2	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_000195955.2	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_000195955.2	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_000195955.2	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_000195955.2	IS1561			positive	target	positive	positive	agree-positive	943		76.0	76.2			76.0
+GCF_000195955.2	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_000195955.2	RD4			positive	target	positive	positive	agree-positive	1033		68.5	70.5			68.5
+GCF_000195955.2	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_000195955.2	RD13			positive	target	positive	positive	agree-positive	456		72.2	71.7			71.7
+GCF_000195955.2	RD7			positive	target	positive	positive	agree-positive	1116		71.0	70.7			70.7
+GCF_000195955.2	RD8			positive	target	positive	positive	agree-positive	956		72.0	70.8			70.8
+GCF_000195955.2	RD9			positive	target	positive	positive	agree-positive	595		68.9	74.3			68.9
+GCF_000195955.2	RD10			positive	target	positive	positive	agree-positive	666		72.2	71.0			71.0
+GCF_000016145.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_000016145.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_000016145.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_000016145.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_000016145.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_000016145.1	IS1561			positive	target	positive	positive	agree-positive	943		76.0	76.2			76.0
+GCF_000016145.1	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_000016145.1	RD4			positive	target	positive	positive	agree-positive	1033		68.5	70.5			68.5
+GCF_000016145.1	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_000016145.1	RD13			positive	target	positive	positive	agree-positive	456		72.2	71.7			71.7
+GCF_000016145.1	RD7			positive	target	positive	positive	agree-positive	1116		71.0	70.7			70.7
+GCF_000016145.1	RD8			positive	target	positive	positive	agree-positive	956		72.0	70.8			70.8
+GCF_000016145.1	RD9			positive	target	positive	positive	agree-positive	595		68.9	74.3			68.9
+GCF_000016145.1	RD10			positive	target	positive	positive	agree-positive	666		72.2	71.0			71.0
+GCF_002982335.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_002982335.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_002982335.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_002982335.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_002982335.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_002982335.1	IS1561			positive	across-ends	undetermined	no-answer	no-answer		assay:other					
+GCF_002982335.1	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_002982335.1	RD4			positive	target	positive	positive	agree-positive	1033		68.5	70.5			68.5
+GCF_002982335.1	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_002982335.1	RD13			positive	target	positive	positive	agree-positive	456		72.2	71.7			71.7
+GCF_002982335.1	RD7			negative	none	negative	negative	agree-negative		F:tm R:tm	50.2	53.8		55.0	50.2
+GCF_002982335.1	RD8			negative	across-ends	undetermined	no-answer	no-answer		R:3prime				55.0	
+GCF_002982335.1	RD9			negative	none	negative	negative	agree-negative		F:tm	47.6			55.0	47.6
+GCF_002982335.1	RD10			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.1			60.0	49.1
+GCF_002982215.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_002982215.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_002982215.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_002982215.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_002982215.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_002982215.1	IS1561			negative	across-ends	undetermined	no-answer	no-answer		R:3prime				55.0	
+GCF_002982215.1	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_002982215.1	RD4			positive	target	positive	positive	agree-positive	1033		68.5	70.5			68.5
+GCF_002982215.1	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_002982215.1	RD13			positive	target	positive	positive	agree-positive	456		71.4	71.7			71.4
+GCF_002982215.1	RD7			negative	none	negative	negative	agree-negative		F:tm R:tm	50.2	53.8		55.0	50.2
+GCF_002982215.1	RD8			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_002982215.1	RD9			negative	none	negative	negative	agree-negative		F:tm	47.6			55.0	47.6
+GCF_002982215.1	RD10			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.1			60.0	49.1
+GCF_904810335.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_904810335.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_904810335.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_904810335.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_904810335.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_904810335.1	IS1561			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_904810335.1	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_904810335.1	RD4			positive	target	positive	positive	agree-positive	1033		68.5	70.5			68.5
+GCF_904810335.1	RD12			positive	target	positive	positive	agree-positive	404		73.7	72.6			72.6
+GCF_904810335.1	RD13			positive	target	positive	positive	agree-positive	456		71.4	71.7			71.4
+GCF_904810335.1	RD7			negative	none	negative	negative	agree-negative		F:tm R:tm	50.2	53.8		55.0	50.2
+GCF_904810335.1	RD8			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_904810335.1	RD9			negative	none	negative	negative	agree-negative		F:tm	47.6			55.0	47.6
+GCF_904810335.1	RD10			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.1			60.0	49.1
+GCF_002982285.1	16S			positive	target	positive	positive	agree-positive	543		69.6	70.3			69.6
+GCF_002982285.1	rpoB			positive	none	negative	negative	missed		R:tm		48.2		55.0	48.2
+GCF_002982285.1	Rv0577			positive	target	positive	positive	agree-positive	786		70.3	71.8			70.3
+GCF_002982285.1	IS1081			positive	target	positive	positive	agree-positive	238		64.8	68.7			64.8
+GCF_002982285.1	MPB70			positive	target	positive	positive	agree-positive	489		69.7	71.7			69.7
+GCF_002982285.1	IS1561			positive	across-ends	undetermined	no-answer	no-answer		assay:other					
+GCF_002982285.1	RD1			positive	target	positive	positive	agree-positive	999		72.6	72.5			72.5
+GCF_002982285.1	RD4			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.4			55.0	49.4
+GCF_002982285.1	RD12			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_002982285.1	RD13			negative	none	negative	negative	agree-negative		F:tm R:3prime	31.9			60.0	31.9
+GCF_002982285.1	RD7			negative	none	negative	negative	agree-negative		F:tm R:tm	50.2	53.8		55.0	50.2
+GCF_002982285.1	RD8			negative	across-ends	undetermined	no-answer	no-answer		R:3prime				55.0	
+GCF_002982285.1	RD9			negative	none	negative	negative	agree-negative		F:tm	47.6			55.0	47.6
+GCF_002982285.1	RD10			negative	none	negative	negative	agree-negative		F:tm R:3prime	49.1			60.0	49.1
+GCF_000174035.1	16S			positive	target	positive	positive	agree-positive	544		69.6	70.3			69.6
+GCF_000174035.1	rpoB			positive	target	positive	positive	agree-positive	360		62.4	62.2			62.2
+GCF_000174035.1	Rv0577			negative	none	negative	negative	agree-negative		F:3prime				55.0	
+GCF_000174035.1	IS1081			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000174035.1	MPB70			negative	none	negative	negative	agree-negative		R:3prime				60.0	
+GCF_000174035.1	IS1561			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000174035.1	RD1			negative	none	negative	negative	agree-negative		F:tm	46.8			55.0	46.8
+GCF_000174035.1	RD4			negative	across-ends	undetermined	no-answer	no-answer		F:3prime R:tm		40.4		55.0	40.4
+GCF_000174035.1	RD12			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000174035.1	RD7			negative	none	negative	negative	agree-negative		F:3prime R:tm		44.2		55.0	44.2
+GCF_000174035.1	RD9			negative	none	negative	negative	agree-negative		assay:other					
+GCF_000277125.1	16S			positive	target	positive	positive	agree-positive	544		69.6	70.3			69.6
+GCF_000277125.1	rpoB			positive	target	positive	positive	agree-positive	360		62.4	62.2			62.2
+GCF_000277125.1	Rv0577			negative	none	negative	negative	agree-negative		F:tm	38.1			55.0	38.1
+GCF_000277125.1	IS1081			negative	none	negative	negative	agree-negative		F:3prime				55.0	
+GCF_000277125.1	MPB70			negative	none	negative	negative	agree-negative		R:tm		50.8		60.0	50.8
+GCF_000277125.1	IS1561			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000277125.1	RD1			negative	none	negative	negative	agree-negative		F:3prime				55.0	
+GCF_000277125.1	RD4			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000277125.1	RD12			negative	none	negative	negative	agree-negative		F:tm R:tm	43.9	50.9		55.0	43.9
+GCF_000277125.1	RD7			negative	none	negative	negative	agree-negative		F:3prime R:tm		45.0		55.0	45.0
+GCF_000277125.1	RD9			negative	none	negative	negative	agree-negative		assay:other					
+GCF_000015005.1	16S			positive	target	positive	positive	agree-positive	544		69.6	70.3			69.6
+GCF_000015005.1	rpoB			positive	target	positive	positive	agree-positive	360		62.4	62.2			62.2
+GCF_000015005.1	Rv0577			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000015005.1	IS1081			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000015005.1	MPB70			negative	none	negative	negative	agree-negative		R:tm		55.2		60.0	55.2
+GCF_000015005.1	IS1561			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000015005.1	RD1			negative	none	negative	negative	agree-negative		F:3prime				55.0	
+GCF_000015005.1	RD4			negative	none	negative	negative	agree-negative		F:3prime R:tm		47.5		55.0	47.5
+GCF_000015005.1	RD12			negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+GCF_000015005.1	RD7			negative	none	negative	negative	agree-negative		R:3prime				55.0	
+GCF_000015005.1	RD9			negative	none	negative	negative	agree-negative		F:tm	47.4			55.0	47.4

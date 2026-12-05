@@ -1,0 +1,239 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+BVP501Y_001	BVP501Y	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm R:3prime	47.6			50.0	47.6
+BVP501Y_002	BVP501Y	changed	impaired	not-scored	not-detected	negative	negative	not-scored	111	P:tm	62.1	61.5	47.4	50.0	47.4
+BVP501Y_003	BVP501Y	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm R:3prime	47.6			50.0	47.6
+BVP501Y_004	BVP501Y	changed	works	positive	none	negative	negative	missed		F:tm	47.6			50.0	47.6
+BVP501Y_005	BVP501Y	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.6			50.0	47.6
+BVP501Y_006	BVP501Y	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.6			50.0	47.6
+BVP501Y_007	BVP501Y	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+BVP501Y_008	BVP501Y	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+BVP501Y_009	BVP501Y	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+BVP501Y_010	BVP501Y	changed	works	positive	none	negative	negative	missed		F:tm R:3prime	47.6			50.0	47.6
+C3ORF3a_001	C3ORF3a	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+C4ORF8_001	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	135		61.7	63.1	61.6	50.0	61.6
+C4ORF8_002	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	61.8	69.5	50.0	61.7
+C4ORF8_003	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	59.7	69.5	50.0	59.7
+C4ORF8_004	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	135		61.7	63.1	63.4	50.0	61.7
+C4ORF8_005	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	133		61.7	64.5	58.9	50.0	58.9
+C4ORF8_006	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	59.7	69.5	50.0	59.7
+C4ORF8_007	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	57.0	69.5	50.0	57.0
+C4ORF8_008	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	59.7	69.5	50.0	59.7
+C4ORF8_009	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	133		61.7	63.1	60.3	50.0	60.3
+C4ORF8_010	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	133		61.7	63.1	62.0	50.0	61.7
+C4ORF8_011	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	133		61.7	64.5	54.4	50.0	54.4
+C4ORF8_012	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	135		61.7	64.5	59.6	50.0	59.6
+C4ORF8_013	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	132		61.7	63.1	59.7	50.0	59.7
+C4ORF8_014	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	130		61.7	64.5	50.7	50.0	50.7
+C4ORF8_015	C4ORF8	changed	impaired	not-scored	amplified	positive	positive	not-scored	129		61.7	63.1	50.7	50.0	50.7
+C4ORF8_016	C4ORF8	changed	failed	negative	not-detected	negative	negative	agree-negative	128	P:tm	61.7	63.1	23.1	50.0	23.1
+C4ORF8_017	C4ORF8	changed	failed	negative	not-detected	negative	negative	agree-negative	128	P:tm	61.7	63.1	47.7	50.0	47.7
+C4ORF8_018	C4ORF8	changed	works	positive	amplified	positive	positive	agree-positive	136		61.7	63.1	69.5	50.0	61.7
+CDCN1_001	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		55.6	66.0	72.7	50.0	55.6
+CDCN1_002	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		56.5	66.0	72.7	50.0	56.5
+CDCN1_003	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_004	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_005	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_006	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_007	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_008	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_009	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	72.5	50.0	62.4
+CDCN1_010	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	73.6	50.0	62.4
+CDCN1_011	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	69.2	50.0	62.4
+CDCN1_012	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	70.8	50.0	62.4
+CDCN1_013	CDCN1	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+CDCN1_014	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	63.1	72.7	50.0	62.4
+CDCN1_015	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	63.9	72.7	50.0	62.4
+CDCN1_016	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	65.6	72.7	50.0	62.4
+CDCN1_017	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	65.3	72.7	50.0	62.4
+CDCN1_018	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		57.1	66.0	72.7	50.0	57.1
+CDCN1_019	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		53.2	66.0	72.7	50.0	53.2
+CDCN1_020	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	69.3	50.0	62.4
+CDCN1_021	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	66.4	50.0	62.4
+CDCN1_022	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	66.5	50.0	62.4
+CDCN1_023	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	67.5	50.0	62.4
+CDCN1_024	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	71.3	50.0	62.4
+CDCN1_025	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	71.5	50.0	62.4
+CDCN1_026	CDCN1	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+CDCN1_027	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	61.5	72.7	50.0	61.5
+CDCN1_028	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	61.4	72.7	50.0	61.4
+CDCN1_029	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	61.3	72.7	50.0	61.3
+CDCN1_030	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	63.0	72.7	50.0	62.4
+CDCN1_031	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	62.1	72.7	50.0	62.1
+CDCN1_032	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	61.1	72.7	50.0	61.1
+CDCN1_033	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	61.6	72.7	50.0	61.6
+CDCN1_034	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.1	66.0	72.7	50.0	62.1
+CDCN1_035	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		57.6	66.0	72.7	50.0	57.6
+CDCN1_036	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_037	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_038	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	68.6	50.0	62.4
+CDCN1_039	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	70.4	50.0	62.4
+CDCN1_040	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	68.8	50.0	62.4
+CDCN1_041	CDCN1	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+CDCN1_042	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	63.7	72.7	50.0	62.4
+CDCN1_043	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	72.7	50.0	62.4
+CDCN1_044	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		59.9	66.0	72.7	50.0	59.9
+CDCN1_045	CDCN1	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN1_046	CDCN1	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN1_047	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	71.0	50.0	62.4
+CDCN1_048	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	70.3	50.0	62.4
+CDCN1_049	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	70.5	50.0	62.4
+CDCN1_050	CDCN1	changed	works	positive	amplified	positive	positive	agree-positive	72		62.4	62.2	72.7	50.0	62.2
+CDCN2_001	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		57.0	64.5	71.8	50.0	57.0
+CDCN2_002	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_003	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_004	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_005	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_006	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_007	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_008	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	71.6	50.0	62.8
+CDCN2_009	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	72.7	50.0	62.8
+CDCN2_010	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	69.2	50.0	62.8
+CDCN2_011	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	68.8	50.0	62.8
+CDCN2_012	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	70.3	50.0	62.8
+CDCN2_013	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	71.0	50.0	62.8
+CDCN2_014	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.5	71.8	50.0	58.5
+CDCN2_015	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		59.7	64.5	71.8	50.0	59.7
+CDCN2_016	CDCN2	changed	impaired	not-scored	amplified	positive	positive	not-scored	67		56.0	64.5	71.8	50.0	56.0
+CDCN2_017	CDCN2	changed	impaired	not-scored	amplified	positive	positive	not-scored	67		53.6	64.5	71.8	50.0	53.6
+CDCN2_018	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_019	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_020	CDCN2	changed	impaired	not-scored	amplified	positive	positive	not-scored	67		62.8	64.5	64.4	50.0	62.8
+CDCN2_021	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	65.1	50.0	62.8
+CDCN2_022	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	65.4	50.0	62.8
+CDCN2_023	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	65.4	50.0	62.8
+CDCN2_024	CDCN2	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+CDCN2_025	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.7	71.8	50.0	58.7
+CDCN2_026	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	57.2	71.8	50.0	57.2
+CDCN2_027	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.7	71.8	50.0	58.7
+CDCN2_028	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	56.9	71.8	50.0	56.9
+CDCN2_029	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.5	71.8	50.0	58.5
+CDCN2_030	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	63.9	71.8	50.0	62.8
+CDCN2_031	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	62.1	71.8	50.0	62.1
+CDCN2_032	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		57.3	64.5	71.8	50.0	57.3
+CDCN2_033	CDCN2	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+CDCN2_034	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+CDCN2_035	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	67.4	50.0	62.8
+CDCN2_036	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	67.4	50.0	62.8
+CDCN2_037	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	70.7	50.0	62.8
+CDCN2_038	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	71.2	50.0	62.8
+CDCN2_039	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	56.0	71.8	50.0	56.0
+CDCN2_040	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	57.4	71.8	50.0	57.4
+CDCN2_041	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	57.0	71.8	50.0	57.0
+CDCN2_042	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	53.8	71.8	50.0	53.8
+CDCN2_043	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	54.4	71.8	50.0	54.4
+CDCN2_044	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.8	71.8	50.0	58.8
+CDCN2_045	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	58.3	71.8	50.0	58.3
+CDCN2_046	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		61.7	64.5	71.8	50.0	61.7
+CDCN2_047	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	71.8	50.0	62.8
+CDCN2_048	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		59.1	64.5	71.8	50.0	59.1
+CDCN2_049	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	68.0	50.0	62.8
+CDCN2_050	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	69.4	50.0	62.8
+CDCN2_051	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	67.7	50.0	62.8
+CDCN2_052	CDCN2	changed	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	69.2	50.0	62.8
+CDCN2_053	CDCN2	changed	impaired	not-scored	none	negative	negative	not-scored		R:3prime				50.0	
+CHANS_001	CHANS	changed	impaired	not-scored	amplified	positive	positive	not-scored	158		59.1	63.7	69.6	50.0	59.1
+ChinaN_001	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_002	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		57.3	63.5	64.2	50.0	57.3
+ChinaN_003	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.4			50.0	47.4
+ChinaN_004	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		58.3	63.5	64.2	50.0	58.3
+ChinaN_005	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_006	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		56.8	63.5	64.2	50.0	56.8
+ChinaN_007	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	49.7			50.0	49.7
+ChinaN_008	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_009	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		58.1	63.5	64.2	50.0	58.1
+ChinaN_010	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		53.4	63.5	64.2	50.0	53.4
+ChinaN_011	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	48.8			50.0	48.8
+ChinaN_012	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_013	ChinaN	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+ChinaN_014	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		50.2	63.5	64.2	50.0	50.2
+ChinaN_015	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		52.5	63.5	64.2	50.0	52.5
+ChinaN_016	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	49.7			50.0	49.7
+ChinaN_017	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_018	ChinaN	changed	works	positive	none	negative	negative	missed		F:tm	49.7			50.0	49.7
+ChinaN_019	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	48.2			50.0	48.2
+ChinaN_020	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		54.3	63.5	64.2	50.0	54.3
+ChinaN_021	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	48.0			50.0	48.0
+ChinaN_022	ChinaN	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+ChinaN_023	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.8			50.0	47.8
+ChinaN_024	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		51.0	63.5	64.2	50.0	51.0
+ChinaN_025	ChinaN	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+ChinaN_026	ChinaN	changed	impaired	not-scored	amplified	positive	positive	not-scored	99		50.2	63.5	64.2	50.0	50.2
+ChinaN_027	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	48.0			50.0	48.0
+ChinaN_028	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_029	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		54.2	63.5	64.2	50.0	54.2
+ChinaN_030	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		51.0	63.5	64.2	50.0	51.0
+ChinaN_031	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		54.3	63.5	64.2	50.0	54.3
+ChinaN_032	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		54.6	63.5	64.2	50.0	54.6
+ChinaN_033	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		53.0	63.5	64.2	50.0	53.0
+ChinaN_034	ChinaN	changed	impaired	not-scored	amplified	positive	positive	not-scored	99		53.6	63.5	64.2	50.0	53.6
+ChinaN_035	ChinaN	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+ChinaN_036	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	44.8			50.0	44.8
+ChinaN_037	ChinaN	changed	works	positive	none	negative	negative	missed		F:3prime				50.0	
+ChinaN_038	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		50.9	60.5	64.2	50.0	50.9
+ChinaN_039	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_040	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_041	ChinaN	changed	impaired	not-scored	amplified	positive	positive	not-scored	99		54.2	60.5	64.2	50.0	54.2
+ChinaN_042	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	46.0			50.0	46.0
+ChinaN_043	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	48.0			50.0	48.0
+ChinaN_044	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		56.6	60.5	64.2	50.0	56.6
+ChinaN_045	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_046	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.7			50.0	47.7
+ChinaN_047	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	49.7			50.0	49.7
+ChinaN_048	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_049	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_050	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		57.3	56.6	64.2	50.0	56.6
+ChinaN_051	ChinaN	changed	works	positive	amplified	positive	positive	agree-positive	99		57.3	59.5	64.2	50.0	57.3
+ChinaN_052	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_053	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:3prime				50.0	
+ChinaN_054	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	13.5			50.0	13.5
+ChinaN_055	ChinaN	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	41.2			50.0	41.2
+FranceIP2_001	FranceIP2	changed	failed	negative	none	negative	negative	agree-negative		R:3prime				50.0	
+HKUORF1b_001	HKUORF1b	changed	impaired	not-scored	none	negative	negative	not-scored		R:3prime				50.0	
+JapanN2_001	JapanN2	changed	impaired	not-scored	none	negative	negative	not-scored		R:tm		49.9		50.0	49.9
+JapanN2_002	JapanN2	changed	works	positive	none	negative	negative	missed		R:3prime				50.0	
+NCOVN_001	NCOVN	changed	works	positive	amplified	positive	positive	agree-positive	125		66.0	63.7	58.4	50.0	58.4
+Noblis40_001	Noblis40	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	47.2			50.0	47.2
+Yale6970del_001	Yale6970del	changed	failed	negative	not-detected	negative	negative	agree-negative	102	P:tm	64.6	62.9	33.8	50.0	33.8
+Yale6970del_002	Yale6970del	changed	failed	negative	not-detected	negative	negative	agree-negative	102	P:tm	64.6	62.9	33.8	50.0	33.8
+Yale6970del_003	Yale6970del	changed	failed	negative	not-detected	negative	negative	agree-negative	102	P:tm	64.6	62.9	33.8	50.0	33.8
+Yale6970del_004	Yale6970del	changed	failed	negative	not-detected	negative	negative	agree-negative	102	P:tm	64.6	62.9	33.8	50.0	33.8
+YoungORF1ab_001	YoungORF1ab	changed	impaired	not-scored	none	negative	negative	not-scored		R:3prime				50.0	
+YoungS_001	YoungS	changed	works	positive	amplified	positive	positive	agree-positive	114		56.8	61.0	67.2	50.0	56.8
+YoungS_002	YoungS	changed	works	positive	amplified	positive	positive	agree-positive	114		56.6	61.0	67.2	50.0	56.6
+YoungS_003	YoungS	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	49.9			50.0	49.9
+YoungS_004	YoungS	changed	impaired	not-scored	amplified	positive	positive	not-scored	114		50.1	61.0	67.2	50.0	50.1
+YoungS_005	YoungS	changed	impaired	not-scored	amplified	positive	positive	not-scored	114		50.1	61.0	67.2	50.0	50.1
+YoungS_006	YoungS	changed	impaired	not-scored	amplified	positive	positive	not-scored	114		50.1	61.0	67.2	50.0	50.1
+YoungS_007	YoungS	changed	impaired	not-scored	none	negative	negative	not-scored		F:tm	41.8			50.0	41.8
+YoungS_008	YoungS	changed	works	positive	amplified	positive	positive	agree-positive	114		55.6	61.0	67.2	50.0	55.6
+YoungS_009	YoungS	changed	failed	negative	not-detected	negative	negative	agree-negative	111	P:tm	60.5	61.0	36.6	50.0	36.6
+YoungS_010	YoungS	changed	works	positive	amplified	positive	positive	agree-positive	114		60.2	61.0	67.2	50.0	60.2
+JapanN2_003	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	70.1	50.0	61.9
+JapanN2_004	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	70.3	50.0	61.9
+JapanN2_005	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	63.5	50.0	61.9
+JapanN2_006	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	65.7	50.0	61.9
+JapanN2_007	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	60.1	50.0	60.1
+JapanN2_008	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	59.4	50.0	59.4
+JapanN2_009	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	65.1	50.0	61.9
+JapanN2_010	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	64.7	50.0	61.9
+JapanN2_011	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	65.1	50.0	61.9
+JapanN2_012	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	64.7	50.0	61.9
+JapanN2_013	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	64.3	50.0	61.9
+JapanN2_014	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	63.6	50.0	61.9
+JapanN2_015	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	70.3	50.0	61.9
+JapanN2_016	JapanN2	changed	works	positive	amplified	positive	positive	agree-positive	158		61.9	62.6	70.6	50.0	61.9
+BVP501Y_control	BVP501Y	control	works	positive	not-detected	negative	negative	missed	111	P:tm	62.1	61.5	47.4	50.0	47.4
+C3ORF3a_control	C3ORF3a	control	works	positive	amplified	positive	positive	agree-positive	144		63.6	68.4	70.2	50.0	63.6
+C4ORF8_control	C4ORF8	control	works	positive	amplified	positive	positive	agree-positive	136		61.7	64.5	69.5	50.0	61.7
+CHANS_control	CHANS	control	works	positive	amplified	positive	positive	agree-positive	158		62.7	63.7	69.6	50.0	62.7
+ChinaN_control	ChinaN	control	works	positive	amplified	positive	positive	agree-positive	98		64.8	63.5	64.2	50.0	63.5
+FranceIP2_control	FranceIP2	control	works	positive	amplified	positive	positive	agree-positive	108		57.2	58.7	67.4	50.0	57.2
+HKUORF1b_control	HKUORF1b	control	works	positive	amplified	positive	positive	agree-positive	132		64.2	63.1	61.9	50.0	61.9
+YoungORF1ab_control	YoungORF1ab	control	works	positive	amplified	positive	positive	agree-positive	89		58.1	59.5	66.0	50.0	58.1
+YoungS_control	YoungS	control	works	positive	amplified	positive	positive	agree-positive	114		60.5	61.0	67.2	50.0	60.5
+NCOVN_control	NCOVN	control	works	positive	amplified	positive	positive	agree-positive	128		66.0	63.7	68.3	50.0	63.7
+Noblis40_control	Noblis40	control	works	positive	amplified	positive	positive	agree-positive	168		65.6	65.8	67.9	50.0	65.6
+JapanN2_control	JapanN2	control	works	positive	amplified	positive	positive	agree-positive	158		61.9	66.0	69.3	50.0	61.9
+CDCN1_control	CDCN1	control	works	positive	amplified	positive	positive	agree-positive	72		62.4	66.0	72.7	50.0	62.4
+CDCN2_control	CDCN2	control	works	positive	amplified	positive	positive	agree-positive	67		62.8	64.5	71.8	50.0	62.8
+Yale6970del_control	Yale6970del	control	works	positive	amplified	positive	positive	agree-positive	108		64.6	62.9	66.3	50.0	62.9

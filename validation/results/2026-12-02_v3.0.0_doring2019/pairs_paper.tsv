@@ -1,0 +1,830 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+IGHV1_18_04	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV1_2_02	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		68.7	68.5			68.5
+IGHV1_24_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	43.3			52.0	43.3
+IGHV1_3_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV1_45_02	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		57.7	68.5			57.7
+IGHV1_46_01	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		66.4	68.5			66.4
+IGHV1_58_02	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		62.4	68.5			62.4
+IGHV1_69_2_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	43.3			52.0	43.3
+IGHV1_69_01	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		57.3	68.5			57.3
+IGHV1_8_01	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		68.9	68.5			68.5
+IGHV2_26_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV2_5_02	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV2_70_11	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	30.0			52.0	30.0
+IGHV3_11_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	40.4			52.0	40.4
+IGHV3_13_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_15_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_20_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_21_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_23_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_30_3_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	40.3			52.0	40.3
+IGHV3_30_18	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	40.3			52.0	40.3
+IGHV3_33_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	40.3			52.0	40.3
+IGHV3_43_01	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	26.4			52.0	26.4
+IGHV3_48_02	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_49_05	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.7			52.0	36.7
+IGHV3_53_02	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_64_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_64D_06	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	24.4			52.0	24.4
+IGHV3_66_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_7_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_72_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_73_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.4			52.0	35.4
+IGHV3_74_01	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	35.4			52.0	35.4
+IGHV3_9_01	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	26.4			52.0	26.4
+IGHV4_28_07	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV4_30_2_03	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	41.0			52.0	41.0
+IGHV4_31_03	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV4_34_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV4_38_2_02	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV4_39_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	41.0			52.0	41.0
+IGHV4_4_07	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV4_59_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV4_61_01	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.1			52.0	46.1
+IGHV5_10_1_03	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	13.1			52.0	13.1
+IGHV5_51_03	Tiller_VH_1	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	26.9			52.0	26.9
+IGHV6_1_01	Tiller_VH_1	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	26.5			52.0	26.5
+IGHV7_4_1_02	Tiller_VH_1	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		73.0	68.5			68.5
+IGHV1_18_04	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	29.0			52.0	29.0
+IGHV1_2_02	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.2			52.0	35.2
+IGHV1_24_01	Tiller_VH_3	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	28.6			52.0	28.6
+IGHV1_3_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	29.0			52.0	29.0
+IGHV1_45_02	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	4.7			52.0	4.7
+IGHV1_46_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.6			52.0	32.6
+IGHV1_58_02	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	31.8			52.0	31.8
+IGHV1_69_2_01	Tiller_VH_3	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	29.0			52.0	29.0
+IGHV1_69_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		52.3	68.5			52.3
+IGHV1_8_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.6			52.0	37.6
+IGHV2_26_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV2_70_11	Tiller_VH_3	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV3_11_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		63.0	68.5			63.0
+IGHV3_13_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	367,387		67.1	68.5			67.1
+IGHV3_15_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	376,396		67.1	68.5			67.1
+IGHV3_20_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_21_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_23_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_30_3_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		63.3	68.5			63.3
+IGHV3_30_18	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		63.3	68.5			63.3
+IGHV3_33_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		63.3	68.5			63.3
+IGHV3_43_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	372,392		65.5	68.5			65.5
+IGHV3_48_02	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_49_05	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	376,396		62.6	68.5			62.6
+IGHV3_53_02	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	367,387		67.1	68.5			67.1
+IGHV3_64_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_64D_06	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		63.2	68.5			63.2
+IGHV3_66_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	367,387		67.1	68.5			67.1
+IGHV3_7_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_72_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	376,396		67.1	68.5			67.1
+IGHV3_73_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	376,396		67.1	68.5			67.1
+IGHV3_74_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	370,390		67.1	68.5			67.1
+IGHV3_9_01	Tiller_VH_3	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	372,392		65.5	68.5			65.5
+IGHV4_28_07	Tiller_VH_3	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	27.5			52.0	27.5
+IGHV4_30_2_03	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	27.4			52.0	27.4
+IGHV4_31_03	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV4_34_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV4_38_2_02	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV4_39_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	27.4			52.0	27.4
+IGHV4_4_07	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV4_59_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV4_61_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.5			52.0	32.5
+IGHV5_10_1_03	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	41.1			52.0	41.1
+IGHV5_51_03	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	42.9			52.0	42.9
+IGHV6_1_01	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.1			52.0	32.1
+IGHV7_4_1_02	Tiller_VH_3	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	43.5			52.0	43.5
+IGHV1_18_04	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV1_2_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.9			52.0	46.9
+IGHV1_24_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	43.3			52.0	43.3
+IGHV1_3_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV1_45_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.6			52.0	37.6
+IGHV1_46_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	46.2			52.0	46.2
+IGHV1_58_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	27.7			52.0	27.7
+IGHV1_69_2_01	Tiller_VH_4_6	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	43.3			52.0	43.3
+IGHV1_69_01	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	374,394		59.2	68.5			59.2
+IGHV1_8_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	47.7			52.0	47.7
+IGHV2_26_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV2_5_02	Tiller_VH_4_6	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV2_70_11	Tiller_VH_4_6	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	24.5			52.0	24.5
+IGHV3_11_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	43.0			52.0	43.0
+IGHV3_13_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_15_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_20_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_21_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_23_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_30_3_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	42.7			52.0	42.7
+IGHV3_30_18	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	42.7			52.0	42.7
+IGHV3_33_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	42.7			52.0	42.7
+IGHV3_43_01	Tiller_VH_4_6	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	28.4			52.0	28.4
+IGHV3_48_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_49_05	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	31.8			52.0	31.8
+IGHV3_53_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_64_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_64D_06	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.8			52.0	36.8
+IGHV3_66_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_7_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_72_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_73_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_74_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	36.6			52.0	36.6
+IGHV3_9_01	Tiller_VH_4_6	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	28.4			52.0	28.4
+IGHV4_28_07	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV4_30_2_03	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	377,397		71.9	68.5			68.5
+IGHV4_31_03	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	377,397		73.9	68.5			68.5
+IGHV4_34_01	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		73.9	68.5			68.5
+IGHV4_38_2_02	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	374,394		73.9	68.5			68.5
+IGHV4_39_01	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	377,397		71.9	68.5			68.5
+IGHV4_4_07	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		73.9	68.5			68.5
+IGHV4_59_01	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	371,391		73.9	68.5			68.5
+IGHV4_61_01	Tiller_VH_4_6	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	377,397		73.9	68.5			68.5
+IGHV5_10_1_03	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	23.5			52.0	23.5
+IGHV5_51_03	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	34.5			52.0	34.5
+IGHV6_1_01	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV7_4_1_02	Tiller_VH_4_6	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	47.2			52.0	47.2
+IGHV1_18_04	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	28.5			52.0	28.5
+IGHV1_2_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	42.5			52.0	42.5
+IGHV1_24_01	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	29.0			52.0	29.0
+IGHV1_3_01	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	-10.6			52.0	-10.6
+IGHV1_45_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	24.9			52.0	24.9
+IGHV1_46_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.5			52.0	35.5
+IGHV1_58_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	13.3			52.0	13.3
+IGHV1_69_2_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	33.9			52.0	33.9
+IGHV1_69_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	39.8			52.0	39.8
+IGHV1_8_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.5			52.0	35.5
+IGHV2_26_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:3prime				52.0	
+IGHV2_5_02	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV2_70_11	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:3prime				52.0	
+IGHV3_11_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.2			52.0	32.2
+IGHV3_13_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.2			52.0	37.2
+IGHV3_15_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_20_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_21_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.2			52.0	37.2
+IGHV3_23_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_30_3_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	30.1			52.0	30.1
+IGHV3_30_18	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	30.1			52.0	30.1
+IGHV3_33_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	30.1			52.0	30.1
+IGHV3_43_01	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	27.8			52.0	27.8
+IGHV3_48_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.2			52.0	37.2
+IGHV3_49_05	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_53_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_64_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_64D_06	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	35.2			52.0	35.2
+IGHV3_66_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_7_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.2			52.0	37.2
+IGHV3_72_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	39.7			52.0	39.7
+IGHV3_73_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_74_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.3			52.0	37.3
+IGHV3_9_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	27.8			52.0	27.8
+IGHV4_28_07	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	17.5			52.0	17.5
+IGHV4_30_2_03	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.2			52.0	32.2
+IGHV4_31_03	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV4_34_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV4_38_2_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV4_39_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	32.2			52.0	32.2
+IGHV4_4_07	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV4_59_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV4_61_01	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	37.9			52.0	37.9
+IGHV5_10_1_03	Tiller_VH_5	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	369,389		58.4	68.5			58.4
+IGHV5_51_03	Tiller_VH_5	Tiller2008_1st		positive	amplified	positive	positive	agree-positive	315,335		63.5	68.5			63.5
+IGHV6_1_01	Tiller_VH_5	Tiller2008_1st		negative	none	negative	negative	agree-negative		F:tm	15.9			52.0	15.9
+IGHV7_4_1_02	Tiller_VH_5	Tiller2008_1st		positive	none	negative	negative	missed		F:tm	34.6			52.0	34.6
+IGHV1_18_04	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV1_2_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.0			50.0	0.0
+IGHV1_24_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV1_3_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_45_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV1_46_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.5			50.0	-2.5
+IGHV1_58_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.5			50.0	-2.5
+IGHV1_69_2_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_69_01	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:tm	-2.5			50.0	-2.5
+IGHV1_8_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.0			50.0	0.0
+IGHV2_26_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV2_5_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV2_70_11	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV3_11_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_13_01	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:tm	-7.4			50.0	-7.4
+IGHV3_15_01	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:tm	-7.4			50.0	-7.4
+IGHV3_20_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV3_21_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_23_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_30_3_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV3_30_18	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV3_33_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-2.6			50.0	-2.6
+IGHV3_43_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_49_05	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.8			50.0	21.8
+IGHV3_53_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	28.4			50.0	28.4
+IGHV3_64_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_64D_06	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_66_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_7_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_72_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_73_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_74_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV3_9_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.4			50.0	-7.4
+IGHV4_28_07	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_30_2_03	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_31_03	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_34_01	Opt5_1	openPrimeR2017		positive	amplified	positive	positive	agree-positive	404,424		64.7	68.5			64.7
+IGHV4_38_2_02	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_39_01	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_4_07	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_59_01	Opt5_1	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_61_01	Opt5_1	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		64.7	68.5			64.7
+IGHV5_10_1_03	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	27.8			50.0	27.8
+IGHV5_51_03	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	27.8			50.0	27.8
+IGHV6_1_01	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV7_4_1_02	Opt5_1	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.0			50.0	0.0
+IGHV1_18_04	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_2_02	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_24_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_3_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_46_01	Opt5_10	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		67.7	68.5			67.7
+IGHV1_58_02	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_69_2_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_8_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_26_01	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_5_02	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV2_70_11	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV3_11_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_13_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-21.0			50.0	-21.0
+IGHV3_15_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_20_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_21_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_23_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_3_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_18	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_33_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_43_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_49_05	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_53_02	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-21.0			50.0	-21.0
+IGHV3_64_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_64D_06	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_66_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-21.0			50.0	-21.0
+IGHV3_7_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_72_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_73_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_74_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_9_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_28_07	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_30_2_03	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	30.7			50.0	30.7
+IGHV4_31_03	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	30.7			50.0	30.7
+IGHV4_34_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	30.7			50.0	30.7
+IGHV4_38_2_02	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_39_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	33.4			50.0	33.4
+IGHV4_4_07	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_59_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_61_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_10_1_03	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV5_51_03	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	15.9			50.0	15.9
+IGHV6_1_01	Opt5_10	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV7_4_1_02	Opt5_10	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	14.1			50.0	14.1
+IGHV1_46_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	14.1			50.0	14.1
+IGHV2_26_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	4.7			50.0	4.7
+IGHV2_5_02	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	4.7			50.0	4.7
+IGHV2_70_11	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	14.4			50.0	14.4
+IGHV3_30_3_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_18	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_33_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_28_07	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_30_2_03	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	15.4			50.0	15.4
+IGHV4_31_03	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	15.4			50.0	15.4
+IGHV4_34_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	4.0			50.0	4.0
+IGHV4_39_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_4_07	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_59_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_61_01	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV5_10_1_03	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	7.6			50.0	7.6
+IGHV5_51_03	Opt5_11	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV6_1_01	Opt5_11	openPrimeR2017		positive	amplified	positive	positive	agree-positive	422,442		65.9	68.5			65.9
+IGHV1_18_04	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_2_02	Opt5_12	openPrimeR2017		positive	amplified	positive	positive	agree-positive	411,431		54.6	68.5			54.6
+IGHV1_24_01	Opt5_12	openPrimeR2017		positive	amplified	positive	positive	agree-positive	411,431		50.6	68.5			50.6
+IGHV1_3_01	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:tm	46.5			50.0	46.5
+IGHV1_46_01	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_58_02	Opt5_12	openPrimeR2017		positive	amplified	positive	positive	agree-positive	411,431		66.6	68.5			66.6
+IGHV1_69_2_01	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:tm	12.3			50.0	12.3
+IGHV1_69_01	Opt5_12	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_8_01	Opt5_12	openPrimeR2017		positive	amplified	positive	positive	agree-positive	411,431		54.6	68.5			54.6
+IGHV3_30_3_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_18	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_33_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_43_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_49_05	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_53_02	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-24.3			50.0	-24.3
+IGHV3_64D_06	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_9_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_34_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.4			50.0	0.4
+IGHV4_61_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV6_1_01	Opt5_12	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV7_4_1_02	Opt5_12	openPrimeR2017		positive	amplified	positive	positive	agree-positive	411,431		54.6	68.5			54.6
+IGHV1_18_04	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.8			50.0	-12.8
+IGHV1_2_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.8			50.0	-12.8
+IGHV1_24_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.3			50.0	-6.3
+IGHV1_3_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-11.2			50.0	-11.2
+IGHV1_45_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-11.2			50.0	-11.2
+IGHV1_46_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.8			50.0	-12.8
+IGHV1_58_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-11.2			50.0	-11.2
+IGHV1_69_2_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.3			50.0	-6.3
+IGHV1_69_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-11.2			50.0	-11.2
+IGHV1_8_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.8			50.0	-12.8
+IGHV2_26_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.9			50.0	13.9
+IGHV2_5_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.9			50.0	-4.9
+IGHV2_70_11	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.9			50.0	-4.9
+IGHV3_11_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		52.5	68.5			52.5
+IGHV3_13_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	399,419		52.5	68.5			52.5
+IGHV3_15_01	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:tm	44.9			50.0	44.9
+IGHV3_20_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		52.5	68.5			52.5
+IGHV3_21_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		64.4	68.5			64.4
+IGHV3_23_01	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:other				50.0	
+IGHV3_30_3_01	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_30_18	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_33_01	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_43_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	404,424		52.5	68.5			52.5
+IGHV3_48_02	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		53.1	68.5			53.1
+IGHV3_49_05	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:tm	49.8			50.0	49.8
+IGHV3_53_02	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	399,419		52.5	68.5			52.5
+IGHV3_64_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		52.5	68.5			52.5
+IGHV3_64D_06	Opt5_13	openPrimeR2017		positive	none	negative	negative	missed		F:tm	45.8			50.0	45.8
+IGHV3_66_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	399,419		52.5	68.5			52.5
+IGHV3_7_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		52.5	68.5			52.5
+IGHV3_72_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	408,428		52.5	68.5			52.5
+IGHV3_73_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	408,428		52.5	68.5			52.5
+IGHV3_74_01	Opt5_13	openPrimeR2017		positive	amplified	positive	positive	agree-positive	402,422		52.5	68.5			52.5
+IGHV3_9_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_28_07	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_30_2_03	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_31_03	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_34_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_38_2_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_39_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_4_07	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_59_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_61_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV5_10_1_03	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-3.5			50.0	-3.5
+IGHV5_51_03	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.8			50.0	13.8
+IGHV6_1_01	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-11.2			50.0	-11.2
+IGHV7_4_1_02	Opt5_13	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-0.1			50.0	-0.1
+IGHV1_18_04	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_2_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	19.9			50.0	19.9
+IGHV1_24_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_3_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_45_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_46_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_58_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	10.8			50.0	10.8
+IGHV1_69_2_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_69_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.2			50.0	9.2
+IGHV1_8_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.7			50.0	24.7
+IGHV2_26_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV2_5_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.5			50.0	-6.5
+IGHV2_70_11	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.5			50.0	-6.5
+IGHV3_11_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_13_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_15_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.5			50.0	-6.5
+IGHV3_20_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_21_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.5			50.0	-6.5
+IGHV3_23_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_30_3_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_30_18	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_33_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_43_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	28.9			50.0	28.9
+IGHV3_48_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_49_05	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_53_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_64_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_64D_06	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_66_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_7_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-6.5			50.0	-6.5
+IGHV3_72_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_73_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_74_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV3_9_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_28_07	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_30_2_03	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_31_03	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_34_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_38_2_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_39_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_4_07	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_59_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV4_61_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-12.9			50.0	-12.9
+IGHV5_10_1_03	Opt5_14	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		64.9	68.5			64.9
+IGHV5_51_03	Opt5_14	openPrimeR2017		positive	amplified	positive	positive	agree-positive	356,376		64.9	68.5			64.9
+IGHV6_1_01	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-7.5			50.0	-7.5
+IGHV7_4_1_02	Opt5_14	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	10.8			50.0	10.8
+IGHV1_18_04	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_2_02	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_24_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_3_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_45_02	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-0.5			50.0	-0.5
+IGHV1_46_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_58_02	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	18.0			50.0	18.0
+IGHV1_69_2_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV1_8_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	21.4			50.0	21.4
+IGHV2_26_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	17.3			50.0	17.3
+IGHV2_5_02	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.0			50.0	0.0
+IGHV2_70_11	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	17.3			50.0	17.3
+IGHV3_43_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.1			50.0	16.1
+IGHV3_64D_06	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.1			50.0	16.1
+IGHV3_9_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-0.5			50.0	-0.5
+IGHV4_28_07	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.1			50.0	13.1
+IGHV5_10_1_03	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	27.6			50.0	27.6
+IGHV5_51_03	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.3			50.0	16.3
+IGHV6_1_01	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-0.5			50.0	-0.5
+IGHV7_4_1_02	Opt5_15	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.1			50.0	13.1
+IGHV1_3_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	10.2			50.0	10.2
+IGHV1_45_02	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-17.0			50.0	-17.0
+IGHV1_58_02	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	10.2			50.0	10.2
+IGHV1_69_2_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	8.5			50.0	8.5
+IGHV2_26_01	Opt5_16	openPrimeR2017		positive	amplified	positive	positive	agree-positive	417,437		65.3	68.5			65.3
+IGHV2_5_02	Opt5_16	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_70_11	Opt5_16	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_15_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	17.5			50.0	17.5
+IGHV4_28_07	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-20.4			50.0	-20.4
+IGHV4_30_2_03	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.0			50.0	11.0
+IGHV4_31_03	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-20.4			50.0	-20.4
+IGHV4_34_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.7			50.0	11.7
+IGHV4_38_2_02	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.7			50.0	16.7
+IGHV4_39_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.0			50.0	11.0
+IGHV4_4_07	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.7			50.0	11.7
+IGHV4_59_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-20.4			50.0	-20.4
+IGHV4_61_01	Opt5_16	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-20.4			50.0	-20.4
+IGHV1_18_04	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_2_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_24_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_3_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_45_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_46_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_58_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_69_2_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_69_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV1_8_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV2_26_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.8			50.0	20.8
+IGHV2_5_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.0			50.0	22.0
+IGHV2_70_11	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	26.7			50.0	26.7
+IGHV3_11_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_13_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_15_01	Opt5_2	openPrimeR2017		positive	none	negative	negative	missed		F:other				50.0	
+IGHV3_20_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_21_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_23_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_3_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_18	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_33_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_43_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_49_05	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_53_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_64_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_64D_06	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_66_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_7_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_72_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_73_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV3_74_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_9_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_28_07	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	407,427		65.5	68.5			65.5
+IGHV4_30_2_03	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		65.5	68.5			65.5
+IGHV4_31_03	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		65.5	68.5			65.5
+IGHV4_34_01	Opt5_2	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_38_2_02	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	407,427		59.5	68.5			59.5
+IGHV4_39_01	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		65.5	68.5			65.5
+IGHV4_4_07	Opt5_2	openPrimeR2017		positive	amplified	positive	positive	agree-positive	404,424		65.5	68.5			65.5
+IGHV4_59_01	Opt5_2	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_61_01	Opt5_2	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV5_10_1_03	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_51_03	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV6_1_01	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.1			50.0	20.1
+IGHV7_4_1_02	Opt5_2	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_18_04	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.1			50.0	9.1
+IGHV1_2_02	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_24_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_3_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_45_02	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_46_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_58_02	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.1			50.0	9.1
+IGHV1_69_2_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_69_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_8_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV2_26_01	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	36.6			50.0	36.6
+IGHV2_5_02	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	34.5			50.0	34.5
+IGHV2_70_11	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	38.0			50.0	38.0
+IGHV3_11_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_13_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		59.5	68.5			59.5
+IGHV3_15_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		65.2	68.5			65.2
+IGHV3_20_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_21_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	33.3			50.0	33.3
+IGHV3_23_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_30_3_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_30_18	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_33_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_43_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	415,435		60.3	68.5			60.3
+IGHV3_48_02	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		54.0	68.5			54.0
+IGHV3_49_05	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		59.9	68.5			59.9
+IGHV3_53_02	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		59.5	68.5			59.5
+IGHV3_64_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		63.2	68.5			63.2
+IGHV3_64D_06	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		53.9	68.5			53.9
+IGHV3_66_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		65.2	68.5			65.2
+IGHV3_7_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		53.3	68.5			53.3
+IGHV3_72_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		65.2	68.5			65.2
+IGHV3_73_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		65.2	68.5			65.2
+IGHV3_74_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.2	68.5			65.2
+IGHV3_9_01	Opt5_3	openPrimeR2017		positive	amplified	positive	positive	agree-positive	415,435		53.5	68.5			53.5
+IGHV4_28_07	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.4			50.0	0.4
+IGHV4_30_2_03	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	20.9			50.0	20.9
+IGHV4_31_03	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	20.9			50.0	20.9
+IGHV4_34_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.9			50.0	20.9
+IGHV4_38_2_02	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.6			50.0	5.6
+IGHV4_39_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.7			50.0	20.7
+IGHV4_4_07	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.9			50.0	20.9
+IGHV4_59_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	20.9			50.0	20.9
+IGHV4_61_01	Opt5_3	openPrimeR2017		positive	none	negative	negative	missed		F:tm	20.9			50.0	20.9
+IGHV5_10_1_03	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.1			50.0	9.1
+IGHV5_51_03	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.1			50.0	9.1
+IGHV6_1_01	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.4			50.0	0.4
+IGHV7_4_1_02	Opt5_3	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.1			50.0	9.1
+IGHV1_18_04	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_2_02	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_24_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_3_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_46_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_58_02	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_69_2_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_8_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_26_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:tm	28.1			50.0	28.1
+IGHV2_5_02	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV2_70_11	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.7			50.0	24.7
+IGHV3_11_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_13_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		64.8	68.5			64.8
+IGHV3_15_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		58.8	68.5			58.8
+IGHV3_20_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_21_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_23_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_30_3_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_30_18	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_33_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_43_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	415,435		52.1	68.5			52.1
+IGHV3_48_02	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_49_05	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		51.4	68.5			51.4
+IGHV3_53_02	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		51.1	68.5			51.1
+IGHV3_64_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		56.2	68.5			56.2
+IGHV3_64D_06	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		50.3	68.5			50.3
+IGHV3_66_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		58.8	68.5			58.8
+IGHV3_7_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		59.3	68.5			59.3
+IGHV3_72_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		58.8	68.5			58.8
+IGHV3_73_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	419,439		58.8	68.5			58.8
+IGHV3_74_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		58.8	68.5			58.8
+IGHV3_9_01	Opt5_4	openPrimeR2017		positive	amplified	positive	positive	agree-positive	415,435		59.6	68.5			59.6
+IGHV4_28_07	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_30_2_03	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:tm	-8.0			50.0	-8.0
+IGHV4_31_03	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_34_01	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_38_2_02	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_39_01	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-8.0			50.0	-8.0
+IGHV4_4_07	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.6			50.0	9.6
+IGHV4_59_01	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.6			50.0	9.6
+IGHV4_61_01	Opt5_4	openPrimeR2017		positive	none	negative	negative	missed		F:tm	9.6			50.0	9.6
+IGHV5_10_1_03	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_51_03	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV6_1_01	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV7_4_1_02	Opt5_4	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_18_04	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.1			50.0	22.1
+IGHV1_2_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV1_24_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.2			50.0	0.2
+IGHV1_3_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV1_45_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV1_46_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV1_58_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV1_69_2_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.3			50.0	0.3
+IGHV1_69_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.1			50.0	22.1
+IGHV1_8_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	16.8			50.0	16.8
+IGHV2_26_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV2_5_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.6			50.0	11.6
+IGHV2_70_11	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_11_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_13_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	409,429		55.5	68.5			55.5
+IGHV3_15_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_20_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_21_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:tm	32.2			50.0	32.2
+IGHV3_23_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_30_3_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_30_18	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_33_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_43_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	414,434		53.8	68.5			53.8
+IGHV3_48_02	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:tm	49.5			50.0	49.5
+IGHV3_49_05	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	418,438		53.2	68.5			53.2
+IGHV3_53_02	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	409,429		65.4	68.5			65.4
+IGHV3_64_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		58.0	68.5			58.0
+IGHV3_64D_06	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		61.4	68.5			61.4
+IGHV3_66_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	409,429		59.8	68.5			59.8
+IGHV3_7_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:tm	48.8			50.0	48.8
+IGHV3_72_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	418,438		59.8	68.5			59.8
+IGHV3_73_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	418,438		59.8	68.5			59.8
+IGHV3_74_01	Opt5_5	openPrimeR2017		positive	amplified	positive	positive	agree-positive	412,432		59.8	68.5			59.8
+IGHV3_9_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_28_07	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	1.7			50.0	1.7
+IGHV4_30_2_03	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	1.7			50.0	1.7
+IGHV4_31_03	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	1.7			50.0	1.7
+IGHV4_34_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	26.3			50.0	26.3
+IGHV4_38_2_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.2			50.0	0.2
+IGHV4_39_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	0.2			50.0	0.2
+IGHV4_4_07	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	1.7			50.0	1.7
+IGHV4_59_01	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	1.7			50.0	1.7
+IGHV4_61_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:tm	1.7			50.0	1.7
+IGHV5_10_1_03	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.1			50.0	22.1
+IGHV5_51_03	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	14.6			50.0	14.6
+IGHV6_1_01	Opt5_5	openPrimeR2017		positive	none	negative	negative	missed		F:tm	18.5			50.0	18.5
+IGHV7_4_1_02	Opt5_5	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	11.8			50.0	11.8
+IGHV1_18_04	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_2_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_24_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_3_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_45_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	27.2			50.0	27.2
+IGHV1_46_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_58_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_69_2_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_69_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV1_8_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV2_26_01	Opt5_6	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		51.3	68.5			51.3
+IGHV2_5_02	Opt5_6	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		65.9	68.5			65.9
+IGHV2_70_11	Opt5_6	openPrimeR2017		positive	amplified	positive	positive	agree-positive	410,430		58.0	68.5			58.0
+IGHV3_11_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_13_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_15_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_20_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_21_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_23_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_3_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_30_18	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_33_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_43_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_49_05	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_53_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_64_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_64D_06	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_66_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_7_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_72_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_73_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV3_74_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_9_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	2.3			50.0	2.3
+IGHV4_28_07	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV4_30_2_03	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV4_31_03	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV4_34_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.4			50.0	9.4
+IGHV4_38_2_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.4			50.0	9.4
+IGHV4_39_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV4_4_07	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.5			50.0	22.5
+IGHV4_59_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.4			50.0	9.4
+IGHV4_61_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	9.4			50.0	9.4
+IGHV5_10_1_03	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_51_03	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV6_1_01	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	23.3			50.0	23.3
+IGHV7_4_1_02	Opt5_6	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	5.7			50.0	5.7
+IGHV1_18_04	Opt5_7	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		64.1	68.5			64.1
+IGHV1_2_02	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_24_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_3_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_46_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_58_02	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_2_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_8_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_26_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:tm	13.5			50.0	13.5
+IGHV2_5_02	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV2_70_11	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV3_11_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_13_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV3_15_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_20_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_21_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_23_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_30_3_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_30_18	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_33_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_43_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV3_48_02	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_49_05	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_53_02	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_64_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_64D_06	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_66_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_7_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_72_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_73_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV3_74_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	27.5			50.0	27.5
+IGHV3_9_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_28_07	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_30_2_03	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_31_03	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV4_34_01	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:tm	13.5			50.0	13.5
+IGHV4_38_2_02	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:tm	13.5			50.0	13.5
+IGHV4_39_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	13.5			50.0	13.5
+IGHV4_4_07	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_59_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_61_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_10_1_03	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.9			50.0	24.9
+IGHV5_51_03	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.9			50.0	24.9
+IGHV6_1_01	Opt5_7	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV7_4_1_02	Opt5_7	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_18_04	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_2_02	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_24_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_3_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_45_02	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_46_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_58_02	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_2_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_69_01	Opt5_8	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		65.9	68.5			65.9
+IGHV1_8_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV2_5_02	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV2_70_11	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_11_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_13_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_15_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV3_20_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV3_21_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_23_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_30_3_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_30_18	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_33_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_43_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV3_48_02	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_49_05	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_53_02	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_64_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_64D_06	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_66_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_7_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_72_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV3_73_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_74_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV3_9_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV4_28_07	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_30_2_03	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV4_31_03	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV4_34_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV4_38_2_02	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV4_39_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV4_4_07	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV4_59_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV4_61_01	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:tm	24.3			50.0	24.3
+IGHV5_10_1_03	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV5_51_03	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.3			50.0	24.3
+IGHV6_1_01	Opt5_8	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV7_4_1_02	Opt5_8	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_18_04	Opt5_9	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_2_02	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		55.8	68.5			55.8
+IGHV1_24_01	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		64.1	68.5			64.1
+IGHV1_3_01	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		55.8	68.5			55.8
+IGHV1_45_02	Opt5_9	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_46_01	Opt5_9	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_58_02	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV1_69_2_01	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		64.1	68.5			64.1
+IGHV1_69_01	Opt5_9	openPrimeR2017		positive	none	negative	negative	missed		F:3prime				50.0	
+IGHV1_8_01	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		55.8	68.5			55.8
+IGHV2_26_01	Opt5_9	openPrimeR2017		positive	none	negative	negative	missed		F:tm	8.1			50.0	8.1
+IGHV2_5_02	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.8			50.0	-4.8
+IGHV2_70_11	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.8			50.0	-4.8
+IGHV3_11_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	33.3			50.0	33.3
+IGHV3_13_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_15_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_20_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_21_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_23_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_30_3_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_30_18	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_33_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_43_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV3_48_02	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_49_05	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_53_02	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	24.4			50.0	24.4
+IGHV3_64_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_64D_06	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_66_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_7_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_72_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_73_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_74_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV3_9_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:other				50.0	
+IGHV4_28_07	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.8			50.0	-4.8
+IGHV4_30_2_03	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	-4.8			50.0	-4.8
+IGHV4_31_03	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_34_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_38_2_02	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_39_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	22.9			50.0	22.9
+IGHV4_4_07	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_59_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV4_61_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_10_1_03	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV5_51_03	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:3prime				50.0	
+IGHV6_1_01	Opt5_9	openPrimeR2017		negative	none	negative	negative	agree-negative		F:tm	12.5			50.0	12.5
+IGHV7_4_1_02	Opt5_9	openPrimeR2017		positive	amplified	positive	positive	agree-positive	413,433		55.8	68.5			55.8

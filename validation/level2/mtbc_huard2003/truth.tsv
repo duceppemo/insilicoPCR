@@ -1,0 +1,132 @@
+sample	assay	strain	organism	lab_call
+GCF_000008585.1	16S	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	rpoB	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	Rv0577	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	IS1081	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	MPB70	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	IS1561	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD1	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD4	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD12	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD13	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD7	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD8	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD9	CDC1551	M. tuberculosis	positive
+GCF_000008585.1	RD10	CDC1551	M. tuberculosis	positive
+GCF_000195955.2	16S	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	rpoB	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	Rv0577	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	IS1081	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	MPB70	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	IS1561	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD1	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD4	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD12	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD13	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD7	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD8	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD9	ATCC 27294	M. tuberculosis	positive
+GCF_000195955.2	RD10	ATCC 27294	M. tuberculosis	positive
+GCF_000016145.1	16S	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	rpoB	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	Rv0577	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	IS1081	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	MPB70	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	IS1561	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD1	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD4	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD12	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD13	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD7	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD8	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD9	ATCC 25177	M. tuberculosis	positive
+GCF_000016145.1	RD10	ATCC 25177	M. tuberculosis	positive
+GCF_002982335.1	16S	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	rpoB	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	Rv0577	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	IS1081	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	MPB70	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	IS1561	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	RD1	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	RD4	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	RD12	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	RD13	ATCC 25420	M. africanum subtype I	positive
+GCF_002982335.1	RD7	ATCC 25420	M. africanum subtype I	negative
+GCF_002982335.1	RD8	ATCC 25420	M. africanum subtype I	negative
+GCF_002982335.1	RD9	ATCC 25420	M. africanum subtype I	negative
+GCF_002982335.1	RD10	ATCC 25420	M. africanum subtype I	negative
+GCF_002982215.1	16S	ATCC 19422	M. microti	positive
+GCF_002982215.1	rpoB	ATCC 19422	M. microti	positive
+GCF_002982215.1	Rv0577	ATCC 19422	M. microti	positive
+GCF_002982215.1	IS1081	ATCC 19422	M. microti	positive
+GCF_002982215.1	MPB70	ATCC 19422	M. microti	positive
+GCF_002982215.1	IS1561	ATCC 19422	M. microti	negative
+GCF_002982215.1	RD1	ATCC 19422	M. microti	positive
+GCF_002982215.1	RD4	ATCC 19422	M. microti	positive
+GCF_002982215.1	RD12	ATCC 19422	M. microti	positive
+GCF_002982215.1	RD13	ATCC 19422	M. microti	positive
+GCF_002982215.1	RD7	ATCC 19422	M. microti	negative
+GCF_002982215.1	RD8	ATCC 19422	M. microti	negative
+GCF_002982215.1	RD9	ATCC 19422	M. microti	negative
+GCF_002982215.1	RD10	ATCC 19422	M. microti	negative
+GCF_904810335.1	16S	ATCC 35782	M. microti	positive
+GCF_904810335.1	rpoB	ATCC 35782	M. microti	positive
+GCF_904810335.1	Rv0577	ATCC 35782	M. microti	positive
+GCF_904810335.1	IS1081	ATCC 35782	M. microti	positive
+GCF_904810335.1	MPB70	ATCC 35782	M. microti	positive
+GCF_904810335.1	IS1561	ATCC 35782	M. microti	negative
+GCF_904810335.1	RD1	ATCC 35782	M. microti	positive
+GCF_904810335.1	RD4	ATCC 35782	M. microti	positive
+GCF_904810335.1	RD12	ATCC 35782	M. microti	positive
+GCF_904810335.1	RD13	ATCC 35782	M. microti	positive
+GCF_904810335.1	RD7	ATCC 35782	M. microti	negative
+GCF_904810335.1	RD8	ATCC 35782	M. microti	negative
+GCF_904810335.1	RD9	ATCC 35782	M. microti	negative
+GCF_904810335.1	RD10	ATCC 35782	M. microti	negative
+GCF_002982285.1	16S	ATCC 19210	M. bovis	positive
+GCF_002982285.1	rpoB	ATCC 19210	M. bovis	positive
+GCF_002982285.1	Rv0577	ATCC 19210	M. bovis	positive
+GCF_002982285.1	IS1081	ATCC 19210	M. bovis	positive
+GCF_002982285.1	MPB70	ATCC 19210	M. bovis	positive
+GCF_002982285.1	IS1561	ATCC 19210	M. bovis	positive
+GCF_002982285.1	RD1	ATCC 19210	M. bovis	positive
+GCF_002982285.1	RD4	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD12	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD13	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD7	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD8	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD9	ATCC 19210	M. bovis	negative
+GCF_002982285.1	RD10	ATCC 19210	M. bovis	negative
+GCF_000174035.1	16S	ATCC 25291	M. avium subsp. avium	positive
+GCF_000174035.1	rpoB	ATCC 25291	M. avium subsp. avium	positive
+GCF_000174035.1	Rv0577	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	IS1081	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	MPB70	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	IS1561	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	RD1	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	RD4	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	RD12	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	RD7	ATCC 25291	M. avium subsp. avium	negative
+GCF_000174035.1	RD9	ATCC 25291	M. avium subsp. avium	negative
+GCF_000277125.1	16S	ATCC 13950	M. avium subsp. intracellulare	positive
+GCF_000277125.1	rpoB	ATCC 13950	M. avium subsp. intracellulare	positive
+GCF_000277125.1	Rv0577	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	IS1081	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	MPB70	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	IS1561	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	RD1	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	RD4	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	RD12	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	RD7	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000277125.1	RD9	ATCC 13950	M. avium subsp. intracellulare	negative
+GCF_000015005.1	16S	mc2	M. smegmatis	positive
+GCF_000015005.1	rpoB	mc2	M. smegmatis	positive
+GCF_000015005.1	Rv0577	mc2	M. smegmatis	negative
+GCF_000015005.1	IS1081	mc2	M. smegmatis	negative
+GCF_000015005.1	MPB70	mc2	M. smegmatis	negative
+GCF_000015005.1	IS1561	mc2	M. smegmatis	negative
+GCF_000015005.1	RD1	mc2	M. smegmatis	negative
+GCF_000015005.1	RD4	mc2	M. smegmatis	negative
+GCF_000015005.1	RD12	mc2	M. smegmatis	negative
+GCF_000015005.1	RD7	mc2	M. smegmatis	negative
+GCF_000015005.1	RD9	mc2	M. smegmatis	negative

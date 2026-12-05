@@ -1,0 +1,802 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+ERR1948962	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948962	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1948962	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948962	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948963	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948963	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1948963	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948963	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948964	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948964	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	30.9	33.2		54.0	30.9
+ERR1948964	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		15.3		54.0	15.3
+ERR1948964	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1948968	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948968	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	48.7	22.3		54.0	22.3
+ERR1948968	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948968	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	25.6			54.0	25.6
+ERR1948969	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948969	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1948969	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948969	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1948970	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948970	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1948970	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948970	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948971	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948971	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1948971	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948971	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1948972	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948972	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	11.4	41.8		54.0	11.4
+ERR1948972	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948972	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1948973	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948973	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1948973	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948973	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948974	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948974	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	32.1			54.0	32.1
+ERR1948974	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948974	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1948975	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948975	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.5	33.2		54.0	23.5
+ERR1948975	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948975	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948976	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948976	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1948976	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	42.2			54.0	42.2
+ERR1948976	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	26.5			54.0	26.5
+ERR1948977	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948977	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1948977	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948977	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	28.2			54.0	28.2
+ERR1948978	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948978	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	11.4	41.8		54.0	11.4
+ERR1948978	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948978	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948979	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948979	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	48.7			54.0	48.7
+ERR1948979	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948979	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948980	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948980	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1948980	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948980	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948983	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948983	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1948983	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		29.0		54.0	29.0
+ERR1948983	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948984	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948984	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1948984	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1948984	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948985	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948985	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948985	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948985	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1948986	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948986	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1948986	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948986	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1948987	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948987	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	46.8		54.0	46.8
+ERR1948987	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948987	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1948988	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948988	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	31.3	46.8		54.0	31.3
+ERR1948988	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948988	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1948991	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.3		54.0	21.3
+ERR1948991	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948991	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948991	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948992	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.3		54.0	21.3
+ERR1948992	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948992	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		15.6		54.0	15.6
+ERR1948992	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948993	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.3		54.0	21.3
+ERR1948993	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948993	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		15.6		54.0	15.6
+ERR1948993	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948994	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.3		54.0	21.3
+ERR1948994	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948994	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948994	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1948995	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948995	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948995	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948995	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1948995	GpE	group-specific		positive	target	positive	positive	agree-positive	301		60.2	58.4			58.4
+ERR1948998	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1948998	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1948998	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1948998	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949001	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	61.3			61.3
+ERR1949001	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949001	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949001	TspE4C2	quadruplex		positive	unconfirmed	withheld	no-answer	no-answer		F:tm	51.1			54.0	51.1
+ERR1949002	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949002	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949002	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949002	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949003	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949003	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949003	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949003	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949004	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949004	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949004	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949004	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949006	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949006	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949006	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949006	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949007	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949007	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949007	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		10.8		54.0	10.8
+ERR1949007	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949009	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949009	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949009	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949009	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949010	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949010	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949010	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949010	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949013	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949013	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949013	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949013	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949015	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949015	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949015	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949015	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949016	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949016	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949016	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949016	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949016	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949018	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949018	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949018	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949018	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949019	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949019	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	46.8		54.0	46.8
+ERR1949019	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949019	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949020	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949020	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1949020	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949020	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949021	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949021	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	28.1			54.0	28.1
+ERR1949021	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949021	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	36.1			54.0	36.1
+ERR1949022	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949022	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949022	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	13.0	27.2		54.0	13.0
+ERR1949022	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949022	GpE	group-specific		positive	target	positive	positive	agree-positive	301		60.2	58.4			58.4
+ERR1949023	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949023	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	38.3		54.0	23.0
+ERR1949023	yjaA	quadruplex		positive	unconfirmed	withheld	no-answer	no-answer		assay:other					
+ERR1949023	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949024	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949024	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949024	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949024	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949025	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949025	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949025	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949025	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949025	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949026	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949026	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1949026	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949026	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949027	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949027	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949027	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949027	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949028	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949028	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1949028	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949028	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949029	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949029	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1949029	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949029	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1949030	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949030	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	47.9			54.0	47.9
+ERR1949030	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949030	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1949031	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949031	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949031	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949031	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949032	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949032	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949032	yjaA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:3prime				54.0	
+ERR1949032	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949033	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949033	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949033	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		40.7		54.0	40.7
+ERR1949033	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949034	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949034	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949034	yjaA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		assay:other					
+ERR1949034	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1949035	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949035	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949035	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949035	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949035	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949036	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949036	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	47.9	33.2		54.0	33.2
+ERR1949036	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949036	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949037	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949037	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949037	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949037	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949038	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949038	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949038	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949038	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949039	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949039	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	41.8		54.0	23.0
+ERR1949039	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949039	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949040	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949040	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	30.9	33.2		54.0	30.9
+ERR1949040	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949040	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949041	arpA	quadruplex		positive	none	negative	negative	missed		R:3prime				54.0	
+ERR1949041	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949041	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949041	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949041	GpE	group-specific		positive	none	negative	negative	missed		R:tm		51.1		52.0	51.1
+ERR1949042	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949042	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949042	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949042	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949043	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949043	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949043	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949043	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949044	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949044	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949044	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949044	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949045	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949045	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949045	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949045	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949046	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949046	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949046	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	11.8	40.7		54.0	11.8
+ERR1949046	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	26.3	48.9		54.0	26.3
+ERR1949047	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949047	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949047	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949047	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949048	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949048	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949048	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949048	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949049	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949049	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949049	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949049	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949050	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.8		54.0	21.8
+ERR1949050	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949050	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949050	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949051	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.3		54.0	21.3
+ERR1949051	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949051	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949051	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949052	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949052	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949052	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949052	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949053	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949053	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949053	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949053	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949054	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949054	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	11.4	33.2		54.0	11.4
+ERR1949054	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949054	TspE4C2	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:3prime				54.0	
+ERR1949055	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949055	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949055	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949055	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949055	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949056	arpA	quadruplex		positive	unconfirmed	withheld	no-answer	no-answer		assay:other					
+ERR1949056	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949056	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949056	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1949056	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949057	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949057	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949057	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949057	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949057	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949058	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949058	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949058	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949058	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949059	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949059	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949059	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949059	TspE4C2	quadruplex		positive	unconfirmed	withheld	no-answer	no-answer		assay:other					
+ERR1949060	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949060	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949060	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949060	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949061	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949061	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949061	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949061	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949062	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		29.4		54.0	29.4
+ERR1949062	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949062	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949062	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949063	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949063	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949063	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		22.7		54.0	22.7
+ERR1949063	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949063	GpE	group-specific		positive	target	positive	positive	agree-positive	301		60.2	58.4			58.4
+ERR1949064	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949064	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949064	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949064	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949065	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949065	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949065	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949065	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949066	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		15.8		54.0	15.8
+ERR1949066	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949066	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949066	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949067	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949067	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949067	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949067	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949068	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949068	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949068	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949068	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949069	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		29.3		54.0	29.3
+ERR1949069	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949069	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949069	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949070	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		21.8		54.0	21.8
+ERR1949070	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949070	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949070	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949071	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949071	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949071	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949071	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949072	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949072	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949072	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949072	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949073	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949073	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949073	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949073	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949074	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949074	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949074	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949074	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949075	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		10.8		54.0	10.8
+ERR1949075	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949075	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949075	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949077	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949077	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949077	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949077	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949078	arpA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		R:3prime				54.0	
+ERR1949078	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949078	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949078	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949079	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949079	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949079	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949079	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949080	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		8.3		54.0	8.3
+ERR1949080	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949080	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949080	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949081	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949081	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949081	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949081	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949082	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949082	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949082	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949082	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949083	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949083	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949083	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949083	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949084	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949084	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949084	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949084	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949085	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949085	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949085	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949085	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949086	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949086	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949086	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949086	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949087	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949087	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949087	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949087	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949088	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949088	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949088	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949088	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949089	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949089	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949089	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949089	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949090	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949090	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949090	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949090	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949091	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949091	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949091	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949091	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949092	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949092	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949092	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949092	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949093	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949093	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949093	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949093	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949094	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949094	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949094	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949094	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949095	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949095	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949095	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949095	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949106	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949106	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	27.3	46.8		54.0	27.3
+ERR1949106	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949106	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949117	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949117	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.5	33.2		54.0	23.5
+ERR1949117	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949117	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949128	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949128	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949128	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949128	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949139	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949139	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949139	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		42.6		54.0	42.6
+ERR1949139	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949139	GpE	group-specific		positive	target	positive	positive	agree-positive	301		60.2	53.2			53.2
+ERR1949150	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949150	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949150	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949150	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949161	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949161	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949161	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949161	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949172	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949172	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949172	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949172	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949175	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949175	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	38.3		54.0	23.0
+ERR1949175	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949175	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949096	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949096	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949096	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949096	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949097	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949097	chuA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:tm R:tm	47.9	38.3		54.0	38.3
+ERR1949097	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949097	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949098	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949098	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	23.0			54.0	23.0
+ERR1949098	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949098	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949099	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949099	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949099	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949099	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949100	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949100	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	23.0			54.0	23.0
+ERR1949100	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949100	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949101	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949101	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	23.0			54.0	23.0
+ERR1949101	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949101	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949101	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949102	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949102	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949102	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949102	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949103	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949103	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	25.5	33.2		54.0	25.5
+ERR1949103	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949103	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949104	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949104	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949104	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949104	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949105	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949105	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949105	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949105	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949107	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		15.8		54.0	15.8
+ERR1949107	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949107	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949107	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949108	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		11.7		54.0	11.7
+ERR1949108	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949108	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949108	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949109	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949109	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949109	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949109	TspE4C2	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:3prime				54.0	
+ERR1949110	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949110	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949110	yjaA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:3prime R:tm		35.9		54.0	35.9
+ERR1949110	TspE4C2	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		F:3prime				54.0	
+ERR1949111	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949111	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	18.5			54.0	18.5
+ERR1949111	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		39.2		54.0	39.2
+ERR1949111	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949112	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949112	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949112	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949112	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949113	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949113	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949113	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949113	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949114	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		18.0		54.0	18.0
+ERR1949114	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949114	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949114	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949115	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949115	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949115	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949115	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949116	arpA	quadruplex		negative	unconfirmed	withheld	no-answer	no-answer		R:3prime				54.0	
+ERR1949116	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949116	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949116	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949118	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949118	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	38.3		54.0	23.0
+ERR1949118	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949118	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949119	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		63.8	56.2			56.2
+ERR1949119	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	27.2			54.0	27.2
+ERR1949119	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949119	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949120	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949120	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	38.3		54.0	23.0
+ERR1949120	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949120	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949121	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949121	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		46.8		54.0	46.8
+ERR1949121	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949121	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949122	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949122	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949122	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949122	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949122	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949123	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949123	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.2		54.0	33.2
+ERR1949123	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949123	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	29.0			54.0	29.0
+ERR1949124	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949124	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949124	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		5.0		54.0	5.0
+ERR1949124	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949125	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	60.0			60.0
+ERR1949125	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:3prime	23.5			54.0	23.5
+ERR1949125	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949125	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949126	arpA	quadruplex		positive	none	negative	negative	missed		R:3prime				54.0	
+ERR1949126	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949126	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		24.8		54.0	24.8
+ERR1949126	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949127	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949127	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949127	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949127	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949129	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949129	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949129	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949129	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949129	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949130	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949130	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	33.2		54.0	23.0
+ERR1949130	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949130	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949131	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949131	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949131	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		21.3		54.0	21.3
+ERR1949131	TspE4C2	quadruplex		positive	none	negative	negative	missed		F:tm	51.1			54.0	51.1
+ERR1949132	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949132	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.5	33.2		54.0	23.5
+ERR1949132	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949132	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949133	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949133	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949133	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949133	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949134	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		59.0	63.5			59.0
+ERR1949134	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949134	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949134	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949134	GpE	group-specific		positive	target	positive	positive	agree-positive	301		60.2	58.4			58.4
+ERR1949135	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949135	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949135	yjaA	quadruplex		negative	inconclusive	withheld	no-answer	no-answer		F:3prime R:3prime				54.0	
+ERR1949135	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949136	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949136	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949136	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949136	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949136	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949137	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949137	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:tm R:tm	23.0	46.8		54.0	23.0
+ERR1949137	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	56.8			56.8
+ERR1949137	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	12.8			54.0	12.8
+ERR1949137	GpC	group-specific		positive	target	positive	positive	agree-positive	220		62.4	72.1			62.4
+ERR1949138	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949138	chuA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		46.8		54.0	46.8
+ERR1949138	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949138	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949140	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	63.5			63.5
+ERR1949140	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949140	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949140	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949141	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	61.3			61.3
+ERR1949141	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949141	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		24.8		54.0	24.8
+ERR1949141	TspE4C2	quadruplex		positive	none	negative	negative	missed		F:tm	51.1			54.0	51.1
+ERR1949142	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		59.0	63.5			59.0
+ERR1949142	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949142	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949142	TspE4C2	quadruplex		positive	none	negative	negative	missed		F:tm	51.1			54.0	51.1
+ERR1949143	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949143	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949143	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949143	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949144	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949144	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949144	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949144	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949145	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949145	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949145	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949145	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949146	arpA	quadruplex		positive	target	positive	positive	agree-positive	400		65.8	61.3			61.3
+ERR1949146	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949146	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:tm		24.8		54.0	24.8
+ERR1949146	TspE4C2	quadruplex		positive	none	negative	negative	missed		F:tm	51.1			54.0	51.1
+ERR1949147	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949147	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949147	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949147	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949148	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949148	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949148	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949148	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949149	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949149	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949149	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949149	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949151	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949151	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949151	yjaA	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949151	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949152	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949152	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949152	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949152	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949153	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949153	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949153	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949153	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949154	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949154	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949154	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949154	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949155	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949155	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949155	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949155	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949156	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949156	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949156	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949156	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949157	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949157	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949157	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949157	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949158	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949158	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949158	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949158	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949159	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		16.1		54.0	16.1
+ERR1949159	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949159	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949159	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949160	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949160	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949160	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949160	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949162	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949162	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949162	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949162	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime				54.0	
+ERR1949163	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		25.0		54.0	25.0
+ERR1949163	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949163	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949163	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949164	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949164	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949164	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949164	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949165	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		15.8		54.0	15.8
+ERR1949165	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949165	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949165	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949166	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949166	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949166	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949166	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949167	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		11.7		54.0	11.7
+ERR1949167	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949167	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949167	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:3prime R:3prime				54.0	
+ERR1949168	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949168	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949168	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949168	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949169	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949169	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949169	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949169	TspE4C2	quadruplex		negative	none	negative	negative	agree-negative		F:tm	14.4			54.0	14.4
+ERR1949170	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		11.7		54.0	11.7
+ERR1949170	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949170	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949170	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949171	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949171	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949171	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949171	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949173	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:3prime				54.0	
+ERR1949173	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949173	yjaA	quadruplex		positive	target	positive	positive	agree-positive	211		60.5	62.6			60.5
+ERR1949173	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7
+ERR1949174	arpA	quadruplex		negative	none	negative	negative	agree-negative		R:tm		8.3		54.0	8.3
+ERR1949174	chuA	quadruplex		positive	target	positive	positive	agree-positive	288		63.9	66.0			63.9
+ERR1949174	yjaA	quadruplex		positive	inconclusive	withheld	no-answer	no-answer		assay:other					
+ERR1949174	TspE4C2	quadruplex		positive	target	positive	positive	agree-positive	152		56.7	67.3			56.7

@@ -1,0 +1,263 @@
+sample	assay	kind	lab_class	lab_call	call	group	in_silico	outcome	sizes	rejected	forward_tm	reverse_tm	probe_tm	needed_tm	weakest_tm
+MG806726_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN024859_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		32.7		55.0	32.7
+KX459330_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		33.7		55.0	33.7
+AP011276_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN028225_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+MK572142_1	CID1	primers		positive	amplified	positive	positive	agree-positive	83		65.1	64.7		55.0	64.7
+HQ557202_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG570427_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HQ557461_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN026761_1	CID1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	-11.5			55.0	-11.5
+MG806762_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN026790_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG806763_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG806771_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		52.4		55.0	52.4
+JN027105_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027119_1	CID1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+JN027125_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KX224167_1	CID1	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+JN027361_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		54.8		55.0	54.8
+JN027429_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KF930186_1	CID1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	-11.5			55.0	-11.5
+JN027479_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027564_1	CID1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+JN027602_1	CID1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+JN027622_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027730_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+JN028321_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JX517071_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		-15.4		55.0	-15.4
+JX517077_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HQ557175_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		-12.3		55.0	-12.3
+MG806805_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+EU524390_1	CID1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG806726_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		53.9		55.0	53.9
+KF827974_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MK773653_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KM099335_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+JN024859_1	CID2	primers		positive	amplified	positive	positive	agree-positive	157		62.9	57.2		55.0	57.2
+KX459330_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+AP011276_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN028225_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		7.8		55.0	7.8
+MK572142_1	CID2	primers		positive	amplified	positive	positive	agree-positive	157		62.9	64.5		55.0	62.9
+HQ557202_1	CID2	primers		positive	none	negative	negative	missed		F:tm	49.6			55.0	49.6
+MG570427_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KC163626_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		54.1		55.0	54.1
+KC163622_1	CID2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	7.9			55.0	7.9
+KX238159_1	CID2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	-3.2			55.0	-3.2
+MG872930_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+MG872950_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MT192786_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+MG872937_1	CID2	primers		negative	none	negative	negative	agree-negative		F:other R:other				55.0	
+MG872952_1	CID2	primers		negative	none	negative	negative	agree-negative		F:tm R:other	-2.0			55.0	-2.0
+MG872940_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+HQ557461_1	CID2	primers		positive	none	negative	negative	missed		F:3prime R:tm		50.0		55.0	50.0
+JN026761_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+AY701193_1	CID2	primers		negative	none	negative	negative	agree-negative		F:tm R:other	16.7			55.0	16.7
+MG806762_1	CID2	primers		positive	amplified	positive	positive	agree-positive	157		62.9	57.2		55.0	57.2
+JN026790_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG806763_1	CID2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KF827990_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		54.0		55.0	54.0
+MG806771_1	CID2	primers		positive	amplified	positive	positive	agree-positive	157		56.5	57.2		55.0	56.5
+JN027105_1	CID2	primers		positive	none	negative	negative	missed		R:tm		50.0		55.0	50.0
+JN027119_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+JN027125_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KX224167_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+JN027361_1	CID2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+JN027429_1	CID2	primers		positive	none	negative	negative	missed		F:3prime R:tm		54.0		55.0	54.0
+KF930186_1	CID2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+JN027479_1	CID2	primers		positive	none	negative	negative	missed		R:tm		54.0		55.0	54.0
+JN027564_1	CID2	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+JN027602_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027622_1	CID2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+JN027730_1	CID2	primers		negative	none	negative	negative	agree-negative		R:tm		7.8		55.0	7.8
+EU583561_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+KX238171_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238176_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238179_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238195_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238201_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JF737536_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+KX238219_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:other				55.0	
+KX238227_1	CID2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	7.9			55.0	7.9
+KX238232_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JF737745_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KX417113_1	CID2	primers		negative	none	negative	negative	agree-negative		F:other R:3prime				55.0	
+JN028321_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		50.0		55.0	50.0
+JX517071_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JX517077_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+HQ557175_1	CID2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG806805_1	CID2	primers		positive	none	negative	negative	missed		F:3prime R:tm		49.8		55.0	49.8
+EU524390_1	CID2	primers		positive	none	negative	negative	missed		F:3prime R:tm		50.0		55.0	50.0
+KF827974_1	FVR1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+MK773653_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	42.7			55.0	42.7
+KM099335_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	43.4			55.0	43.4
+MN788495_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KC163626_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KC163622_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238159_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872930_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG872950_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MT192786_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872937_1	FVR1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+MG872952_1	FVR1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+MG872940_1	FVR1	primers		positive	none	negative	negative	missed		F:3prime R:tm		53.4		55.0	53.4
+KT959458_1	FVR1	primers		positive	amplified	positive	positive	agree-positive	126		65.7	64.3		55.0	64.3
+AY701193_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KF827990_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	36.8			55.0	36.8
+EU583561_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238171_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	25.8			55.0	25.8
+KX238176_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238179_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238195_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238201_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238203_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	25.8			55.0	25.8
+JF737536_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238219_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238227_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX238232_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JF737745_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KX417113_1	FVR1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KF827974_1	FVR2	primers		positive	none	negative	negative	missed		F:tm R:3prime	54.6			55.0	54.6
+MK773653_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:tm	44.4	54.1		55.0	44.4
+KM099335_1	FVR2	primers		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+MN788495_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	45.6			55.0	45.6
+KC163626_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KC163622_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KX238159_1	FVR2	primers		positive	none	negative	negative	missed		F:tm R:3prime	54.9			55.0	54.9
+MG872930_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+MG872950_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+MT192786_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		58.5	62.5		55.0	58.5
+MG872937_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		62.8	62.5		55.0	62.5
+MG872952_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+MG872940_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		62.8	62.5		55.0	62.5
+KT959458_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		62.8	64.1		55.0	62.8
+AY701193_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	46.2			55.0	46.2
+KF827990_1	FVR2	primers		positive	none	negative	negative	missed		F:tm	50.6			55.0	50.6
+EU583561_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:tm	44.4	-0.6		55.0	-0.6
+KX238171_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KX238176_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		55.5	60.7		55.0	55.5
+KX238179_1	FVR2	primers		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+KX238195_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		55.5	64.1		55.0	55.5
+KX238201_1	FVR2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KX238203_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JF737536_1	FVR2	primers		positive	amplified	positive	positive	agree-positive	175		55.2	62.5		55.0	55.2
+KX238219_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	54.6			55.0	54.6
+KX238227_1	FVR2	primers		positive	none	negative	negative	missed		F:tm R:3prime	54.2			55.0	54.2
+KX238232_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	51.2			55.0	51.2
+JF737745_1	FVR2	primers		positive	none	negative	negative	missed		F:tm R:3prime	51.4			55.0	51.4
+KX417113_1	FVR2	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG806726_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN024859_1	HYPO	primers		positive	none	negative	negative	missed		F:tm R:tm	47.5	52.2		55.0	47.5
+KX459330_1	HYPO	primers		positive	none	negative	negative	missed		F:tm	46.0			55.0	46.0
+AP011276_1	HYPO	primers		positive	none	negative	negative	missed		F:tm R:3prime	52.2			55.0	52.2
+JN028225_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	50.8			55.0	50.8
+HQ557202_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG570427_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		58.7	59.5		55.0	58.7
+HQ557461_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN026761_1	HYPO	primers		positive	none	negative	negative	missed		R:tm		54.8		55.0	54.8
+MG806762_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		58.2	55.7		55.0	55.7
+JN026790_1	HYPO	primers		positive	none	negative	negative	missed		F:tm	50.1			55.0	50.1
+MG806763_1	HYPO	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KX224153_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		66.0	65.2		55.0	65.2
+MG806771_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		57.8	55.0		55.0	55.0
+JN027105_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JN027119_1	HYPO	primers		positive	none	negative	negative	missed		F:tm	51.8			55.0	51.8
+JN027125_1	HYPO	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KX224167_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		64.0	56.5		55.0	56.5
+JN027361_1	HYPO	primers		positive	none	negative	negative	missed		F:tm R:tm	51.9	41.3		55.0	41.3
+JN027429_1	HYPO	primers		positive	none	negative	negative	missed		F:tm	47.2			55.0	47.2
+KF930186_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:tm		44.3		55.0	44.3
+JN027479_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		62.1	57.1		55.0	57.1
+JN027564_1	HYPO	primers		negative	amplified	positive	positive	extra	118		57.9	55.7		55.0	55.7
+JN027602_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		58.4	55.7		55.0	55.7
+JN027622_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		59.5	59.6		55.0	59.5
+JN027730_1	HYPO	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+JN028321_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+JX517071_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JX517077_1	HYPO	primers		positive	amplified	positive	positive	agree-positive	118		60.1	55.0		55.0	55.0
+HQ557175_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG806805_1	HYPO	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	53.3			55.0	53.3
+EU524390_1	HYPO	primers		positive	none	negative	negative	missed		F:tm R:tm	48.5	54.0		55.0	48.5
+KF827974_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MK773653_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KM099335_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MN788495_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+KC163626_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KC163622_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KX238159_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+MG872930_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872950_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MT192786_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872937_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872952_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+MG872940_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+AY701193_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+KF827990_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+EU583561_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+KX238171_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		61.8	64.0		55.0	61.8
+KX238176_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		63.5	59.7		55.0	59.7
+KX238179_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KP976369_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		63.5	64.0		55.0	63.5
+KX238195_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		60.9	60.3		55.0	60.3
+KX238201_1	PCLA	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+KX238203_1	PCLA	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+JF737536_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		60.9	56.7		55.0	56.7
+KX238219_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+KX238227_1	PCLA	primers		positive	amplified	positive	positive	agree-positive	86		57.4	64.0		55.0	57.4
+KX238232_1	PCLA	primers		negative	none	negative	negative	agree-negative		F:3prime				55.0	
+JF737745_1	PCLA	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+KX417113_1	PCLA	primers		positive	none	negative	negative	missed		F:tm	50.8			55.0	50.8
+EU787049_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+FJ770587_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+EU787026_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HE590299_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+EU787034_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+FJ770594_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+LT827406_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+LT827413_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+LT827423_1	TSC1	primers		positive	amplified	positive	positive	agree-positive	107		64.8	61.3		55.0	61.3
+LT827433_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+LT827474_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+GQ395715_1	TSC1	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HE590319_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+HE590338_1	TSC1	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+FR717131_1	TSC1	primers		positive	amplified	positive	positive	agree-positive	107		64.8	64.5		55.0	64.5
+EU787049_1	TSC2	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+FJ770587_1	TSC2	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+EU787026_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		55.9	58.2		55.0	55.9
+HE590299_1	TSC2	primers		positive	none	negative	negative	missed		R:tm		43.8		55.0	43.8
+EU787034_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		56.2	58.2		55.0	56.2
+FJ770594_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		62.9	56.8		55.0	56.8
+LT827406_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		59.6	61.9		55.0	59.6
+LT827423_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		59.6	56.7		55.0	56.7
+HE590305_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		59.6	61.9		55.0	59.6
+GQ395715_1	TSC2	primers		positive	none	negative	negative	missed		R:tm		52.1		55.0	52.1
+HE590338_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		58.0	58.0		55.0	58.0
+FR717131_1	TSC2	primers		positive	amplified	positive	positive	agree-positive	147		62.9	61.9		55.0	61.9
+EU787049_1	TSC3	primers		positive	none	negative	negative	missed		F:tm R:3prime	50.8			55.0	50.8
+FJ770587_1	TSC3	primers		positive	amplified	positive	positive	agree-positive	151		55.5	62.5		55.0	55.5
+EU787026_1	TSC3	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HE590299_1	TSC3	primers		negative	none	negative	negative	agree-negative		R:3prime				55.0	
+EU787034_1	TSC3	primers		positive	none	negative	negative	missed		F:tm R:3prime	43.3			55.0	43.3
+FJ770594_1	TSC3	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+LT827406_1	TSC3	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+HE590305_1	TSC3	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+GQ395715_1	TSC3	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+GQ395710_1	TSC3	primers		positive	none	negative	negative	missed		F:3prime R:3prime				55.0	
+HE590319_1	TSC3	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+FR717131_1	TSC3	primers		positive	amplified	positive	positive	agree-positive	151		63.5	62.5		55.0	62.5
+EU787049_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+FJ770587_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:tm	39.4			55.0	39.4
+EU787026_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+HE590299_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	42.2			55.0	42.2
+EU787034_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+FJ770594_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:3prime R:3prime				55.0	
+LT827406_1	TSC4	primers		positive	none	negative	negative	missed		F:3prime				55.0	
+LT827423_1	TSC4	primers		positive	none	negative	negative	missed		R:tm		51.8		55.0	51.8
+HE590305_1	TSC4	primers		positive	none	negative	negative	missed		R:tm		51.8		55.0	51.8
+GQ395715_1	TSC4	primers		negative	none	negative	negative	agree-negative		F:tm R:3prime	36.3			55.0	36.3
+HE590319_1	TSC4	primers		positive	amplified	positive	positive	agree-positive	90		58.3	57.6		55.0	57.6
+HE590338_1	TSC4	primers		positive	none	negative	negative	missed		R:3prime				55.0	
+HE590350_1	TSC4	primers		positive	amplified	positive	positive	agree-positive	90		64.2	59.4		55.0	59.4
+FR717131_1	TSC4	primers		positive	amplified	positive	positive	agree-positive	90		64.2	63.9		55.0	63.9

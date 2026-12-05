@@ -1,0 +1,185 @@
+sample	assay	strain	kind	lab_call	band_bp
+GCF_000369945.1	wboA	544	abortus	positive	1682
+GCF_000369945.1	bp26	544	abortus	positive	450
+GCF_000369945.1	omp31	544	abortus	negative	
+GCF_000369945.1	BMEI1435	544	abortus	positive	794
+GCF_000369945.1	eryC	544	abortus	positive	587
+GCF_000369945.1	BR0953	544	abortus	negative	
+GCF_000369945.1	rpsL	544	abortus	negative	
+GCF_000369945.1	BMEII0987	544	abortus	positive	152
+GCF_000054005.1	wboA	2308	abortus	positive	1682
+GCF_000054005.1	bp26	2308	abortus	positive	450
+GCF_000054005.1	omp31	2308	abortus	negative	
+GCF_000054005.1	BMEI1435	2308	abortus	positive	794
+GCF_000054005.1	eryC	2308	abortus	positive	587
+GCF_000054005.1	BR0953	2308	abortus	negative	
+GCF_000054005.1	rpsL	2308	abortus	negative	
+GCF_000054005.1	BMEII0987	2308	abortus	positive	152
+GCF_000740375.1	wboA	86/8/59	abortus	positive	1682
+GCF_000740375.1	bp26	86/8/59	abortus	positive	450
+GCF_000740375.1	omp31	86/8/59	abortus	negative	
+GCF_000740375.1	BMEI1435	86/8/59	abortus	positive	794
+GCF_000740375.1	eryC	86/8/59	abortus	positive	587
+GCF_000740375.1	BR0953	86/8/59	abortus	negative	
+GCF_000740375.1	rpsL	86/8/59	abortus	negative	
+GCF_000740375.1	BMEII0987	86/8/59	abortus	positive	152
+GCF_000157715.1	wboA	Tulya	abortus	positive	1682
+GCF_000157715.1	bp26	Tulya	abortus	positive	450
+GCF_000157715.1	omp31	Tulya	abortus	negative	
+GCF_000157715.1	BMEI1435	Tulya	abortus	positive	794
+GCF_000157715.1	eryC	Tulya	abortus	positive	587
+GCF_000157715.1	BR0953	Tulya	abortus	negative	
+GCF_000157715.1	rpsL	Tulya	abortus	negative	
+GCF_000157715.1	BMEII0987	Tulya	abortus	positive	152
+GCF_000157695.1	wboA	292	abortus	positive	1682
+GCF_000157695.1	bp26	292	abortus	positive	450
+GCF_000157695.1	omp31	292	abortus	negative	
+GCF_000157695.1	BMEI1435	292	abortus	positive	794
+GCF_000157695.1	eryC	292	abortus	positive	587
+GCF_000157695.1	BR0953	292	abortus	negative	
+GCF_000157695.1	rpsL	292	abortus	negative	
+GCF_000157695.1	BMEII0987	292	abortus	positive	152
+GCF_000163115.1	wboA	B3196	abortus	positive	1682
+GCF_000163115.1	bp26	B3196	abortus	positive	450
+GCF_000163115.1	omp31	B3196	abortus	negative	
+GCF_000163115.1	BMEI1435	B3196	abortus	positive	794
+GCF_000163115.1	eryC	B3196	abortus	positive	587
+GCF_000163115.1	BR0953	B3196	abortus	negative	
+GCF_000163115.1	rpsL	B3196	abortus	negative	
+GCF_000163115.1	BMEII0987	B3196	abortus	positive	152
+GCF_000740215.1	wboA	870	abortus	positive	1682
+GCF_000740215.1	bp26	870	abortus	positive	450
+GCF_000740215.1	omp31	870	abortus	negative	
+GCF_000740215.1	BMEI1435	870	abortus	positive	794
+GCF_000740215.1	eryC	870	abortus	positive	587
+GCF_000740215.1	BR0953	870	abortus	negative	
+GCF_000740215.1	rpsL	870	abortus	negative	
+GCF_000740215.1	BMEII0987	870	abortus	positive	152
+GCF_000740195.1	wboA	C68	abortus	positive	1682
+GCF_000740195.1	bp26	C68	abortus	positive	450
+GCF_000740195.1	omp31	C68	abortus	negative	
+GCF_000740195.1	BMEI1435	C68	abortus	positive	794
+GCF_000740195.1	eryC	C68	abortus	positive	587
+GCF_000740195.1	BR0953	C68	abortus	negative	
+GCF_000740195.1	rpsL	C68	abortus	negative	
+GCF_000740195.1	BMEII0987	C68	abortus	positive	152
+GCF_000018725.1	wboA	S19	S19	positive	1682
+GCF_000018725.1	bp26	S19	S19	positive	450
+GCF_000018725.1	omp31	S19	S19	negative	
+GCF_000018725.1	BMEI1435	S19	S19	positive	794
+GCF_000018725.1	eryC	S19	S19	negative	
+GCF_000018725.1	BR0953	S19	S19	negative	
+GCF_000018725.1	rpsL	S19	S19	negative	
+GCF_000018725.1	BMEII0987	S19	S19	positive	152
+GCF_011801185.1	wboA	RB51	RB51	positive	2524
+GCF_011801185.1	bp26	RB51	RB51	positive	450
+GCF_011801185.1	omp31	RB51	RB51	negative	
+GCF_011801185.1	BMEI1435	RB51	RB51	positive	794
+GCF_011801185.1	eryC	RB51	RB51	positive	587
+GCF_011801185.1	BR0953	RB51	RB51	negative	
+GCF_011801185.1	rpsL	RB51	RB51	negative	
+GCF_011801185.1	BMEII0987	RB51	RB51	positive	152
+GCF_000740415.1	wboA	16M	melitensis	positive	1682
+GCF_000740415.1	bp26	16M	melitensis	positive	450
+GCF_000740415.1	omp31	16M	melitensis	positive	1071
+GCF_000740415.1	BMEI1435	16M	melitensis	positive	794
+GCF_000740415.1	eryC	16M	melitensis	positive	587
+GCF_000740415.1	BR0953	16M	melitensis	negative	
+GCF_000740415.1	rpsL	16M	melitensis	negative	
+GCF_000740415.1	BMEII0987	16M	melitensis	positive	152
+GCF_000740395.1	wboA	63/9	melitensis	positive	1682
+GCF_000740395.1	bp26	63/9	melitensis	positive	450
+GCF_000740395.1	omp31	63/9	melitensis	positive	1071
+GCF_000740395.1	BMEI1435	63/9	melitensis	positive	794
+GCF_000740395.1	eryC	63/9	melitensis	positive	587
+GCF_000740395.1	BR0953	63/9	melitensis	negative	
+GCF_000740395.1	rpsL	63/9	melitensis	negative	
+GCF_000740395.1	BMEII0987	63/9	melitensis	positive	152
+GCF_000740355.1	wboA	Ether	melitensis	positive	1682
+GCF_000740355.1	bp26	Ether	melitensis	positive	450
+GCF_000740355.1	omp31	Ether	melitensis	positive	1071
+GCF_000740355.1	BMEI1435	Ether	melitensis	positive	794
+GCF_000740355.1	eryC	Ether	melitensis	positive	587
+GCF_000740355.1	BR0953	Ether	melitensis	negative	
+GCF_000740355.1	rpsL	Ether	melitensis	negative	
+GCF_000740355.1	BMEII0987	Ether	melitensis	positive	152
+GCF_000158695.1	wboA	Rev.1	Rev.1	positive	1682
+GCF_000158695.1	bp26	Rev.1	Rev.1	positive	450
+GCF_000158695.1	omp31	Rev.1	Rev.1	positive	1071
+GCF_000158695.1	BMEI1435	Rev.1	Rev.1	positive	794
+GCF_000158695.1	eryC	Rev.1	Rev.1	positive	587
+GCF_000158695.1	BR0953	Rev.1	Rev.1	negative	
+GCF_000158695.1	rpsL	Rev.1	Rev.1	positive	218
+GCF_000158695.1	BMEII0987	Rev.1	Rev.1	positive	152
+GCF_000223195.1	wboA	1330	suis	positive	1682
+GCF_000223195.1	bp26	1330	suis	positive	450
+GCF_000223195.1	omp31	1330	suis	positive	1071
+GCF_000223195.1	BMEI1435	1330	suis	positive	794
+GCF_000223195.1	eryC	1330	suis	positive	587
+GCF_000223195.1	BR0953	1330	suis	positive	272
+GCF_000223195.1	rpsL	1330	suis	negative	
+GCF_000223195.1	BMEII0987	1330	suis	positive	152
+GCF_000018905.1	wboA	Thomsen	suis	positive	1682
+GCF_000018905.1	bp26	Thomsen	suis	positive	450
+GCF_000018905.1	omp31	Thomsen	suis	positive	1071
+GCF_000018905.1	BMEI1435	Thomsen	suis	positive	794
+GCF_000018905.1	eryC	Thomsen	suis	positive	587
+GCF_000018905.1	BR0953	Thomsen	suis	positive	272
+GCF_000018905.1	rpsL	Thomsen	suis	negative	
+GCF_000018905.1	BMEII0987	Thomsen	suis	positive	152
+GCF_000740255.1	wboA	686	suis	positive	1682
+GCF_000740255.1	bp26	686	suis	positive	450
+GCF_000740255.1	omp31	686	suis	positive	1071
+GCF_000740255.1	BMEI1435	686	suis	positive	794
+GCF_000740255.1	eryC	686	suis	positive	587
+GCF_000740255.1	BR0953	686	suis	positive	272
+GCF_000740255.1	rpsL	686	suis	negative	
+GCF_000740255.1	BMEII0987	686	suis	positive	152
+GCF_000160275.1	wboA	40	suis	positive	1682
+GCF_000160275.1	bp26	40	suis	positive	450
+GCF_000160275.1	omp31	40	suis	positive	1071
+GCF_000160275.1	BMEI1435	40	suis	positive	794
+GCF_000160275.1	eryC	40	suis	positive	587
+GCF_000160275.1	BR0953	40	suis	positive	272
+GCF_000160275.1	rpsL	40	suis	negative	
+GCF_000160275.1	BMEII0987	40	suis	positive	152
+GCF_000016845.1	wboA	63/290	ovis	negative	
+GCF_000016845.1	bp26	63/290	ovis	positive	450
+GCF_000016845.1	omp31	63/290	ovis	positive	1071
+GCF_000016845.1	BMEI1435	63/290	ovis	positive	794
+GCF_000016845.1	eryC	63/290	ovis	positive	587
+GCF_000016845.1	BR0953	63/290	ovis	negative	
+GCF_000016845.1	rpsL	63/290	ovis	negative	
+GCF_000016845.1	BMEII0987	63/290	ovis	positive	152
+GCF_000740335.1	wboA	RM6/66	canis	positive	1682
+GCF_000740335.1	bp26	RM6/66	canis	positive	450
+GCF_000740335.1	omp31	RM6/66	canis	positive	1071
+GCF_000740335.1	BMEI1435	RM6/66	canis	negative	
+GCF_000740335.1	eryC	RM6/66	canis	positive	587
+GCF_000740335.1	BR0953	RM6/66	canis	positive	272
+GCF_000740335.1	rpsL	RM6/66	canis	negative	
+GCF_000740335.1	BMEII0987	RM6/66	canis	positive	152
+GCF_000742255.1	wboA	5K33	neotomae	positive	1682
+GCF_000742255.1	bp26	5K33	neotomae	positive	450
+GCF_000742255.1	omp31	5K33	neotomae	positive	1071
+GCF_000742255.1	BMEI1435	5K33	neotomae	positive	794
+GCF_000742255.1	eryC	5K33	neotomae	positive	587
+GCF_000742255.1	BR0953	5K33	neotomae	positive	272
+GCF_000742255.1	rpsL	5K33	neotomae	negative	
+GCF_000742255.1	BMEII0987	5K33	neotomae	negative	
+GCF_000158775.1	wboA	B1/94	ceti	positive	1682
+GCF_000158775.1	bp26	B1/94	ceti	positive	1320
+GCF_000158775.1	omp31	B1/94	ceti	positive	1071
+GCF_000158775.1	BMEI1435	B1/94	ceti	positive	794
+GCF_000158775.1	eryC	B1/94	ceti	positive	587
+GCF_000158775.1	BR0953	B1/94	ceti	negative	
+GCF_000158775.1	rpsL	B1/94	ceti	negative	
+GCF_000158775.1	BMEII0987	B1/94	ceti	positive	152
+GCF_000221005.1	wboA	B2/94	pinnipedialis	positive	1682
+GCF_000221005.1	bp26	B2/94	pinnipedialis	positive	1320
+GCF_000221005.1	omp31	B2/94	pinnipedialis	positive	1071
+GCF_000221005.1	BMEI1435	B2/94	pinnipedialis	positive	794
+GCF_000221005.1	eryC	B2/94	pinnipedialis	positive	587
+GCF_000221005.1	BR0953	B2/94	pinnipedialis	negative	
+GCF_000221005.1	rpsL	B2/94	pinnipedialis	negative	
+GCF_000221005.1	BMEII0987	B2/94	pinnipedialis	positive	152

@@ -85,7 +85,7 @@ class HtmlReportTest {
         Cell two = HtmlReport.cell("its", List.of(flagged("its", 436, 1), flagged("its", 575, 3)), SIZES, null, null);
         assertEquals(State.THREE_PRIME, two.state());
         assertEquals(List.of(436, 575), two.sizes());
-        assertTrue(two.note().startsWith("3' mismatch: products whose") && two.note().contains("3' penalty 3")
+        assertTrue(two.note().startsWith("3' mismatch: products whose") && two.note().contains("3' penalty 1 to 3")
                 && two.note().contains("make them late"), two.note());
 
         // Beside a product that counts, the assay keeps its outcome; the note names the flagged one.
@@ -127,8 +127,17 @@ class HtmlReportTest {
         Cell besideOnePrimer = HtmlReport.cell("its", List.of(new Product(aloneFlagged, 0, 0, SIZES.label("its", 436)),
                 product("its", 434)), SIZES, null, null);
         assertEquals(State.TARGET, besideOnePrimer.state());
-        assertEquals("1 more product (436 bp) is refused by the 3' rule alone (3' mismatch), and not counted.",
-                besideOnePrimer.note());
+        // Said as what it is: of one primer alone, which would not count whatever the 3' rule said.
+        assertEquals("1 product of one primer alone (436 bp), with a site the 3' rule refuses (3' mismatch), not"
+                + " counted.", besideOnePrimer.note());
+        // Penalties that differ are given as a range; notes are joined as sentences.
+        assertTrue(HtmlReport.threePrimeNote(2, 1, 3).contains("(3' penalty 1 to 3, kept up to"));
+        assertEquals("A. B", HtmlReport.join("A", " B"));
+        assertEquals("A. B", HtmlReport.join("A.", "B"));
+        assertEquals("B", HtmlReport.join("", "B"));
+        assertEquals("A", HtmlReport.join("A", " "));
+        Cell range = HtmlReport.cell("its", List.of(flagged("its", 436, 1), flagged("its", 575, 3)), SIZES, null, null);
+        assertTrue(range.note().contains("(3' penalty 1 to 3, kept up to --3p-flag-penalty)"), range.note());
     }
 
     @Test

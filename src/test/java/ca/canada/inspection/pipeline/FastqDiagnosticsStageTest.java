@@ -45,5 +45,15 @@ class FastqDiagnosticsStageTest {
         List<String> log = result.logLines();
         assertTrue(log.stream().anyMatch(line -> line.startsWith("FASTQ mode: 1 assay(s) have, on the"
                 + " mini-assembly, only a product the 3' rule alone refuses")), log.toString());
+
+        // A product called from the reads, or withheld, keeps its own group: it is no negative either way.
+        for (Status status : List.of(Status.CALLED_BY_EXTENSION, Status.WEAK_READ_SUPPORT)) {
+            Finding called = new Finding("S", "a", status, FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT,
+                    new FastqDiagnostics.ReadsWithOligo(5, 5, 0), 150, "detail", "contig(s): c1, 3' penalty 2");
+            FastqDiagnosticsStage.Result kept = new FastqDiagnosticsStage.Result(Path.of("diagnostics.tsv"),
+                    List.of(called), List.of());
+            assertTrue(kept.threePrimeOnContigs().isEmpty(), status.toString());
+            assertTrue(kept.withStatus(status).contains(called), status.toString());
+        }
     }
 }

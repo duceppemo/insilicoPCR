@@ -133,8 +133,10 @@ public final class SiteRules {
         }
         Site onSequence = site.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         Site paired = pairedPastTheEnd(onSequence, sequenceLength, circular);
+        // Joined, a site the flag line would keep is still one the 3' rule refuses: no product of it could span the
+        // break that counts (since 3.1), so it is judged without the flag line.
         return paired != null && onSequence.alignedOligoBases() >= minimumOnSequence(onSequence.oligoLength())
-                && !accepts(onSequence, options) && accepts(paired, options)
+                && !accepts(onSequence, options) && accepts(paired, options.withoutThreePrimeFlag())
                 ? Optional.of(onSequence) : Optional.empty();
     }
 

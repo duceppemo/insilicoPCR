@@ -154,6 +154,13 @@ class SiteRulesTest {
         assertFalse(judged.flagged() || judged.primes());
         assertFalse(SiteRules.accepts(site, needing(10)));
         assertTrue(SiteRules.cutBySequenceEnd(site, needing(10), 1000, false).isEmpty(), "not past the end of 1000");
+        assertTrue(SiteRules.cutBySequenceEnd(site, needing(10), 119, false).isPresent(), "past the end of 119");
+        // Joined, a site the flag line would keep is still refused by the 3' rule: no product across the break
+        // that counts, and so no cut site (a mismatch 2 bases from the 3' end, and its last base past the end).
+        String twoFromEnd = changed(17).substring(0, 19);
+        Site mismatched = Site.of("contig1", "assay-F", PRIMER_20, true, 101, 1, twoFromEnd,
+                PRIMER_20.substring(0, 19));
+        assertTrue(SiteRules.cutBySequenceEnd(mismatched, needing(10), 119, false).isEmpty());
     }
 
     @Test

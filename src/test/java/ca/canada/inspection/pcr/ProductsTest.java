@@ -98,6 +98,16 @@ class ProductsTest {
         assertEquals(List.of("bbb"), designed.stream().map(ReportRow::assay).distinct().toList(),
                 designed.toString());
         assertTrue(designed.stream().allMatch(ReportRow::counted));
+        // aaa's own product is flagged, before the reaction's products are listed once: the read steps and the
+        // diagnostics know it; no_product.tsv says it is reported under bbb, made through a flagged site.
+        assertEquals(java.util.Set.of("aaa"), Products.flagged(sample, primers, AmpliconOptions.defaults()).keySet());
+        Map<String, Sample> samples = Map.of("S", sample);
+        List<NoProduct> none = NoProduct.of(samples, primers, AmpliconOptions.defaults(), Products.ofRun(samples,
+                primers, AmpliconOptions.defaults(), Map.of()));
+        assertEquals(List.of("aaa"), none.stream().map(NoProduct::assay).toList());
+        assertTrue(none.getFirst().reason().startsWith("its product is reported under bbb: the two assays share a"
+                + " reaction (mix=) and make it at the same place; its own primer site there fails the 3' rule, kept"
+                + " by the flag line: a 3' mismatch, neither positive nor negative"), none.getFirst().reason());
     }
 
     @Test

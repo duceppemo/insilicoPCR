@@ -200,11 +200,9 @@ public final class FastqDiagnostics {
         Map<String, Set<Integer>> assembled = Products.sizes(sample, primers, options);
         List<ReportRow> contigRows = Products.of(sample, primers, options);
         Map<String, Set<String>> otherProducts = otherProducts(contigRows);
-        // The designed products of the mini-assembly that the 3' rule alone refuses (since 3.1), by assay.
-        Map<String, List<ReportRow>> flaggedAssembled = new java.util.TreeMap<>();
-        contigRows.stream().filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED && row.detected()
-                && row.threePrime()).forEach(row -> flaggedAssembled.computeIfAbsent(row.assay(),
-                ignored -> new ArrayList<>()).add(row));
+        // The designed products of the mini-assembly that the 3' rule alone refuses (since 3.1), by assay: each
+        // assay's own, also one listed under another assay of its reaction (mix=).
+        Map<String, List<ReportRow>> flaggedAssembled = Products.flagged(sample, primers, options);
         Map<String, List<ReportRow>> withoutProbeAssembled = Products.undetected(sample, primers, options);
         List<Finding> findings = new ArrayList<>();
         Set<String> likely = null; // the oligos with a plausible rejected site: once, for the first assay that asks

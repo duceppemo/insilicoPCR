@@ -82,7 +82,7 @@ So the default `--3p-penalty 0` stays, and a site that **reaches the Tm** and fa
 | Two mismatches 3 or more bases from the terminus, or one of those with one 1-2 bases from it (A/T) | 2 or 3 | flagged, when the site reaches the Tm |
 | A 1-base indel 3 or more bases from the terminus (an A/T or a G/C there), or 1-2 bases from it (A/T): the worked example above, a deletion 2 bases from the terminus, scores 3 | 2 or 3 | flagged, when the site reaches the Tm |
 | G/C mismatch on the terminal base; two mismatches near the terminus; an indel on the terminal base | 4 or more | refused |
-| A 3' base past the end of a contig or read | 3 | refused, not flagged: the base is not known to mismatch, and a product could span the break ([Primers at contig ends](Reports#html-report)) |
+| A 3' base past the end of a contig or read | 3 or more (4 for a G/C base) | refused, not flagged: the base is not known to mismatch, and a product could span the break ([Primers at contig ends](Reports#html-report)) |
 
 - **`3p=strict`**: an assay that relies on a 3' mismatch to stay negative (allele-specific, species-discriminating) declares it on one of its primers ([Primer FASTA Format](Primer-FASTA-Format#assays-that-rely-on-a-3-mismatch-optional)): none of its sites is flagged, and a product the 3' rule refuses is no product of it, as up to 3.0.
 - `--3p-flag-penalty 0` (or a value at or below `--3p-penalty`) flags nothing: the 3' rule as up to 3.0.
@@ -122,7 +122,7 @@ FASTQ input: products called from the reads themselves ([read-level calls](Repor
 
 | Goal | Suggested options |
 |---|---|
-| Assay validation (default) | none: sites melting at 55 °C or more, perfect 3' window |
+| Assay validation (default) | none: sites melting at 55 °C or more, perfect 3' window; a product the 3' rule alone refuses, up to a penalty of 3, is listed as a 3' mismatch (since 3.1) |
 | The reaction anneals at another temperature | `--anneal-temp 58` (sites then need 53 °C) |
 | Assays published at different temperatures | `ta=<°C>` on a primer header of each ([Primer FASTA Format](Primer-FASTA-Format#annealing-temperature-optional)) |
 | Accept weaker sites, perfect 3' end | `--tm-margin 8` (or a lower `--anneal-temp`) |
@@ -147,7 +147,7 @@ Since 3.0 insilicoPCR finds primer and probe sites itself. 2.x searched with BLA
 
 - **A primer is looked up by its last 5 bases**, on both strands of every sequence. With the default 3' rule a site is accepted only when those bases pair, so every site the rule can accept is looked at, whatever its other mismatches. With a 3' rule that takes mismatches (`--3p-penalty` above 0, or a window under 5), a primer is looked up by every 4 bases in a row it holds.
 - **At each such place the primer is aligned from end to end** on the sequence, so as to differ least from it: 2 for a mismatch, 3 for each base of an indel. That one alignment gives the site's location, its mismatches, its 3' penalty, and the place the oligo lies at for its Tm. The template under the oligo may be longer or shorter than the oligo by at most 2 bases, or a tenth of the oligo's length when that is more (3 for a 30-mer, 4 for a 43-mer), whichever way the site is found: a place where the template under the oligo, or under any stretch of it from its start, is longer or shorter than the oligo by more than that is not a site.
-- **The place is kept when the oligo can melt there at the minimum Tm.** A lower limit of the duplex's free energy tells it without working the Tm out, and it is proved from the Tm calculation, not fitted to examples: no site the rules accept is left out ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)).
+- **The place is kept when the oligo can melt there at the minimum Tm.** A lower limit of the duplex's free energy tells it without working the Tm out, and it is proved from the Tm calculation, not fitted to examples: no site the rules accept is left out (a flagged one, since 3.1, is found within the reach given in [the flag line](#the-flag-line---3p-flag-penalty-since-31)) ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)).
 - **A probe is looked for inside the products** of its assay's primers, at every base between them.
 - A sequence is searched whole, whatever its length, and a circular one as a circle.
 

@@ -62,15 +62,18 @@ public final class Products {
             Map<String, List<ReportRow>> designed = new TreeMap<>();
             Map<String, List<ReportRow>> undetected = new TreeMap<>();
             Map<String, List<Shared>> listedUnder = new TreeMap<>();
+            Map<String, List<ReportRow>> flagged = new TreeMap<>();
             // Probe requirement is decided per assay from the primer FILE, so standard PCR and qPCR
             // assays can be mixed in one run: an assay whose probe is defined but never hits stays
             // negative, while a probe-less assay is reported on its primer pair alone.
             find(contigs == ReportRow.Source.ASSEMBLY ? rows::add : row -> rows.add(row.withSource(contigs)),
-                    sampleName, hits, options, primers, mergedInto, designed, undetected, listedUnder);
+                    sampleName, hits, options, primers, mergedInto, designed, undetected, listedUnder, flagged);
             if (contigs != ReportRow.Source.ASSEMBLY) {
                 designed.replaceAll((assay, assayRows) ->
                         assayRows.stream().map(row -> row.withSource(contigs)).toList());
                 undetected.replaceAll((assay, assayRows) ->
+                        assayRows.stream().map(row -> row.withSource(contigs)).toList());
+                flagged.replaceAll((assay, assayRows) ->
                         assayRows.stream().map(row -> row.withSource(contigs)).toList());
                 listedUnder.replaceAll((assay, shared) -> shared.stream().map(one ->
                         new Shared(one.own().withSource(contigs), one.kept().withSource(contigs))).toList());
@@ -83,10 +86,13 @@ public final class Products {
             undetected.forEach((assay, assayRows) -> undetectedCopy.put(assay, List.copyOf(assayRows)));
             Map<String, List<Shared>> listedCopy = new TreeMap<>();
             listedUnder.forEach((assay, assayRows) -> listedCopy.put(assay, List.copyOf(assayRows)));
+            Map<String, List<ReportRow>> flaggedCopy = new TreeMap<>();
+            flagged.forEach((assay, assayRows) -> flaggedCopy.put(assay, List.copyOf(assayRows)));
             return new Found(List.copyOf(rows), Map.copyOf(mergedInto),
                     java.util.Collections.unmodifiableMap(designedCopy),
                     java.util.Collections.unmodifiableMap(undetectedCopy),
-                    java.util.Collections.unmodifiableMap(listedCopy));
+                    java.util.Collections.unmodifiableMap(listedCopy),
+                    java.util.Collections.unmodifiableMap(flaggedCopy));
         });
     }
 
@@ -130,7 +136,7 @@ public final class Products {
      */
     private record Found(List<ReportRow> rows, Map<String, String> mergedInto,
                          Map<String, List<ReportRow>> designed, Map<String, List<ReportRow>> undetected,
-                         Map<String, List<Shared>> listedUnder) {
+                         Map<String, List<Shared>> listedUnder, Map<String, List<ReportRow>> flagged) {
     }
 
     /** What a sample's products depend on besides its hits; the panel by identity, one per run. */
@@ -167,6 +173,15 @@ public final class Products {
     }
 
     /**
+     * The designed products of {@code sample}'s assays that the 3' rule alone refuses and their probe detects (since
+     * 3.1, a flagged primer site), per assay, before a reaction's products are listed once: an assay whose flagged
+     * product is listed under another assay of its reaction ({@code mix=}) has it here too.
+     */
+    public static Map<String, List<ReportRow>> flagged(Sample sample, PrimerPanel primers, AmpliconOptions options) {
+        return found(sample, primers, options).flagged();
+    }
+
+    /**
      * The designed products of {@code sample}'s assays that their probe does not detect, per assay: reported, but
      * not among {@link #designed}, which are the products that make an assay positive.
      */
@@ -199,7 +214,7 @@ public final class Products {
     private static void find(Consumer<ReportRow> rows, String sampleName, Hits sample, AmpliconOptions options,
                              PrimerPanel primers, Map<String, String> mergedInto,
                              Map<String, List<ReportRow>> designed, Map<String, List<ReportRow>> undetected,
-                             Map<String, List<Shared>> listedUnder) {
+                             Map<String, List<Shared>> listedUnder, Map<String, List<ReportRow>> flagged) {
         Map<String, List<Site>> byOligo = sample.byOligo();
         if (byOligo.isEmpty()) {
             return;
@@ -246,6 +261,9 @@ public final class Products {
                 // A product the 3' rule alone refuses (a flagged site, since 3.1) is listed, but is no sign of the
                 // assay's own product: the read steps look further for that one (a chance product kept it out of
                 // read extension, as one of a lenient 3' rule did), and the split check asks of it.
+                if (row.pairing() == ReportRow.Pairing.DESIGNED && row.threePrime() && row.detected()) {
+                    flagged.computeIfAbsent(assayName, ignored -> new ArrayList<>()).add(row);
+                }
                 if (row.pairing() == ReportRow.Pairing.DESIGNED && !row.threePrime()) {
                     // Each assay's own, before a reaction's products are reported once: the steps that ask what
                     // the sample already shows for an assay ask of these.

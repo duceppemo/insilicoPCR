@@ -23,7 +23,7 @@
 
 ## Overview
 
-**insilicoPCR** is a desktop and command-line application that tests PCR and qPCR assays *in silico* against **genome assemblies (FASTA)** and **sequencing reads (FASTQ)**. It reports the amplicons that could form in a real reaction: primer sites that melt at the annealing temperature, convergent on opposite strands, within a product size limit, and free of destabilizing 3'-end mismatches. Use it to validate an assay design against reference genomes, to check **inclusivity** across target strains and **exclusivity** against near neighbours, to predict amplicon sizes, and to find out why an assay fails on particular isolates.
+**insilicoPCR** is a desktop and command-line application that tests PCR and qPCR assays *in silico* against **genome assemblies (FASTA)** and **sequencing reads (FASTQ)**. It reports the amplicons that could form in a real reaction: primer sites that melt at the annealing temperature, convergent on opposite strands, within a product size limit, and free of destabilizing 3'-end mismatches (since 3.1, a product that only a 3'-end mismatch keeps from counting is listed apart, as a 3' mismatch). Use it to validate an assay design against reference genomes, to check **inclusivity** across target strains and **exclusivity** against near neighbours, to predict amplicon sizes, and to find out why an assay fails on particular isolates.
 
 *Keywords: in silico PCR · virtual PCR · electronic PCR (e-PCR) · qPCR · TaqMan probe · primer specificity · assay validation · inclusivity / exclusivity testing · amplicon prediction · primer mismatch analysis · BBMap · molecular diagnostics · food safety · genomics*
 

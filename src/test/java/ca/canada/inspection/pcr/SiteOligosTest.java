@@ -58,6 +58,11 @@ class SiteOligosTest {
         SiteFinder.Inner inner = SiteOligos.inner(oligos, panel, options, false);
         assertEquals(5_000 + 2 * 24, inner.reach());
         assertFalse(inner.everywhere());
+        // With a flag line, what holds a site without it is asked apart (a reading passing the 3' rule before a
+        // flagged one, since 3.1); without one, it is what holds a site.
+        org.junit.jupiter.api.Assertions.assertNotSame(inner.holds(), inner.strictly());
+        SiteFinder.Inner noFlag = SiteOligos.inner(oligos, panel, options.withoutThreePrimeFlag(), false);
+        org.junit.jupiter.api.Assertions.assertSame(noFlag.holds(), noFlag.strictly());
         assertEquals(0, SiteOligos.inner(oligos, panel, AmpliconOptions.builder().maxLength(0).build(), true).reach());
         assertTrue(SiteOligos.inner(oligos, panel, options, true).everywhere());
 

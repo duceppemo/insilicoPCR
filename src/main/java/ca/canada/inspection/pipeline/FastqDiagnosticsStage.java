@@ -100,22 +100,31 @@ public final class FastqDiagnosticsStage {
      */
     public record Result(Path file, List<Finding> findings, List<String> notes) {
         /**
-         * The findings of {@code status} whose assay has no product in the report: not those whose mini-assembly
-         * holds one the 3' rule alone refuses ({@link #threePrimeOnContigs}), which the groups of negatives left out.
+         * The findings of {@code status}, but those set apart ({@link #threePrimeOnContigs}): an assay whose
+         * mini-assembly holds a 3' mismatch is no negative, which the groups of these statuses say of theirs.
          */
         public List<Finding> withStatus(Status status) {
-            return findings.stream().filter(finding -> finding.status() == status
-                    && finding.assembly() != FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT).toList();
+            return findings.stream().filter(finding -> finding.status() == status && !apart(finding)).toList();
         }
 
         /**
-         * The findings whose mini-assembly holds the assay's product as a 3' mismatch (since 3.1): listed in the
-         * report, neither positive nor negative, whatever the reads say (they keep the 3' rule as up to 3.0).
+         * The findings of a negative status (only some primers in the reads, none of a product in them, extended
+         * reads that do not meet) whose mini-assembly holds the assay's product as a 3' mismatch (since 3.1): listed
+         * in the report, neither positive nor negative (the reads keep the 3' rule as up to 3.0). A finding of a
+         * product called from reads, or withheld, keeps its group, its detail naming the 3' mismatch.
          */
         public List<Finding> threePrimeOnContigs() {
-            return findings.stream()
-                    .filter(finding -> finding.assembly() == FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT).toList();
+            return findings.stream().filter(Result::apart).toList();
         }
+
+        private static boolean apart(Finding finding) {
+            return finding.assembly() == FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT
+                    && NEGATIVE.contains(finding.status());
+        }
+
+        /** The statuses whose log groups call their assays negative. */
+        private static final java.util.Set<Status> NEGATIVE = java.util.EnumSet.of(Status.PARTIAL_BAIT,
+                Status.NOT_IN_READS, Status.NOT_CLOSED_BY_EXTENSION);
 
         /** The heading of {@link #threePrimeOnContigs}, {@code n} of them. */
         static String threePrimeHeading(int n) {

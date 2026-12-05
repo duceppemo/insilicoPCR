@@ -480,11 +480,28 @@ public final class HtmlReport {
      * of them, the highest 3' penalty among their flagged primer sites {@code penalty}.
      */
     static String threePrimeNote(long products, int penalty) {
+        return threePrimeNote(products, penalty, penalty);
+    }
+
+    /** As {@link #threePrimeNote(long, int)}, the products' 3' penalties from {@code lowest} to {@code highest}. */
+    static String threePrimeNote(long products, int lowest, int highest) {
         return (products > 1 ? "3' mismatch: products whose primer sites melt high enough, but" : "3' mismatch: a"
                 + " product whose primer sites melt high enough, but") + " the 3' rule refuses a primer's site for a"
-                + " mismatch near its 3' end (3' penalty " + penalty + ", kept up to --3p-flag-penalty). Neither"
-                + " positive nor negative: a reaction may make " + (products > 1 ? "them" : "it") + " late or weakly,"
-                + " or not at all.";
+                + " mismatch near its 3' end (3' penalty " + (lowest == highest ? lowest + "" : lowest + " to "
+                + highest) + ", kept up to --3p-flag-penalty). Neither positive nor negative: a reaction may make "
+                + (products > 1 ? "them" : "it") + " late or weakly, or not at all.";
+    }
+
+    /** {@code first}, then {@code then}, as sentences: a full stop between them where {@code first} has none. */
+    static String join(String first, String then) {
+        String later = then.strip();
+        if (later.isEmpty()) {
+            return first;
+        }
+        if (first.isEmpty()) {
+            return later;
+        }
+        return first + (first.endsWith(".") ? " " : ". ") + later;
     }
 
     /**
@@ -544,16 +561,17 @@ public final class HtmlReport {
             // Its probe detects it (or it needs none), in a minority of the reads: said before a product of the
             // same sample that its probe does not detect.
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.MINORITY : State.of(verdict.kind()),
-                    products, minorityNote(minorities, readMinFraction)
-                    + (verdict.note().isEmpty() ? "" : " " + verdict.note()) + beside(flagged));
+                    products, join(minorityNote(minorities, readMinFraction)
+                    + (verdict.note().isEmpty() ? "" : " " + verdict.note()), beside(flagged)));
         }
         if (detected.isEmpty() && !threePrimes.isEmpty()) {
             // Its probe detects it (or it needs none), the Tm allows it, the 3' rule alone refuses it: said before a
             // product of the same sample that its probe does not detect. A product is in hand: its state, whatever
             // the reads or the contig ends say of a product the 3' rule would accept, which the note adds.
-            int penalty = threePrimes.stream().mapToInt(product -> product.row().threePrimePenalty()).max().orElse(0);
-            return new Cell(State.THREE_PRIME, products, threePrimeNote(threePrimes.size(), penalty)
-                    + (verdict.note().isEmpty() ? "" : AS_ACCEPTED + verdict.note()));
+            java.util.IntSummaryStatistics penalties = threePrimes.stream()
+                    .mapToInt(product -> product.row().threePrimePenalty()).summaryStatistics();
+            return new Cell(State.THREE_PRIME, products, threePrimeNote(threePrimes.size(), penalties.getMin(),
+                    penalties.getMax()) + (verdict.note().isEmpty() ? "" : AS_ACCEPTED + verdict.note()));
         }
         if (detected.isEmpty() && !products.isEmpty()) {
             String note = NOT_DETECTED + (onlyOnePrimer ? NOT_DETECTED_ONE_PRIMER : "")
@@ -563,17 +581,28 @@ public final class HtmlReport {
                     products, note);
         }
         if (!detected.isEmpty() && !flagged.isEmpty()) {
-            return new Cell(State.of(verdict.kind()), products, (verdict.note() + beside(flagged)).strip());
+            return new Cell(State.of(verdict.kind()), products, join(verdict.note(), beside(flagged)));
         }
         return new Cell(State.of(verdict.kind()), products, verdict.note());
     }
 
-    /** What a cell decided by other products says of {@code flagged}, products the 3' rule alone refuses; empty for none. */
+    /**
+     * What a cell decided by other products says of {@code flagged}, products with a flagged primer site; empty for
+     * none. Those of the assay's pair the 3' rule alone refuses; one of a primer alone would not count either way,
+     * and is said apart.
+     */
     private static String beside(List<Product> flagged) {
-        if (flagged.isEmpty()) {
-            return "";
+        List<Product> ofPair = flagged.stream().filter(product -> !Cell.onePrimer(product)).toList();
+        List<Product> alone = flagged.stream().filter(Cell::onePrimer).toList();
+        String said = ofPair.isEmpty() ? ""
+                : threePrimeBeside(ofPair.size(), ofPair.stream().map(Product::size).distinct().sorted().toList());
+        if (!alone.isEmpty()) {
+            List<Integer> sizes = alone.stream().map(Product::size).distinct().sorted().toList();
+            said = join(said, (alone.size() > 1 ? alone.size() + " products" : "1 product") + " of one primer alone ("
+                    + sizes.stream().map(String::valueOf).collect(Collectors.joining(", ")) + " bp), with a site the 3'"
+                    + " rule refuses (3' mismatch), not counted.");
         }
-        return " " + threePrimeBeside(flagged.size(), flagged.stream().map(Product::size).distinct().sorted().toList());
+        return said;
     }
 
     /** Before what the reads or the contig ends say, in a cell of products the 3' rule alone refuses. */
@@ -1035,7 +1064,8 @@ public final class HtmlReport {
                     .append("</td><td class=\"num\">").append(product.size()).append("</td>");
             if (labels) {
                 html.append("<td>");
-                if (product.label() != null && product.row().threePrime()) {
+                if (product.label() != null && product.row().threePrime()
+                        && product.row().pairing() != ReportRow.Pairing.ONE_PRIMER) {
                     // Likewise a product the 3' rule alone refuses (since 3.1): its size, and what refuses it.
                     html.append("<span class=\"chip size_only\" title=\"").append(escape(THREE_PRIME_SIZE_ONLY))
                             .append("\">").append(product.label().text()).append("</span>");

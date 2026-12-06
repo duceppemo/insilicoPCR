@@ -11,9 +11,12 @@
   Tadpole refuses the option, and the ZIP without a runtime and Bioconda's
   package take 40.04 or later), and `log.txt`'s `Tools:` line says so. With
   it the contigs are those of 40.05: byte for byte on the same baited reads,
-  and on 48 *Brucella* read sets the same products and calls (BBDuk 40.06
-  keeps a few reads more or fewer, so a count of reads or the read a call
-  names can differ). The new assembly was tested apart: the same results on
+  and on 48 *Brucella* read sets the same products and calls. BBMerge 40.06
+  corrects its estimate of the errors in the overlap of two reads of
+  different lengths, and merges a few such pairs otherwise (53 pairs of 6
+  *Brucella* read sets; none where the mates are of one length): a count of
+  reads, the read a call names, and the reads extended can differ by a read
+  or two. There is no option to keep the old BBMerge. The new assembly was tested apart: the same results on
   the benchmark's reads (6 assemblies of simulated reads); on the 48
   *Brucella* read sets 18 more products on contigs (8 the reads had given,
   10 new 3' mismatches) and one call of 192 changed. Releases before 3.1.1

@@ -14,6 +14,7 @@ run. Read it first.
 | 1 | `level1/knight2025` | Knight et al. 2025, [doi:10.1038/s41598-025-98444-8](https://doi.org/10.1038/s41598-025-98444-8) | 223 changed templates of 15 SARS-CoV-2 real-time assays, Ct at four amounts of template | [3.0.0](results/2026-12-02_v3.0.0_knight2025/README.md) |
 | 1 | `level1/doring2019` | Döring et al. 2019, [doi:10.1038/s41598-019-47173-w](https://doi.org/10.1038/s41598-019-47173-w) | 20 forward primers on 47 immunoglobulin gene templates: band or no band on a gel | [3.0.0](results/2026-12-02_v3.0.0_doring2019/README.md) |
 | 1 | `level1/ednassay_kronenberger2022` | Kronenberger et al. 2022, [doi:10.1111/1755-0998.13681](https://doi.org/10.1111/1755-0998.13681) | Ten assays on synthetic templates of related species: amplified or not, primers alone and with the probe | [3.0.0](results/2026-12-02_v3.0.0_ednassay_kronenberger2022/README.md) |
+| 1 | `level1/kayama2021` | Kayama et al. 2021, [doi:10.1038/s41598-021-86357-1](https://doi.org/10.1038/s41598-021-86357-1) | 72 primer sets on 31 synthetic 16S rRNA templates: band or no band on a gel. Held to judge the call for products the 3' rule alone refuses (protocol, 2026-12-05) | not run yet |
 | 2 | `level2/xylella_dupas2019` | Dupas et al. 2019, [doi:10.3389/fpls.2019.01732](https://doi.org/10.3389/fpls.2019.01732) | Six real-time assays on 19 sequenced strains | [3.0.0](results/2026-12-02_v3.0.0_xylella_dupas2019/README.md) |
 | 2 | `level2/mtbc_huard2003` | Huard et al. 2003, [doi:10.1128/JCM.41.4.1637-1650.2003](https://doi.org/10.1128/JCM.41.4.1637-1650.2003) | Fourteen typing PCRs on ten sequenced strains | [3.0.0](results/2026-12-02_v3.0.0_mtbc_huard2003/README.md) |
 | 2 | `level2/bruceladder_lopezgoni2008` | López-Goñi et al. 2008, [doi:10.1128/JCM.00837-08](https://doi.org/10.1128/JCM.00837-08) | The eight primer pairs of the multiplex on 23 sequenced reference strains, bands by species | [3.0.0](results/2026-12-02_v3.0.0_bruceladder_lopezgoni2008/README.md) |
@@ -35,7 +36,7 @@ detect in a genome of that species, not a bench result for that genome.
 | `level<N>/<data set>/` | The source, the truth table, and the script that builds the inputs from the source's files |
 | `results/<date>_v<version>_<data set>/` | One record for each run: never rewritten |
 
-The scripts need Python 3.9 or later and nothing else. Run them with `python3 -I`.
+The scripts need Python 3.9 or later and nothing else (run them with `python3 -I`); the few `.java` ones need a JDK: `level1/kayama2021/ReadResults.java` any of 11 or later, `scripts/SiteScan.java` and `scripts/SiteTm.java` the one the release bundles, with its jar.
 
 Genomes, reads and the program's output folders are not kept here. Each data set's notes say where its files
 come from, and each record keeps what is needed to score it again.

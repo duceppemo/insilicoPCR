@@ -46,3 +46,6 @@ H=${D}_brucella_hoover2026
 run $H primary level3/brucella_hoover2026/expected.tsv primary --needed-tm 57
 run $H conc500 level3/brucella_hoover2026/expected.tsv conc500 --needed-tm 57
 run ${H}_refseq refseq level3/brucella_hoover2026/expected_refseq.tsv refseq --needed-tm 57
+for l in v3.1.0_primary v3.1.0_conc500 v3.0.0_primary v3.0.0_conc500; do
+    run 2026-12-05_v3.1.0_kayama2021 $l level1/kayama2021/truth.tsv $l --needed-tm 51
+done

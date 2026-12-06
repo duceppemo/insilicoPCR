@@ -4,6 +4,24 @@
 
 ### Changes (3.1.1)
 
+- **The `three-prime` call is off by default** (`--3p-flag-penalty 0`;
+  it was 3 in 3.1.0). The call was to be judged on a data set apart, with
+  rules fixed in `validation/PROTOCOL.md` before any run on it (Kayama et
+  al. 2021, 72 primer sets on 31 templates, 2,232 gel results). 3.1.0
+  called 7 of its pairs `three-prime`, all of which the gel shows
+  amplified, but 7 pairs of 2 primer groups are under the protocol's
+  minimum of 30 pairs of 5 groups, and by its rule the call is off by
+  default until another data set judges it
+  (`validation/results/2026-12-05_v3.1.0_kayama2021`). With the default, a
+  run gives the products and calls of 3.0. `--3p-flag-penalty 3` (the
+  window's **3' flag line**) gives the call as in 3.1.0; `3p=strict` keeps
+  its meaning when the flag line is on.
+- **The `three-prime` call is experimental, and its removal is planned for
+  3.2** unless a data set that can judge it is found first. The search
+  finds its sites only best-effort (it looks a primer up by its last bases,
+  those that mismatch in such a site), and the published results that could
+  judge it are few. What stays: `no_product.tsv` says when the 3' rule alone
+  refuses a site, with the site's Tm (since 3.1).
 - **BBTools 40.06** (was 40.05) in the portable ZIPs (#182). Its Tadpole
   assembles by default with a postpass on branches and other new defaults.
   The mini-assembly keeps the assembly of 40.05: the program gives Tadpole

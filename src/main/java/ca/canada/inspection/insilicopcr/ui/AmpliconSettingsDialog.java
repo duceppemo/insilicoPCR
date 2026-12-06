@@ -75,7 +75,9 @@ public final class AmpliconSettingsDialog {
         TextField flag = dialog.field("3' flag line", String.valueOf(current.threePrimeFlagPenalty()),
                 "A product whose primer sites melt high enough but which the 3' rule refuses only up to this 3' penalty"
                         + " is listed as a 3' mismatch, neither positive nor negative: a reaction may make it late or"
-                        + " weakly, or not at all (--3p-flag-penalty). 0 lists none. An assay whose primer file"
+                        + " weakly, or not at all (--3p-flag-penalty). 0 lists none (the default since 3.1.1:"
+                        + " the call is not judged yet); 3 (as in 3.1.0) lists those up to a 3' penalty of 3."
+                        + " An assay whose primer file"
                         + " declares 3p=strict is not flagged. Default "
                         + AmpliconOptions.DEFAULT_THREE_PRIME_FLAG_PENALTY + ".");
         dialog.section("Product size");

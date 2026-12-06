@@ -30,8 +30,7 @@ class RunSettingsTest {
                 "  Primer and probe sites (--anneal-temp, --tm-margin, --na, --mg, --dntp, --oligo-conc): site Tm at"
                         + " least 53 °C (58 - 5); 50 mM Na+, 3 mM Mg2+, 0.8 mM dNTP, 250 nM oligo",
                 "  3' window / max penalty (--3p-window / --3p-penalty): 5 / 0",
-                "  3' flag line (--3p-flag-penalty): 3: a product the 3' rule alone refuses, up to that 3' penalty,"
-                        + " is listed as a 3' mismatch, neither positive nor negative",
+                "  3' flag line (--3p-flag-penalty): 0: none (a product the 3' rule refuses is no product)",
                 "  Product length (--min-length to --max-length): 0 to no limit",
                 "  Search for primer sites: the program's own",
                 "  Threads (-t): 3",
@@ -50,7 +49,8 @@ class RunSettingsTest {
         // The assays that declare 3p=strict are named, in order.
         assertEquals("3: a product the 3' rule alone refuses, up to that 3' penalty, is listed as a 3' mismatch,"
                 + " neither positive nor negative; not for BA, BS (3p=strict)", RunSettings.threePrimeFlag(
-                AmpliconOptions.defaults().withStrictThreePrime(java.util.Set.of("BS", "BA"))));
+                AmpliconOptions.builder().threePrimeFlagPenalty(3).build()
+                        .withStrictThreePrime(java.util.Set.of("BS", "BA"))));
     }
 
     @Test

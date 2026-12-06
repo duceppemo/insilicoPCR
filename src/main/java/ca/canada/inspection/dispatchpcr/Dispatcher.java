@@ -195,7 +195,9 @@ public final class Dispatcher {
         options.addOption(Option.builder().longOpt("3p-flag-penalty").hasArg().argName("score")
                 .desc("A product whose primer sites reach the Tm but which the 3' rule refuses only up to this 3'"
                         + " penalty is listed as a 3' mismatch (call three-prime), neither positive nor negative; 0"
-                        + " lists none, and an assay whose primer header gives 3p=strict is never flagged; default: "
+                        + " lists none (the default since 3.1.1: the call is not judged yet), 3 (as in 3.1.0) those up"
+                        + " to a 3' penalty of 3; an assay whose primer header gives 3p=strict is never flagged;"
+                        + " default: "
                         + AmpliconOptions.DEFAULT_THREE_PRIME_FLAG_PENALTY).build());
         options.addOption(Option.builder().longOpt("anneal-temp").hasArg().argName("°C")
                 .desc("Annealing temperature of the reaction: a primer or probe site is accepted when its Tm on the"

@@ -3,7 +3,9 @@ import java.nio.file.*;
 import java.util.*;
 
 /** For each primer of a FASTA file and each sequence of a folder: the best placed Tm over every window of the
- *  primer's length on either strand, among windows whose last five bases pair with the primer's 3' end, and over all. */
+ *  primer's length on either strand, among windows whose last five bases pair with the primer's 3' end, and over all.
+ *  java SiteScan.java primers.fasta folder mg dntp oligo_nM [decimals]: the Tms with one decimal, or as many as given
+ *  (a Tm of 50.9986 is 51.0 with one decimal, and does not reach 51). */
 public class SiteScan {
     static String rc(String s) {
         StringBuilder b = new StringBuilder();
@@ -26,6 +28,8 @@ public class SiteScan {
     }
     public static void main(String[] a) throws Exception {
         double na = 50, mg = Double.parseDouble(a[2]), dntp = Double.parseDouble(a[3]), conc = Double.parseDouble(a[4]);
+        int decimals = a.length > 5 ? Integer.parseInt(a[5]) : 1;
+        String line = "%s\t%s\t%." + decimals + "f\t%." + decimals + "f%n";
         Thal.Args args = new Thal.Args(Thal.Type.ANY, Thal.MAX_LOOP, na, mg, dntp, conc, Thal.TEMP_KELVIN);
         List<String> lines = Files.readAllLines(Path.of(a[0]));
         Map<String, String> primers = new LinkedHashMap<>();
@@ -52,7 +56,7 @@ public class SiteScan {
                             }
                         }
                     }
-                    System.out.printf(Locale.ROOT, "%s\t%s\t%.1f\t%.1f%n", sample, e.getKey(), bestAny, best3);
+                    System.out.printf(Locale.ROOT, line, sample, e.getKey(), bestAny, best3);
                 }
             }
         }

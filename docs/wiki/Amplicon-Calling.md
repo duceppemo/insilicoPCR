@@ -11,6 +11,10 @@ insilicoPCR looks for every place a primer can anneal in a sample sequence, and 
 
 Only pairs that pass both stages appear in the consolidated report.
 
+![How insilicoPCR calls a product: the search, the Tm rule, the 3' rule, the pairing and size rules, and the probe](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/wiki/amplicon-calling-flow.svg)
+
+A probe is looked for only inside a product, and judged by its Tm alone. The details of each step are below.
+
 These are **sequence rules plus one melting temperature**: a site is judged by its Tm on the template, as Primer3 computes it, and by how well a primer's 3' end pairs. Nothing models primer dimers, hairpins, amplification efficiency, or competition between assays in a multiplex. See [Limitations](Limitations) and, for why the Tm decides, [Why Tm](Why-Tm).
 
 The same rules apply to every oligo of every assay; only the annealing temperature can be the assay's own, the one it was published at (`ta=` in the [primer file](Primer-FASTA-Format#annealing-temperature-optional)). An assay that fails them in silico, because it is poorly designed or because its published conditions differ, gives no product, and the report says why ([no_product.tsv](Reports#assays-without-a-product)).

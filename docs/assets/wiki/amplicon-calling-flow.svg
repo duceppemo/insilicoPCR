@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="790" viewBox="0 0 800 790" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <title>How insilicoPCR calls a product</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .step { fill: #f4f4f4; stroke: #555; stroke-width: 1.5; }
+      .ask { fill: #fff6dd; stroke: #a07800; stroke-width: 1.5; }
+      .stop { fill: #fdeceb; stroke: #b3261e; stroke-width: 1.5; }
+      .made { fill: #e7f4e8; stroke: #2e7d32; stroke-width: 1.5; }
+      .line { stroke: #444; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 13px; fill: #333; font-style: italic; }
+      text { fill: #111; }
+    </style>
+  </defs>
+  <rect width="800" height="790" fill="#ffffff"/>
+
+  <!-- the main column: x 40 to 460, centre 250 -->
+  <rect class="step" x="40" y="20" width="420" height="56" rx="10"/>
+  <text x="250" y="43" text-anchor="middle">Each primer, on each sample sequence</text>
+  <text x="250" y="63" text-anchor="middle" font-size="13">(FASTQ input: the mini-assembly's contigs, and the reads)</text>
+  <path class="line" d="M250,76 V104"/>
+
+  <rect class="step" x="40" y="104" width="420" height="56" rx="10"/>
+  <text x="250" y="127" text-anchor="middle">Search: every place it could anneal,</text>
+  <text x="250" y="147" text-anchor="middle">aligned from end to end</text>
+  <path class="line" d="M250,160 V196"/>
+
+  <rect class="ask" x="40" y="196" width="420" height="64" rx="4"/>
+  <text x="250" y="222" text-anchor="middle">Its Tm on the template reaches the annealing</text>
+  <text x="250" y="243" text-anchor="middle">temperature less the margin? (55 °C by default)</text>
+  <path class="line" d="M250,260 V296"/>
+  <text class="label" x="258" y="284">yes</text>
+
+  <rect class="ask" x="40" y="296" width="420" height="64" rx="4"/>
+  <text x="250" y="322" text-anchor="middle">Its 3' end pairs?</text>
+  <text x="250" y="343" text-anchor="middle">(3' penalty at most --3p-penalty, 0 by default)</text>
+  <path class="line" d="M250,360 V396"/>
+  <text class="label" x="258" y="384">yes</text>
+
+  <rect class="ask" x="40" y="396" width="420" height="64" rx="4"/>
+  <text x="250" y="422" text-anchor="middle">A forward and a reverse site face each other on</text>
+  <text x="250" y="443" text-anchor="middle">one sequence, the product within the size limits?</text>
+  <path class="line" d="M250,460 V496"/>
+  <text class="label" x="258" y="484">yes</text>
+
+  <rect class="ask" x="40" y="496" width="420" height="64" rx="4"/>
+  <text x="250" y="533" text-anchor="middle">The assay has a probe?</text>
+  <path class="line" d="M250,560 V596"/>
+  <text class="label" x="258" y="584">yes</text>
+
+  <rect class="ask" x="40" y="596" width="420" height="64" rx="4"/>
+  <text x="250" y="622" text-anchor="middle">The probe has a site between the primers whose</text>
+  <text x="250" y="643" text-anchor="middle">Tm reaches the minimum? (no 3' rule for a probe)</text>
+  <path class="line" d="M250,660 V696"/>
+  <text class="label" x="258" y="684">yes</text>
+
+  <rect class="made" x="40" y="696" width="420" height="56" rx="10"/>
+  <text x="250" y="720" text-anchor="middle">Product in report.tsv,</text>
+  <text x="250" y="740" text-anchor="middle">detected by its probe</text>
+
+  <!-- the outcomes: x 520 to 770, centre 645 -->
+  <path class="line" d="M460,228 H520"/>
+  <text class="label" x="478" y="221">no</text>
+  <rect class="stop" x="520" y="200" width="250" height="56" rx="10"/>
+  <text x="645" y="223" text-anchor="middle">Site refused</text>
+  <text x="645" y="243" text-anchor="middle" font-size="13">(no_product.tsv names the best)</text>
+
+  <path class="line" d="M460,328 H520"/>
+  <text class="label" x="478" y="321">no</text>
+  <rect class="stop" x="520" y="300" width="250" height="56" rx="10"/>
+  <text x="645" y="323" text-anchor="middle">Site refused</text>
+  <text x="645" y="343" text-anchor="middle" font-size="13">(no_product.tsv names the best)</text>
+
+  <path class="line" d="M460,428 H520"/>
+  <text class="label" x="478" y="421">no</text>
+  <rect class="stop" x="520" y="400" width="250" height="56" rx="10"/>
+  <text x="645" y="423" text-anchor="middle">No product</text>
+  <text x="645" y="443" text-anchor="middle" font-size="13">(no_product.tsv says why)</text>
+
+  <path class="line" d="M460,528 H520"/>
+  <text class="label" x="478" y="521">no</text>
+  <rect class="made" x="520" y="500" width="250" height="56" rx="10"/>
+  <text x="645" y="533" text-anchor="middle">Product in report.tsv</text>
+
+  <path class="line" d="M460,628 H520"/>
+  <text class="label" x="478" y="621">no</text>
+  <rect class="step" x="520" y="600" width="250" height="56" rx="10"/>
+  <text x="645" y="623" text-anchor="middle">Product in report.tsv,</text>
+  <text x="645" y="643" text-anchor="middle">the probe does not detect it</text>
+</svg>

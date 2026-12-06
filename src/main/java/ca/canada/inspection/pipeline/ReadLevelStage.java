@@ -46,18 +46,6 @@ public final class ReadLevelStage {
     private ReadLevelStage() {
     }
 
-    /** @return read-level evidence per FASTQ sample name; a sample that fails fails the stage */
-    public static Map<String, ReadEvidence> run(Settings settings, PipelineDirectories directories,
-                                                Map<String, Sample> samples,
-                                                PrimerPanel primers, AmpliconOptions options) {
-        Map<String, RuntimeException> failed = new ConcurrentHashMap<>();
-        Map<String, ReadEvidence> evidence = run(settings, directories, samples, primers, options, failed);
-        if (!failed.isEmpty()) {
-            throw new PipelineException("Read-level amplicon search failed", failed.values().iterator().next());
-        }
-        return evidence;
-    }
-
     /**
      * The read-level evidence of each FASTQ sample, by name. A sample whose search or calls fail with an exception
      * is put in {@code failed} with it, and the others go on (#184): its caller leaves it out of the run. An
@@ -83,6 +71,11 @@ public final class ReadLevelStage {
             } catch (java.util.concurrent.CancellationException cancelled) {
                 throw cancelled;
             } catch (RuntimeException failure) {
+                // An Error wrapped on the way (a worker's OutOfMemoryError in an IllegalStateException) is the
+                // program's state, not this sample's: it ends the stage, and the run says so.
+                if (RunFailure.causedByError(failure)) {
+                    throw failure;
+                }
                 failed.put(sample.getName(), failure);
             }
         }, ParallelStageRunner.Progress.NONE);

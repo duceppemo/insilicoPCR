@@ -53,27 +53,74 @@ public final class RunFailure {
     public static boolean ranOutOfHeap(Throwable error) {
         for (Throwable link = error; link != null; link = link.getCause()) {
             if (link instanceof OutOfMemoryError memory) {
+                // Not "Requested array size exceeds VM limit": an array too long for any heap, which more cannot help.
                 String message = memory.getMessage();
-                return message == null || message.contains("Java heap space") || message.contains("GC overhead")
-                        || message.contains("Requested array size");
+                return message == null || message.contains("Java heap space") || message.contains("GC overhead");
             }
         }
         return false;
     }
 
     /**
-     * What to print when the run ran out of its heap ({@link #ranOutOfHeap}): how much it had, and how to give it
-     * more ({@code JDK_JAVA_OPTIONS}, which the Java launcher reads, whatever launcher starts it) or ask less.
+     * Whether {@code error} is, or was caused by, an {@link Error} (out of memory, a stack overflow): a failure of the
+     * program's state, not of one sample, after which a run is not to go on as if one sample had failed.
      */
-    public static List<String> outOfHeapLines(long maxHeapBytes) {
-        long gib = Math.max(1, Math.round(maxHeapBytes / (1024.0 * 1024 * 1024)));
-        return List.of(
-                "Error: insilicoPCR ran out of memory: its heap holds at most " + gib + " GB (by default, Java gives a"
-                        + " program a quarter of the computer's memory).",
-                "  Give it more with the environment variable JDK_JAVA_OPTIONS, for example",
-                "    JDK_JAVA_OPTIONS=-Xmx" + Math.max(2 * gib, 8) + "g run-insilicoPCR.sh ...",
-                "  (on Windows: set JDK_JAVA_OPTIONS=-Xmx" + Math.max(2 * gib, 8) + "g, then the command), or run"
-                        + " fewer samples at once: fewer threads (-t), or the samples in several runs.");
+    public static boolean causedByError(Throwable error) {
+        for (Throwable link = error; link != null; link = link.getCause()) {
+            if (link instanceof Error) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@link #outOfHeapLines(long, long, boolean)} for this program: its heap, the computer's memory, its options. */
+    public static List<String> outOfHeapLines() {
+        long memory = 0;
+        if (java.lang.management.ManagementFactory.getOperatingSystemMXBean()
+                instanceof com.sun.management.OperatingSystemMXBean system) {
+            memory = system.getTotalMemorySize(); // a container's limit, where there is one
+        }
+        boolean given = java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+                .anyMatch(argument -> argument.startsWith("-Xmx") || argument.startsWith("-XX:MaxHeapSize"));
+        return outOfHeapLines(Runtime.getRuntime().maxMemory(), memory, given);
+    }
+
+    /**
+     * What to print when the run ran out of its heap ({@link #ranOutOfHeap}): how much it had, and how to give it
+     * more ({@code JDK_JAVA_OPTIONS}, which the Java launcher reads, whatever launcher starts it), up to three
+     * quarters of the computer's memory (the rest is for BBTools' programs and the system), or ask less.
+     *
+     * @param memoryBytes the computer's memory, 0 when not known
+     * @param heapGiven   whether the heap was set ({@code -Xmx}), rather than Java's default
+     */
+    static List<String> outOfHeapLines(long maxHeapBytes, long memoryBytes, boolean heapGiven) {
+        double gib = maxHeapBytes / (1024.0 * 1024 * 1024);
+        double memory = memoryBytes / (1024.0 * 1024 * 1024);
+        long most = memoryBytes > 0 ? (long) Math.floor(memory * 0.75) : Long.MAX_VALUE;
+        long suggested = Math.min(Math.max(Math.round(2 * gib), 8), most);
+        List<String> lines = new ArrayList<>();
+        lines.add("Error: insilicoPCR ran out of memory: its heap holds at most " + gigabytes(gib)
+                + (memoryBytes > 0 ? ", of the computer's " + gigabytes(memory) : "")
+                + (heapGiven ? "." : " (by default, Java gives a program a quarter of the computer's memory)."));
+        if (suggested > Math.ceil(gib)) {
+            lines.add("  Give it more with the environment variable JDK_JAVA_OPTIONS (not _JAVA_OPTIONS, which would"
+                    + " give it to BBTools' programs too), for example");
+            lines.add("    JDK_JAVA_OPTIONS=-Xmx" + suggested + "g run-insilicoPCR.sh ...");
+            lines.add("  (in a Windows command prompt: set JDK_JAVA_OPTIONS=-Xmx" + suggested + "g; in PowerShell:"
+                    + " $env:JDK_JAVA_OPTIONS=\"-Xmx" + suggested + "g\"; then the command), or run fewer samples at"
+                    + " once: fewer threads (-t), or the samples in several runs.");
+        } else {
+            lines.add("  It has about as much as this computer can give: run fewer samples at once (fewer threads, -t,"
+                    + " or the samples in several runs), or run on a computer with more memory.");
+        }
+        return lines;
+    }
+
+    /** {@code 1.5 GB} under 10 GB, {@code 30 GB} above. */
+    private static String gigabytes(double gib) {
+        return (gib < 10 ? String.format(java.util.Locale.ROOT, "%.1f", gib) : String.valueOf(Math.round(gib)))
+                + " GB";
     }
 
     /**

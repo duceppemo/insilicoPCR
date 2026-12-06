@@ -16,13 +16,19 @@
   byte of the reads it searches, out of 70% of the heap, and waits while
   others hold it; one larger than all of it runs alone.
 - **Out of memory says so**: the run ends with `insilicoPCR ran out of
-  memory`, the heap it had, and how to give it more
-  (`JDK_JAVA_OPTIONS=-Xmx<n>g`, which Java's launcher reads, whatever starts
-  it), instead of a stack trace; in the window too.
+  memory`, the heap it had of the computer's memory, and how to give it
+  more (`JDK_JAVA_OPTIONS=-Xmx<n>g`, which Java's launcher reads, whatever
+  starts it; up to three quarters of the computer's memory), instead of a
+  stack trace; in the window too. `JDK_JAVA_OPTIONS` and `_JAVA_OPTIONS`
+  are not passed on to BBTools' programs (`_JAVA_OPTIONS` gave each one its
+  heap instead of the one insilicoPCR gives it).
 - **One sample's failed read-level search no longer loses the run**: the
-  sample is left out (exit code 3, `samples.tsv` and the reports say why,
-  its stack trace in `log.txt`), the others are reported. When every read
-  set fails, or the program runs out of memory, the run still fails.
+  sample is left out as an error of insilicoPCR to report (exit code 3,
+  `samples.tsv` and the reports say why, its stack trace in `log.txt`, its
+  table of sites removed), the others are reported. When several read sets
+  all fail, or the failed one is the run's only sample, or the failure is an
+  error of the Java runtime (out of memory, even when it reaches the stage
+  wrapped in another exception), the run still fails.
 
 ## 3.1.1 (2026-12-06)
 

@@ -732,8 +732,10 @@ public final class HtmlReport {
                 .append(" left out when a file given for it is faulty (replace the file), when its files share a")
                 .append(" sample name with others or their names differ only in case, or when a file's name makes")
                 .append(" no sample name or cannot be used as it is (rename the files), or when it holds long")
-                .append(" reads (assemble them, or give sequences already assembled as FASTA). Each row says")
-                .append(" which, and its detail what to do. Then run the samples again.</p>\n")
+                .append(" reads (assemble them, or give sequences already assembled as FASTA), or when insilicoPCR")
+                .append(" itself failed on it (since 3.1.2: an error of the program, after the steps before it had")
+                .append(" run; please report it, with log.txt). Each row says which, and its detail what to do. Then")
+                .append(" run the samples again.</p>\n")
                 .append("<div class=\"scroll\"><table class=\"rows\">\n<thead><tr><th>Sample</th><th>File</th>")
                 .append("<th>Problem</th><th>Detail</th></tr></thead>\n<tbody>\n");
         for (InputCheck.Issue issue : issues) {

@@ -829,8 +829,9 @@ class HtmlReportTest {
         assertTrue(one.contains("A sample is left out when a file given for it is faulty (replace the file), when its"
                 + " files share a sample name with others or their names differ only in case, or when a file's name"
                 + " makes no sample name or cannot be used as it is (rename the files), or when it holds long reads"
-                + " (assemble them, or give sequences already assembled as FASTA). Each row says which, and its"
-                + " detail what to do."), one);
+                + " (assemble them, or give sequences already assembled as FASTA), or when insilicoPCR itself failed"
+                + " on it (since 3.1.2: an error of the program, after the steps before it had run; please report"
+                + " it, with log.txt). Each row says which, and its detail what to do."), one);
         assertTrue(one.contains("<td class=\"wrap\">" + InputCheck.LONG_READS + "</td>"), "the section gives the reason");
         assertTrue(page.contains("<td>failed</td><td>failed_R1.fastq.gz</td><td class=\"wrap\">the file holds no read</td>"
                 + "<td class=\"wrap\">the file is empty</td>"));

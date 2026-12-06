@@ -119,7 +119,7 @@ public final class Dispatcher {
             // keeps the stack trace a report of it needs. Out of memory, bare or as the cause of a step's failure,
             // says how to give the program more (#184).
             if (RunFailure.ranOutOfHeap(e)) {
-                RunFailure.outOfHeapLines(Runtime.getRuntime().maxMemory()).forEach(err::println);
+                RunFailure.outOfHeapLines().forEach(err::println);
             } else if (RunFailure.isForTheUser(e)) {
                 RunFailure.lines(e).forEach(err::println);
             } else {

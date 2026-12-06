@@ -215,33 +215,36 @@ public final class InSilicoPcrPipeline {
     }
 
     /**
-     * The failure of a run that has no sample left to analyse, in one place for the input check and for the
-     * reads' step. It said "every input file is faulty", which a file of long reads, or two samples with one
-     * name, is not.
-     */
-    /**
-     * Leaves out of the run the samples whose read-level search failed (#184): named in a warning and in the run's
-     * input issues, with the failure, its stack trace in the log; the others are reported, and the run ends with
-     * exit code 3. When every read set failed, the fault is not the samples' (a bug, a program that cannot run):
-     * the run fails, as it did.
+     * Leaves out of the run the samples whose read-level search failed with an exception (#184): named in a warning
+     * and in the run's input issues as an error of this program, with the failure, its stack trace in the log, its
+     * table of sites removed; the others are reported, and the run ends with exit code 3. When the fault cannot be the
+     * samples' (several read sets, all failed; or the run's only sample) the run fails, as it did: so the rule of the
+     * reads BBDuk refuses ({@link FastqProcessor#programAtFault}).
      */
     static void leaveOutFailedSearches(PipelineContext context, Map<String, RuntimeException> failed, int readSets) {
         if (failed.isEmpty()) {
             return;
         }
-        if (failed.size() == readSets) {
-            String first = failed.keySet().stream().sorted().findFirst().orElseThrow();
-            throw new PipelineException("Read-level amplicon search failed", failed.get(first));
+        List<String> names = failed.keySet().stream().sorted().toList();
+        if (failed.size() == readSets && (readSets > 1 || context.samples().size() == 1)) {
+            for (String name : names.subList(1, names.size())) {
+                context.monitor().info("The read-level search of " + name + " failed too: " + failed.get(name));
+            }
+            throw new PipelineException("Read-level amplicon search failed", failed.get(names.getFirst()));
         }
-        failed.keySet().stream().sorted().forEach(name -> {
+        names.forEach(name -> {
             Sample sample = context.samples().remove(name);
             RuntimeException why = failed.get(name);
             java.io.StringWriter trace = new java.io.StringWriter();
             why.printStackTrace(new java.io.PrintWriter(trace));
             context.monitor().info("The read-level search of " + name + " failed:\n" + trace.toString().strip());
+            // Its sites were written by the search for primer sites; the run reports nothing of it.
+            ca.canada.inspection.util.OutputFiles.deleteQuietly(context.directories().sample(name).sitesTable());
             InputCheck.Issue issue = new InputCheck.Issue(name, sample == null ? List.of() : sample.files().stream()
-                    .map(file -> file.getFileName().toString()).toList(), "the read-level search failed",
-                    why + " (its trace is in log.txt)");
+                    .map(file -> file.getFileName().toString()).toList(),
+                    "an error of insilicoPCR in its read-level search",
+                    String.join("; ", RunFailure.lines(why)).replaceFirst("^Error: ", "")
+                            + ". Please report it, with log.txt, which holds its trace");
             context.inputIssues().add(issue);
             context.monitor().warning("Warning: " + issue.line());
         });
@@ -250,6 +253,11 @@ public final class InSilicoPcrPipeline {
         }
     }
 
+    /**
+     * The failure of a run that has no sample left to analyse, in one place for the input check and for the
+     * reads' step. It said "every input file is faulty", which a file of long reads, or two samples with one
+     * name, is not.
+     */
     static PipelineException noSampleLeft(PipelineConfig config) {
         return new PipelineException("No sample of " + config.inputsText() + " can be analysed: every sample is left out"
                 + " (each is named in a warning above)");

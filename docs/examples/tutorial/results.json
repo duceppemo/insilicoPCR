@@ -1,14 +1,15 @@
 {
   "schema": "insilicoPCR/results/1",
   "run": {
-    "version": "3.0.0",
-    "date": "2026-12-01T23:17:34Z",
+    "version": "3.1.0",
+    "date": "2026-12-06T00:22:38Z",
     "settings": {
       "Input": "/data/tutorial/tutorial_input",
       "Primer file": "/data/tutorial/listeria_assays.fasta",
       "Output folder": "/data/tutorial/tutorial_results",
       "Primer and probe sites (--anneal-temp, --tm-margin, --na, --mg, --dntp, --oligo-conc)": "site Tm at least 55 °C (60 - 5); 50 mM Na+, 3 mM Mg2+, 0.8 mM dNTP, 250 nM oligo; assays at their own annealing temperature (ta=): hly702 55, hlyQ 60 °C",
       "3' window / max penalty (--3p-window / --3p-penalty)": "5 / 0",
+      "3' flag line (--3p-flag-penalty)": "3: a product the 3' rule alone refuses, up to that 3' penalty, is listed as a 3' mismatch, neither positive nor negative",
       "Product length (--min-length to --max-length)": "0 to 5000 bp",
       "Search for primer sites": "the program's own",
       "Threads (-t)": "8",
@@ -170,7 +171,8 @@
       "ProbeDetected": null,
       "ReadsSupporting": null,
       "ReadsInformative": null,
-      "Minority": false
+      "Minority": false,
+      "ThreePrimePenalty": null
     },
     {
       "Sample": "SRR17090570",
@@ -201,7 +203,8 @@
       "ProbeDetected": true,
       "ReadsSupporting": 4,
       "ReadsInformative": 6,
-      "Minority": false
+      "Minority": false,
+      "ThreePrimePenalty": null
     },
     {
       "Sample": "lmono_EGDe",
@@ -232,7 +235,8 @@
       "ProbeDetected": null,
       "ReadsSupporting": null,
       "ReadsInformative": null,
-      "Minority": false
+      "Minority": false,
+      "ThreePrimePenalty": null
     },
     {
       "Sample": "lmono_EGDe",
@@ -263,7 +267,8 @@
       "ProbeDetected": true,
       "ReadsSupporting": null,
       "ReadsInformative": null,
-      "Minority": false
+      "Minority": false,
+      "ThreePrimePenalty": null
     }
   ],
   "no_product": [
@@ -307,16 +312,16 @@
       "Sample": "linnocua_CLIP11262",
       "Assay": "hly702",
       "Oligo": "hly702-F",
-      "Reason": "no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty) (2 mismatches and indels); another site comes nearer to being accepted: it melts at 49.9 °C (NC_003212.1:506718-506735(+))",
+      "Reason": "no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty), within the flag line 3 (--3p-flag-penalty): reaching the Tm needed, it would give a 3' mismatch, not a product that counts (2 mismatches and indels); it melts at 43.5 °C; another site comes nearer to being accepted: it melts at 49.9 °C (NC_003212.1:506718-506735(+))",
       "BestSite": "NC_003212.1:2151887-2151904(-)",
-      "BestSiteTm": null,
+      "BestSiteTm": 43.5,
       "NeededTm": 50.0
     },
     {
       "Sample": "linnocua_CLIP11262",
       "Assay": "hly702",
       "Oligo": "hly702-R",
-      "Reason": "no site reaches 50 °C; the best melts at 43.8 °C (3 mismatches and indels); another site comes nearer to being accepted: it melts at 45.4 °C (NC_003212.1:1453706-1453722(-))",
+      "Reason": "no site reaches 50 °C; the best melts at 43.8 °C (3 mismatches and indels); another site comes nearer to being accepted: it melts at 45.4 °C (NC_003212.1:1453706-1453722(-)); its only accepted sites fail the 3' rule, kept by the flag line 3 (--3p-flag-penalty) as 3' mismatches, and give no product: the best melts at 53.1 °C (NC_003212.1:968531-968548(+))",
       "BestSite": "NC_003212.1:567894-567911(-)",
       "BestSiteTm": 43.8,
       "NeededTm": 50.0
@@ -334,9 +339,9 @@
       "Sample": "linnocua_CLIP11262",
       "Assay": "hlyQ",
       "Oligo": "hlyQ-R",
-      "Reason": "no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty) (5 mismatches and indels)",
+      "Reason": "no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0 (--3p-penalty), within the flag line 3 (--3p-flag-penalty): reaching the Tm needed, it would give a 3' mismatch, not a product that counts (5 mismatches and indels); it melts at 49.6 °C",
       "BestSite": "NC_003212.1:1147680-1147702(-)",
-      "BestSiteTm": null,
+      "BestSiteTm": 49.6,
       "NeededTm": 55.0
     }
   ],

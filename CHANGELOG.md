@@ -16,6 +16,12 @@
   run gives the products and calls of 3.0. `--3p-flag-penalty 3` (the
   window's **3' flag line**) gives the call as in 3.1.0; `3p=strict` keeps
   its meaning when the flag line is on.
+- **The `three-prime` call is experimental, and its removal is planned for
+  3.2** unless a data set that can judge it is found first. The search
+  finds its sites only best-effort (it looks a primer up by its last bases,
+  those that mismatch in such a site), and the published results that could
+  judge it are few. What stays: `no_product.tsv` says when the 3' rule alone
+  refuses a site, with the site's Tm (since 3.1).
 
 ## 3.1.0 (2026-12-05)
 

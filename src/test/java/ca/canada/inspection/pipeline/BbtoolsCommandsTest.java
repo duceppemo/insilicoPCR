@@ -3,6 +3,7 @@ package ca.canada.inspection.pipeline;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -143,15 +144,25 @@ class BbtoolsCommandsTest {
     }
 
     @Test
-    void aBbtoolsOf4006OrLaterAssemblesAsBeforeItsNewDefaults() {
+    void aTadpoleWithAssemblyDefaultsOfItsOwnAssemblesAsBefore(@TempDir Path dir) throws java.io.IOException {
         // 40.06 changed Tadpole's assembly by default; assemblydefaults=f keeps 40.05's. An older Tadpole stops on
-        // the option, so it is given only to 40.06 and later, and not when the version is unknown.
-        assertFalse(BbtoolsCommands.hasAssemblyDefaults("40.05"));
-        assertFalse(BbtoolsCommands.hasAssemblyDefaults("39.80"));
-        assertFalse(BbtoolsCommands.hasAssemblyDefaults("unknown"));
-        assertTrue(BbtoolsCommands.hasAssemblyDefaults("40.06"));
-        assertTrue(BbtoolsCommands.hasAssemblyDefaults("40.10"));
-        assertTrue(BbtoolsCommands.hasAssemblyDefaults("41.00"));
+        // the option, so it is given only where the class that reads it is: in a jar, or in a folder of classes.
+        Path classes = Files.createDirectories(dir.resolve("current/assemble"));
+        assertFalse(RuntimeDependencies.holds(classes.getParent()));
+        Files.writeString(classes.resolve("TadpoleAssemblyPolicy.class"), "");
+        assertTrue(RuntimeDependencies.holds(classes.getParent()));
+        Path older = dir.resolve("older.jar");
+        Path newer406 = dir.resolve("newer.jar");
+        try (java.util.zip.ZipOutputStream jar = new java.util.zip.ZipOutputStream(Files.newOutputStream(older))) {
+            jar.putNextEntry(new java.util.zip.ZipEntry("assemble/Tadpole.class"));
+        }
+        try (java.util.zip.ZipOutputStream jar = new java.util.zip.ZipOutputStream(Files.newOutputStream(newer406))) {
+            jar.putNextEntry(new java.util.zip.ZipEntry(RuntimeDependencies.ASSEMBLY_POLICY_CLASS));
+        }
+        assertFalse(RuntimeDependencies.holds(older));
+        assertTrue(RuntimeDependencies.holds(newer406));
+        assertFalse(RuntimeDependencies.holds(dir.resolve("missing.jar")));
+        assertFalse(RuntimeDependencies.holds(Files.writeString(dir.resolve("empty.jar"), "")));
 
         List<String> newer = new BbtoolsCommands("java", Path.of("bbtools.jar"), 6, 4, true)
                 .assemble(Path.of("in.fq.gz"), Path.of("out.fasta"), new TadpoleOptions(31, 2, 1, 60)).arguments();

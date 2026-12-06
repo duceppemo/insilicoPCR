@@ -61,13 +61,43 @@ public record RuntimeDependencies(AppPaths.RuntimeLayout layout) {
         return VERSIONS.computeIfAbsent(bbtools, ignored -> "BBTools "
                 + firstMatch(List.of(javaCommand(), "-cp", bbtools, "jgi.BBDuk", "--version"),
                 "BBTools version ([0-9.]+)", 20)
-                + ", Java " + Runtime.version() + " (" + System.getProperty("java.vendor", "?") + ")");
+                + ", Java " + Runtime.version() + " (" + System.getProperty("java.vendor", "?") + ")"
+                + (tadpoleHasAssemblyDefaults() ? ", Tadpole assembling as up to 40.05 (assemblydefaults=f)" : ""));
     }
 
-    /** The version of BBTools, as it says it ({@code 40.06}), or {@code unknown}: from {@link #versions}. */
-    public String bbtoolsVersion() {
-        java.util.regex.Matcher found = java.util.regex.Pattern.compile("^BBTools ([0-9][0-9.]*),").matcher(versions());
-        return found.find() ? found.group(1) : "unknown";
+    /**
+     * The class of Tadpole that reads {@code assemblydefaults} (BBTools 40.06): where it is, Tadpole assembles by
+     * default otherwise than up to 40.05, and takes {@code assemblydefaults=f} to assemble as before; where it is not,
+     * Tadpole stops on that option ("Unknown parameter").
+     */
+    static final String ASSEMBLY_POLICY_CLASS = "assemble/TadpoleAssemblyPolicy.class";
+
+    /** {@link #tadpoleHasAssemblyDefaults} by the BBTools class path it was asked of. */
+    private static final java.util.Map<Path, Boolean> ASSEMBLY_DEFAULTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Whether this BBTools' Tadpole has assembly defaults of its own, to be turned off ({@code assemblydefaults=f}):
+     * read from its classes, not from the version BBDuk prints, so that a BBTools slow to answer, or one that prints
+     * its version otherwise, is not given the other assembly unsaid. Tested with 40.04 to 40.06.
+     */
+    public boolean tadpoleHasAssemblyDefaults() {
+        return ASSEMBLY_DEFAULTS.computeIfAbsent(bbtoolsClassPath(), RuntimeDependencies::holds);
+    }
+
+    /**
+     * Whether the BBTools classes at {@code classes} (a jar, or a folder of classes) hold the assembly policy; false
+     * for a jar that cannot be read.
+     */
+    static boolean holds(Path classes) {
+        if (Files.isDirectory(classes)) {
+            return Files.isRegularFile(classes.resolve(ASSEMBLY_POLICY_CLASS));
+        }
+        try (java.util.zip.ZipFile jar = new java.util.zip.ZipFile(classes.toFile())) {
+            return jar.getEntry(ASSEMBLY_POLICY_CLASS) != null;
+        } catch (java.io.IOException e) {
+            // A jar that cannot be read cannot run BBTools either, which then says so: no option for it.
+            return false;
+        }
     }
 
     /** The first group of {@code pattern} in what {@code command} prints within {@code seconds}, or "unknown". */

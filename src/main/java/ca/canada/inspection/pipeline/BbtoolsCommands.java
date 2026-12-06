@@ -14,29 +14,17 @@ import java.util.Objects;
  * @param bbtoolsClassPath BBTools' classes: {@code bbtools.jar}, or an installed BBTools' {@code current} folder
  * @param childMemoryGiB heap given to each BBTools child process
  * @param threads        threads given to each BBTools child process
+ * @param previousAssemblyDefaults whether Tadpole's assembly is given {@code assemblydefaults=f}: its classes have
+ *                       assembly defaults of their own (BBTools 40.06), turned off to assemble as up to 40.05
  */
 record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemoryGiB, int threads,
                        boolean previousAssemblyDefaults) {
 
-    /** Commands for a BBTools older than 40.06, whose Tadpole has one way to assemble. */
+    /** Commands that give Tadpole no {@code assemblydefaults} (a BBTools older than 40.06, or the tests). */
     BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemoryGiB, int threads) {
         this(javaCommand, bbtoolsClassPath, childMemoryGiB, threads, false);
     }
 
-    /**
-     * Whether a BBTools of {@code version} ({@code 40.06}) changed Tadpole's assembly by default and takes
-     * {@code assemblydefaults=f} to assemble as before: 40.06 and later. False for {@code unknown}: an older
-     * Tadpole stops on the option ("Unknown parameter").
-     */
-    static boolean hasAssemblyDefaults(String version) {
-        java.util.regex.Matcher number = java.util.regex.Pattern.compile("([0-9]+)\\.([0-9]+)").matcher(version);
-        if (!number.lookingAt()) {
-            return false;
-        }
-        int major = Integer.parseInt(number.group(1));
-        int minor = Integer.parseInt(number.group(2));
-        return major > 40 || major == 40 && minor >= 6;
-    }
     /**
      * Makes BBDuk and BBMerge write reads in the order they read them. With several threads
      * they otherwise write them as each thread finishes, a different order every run, and
@@ -96,7 +84,7 @@ record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemor
     /** Commands for the bundled BBTools, each child with this heap and these threads. */
     static BbtoolsCommands of(RuntimeDependencies dependencies, int childMemoryGiB, int threads) {
         return new BbtoolsCommands(dependencies.javaCommand(), dependencies.bbtoolsClassPath(), childMemoryGiB, threads,
-                hasAssemblyDefaults(dependencies.bbtoolsVersion()));
+                dependencies.tadpoleHasAssemblyDefaults());
     }
 
     /** Whether a BBTools child stopped because it ran out of memory. */
@@ -335,11 +323,13 @@ record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemor
      * 41 of them, and 13 of 1,159 circles came out turned. The contigs were those of {@code threads=1} on every
      * run tried (9 of 9), in 112 s rather than 305 on 9.7 million baited reads, 43 rather than 86 on 1.7 million.
      *
-     * <p>BBTools 40.06 assembles by default with a postpass on branches and a fusion of contigs across k-mer
-     * lengths; {@code assemblydefaults=f} keeps the assembly of 40.05. On the same baited reads it gives the contigs
-     * of 40.05 byte for byte; the new assembly left the benchmark's 944 read cases as they were, and on 48 Brucella
-     * read sets put 10 more products on contigs and changed one call of 192. Kept as before until a release decides
-     * otherwise.
+     * <p>BBTools 40.06's Tadpole assembles by default with a postpass on branches (a network of its own), a gate on
+     * the coverage of the first merges and other defaults ({@code retainshortcontigs=t trimends=0 trimcircular=f
+     * ...}); {@code assemblydefaults=f} turns them off (at one k, as here, its defaults across k-mer lengths do not
+     * apply). With it the contigs are those of 40.05: byte for byte on the same baited reads, and the same 95 products
+     * of 48 Brucella read sets. The new assembly gave the same results on the benchmark's reads (6 assemblies of
+     * simulated reads), and on the 48 Brucella read sets 18 more products on contigs: 8 the reads had given, 10 new
+     * 3' mismatches; one call of 192 changed. Kept as before until a release decides otherwise.
      */
     Command assemble(Path reads, Path output, TadpoleOptions tadpole) {
         Path directory = directoryOf(output);

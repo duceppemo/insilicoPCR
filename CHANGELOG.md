@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changes (3.1.1)
+
+- **BBTools 40.06** (was 40.05) in the portable ZIPs (#182). Its Tadpole
+  assembles by default with a postpass on branches and a fusion of contigs
+  across k-mer lengths. The mini-assembly keeps the assembly of 40.05: the
+  program gives Tadpole `assemblydefaults=f` when the BBTools it runs is
+  40.06 or later (an older Tadpole refuses the option; the ZIP without a
+  runtime and Bioconda's package take 40.04 or later). On the same baited
+  reads the contigs are those of 40.05, byte for byte. The new assembly was
+  tested apart: the benchmark's 944 read cases (standard tier, full tier's
+  reads) gave the same results with it; on 48 *Brucella* read sets it put
+  10 more products on contigs, most of them called from reads before, and
+  changed one call of 192. `resources/` and `networks/` follow the release
+  (its Tadpole looks for its networks there).
+
 ## 3.1.0 (2026-12-05)
 
 The summary of this release, and what to change when coming from 3.0.0, is

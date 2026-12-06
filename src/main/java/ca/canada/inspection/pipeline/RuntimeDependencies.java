@@ -64,6 +64,12 @@ public record RuntimeDependencies(AppPaths.RuntimeLayout layout) {
                 + ", Java " + Runtime.version() + " (" + System.getProperty("java.vendor", "?") + ")");
     }
 
+    /** The version of BBTools, as it says it ({@code 40.06}), or {@code unknown}: from {@link #versions}. */
+    public String bbtoolsVersion() {
+        java.util.regex.Matcher found = java.util.regex.Pattern.compile("^BBTools ([0-9][0-9.]*),").matcher(versions());
+        return found.find() ? found.group(1) : "unknown";
+    }
+
     /** The first group of {@code pattern} in what {@code command} prints within {@code seconds}, or "unknown". */
     static String firstMatch(List<String> command, String pattern, int seconds) {
         try {

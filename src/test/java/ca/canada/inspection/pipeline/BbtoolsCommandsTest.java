@@ -143,6 +143,29 @@ class BbtoolsCommandsTest {
     }
 
     @Test
+    void aBbtoolsOf4006OrLaterAssemblesAsBeforeItsNewDefaults() {
+        // 40.06 changed Tadpole's assembly by default; assemblydefaults=f keeps 40.05's. An older Tadpole stops on
+        // the option, so it is given only to 40.06 and later, and not when the version is unknown.
+        assertFalse(BbtoolsCommands.hasAssemblyDefaults("40.05"));
+        assertFalse(BbtoolsCommands.hasAssemblyDefaults("39.80"));
+        assertFalse(BbtoolsCommands.hasAssemblyDefaults("unknown"));
+        assertTrue(BbtoolsCommands.hasAssemblyDefaults("40.06"));
+        assertTrue(BbtoolsCommands.hasAssemblyDefaults("40.10"));
+        assertTrue(BbtoolsCommands.hasAssemblyDefaults("41.00"));
+
+        List<String> newer = new BbtoolsCommands("java", Path.of("bbtools.jar"), 6, 4, true)
+                .assemble(Path.of("in.fq.gz"), Path.of("out.fasta"), new TadpoleOptions(31, 2, 1, 60)).arguments();
+        assertEquals(List.of("buildthreads=1", "ways=31", "assemblydefaults=f", "k=31"),
+                newer.subList(newer.indexOf("buildthreads=1"), newer.indexOf("k=31") + 1));
+        assertFalse(commands.assemble(Path.of("in.fq.gz"), Path.of("out.fasta"), new TadpoleOptions(31, 2, 1, 60))
+                .arguments().contains("assemblydefaults=f"));
+        // Only the assembly: the read extension's Tadpole (mode=extend) is unchanged in 40.06.
+        assertFalse(new BbtoolsCommands("java", Path.of("bbtools.jar"), 6, 4, true)
+                .extend(Path.of("s.fa"), List.of(Path.of("r.fq.gz")), Path.of("e.fa"), 31, 500)
+                .arguments().contains("assemblydefaults=f"));
+    }
+
+    @Test
     void defaultTadpoleSettingsKeepShortContigs() {
         // Tadpole's own mincontig=500 drops contigs spanning short amplicons (#7).
         assertEquals(List.of("k=31", "mincountseed=2", "mincov=1", "mincontig=60"),

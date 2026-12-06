@@ -69,7 +69,7 @@ Each portable release includes:
 - insilicoPCR
 - OpenJDK 25 (LTS) runtime
 - JavaFX 27.0.1 runtime
-- BBTools/BBMap 40.05 (BBDuk, BBMerge and Tadpole, used in FASTQ mode)
+- BBTools/BBMap 40.06 (BBDuk, BBMerge and Tadpole, used in FASTQ mode)
 - platform launcher script
 
 No separate Java, JavaFX or BBMap installation is required (up to 2.x the ZIPs also held NCBI BLAST+; since 3.0 insilicoPCR finds primer sites itself). Their versions are in `VERSIONS.txt` (Linux ZIP since 0.15.3, Windows ZIP since 2.1), and each run writes them in `log.txt` and in the HTML report's run details (`Tools:`). Their licenses are in `THIRD-PARTY-NOTICES.md` and `third_party/`.
@@ -106,10 +106,10 @@ Since 1.0.1, each release also has `insilicoPCR-<version>-linux-x64-no-runtime.z
 | Program | Version | Found as |
 |---|---|---|
 | Java | 25 or later | `JAVA_HOME`, or `java` on `PATH` |
-| BBTools | 40.04 and 40.05 tested | `bbduk.sh` on `PATH`; its classes in `bbtools.jar` or `current/` beside it, links followed |
+| BBTools | 40.04 to 40.06 tested (40.06 and later assemble as 40.05 did: the program gives Tadpole `assemblydefaults=f`) | `bbduk.sh` on `PATH`; its classes in `bbtools.jar` or `current/` beside it, links followed |
 
 ```bash
-conda create -n insilicopcr -c conda-forge -c bioconda 'openjdk=25' 'bbmap=40.05'
+conda create -n insilicopcr -c conda-forge -c bioconda 'openjdk=25' 'bbmap=40.06'
 conda activate insilicopcr
 unzip insilicoPCR-<version>-linux-x64-no-runtime.zip
 insilicoPCR-<version>-linux-x64-no-runtime/run-insilicoPCR.sh --version

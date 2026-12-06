@@ -14,7 +14,7 @@ are bundled unchanged in `src/main/resources/thermo/primer3_config/`.
 
 | Component | Version | Used for | License | Text | Source |
 |---|---|---|---|---|---|
-| BBTools (BBDuk, BBMerge, Tadpole) | 40.05 | baiting, merging and assembling reads (FASTQ input) | BSD-style license of the Lawrence Berkeley National Laboratory | `third_party/BBTools/license.txt` | https://sourceforge.net/projects/bbmap/ |
+| BBTools (BBDuk, BBMerge, Tadpole) | 40.06 | baiting, merging and assembling reads (FASTQ input) | BSD-style license of the Lawrence Berkeley National Laboratory | `third_party/BBTools/license.txt` | https://sourceforge.net/projects/bbmap/ |
 | OpenJFX (JavaFX base, controls, graphics) | 27.0.1 | the application's window and the synthetic gel | GNU General Public License version 2, with the Classpath Exception; third-party components of javafx.graphics under their own licenses | `third_party/OpenJFX/` (`LICENSE`, `ASSEMBLY_EXCEPTION`, `ADDITIONAL_LICENSE_INFO`, `javafx.graphics/*.md`) | https://github.com/openjdk/jfx27u/tree/27.0.1-ga |
 | Eclipse Temurin JDK (OpenJDK) | 25 (LTS) | the Java runtime the launchers use | GNU General Public License version 2, with the Classpath Exception; third-party components under their own licenses | `runtime/linux/jdk/legal/`, `runtime/windows/jdk/legal/` | https://adoptium.net/ |
 | Apache Commons CLI | 1.8.0 | the command line | Apache License 2.0 | `META-INF/LICENSE.txt` and `NOTICE.txt` inside `lib/commons-cli-1.8.0.jar` | https://commons.apache.org/proper/commons-cli/ |

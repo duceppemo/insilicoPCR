@@ -15,7 +15,28 @@ import java.util.Objects;
  * @param childMemoryGiB heap given to each BBTools child process
  * @param threads        threads given to each BBTools child process
  */
-record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemoryGiB, int threads) {
+record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemoryGiB, int threads,
+                       boolean previousAssemblyDefaults) {
+
+    /** Commands for a BBTools older than 40.06, whose Tadpole has one way to assemble. */
+    BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemoryGiB, int threads) {
+        this(javaCommand, bbtoolsClassPath, childMemoryGiB, threads, false);
+    }
+
+    /**
+     * Whether a BBTools of {@code version} ({@code 40.06}) changed Tadpole's assembly by default and takes
+     * {@code assemblydefaults=f} to assemble as before: 40.06 and later. False for {@code unknown}: an older
+     * Tadpole stops on the option ("Unknown parameter").
+     */
+    static boolean hasAssemblyDefaults(String version) {
+        java.util.regex.Matcher number = java.util.regex.Pattern.compile("([0-9]+)\\.([0-9]+)").matcher(version);
+        if (!number.lookingAt()) {
+            return false;
+        }
+        int major = Integer.parseInt(number.group(1));
+        int minor = Integer.parseInt(number.group(2));
+        return major > 40 || major == 40 && minor >= 6;
+    }
     /**
      * Makes BBDuk and BBMerge write reads in the order they read them. With several threads
      * they otherwise write them as each thread finishes, a different order every run, and
@@ -74,7 +95,8 @@ record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemor
 
     /** Commands for the bundled BBTools, each child with this heap and these threads. */
     static BbtoolsCommands of(RuntimeDependencies dependencies, int childMemoryGiB, int threads) {
-        return new BbtoolsCommands(dependencies.javaCommand(), dependencies.bbtoolsClassPath(), childMemoryGiB, threads);
+        return new BbtoolsCommands(dependencies.javaCommand(), dependencies.bbtoolsClassPath(), childMemoryGiB, threads,
+                hasAssemblyDefaults(dependencies.bbtoolsVersion()));
     }
 
     /** Whether a BBTools child stopped because it ran out of memory. */
@@ -312,6 +334,12 @@ record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemor
      * contigs the same, as Tadpole's help says), into tables of {@code ways=31}: on 16 threads Tadpole made
      * 41 of them, and 13 of 1,159 circles came out turned. The contigs were those of {@code threads=1} on every
      * run tried (9 of 9), in 112 s rather than 305 on 9.7 million baited reads, 43 rather than 86 on 1.7 million.
+     *
+     * <p>BBTools 40.06 assembles by default with a postpass on branches and a fusion of contigs across k-mer
+     * lengths; {@code assemblydefaults=f} keeps the assembly of 40.05. On the same baited reads it gives the contigs
+     * of 40.05 byte for byte; the new assembly left the benchmark's 944 read cases as they were, and on 48 Brucella
+     * read sets put 10 more products on contigs and changed one call of 192. Kept as before until a release decides
+     * otherwise.
      */
     Command assemble(Path reads, Path output, TadpoleOptions tadpole) {
         Path directory = directoryOf(output);
@@ -323,6 +351,9 @@ record BbtoolsCommands(String javaCommand, Path bbtoolsClassPath, int childMemor
                 "threads=" + threads,
                 "buildthreads=1",
                 "ways=31"));
+        if (previousAssemblyDefaults) {
+            arguments.add("assemblydefaults=f");
+        }
         arguments.addAll(tadpole.arguments());
         return new Command(directory, arguments);
     }

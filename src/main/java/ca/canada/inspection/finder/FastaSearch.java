@@ -46,6 +46,18 @@ public final class FastaSearch {
      */
     public static List<Found> search(Path fasta, Map<String, Integer> circles, SiteFinder finder, int threads)
             throws IOException {
+        return search(fasta, circles, finder, threads, finder::scan);
+    }
+
+    /**
+     * {@link #search}, with the scans made by {@code newScan} (a test makes one that fails). A task that fails,
+     * with an exception or an {@link Error} such as {@code OutOfMemoryError}, ends the search with that failure
+     * once the reader sees it, at the latest before it reads the next sequence: the reader does not wait for a
+     * permit a failed task would never give back (#185).
+     */
+    static List<Found> search(Path fasta, Map<String, Integer> circles, SiteFinder finder, int threads,
+                              java.util.function.Function<SiteFinder.Nearest, SiteFinder.Scan> newScan)
+            throws IOException {
         List<String> ids = new ArrayList<>();
         // Each sequence's length when it is a circle, 0 when it is not.
         List<Integer> circleLengths = new ArrayList<>();
@@ -61,6 +73,8 @@ public final class FastaSearch {
         });
         // No more sequences in memory than the threads can search: the reader waits for them.
         Semaphore inFlight = new Semaphore(Math.max(1, threads) * 4);
+        // The first failure of a task, which the reader stops on.
+        java.util.concurrent.atomic.AtomicReference<Throwable> failed = new java.util.concurrent.atomic.AtomicReference<>();
         try {
             try (FastaScanner scanner = new FastaScanner(List.of(fasta))) {
                 String header = scanner.nextHeader(null);
@@ -80,6 +94,7 @@ public final class FastaSearch {
                     if (length == 0) {
                         continue;
                     }
+                    stopOn(failed.get());
                     byte[] sequence = bases.copy(length);
                     // The oligos looked for between the sites of others (probes) come once those are known: in the
                     // task of a sequence searched in one piece, in a task after the others for a longer one.
@@ -87,14 +102,15 @@ public final class FastaSearch {
                     for (int from = 0; from < length; from += CHUNK) {
                         int start = from;
                         int end = Math.min(length, from + CHUNK);
-                        inFlight.acquireUninterruptibly();
+                        acquire(inFlight, failed);
                         tasks.add(pool.submit(() -> {
-                            SiteFinder.Scan scan = idle.poll();
-                            if (scan == null) {
-                                scan = finder.scan(nearest);
-                                scans.add(scan);
-                            }
+                            SiteFinder.Scan scan = null;
                             try {
+                                scan = idle.poll();
+                                if (scan == null) {
+                                    scan = newScan.apply(nearest);
+                                    scans.add(scan);
+                                }
                                 List<Candidate> sites = new ArrayList<>();
                                 scan.scan(sequence, length, circular, number, start, end, sites::add);
                                 if (whole && finder.hasInner()) {
@@ -103,9 +119,15 @@ public final class FastaSearch {
                                     sites.addAll(between);
                                 }
                                 return sites;
+                            } catch (Throwable failure) {
+                                failed.compareAndSet(null, failure);
+                                throw failure;
                             } finally {
-                                idle.add(scan);
+                                // The permit first: giving the scan back allocates, and may fail too.
                                 inFlight.release();
+                                if (scan != null) {
+                                    idle.add(scan);
+                                }
                             }
                         }));
                     }
@@ -114,7 +136,7 @@ public final class FastaSearch {
                         // of its sequence are done or being searched by other threads, and it waits for no task
                         // still in the queue.
                         List<Future<List<Candidate>>> pieces = List.copyOf(tasks);
-                        inFlight.acquireUninterruptibly();
+                        acquire(inFlight, failed);
                         tasks.add(pool.submit(() -> {
                             SiteFinder.Scan scan = null;
                             try {
@@ -124,17 +146,20 @@ public final class FastaSearch {
                                 }
                                 scan = idle.poll();
                                 if (scan == null) {
-                                    scan = finder.scan(nearest);
+                                    scan = newScan.apply(nearest);
                                     scans.add(scan);
                                 }
                                 List<Candidate> between = new ArrayList<>();
                                 scan.between(sequence, length, circular, number, sites, between::add);
                                 return between;
+                            } catch (Throwable failure) {
+                                failed.compareAndSet(null, failure);
+                                throw failure;
                             } finally {
+                                inFlight.release();
                                 if (scan != null) {
                                     idle.add(scan);
                                 }
-                                inFlight.release();
                             }
                         }));
                     }
@@ -197,10 +222,36 @@ public final class FastaSearch {
             Thread.currentThread().interrupt();
             throw new IOException("Interrupted while searching for primer sites", e);
         } catch (ExecutionException e) {
-            if (e.getCause() instanceof RuntimeException failure) {
-                throw failure;
+            stopOn(e.getCause());
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * A permit to have one more piece in memory, waiting for one while no task has failed: a failed task's
+     * failure is thrown instead.
+     */
+    private static void acquire(Semaphore inFlight, java.util.concurrent.atomic.AtomicReference<Throwable> failed)
+            throws IOException {
+        try {
+            while (!inFlight.tryAcquire(100, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                stopOn(failed.get());
             }
-            throw new IllegalStateException(e.getCause());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while searching for primer sites", e);
+        }
+        stopOn(failed.get());
+    }
+
+    /** Throws {@code failure} as it is, an exception or an {@link Error}; nothing when it is {@code null}. */
+    private static void stopOn(Throwable failure) throws IOException {
+        switch (failure) {
+            case null -> { }
+            case RuntimeException exception -> throw exception;
+            case Error error -> throw error;
+            case IOException exception -> throw exception;
+            default -> throw new IllegalStateException(failure);
         }
     }
 

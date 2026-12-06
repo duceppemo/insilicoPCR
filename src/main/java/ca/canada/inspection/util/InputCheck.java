@@ -620,6 +620,11 @@ public final class InputCheck {
                 pending.put(file, pool.submit(() -> check(file, depth)));
             }
             for (Map.Entry<Path, Future<FileFault>> entry : pending.entrySet()) {
+                // Future.get() of a task already done returns without looking at the interrupt: a run cancelled
+                // while its files were checked fast would go on (a test failed so, now and then, on CI).
+                if (Thread.interrupted()) {
+                    throw new InterruptedException();
+                }
                 faults.put(entry.getKey(), entry.getValue().get());
             }
         } catch (InterruptedException e) {

@@ -411,7 +411,7 @@ Since 3.0, every run that finishes writes `run.json` beside its reports: what th
 | `version`, `date` | The version that made the run, and when its reports were written: the same `date` as in `results.json` |
 | `command` | The arguments of the command line, a list, as they were given (relative paths as typed, without the program's own name); `null` for a run of the application |
 | `settings` | The run's settings, as in `results.json`: for people |
-| `tools` | The programs the run used and their versions, as one text (`BBTools 40.05, Java 25.0.5.1+2-LTS (Eclipse Adoptium)`) |
+| `tools` | The programs the run used and their versions, as one text (`BBTools 40.06, Java 25.0.5.1+2-LTS (Eclipse Adoptium), Tadpole assembling as up to 40.05 (assemblydefaults=f)`; the last part since 3.1.1, when the program gives Tadpole that option) |
 | `primers` | The primer file: its full `path`, its `size` in bytes, when it was last `modified`, and its `sha256` (lower-case hexadecimal, of the file's bytes: of the compressed file when it is gzipped), all taken as the run read it. The primer file decides every result: its checksum says which one a run used, whatever became of the file since |
 | `inputs` | The inputs given (`-i`), as full paths: a list, of one or more (several since 3.0), in the order given |
 | `samples` | Each sample: its `name`, its `status` (`analysed` or `not-analysed`), and its `files`, each with its full `path`, its `size` and when it was last `modified`. They are as the files were when the run ended, not when it read them. No checksum: a set of reads is tens of gigabytes, and reading it once more would cost minutes a sample. The samples analysed come first, in the order they were run, then those left out |

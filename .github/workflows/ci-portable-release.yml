@@ -193,12 +193,18 @@ jobs:
           if-no-files-found: error
 
   conda-check:
-    name: ZIP without a runtime, on conda's tools
+    name: ZIP without a runtime, on conda's tools (BBTools ${{ matrix.bbtools }})
     # The ZIP the Bioconda package is made from, run as a conda installation runs it: Java and
     # BBTools from conda-forge and Bioconda (BBTools' classes in a folder, not a jar), found on PATH.
+    # Twice: with the BBTools the portable ZIP bundles, and with 40.05, whose Tadpole has no
+    # assemblydefaults option (a 40.06 Tadpole is given it; an older one would stop on it).
     needs: [ linux-zip ]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        bbtools: [ bundled, '40.05' ]
 
     steps:
       - name: Checkout
@@ -222,7 +228,9 @@ jobs:
         shell: bash
         env:
           BBTOOLS: ${{ needs.linux-zip.outputs.bbtools }}
+          WANTED: ${{ matrix.bbtools }}
         run: |
+          if [ "$WANTED" != bundled ]; then BBTOOLS="$WANTED"; fi
           # The BBTools the portable ZIP bundles (its VERSIONS.txt), so that a change in conda's packages
           # does not fail a build, and a bundle replaced under runtime/ is tested here too; the Bioconda
           # recipe takes later ones too.

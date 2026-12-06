@@ -22,6 +22,30 @@
   those that mismatch in such a site), and the published results that could
   judge it are few. What stays: `no_product.tsv` says when the 3' rule alone
   refuses a site, with the site's Tm (since 3.1).
+- **BBTools 40.06** (was 40.05) in the portable ZIPs (#182). Its Tadpole
+  assembles by default with a postpass on branches and other new defaults.
+  The mini-assembly keeps the assembly of 40.05: the program gives Tadpole
+  `assemblydefaults=f` when its classes have those defaults (40.06; an older
+  Tadpole refuses the option, and the ZIP without a runtime and Bioconda's
+  package take 40.04 or later), and `log.txt`'s `Tools:` line says so. With
+  it the contigs are those of 40.05: byte for byte on the same baited reads,
+  and on 48 *Brucella* read sets the same products and calls. BBMerge 40.06
+  corrects its estimate of the errors in the overlap of two reads of
+  different lengths, and merges a few such pairs otherwise (53 pairs of 6
+  *Brucella* read sets; none where the mates are of one length): a count of
+  reads, the read a call names, and the reads extended can differ by a read
+  or two. There is no option to keep the old BBMerge. The new assembly was tested apart: the same results on
+  the benchmark's reads (6 assemblies of simulated reads); on the 48
+  *Brucella* read sets 18 more products on contigs (8 the reads had given,
+  10 new 3' mismatches) and one call of 192 changed. Releases before 3.1.1
+  run by conda with BBTools 40.06 assemble its new way: pin `bbmap=40.05` to
+  run them as tested.
+- `bbtools.jar` holds BBTools' classes only (21.6 MB): its own tests and
+  source files, which 40.06 doubled, are left out (the jar was 24 MB with
+  40.05, 49 MB with all of 40.06). `resources/` and `networks/` are those of
+  the release (the networks serve Tadpole's new assembly, which the program
+  does not use). The portable ZIPs grow about 22 MB.
+- CI runs the ZIP without a runtime on conda's BBTools 40.05 too.
 
 ## 3.1.0 (2026-12-05)
 

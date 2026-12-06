@@ -3,6 +3,7 @@ package ca.canada.inspection.pipeline;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -140,6 +141,39 @@ class BbtoolsCommandsTest {
         assertEquals(List.of("java", "-ea", "-Xmx6g", "-XX:+ExitOnOutOfMemoryError", "-cp", "bbtools.jar", "assemble.Tadpole",
                 "in=" + abs("second.fq.gz"), "out=" + abs("asm.fasta"), "overwrite=t", "threads=4", "buildthreads=1",
                 "ways=31", "k=25", "mincountseed=2", "mincov=1", "mincontig=80"), command);
+    }
+
+    @Test
+    void aTadpoleWithAssemblyDefaultsOfItsOwnAssemblesAsBefore(@TempDir Path dir) throws java.io.IOException {
+        // 40.06 changed Tadpole's assembly by default; assemblydefaults=f keeps 40.05's. An older Tadpole stops on
+        // the option, so it is given only where the class that reads it is: in a jar, or in a folder of classes.
+        Path classes = Files.createDirectories(dir.resolve("current/assemble"));
+        assertFalse(RuntimeDependencies.holds(classes.getParent()));
+        Files.writeString(classes.resolve("TadpoleAssemblyPolicy.class"), "");
+        assertTrue(RuntimeDependencies.holds(classes.getParent()));
+        Path older = dir.resolve("older.jar");
+        Path newer406 = dir.resolve("newer.jar");
+        try (java.util.zip.ZipOutputStream jar = new java.util.zip.ZipOutputStream(Files.newOutputStream(older))) {
+            jar.putNextEntry(new java.util.zip.ZipEntry("assemble/Tadpole.class"));
+        }
+        try (java.util.zip.ZipOutputStream jar = new java.util.zip.ZipOutputStream(Files.newOutputStream(newer406))) {
+            jar.putNextEntry(new java.util.zip.ZipEntry(RuntimeDependencies.ASSEMBLY_POLICY_CLASS));
+        }
+        assertFalse(RuntimeDependencies.holds(older));
+        assertTrue(RuntimeDependencies.holds(newer406));
+        assertFalse(RuntimeDependencies.holds(dir.resolve("missing.jar")));
+        assertFalse(RuntimeDependencies.holds(Files.writeString(dir.resolve("empty.jar"), "")));
+
+        List<String> newer = new BbtoolsCommands("java", Path.of("bbtools.jar"), 6, 4, true)
+                .assemble(Path.of("in.fq.gz"), Path.of("out.fasta"), new TadpoleOptions(31, 2, 1, 60)).arguments();
+        assertEquals(List.of("buildthreads=1", "ways=31", "assemblydefaults=f", "k=31"),
+                newer.subList(newer.indexOf("buildthreads=1"), newer.indexOf("k=31") + 1));
+        assertFalse(commands.assemble(Path.of("in.fq.gz"), Path.of("out.fasta"), new TadpoleOptions(31, 2, 1, 60))
+                .arguments().contains("assemblydefaults=f"));
+        // Only the assembly: the read extension's Tadpole (mode=extend) is unchanged in 40.06.
+        assertFalse(new BbtoolsCommands("java", Path.of("bbtools.jar"), 6, 4, true)
+                .extend(Path.of("s.fa"), List.of(Path.of("r.fq.gz")), Path.of("e.fa"), 31, 500)
+                .arguments().contains("assemblydefaults=f"));
     }
 
     @Test

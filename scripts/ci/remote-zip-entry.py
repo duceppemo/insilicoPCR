@@ -5,7 +5,7 @@
 
 The file is the entry named so, at any depth (VERSIONS.txt finds insilicoPCR-linux-x64/VERSIONS.txt).
 The monthly CI run reads the VERSIONS.txt of the latest release this way, a few kilobytes of a
-267 MB ZIP, to learn which Java and BBTools it bundles. Standard library only.
+265 MB ZIP, to learn which Java and BBTools it bundles. Standard library only.
 """
 import io
 import re

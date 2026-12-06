@@ -1305,7 +1305,7 @@ T01	set43	set43	positive	none	negative	false
 T02	set43	set43	positive	none	negative	false		
 T03	set43	set43	positive	none	negative	false		
 T04	set43	set43	positive	three-prime	withheld		three-prime	2
-T05	set43	set43	positive	none	negative	false		
+T05	set43	set43	positive	none	negative	false	refused-above-line	4
 T06	set43	set43	positive	none	negative	false		
 T07	set43	set43	positive	none	negative	false		
 T08	set43	set43	positive	none	negative	false		
@@ -1614,7 +1614,7 @@ T31	set52	set52+set56	negative	none	negative	false
 T01	set53	set53	negative	none	negative	false		
 T02	set53	set53	negative	none	negative	false		
 T03	set53	set53	negative	none	negative	false		
-T04	set53	set53	negative	none	negative	false		
+T04	set53	set53	negative	none	negative	false	refused-above-line	4
 T05	set53	set53	positive	none	negative	false		
 T06	set53	set53	negative	none	negative	false		
 T07	set53	set53	negative	none	negative	false		

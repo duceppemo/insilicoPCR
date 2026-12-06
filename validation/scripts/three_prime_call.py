@@ -4,9 +4,25 @@
     python3 -I validation/scripts/three_prime_call.py --truth truth.tsv --results out/results.json \\
                                                       --primers primers.fasta --out record/ [--label primary]
 
-For a run of a build that has the call (3.1.0 or later) on a data set whose truth table has the columns
-`sample`, `assay` and `lab_call` (`positive` or `negative`). Every pair of the truth table must have a call.
-`--primers` is the primer file of the run: assays that share a primer sequence are put in one group.
+For a run of a build that has the call (3.1.0 or later), with the flag line on (`--3p-flag-penalty` above
+`--3p-penalty`: the script stops otherwise), on a data set whose truth table has the columns `sample`, `assay` and
+`lab_call` (`positive` or `negative`). Every pair of the truth table must have a call. `--primers` is the primer file
+of the run: assays that share a primer sequence are put in one group. A primer's role is read as the program reads
+it: the letter after the last dash, alone or before an underscore (`a-F`, `a-F_2`).
+
+The kinds of pair:
+  three-prime         called `three-prime`; its 3' penalty is the highest `ThreePrimePenalty` of the products that
+                      make that call (of both primers, detected by the probe when the assay has one, not minority).
+  refused-above-line  called `none`, every forward and reverse primer of the pair with a row in `no_product.tsv`
+                      refused by the 3' rule alone (its site reaching the Tm needed), and at least one of them above
+                      the flag line; its 3' penalty is the highest of those above the line. A primer's row counts when
+                      its reason says the 3' rule alone refuses its best site above the line ("... and the flag line N
+                      (--3p-flag-penalty) ...; it melts at X °C, so the 3' rule alone refuses it"), or that its only
+                      accepted sites are flagged ones ("its only accepted sites fail the 3' rule, kept by the flag
+                      line ..." or "its only sites fail the 3' rule, kept by the flag line ...": they reach the Tm, the
+                      3' rule alone refuses them). A pair with a row of the probe, or of the assay as a whole, is not of
+                      this kind. Not counted either: a site whose 3' end runs past the end of the sequence ("not flagged:
+                      its 3' end runs past the end"), and an assay that declares 3p=strict (neither is above the line).
 
 Writes into the record folder:
   three_prime[_label].md          the tables
@@ -14,6 +30,7 @@ Writes into the record folder:
 """
 import argparse
 import csv
+import gzip
 import json
 import math
 import os
@@ -22,6 +39,15 @@ import re
 # A reason of no_product.tsv that says the 3' rule alone refuses the site (its Tm reached), and that the site is
 # above the flag line: NoProduct.flagLine and NoProduct.threePrimeAlone, 3.1.0.
 ALONE = "so the 3' rule alone refuses it"
+ONLY_FLAGGED = re.compile(r"its only (accepted )?sites fail the 3' rule, kept by the flag line \d+ \(--3p-flag-penalty\)")
+FLAG_SETTING = "3' flag line (--3p-flag-penalty)"
+ROLE = re.compile(r"^(.+)-([FRP])(_[^-]*)?$")
+
+
+def role_of(oligo):
+    """(assay, role letter) as PrimerId reads an ID, or (the ID, None) when it does not follow the convention."""
+    match = ROLE.match(oligo or "")
+    return (match.group(1), match.group(2)) if match else (oligo, None)
 ABOVE_LINE = re.compile(r"with a 3' penalty of (\d+), more than \d+ \(--3p-penalty\) and the flag line \d+ "
                         r"\(--3p-flag-penalty\)")
 
@@ -63,9 +89,9 @@ def primer_groups(path):
 
     by_sequence = {}
     for oligo, sequence in sequences.items():
-        assay = oligo.rsplit("-", 1)[0]
+        assay, role = role_of(oligo)
         find(assay)
-        if oligo.rsplit("-", 1)[-1] in ("F", "R"):
+        if role in ("F", "R"):
             by_sequence.setdefault(sequence, []).append(assay)
     for assays in by_sequence.values():
         for other in assays[1:]:
@@ -96,7 +122,8 @@ def classify(truth, results, groups):
         kind = ""
         if call["Call"] == "three-prime":
             flagged = [p["ThreePrimePenalty"] for p in products.get(key, [])
-                       if p.get("ThreePrimePenalty") is not None and p["Pairing"] == "designed"]
+                       if p.get("ThreePrimePenalty") is not None and p["Pairing"] == "designed"
+                       and p.get("ProbeDetected") is not False and not p.get("Minority")]
             if not flagged:
                 raise SystemExit("%s %s is called three-prime and has no flagged product of its pair" % key)
             penalty = max(flagged)
@@ -104,11 +131,13 @@ def classify(truth, results, groups):
         elif call["Call"] == "none":
             # Refused above the flag line: every primer of the pair with a row is refused by the 3' rule alone,
             # at a penalty above the line; the pair's penalty is the highest.
-            rows = [r for r in rejected.get(key, []) if r["Oligo"] and r["Oligo"].rsplit("-", 1)[-1] in ("F", "R")]
+            rows = [r for r in rejected.get(key, []) if role_of(r["Oligo"])[1] in ("F", "R")]
             others = [r for r in rejected.get(key, []) if r not in rows]
-            found = [ABOVE_LINE.search(r["Reason"] or "") for r in rows]
-            if rows and not others and all(found) and all(ALONE in r["Reason"] for r in rows):
-                penalty = max(int(m.group(1)) for m in found)
+            above = [ABOVE_LINE.search(r["Reason"] or "") for r in rows]
+            alone = [bool(a) and ALONE in r["Reason"] or bool(ONLY_FLAGGED.search(r["Reason"] or ""))
+                     for r, a in zip(rows, above)]
+            if rows and not others and all(alone) and any(above):
+                penalty = max(int(m.group(1)) for m in above if m)
                 kind = "refused-above-line"
         pairs.append({"sample": key[0], "assay": key[1], "group_of_assays": groups.get(key[1], key[1]),
                       "lab_call": row["lab_call"], "call": call["Call"], "group": call["Group"],
@@ -143,12 +172,13 @@ def section(lines, title, rows, groups_of):
     lines.append("Amplified on the gel: **%s**; groups of assays: %d, assays: %d." % (
         amplified(rows), len({p["group_of_assays"] for p in rows}), len({p["assay"] for p in rows})))
     lines.append("")
-    lines.append("| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays |")
-    lines.append("|---|---|---|---|")
+    lines.append("| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays | Assays |")
+    lines.append("|---|---|---|---|---|")
     for penalty in sorted({p["penalty"] for p in rows}):
         these = [p for p in rows if p["penalty"] == penalty]
-        lines.append("| %s | %d | %s | %d |" % (penalty, len(these), amplified(these),
-                                               len({p["group_of_assays"] for p in these})))
+        lines.append("| %s | %d | %s | %d | %d |" % (penalty, len(these), amplified(these),
+                                                    len({p["group_of_assays"] for p in these}),
+                                                    len({p["assay"] for p in these})))
     lines.append("")
     lines.append("By group of assays (assays sharing a primer):")
     lines.append("")
@@ -164,8 +194,8 @@ def section(lines, title, rows, groups_of):
     groups_of.update(p["group_of_assays"] for p in rows)
 
 
-def report(pairs, title):
-    lines = ["# " + title, ""]
+def report(pairs, title, flag_line):
+    lines = ["# " + title, "", "The run's flag line: %s." % flag_line, ""]
     lines.append("Every pair by the program's group and call, against the gel:")
     lines.append("")
     lines.append("| Group | Call | Gel positive | Gel negative |")
@@ -220,8 +250,17 @@ def main():
     args = parser.parse_args()
     with open(args.truth, encoding="utf-8", newline="") as handle:
         truth = list(csv.DictReader(handle, delimiter="\t"))
-    with open(args.results, encoding="utf-8") as handle:
+    with (gzip.open(args.results, "rt", encoding="utf-8") if args.results.endswith(".gz")
+          else open(args.results, encoding="utf-8")) as handle:
         results = json.load(handle)
+    settings = results["run"]["settings"]
+    flag_line = settings.get(FLAG_SETTING, "")
+    if not re.match(r"[1-9]", flag_line):
+        raise SystemExit("the run's flag line is off (%s: %r): the call cannot be judged on it"
+                         % (FLAG_SETTING, flag_line))
+    given = settings.get("Primer file", "")
+    if given and os.path.basename(given) != os.path.basename(args.primers):
+        raise SystemExit("--primers is %s, the run's primer file %s" % (args.primers, given))
     pairs = classify(truth, results, primer_groups(args.primers))
     suffix = "_" + args.label if args.label else ""
     os.makedirs(args.out, exist_ok=True)
@@ -231,7 +270,7 @@ def main():
         writer.writerows(pairs)
     title = "The `three-prime` call, %s run (%s)" % (args.label or "the", results["run"]["version"])
     with open(os.path.join(args.out, "three_prime%s.md" % suffix), "w", encoding="utf-8") as handle:
-        handle.write(report(pairs, title))
+        handle.write(report(pairs, title, flag_line.split(":")[0]))
     print("%d pairs; %d three-prime, %d refused above the flag line" % (
         len(pairs), sum(1 for p in pairs if p["kind"] == "three-prime"),
         sum(1 for p in pairs if p["kind"] == "refused-above-line")))

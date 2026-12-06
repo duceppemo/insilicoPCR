@@ -1,5 +1,7 @@
 # The `three-prime` call, v3.1.0_primary run (3.1.0)
 
+The run's flag line: 3.
+
 Every pair by the program's group and call, against the gel:
 
 | Group | Call | Gel positive | Gel negative |
@@ -22,10 +24,10 @@ Every pair by the program's group and call, against the gel:
 
 Amplified on the gel: **7 of 7, 100.0% (64.6 to 100.0)**; groups of assays: 2, assays: 2.
 
-| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays |
-|---|---|---|---|
-| 2 | 4 | 4 of 4, 100.0% (51.0 to 100.0) | 1 |
-| 3 | 3 | 3 of 3, 100.0% (43.9 to 100.0) | 1 |
+| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays | Assays |
+|---|---|---|---|---|
+| 2 | 4 | 4 of 4, 100.0% (51.0 to 100.0) | 1 | 1 |
+| 3 | 3 | 3 of 3, 100.0% (43.9 to 100.0) | 1 | 1 |
 
 By group of assays (assays sharing a primer):
 
@@ -36,19 +38,20 @@ By group of assays (assays sharing a primer):
 
 ### Pairs called `none` that the 3' rule alone refuses, above the flag line
 
-Amplified on the gel: **3 of 4, 75.0% (30.1 to 95.4)**; groups of assays: 2, assays: 2.
+Amplified on the gel: **4 of 6, 66.7% (30.0 to 90.3)**; groups of assays: 3, assays: 3.
 
-| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays |
-|---|---|---|---|
-| 4 | 2 | 1 of 2, 50.0% (9.5 to 90.5) | 2 |
-| 6 | 2 | 2 of 2, 100.0% (34.2 to 100.0) | 1 |
+| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays | Assays |
+|---|---|---|---|---|
+| 4 | 4 | 2 of 4, 50.0% (15.0 to 85.0) | 3 | 3 |
+| 6 | 2 | 2 of 2, 100.0% (34.2 to 100.0) | 1 | 1 |
 
 By group of assays (assays sharing a primer):
 
 | Group of assays | Pairs | Amplified on the gel | Its pairs (assay, sample, penalty, gel) |
 |---|---|---|---|
 | set20+set49+set55 | 1 | 0 | set20 T03 4 - |
-| set43 | 3 | 3 | set43 T14 6 +, set43 T21 4 +, set43 T30 6 + |
+| set43 | 4 | 4 | set43 T05 4 +, set43 T14 6 +, set43 T21 4 +, set43 T30 6 + |
+| set53 | 1 | 0 | set53 T04 4 - |
 
 ### Pairs with a product of one primer alone (`one-primer`, no answer)
 

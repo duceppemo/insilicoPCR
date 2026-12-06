@@ -1,5 +1,7 @@
 # The `three-prime` call, v3.1.0_conc500 run (3.1.0)
 
+The run's flag line: 3.
+
 Every pair by the program's group and call, against the gel:
 
 | Group | Call | Gel positive | Gel negative |
@@ -22,10 +24,10 @@ Every pair by the program's group and call, against the gel:
 
 Amplified on the gel: **9 of 9, 100.0% (70.1 to 100.0)**; groups of assays: 2, assays: 2.
 
-| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays |
-|---|---|---|---|
-| 2 | 5 | 5 of 5, 100.0% (56.6 to 100.0) | 1 |
-| 3 | 4 | 4 of 4, 100.0% (51.0 to 100.0) | 1 |
+| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays | Assays |
+|---|---|---|---|---|
+| 2 | 5 | 5 of 5, 100.0% (56.6 to 100.0) | 1 | 1 |
+| 3 | 4 | 4 of 4, 100.0% (51.0 to 100.0) | 1 | 1 |
 
 By group of assays (assays sharing a primer):
 
@@ -36,20 +38,22 @@ By group of assays (assays sharing a primer):
 
 ### Pairs called `none` that the 3' rule alone refuses, above the flag line
 
-Amplified on the gel: **4 of 5, 80.0% (37.6 to 96.4)**; groups of assays: 3, assays: 3.
+Amplified on the gel: **5 of 8, 62.5% (30.6 to 86.3)**; groups of assays: 5, assays: 5.
 
-| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays |
-|---|---|---|---|
-| 4 | 3 | 2 of 3, 66.7% (20.8 to 93.9) | 3 |
-| 6 | 2 | 2 of 2, 100.0% (34.2 to 100.0) | 1 |
+| 3' penalty of the pair | Pairs | Amplified on the gel | Groups of assays | Assays |
+|---|---|---|---|---|
+| 4 | 5 | 3 of 5, 60.0% (23.1 to 88.2) | 4 | 4 |
+| 6 | 3 | 2 of 3, 66.7% (20.8 to 93.9) | 2 | 2 |
 
 By group of assays (assays sharing a primer):
 
 | Group of assays | Pairs | Amplified on the gel | Its pairs (assay, sample, penalty, gel) |
 |---|---|---|---|
 | set20+set49+set55 | 1 | 0 | set20 T03 4 - |
-| set43 | 3 | 3 | set43 T14 6 +, set43 T21 4 +, set43 T30 6 + |
+| set43 | 4 | 4 | set43 T05 4 +, set43 T14 6 +, set43 T21 4 +, set43 T30 6 + |
 | set50 | 1 | 1 | set50 T12 4 + |
+| set52+set56 | 1 | 0 | set52 T14 6 - |
+| set53 | 1 | 0 | set53 T04 4 - |
 
 ### Pairs with a product of one primer alone (`one-primer`, no answer)
 

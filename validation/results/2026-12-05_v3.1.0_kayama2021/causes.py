@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The cause of each disagreement of a Kayama 2021 run, by the rule the maintainer chose on 2026-12-06, after the run.
 
-    python3 -I causes.py --pairs pairs_<run>.tsv --results results_<run>.json.gz --scan site_scan.tsv.gz \\
+    python3 -I causes.py --pairs pairs_<run>.tsv --results results_<run>.json.gz --scan site_scan_<setting>.tsv.gz \\
                          --truth ../../level1/kayama2021/truth.tsv --needed-tm 51 --out disagreements_<run>.tsv
 
 The rule, in this order (README.md says why):
@@ -9,7 +9,8 @@ The rule, in this order (README.md says why):
   - a missed pair of set 34 or set 51 on a template where the gel results of the two differ (one primer pair under
     two names: PROTOCOL.md, second addition of 2026-12-05): `truth`;
   - a missed pair each of whose primers has a window on the template that reaches the Tm needed, by the
-    exhaustive scan (site_scan.tsv: any placement without a gap, whatever its 3' end): `rule-strict`;
+    exhaustive scan (site_scan_<setting>.tsv.gz, its Tms to 0.001 °C: any placement without a gap, whatever its 3'
+    end, at the run's primer concentration): `rule-strict`;
   - any other missed pair: `unexplained` (no window of one of its primers reaches the Tm needed: that a site of
     the pair made the band cannot be shown).
 """

@@ -13,8 +13,10 @@
   search, as when blastn searched, and a run of dozens of samples of 100
   million read pairs ran out of a heap of 30 GB. Each search of reads (the
   second bait's, and the read-level search with its calls) now reserves,
-  before it holds anything per read, 600 bytes of heap for each read and 4
-  for each byte of them, out of 70% of the heap, and waits while others hold
+  before it holds anything per read, 600 bytes of heap for each read (64
+  more for each oligo of the panel past 5: several assays on one target put
+  a site of each on the same reads) and 4 for each byte of them, out of 70%
+  of the heap, and waits while others hold
   it; one larger than all of it runs alone. A read-level search takes the
   run's threads shared among the searches running then, within those the
   others took, not a share among all the samples (the second bait's keeps

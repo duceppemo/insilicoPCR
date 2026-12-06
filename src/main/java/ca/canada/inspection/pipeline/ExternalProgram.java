@@ -27,12 +27,23 @@ final class ExternalProgram {
      * @param workingDirectory directory to run in; {@code null} keeps the current one
      * @param program          name of the program, for messages
      */
+    /**
+     * The Java options a user gave this program ({@code JDK_JAVA_OPTIONS}, for its heap: #184) are not passed on to
+     * the programs it starts (BBTools' Java, given its own heap): Java's launcher would read them there too, print
+     * "Picked up JDK_JAVA_OPTIONS" in each one's output, and apply any other option to them.
+     */
+    static ProcessBuilder withoutUsersJavaOptions(ProcessBuilder builder) {
+        builder.environment().remove("JDK_JAVA_OPTIONS");
+        return builder;
+    }
+
     static void run(RunMonitor monitor, Path workingDirectory, List<String> command, String program) {
         stopIfCancelled(monitor, program);
         ProcessBuilder builder = new ProcessBuilder(command);
         if (workingDirectory != null) {
             builder.directory(workingDirectory.toFile());
         }
+        withoutUsersJavaOptions(builder);
         // The output is read to recognise a program saying it ran out of memory. On the console, both its outputs go
         // to standard error: standard output holds this program's own lines only (makeblastdb's went there, among
         // them, into what a script reads).

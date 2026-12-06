@@ -186,8 +186,11 @@ public final class InSilicoPcrPipeline {
         Map<String, ReadEvidence> readEvidence = Map.of();
         if (context.hasFastqSamples()) {
             // Reads keep the 3' rule as up to 3.0 (no flag line, since 3.1): their products are not flagged yet.
+            Map<String, RuntimeException> failed = new java.util.concurrent.ConcurrentHashMap<>();
+            int readSets = PipelineContext.fastqSamples(sampleMap).size();
             readEvidence = ReadLevelStage.run(search, directories, sampleMap, context.primers(),
-                    settings.ampliconOptions().withoutThreePrimeFlag());
+                    settings.ampliconOptions().withoutThreePrimeFlag(), failed);
+            leaveOutFailedSearches(context, failed, readSets);
             monitor.info("Completed read-level amplicon search");
         }
         done(Step.READ_SEARCH);
@@ -216,6 +219,37 @@ public final class InSilicoPcrPipeline {
      * reads' step. It said "every input file is faulty", which a file of long reads, or two samples with one
      * name, is not.
      */
+    /**
+     * Leaves out of the run the samples whose read-level search failed (#184): named in a warning and in the run's
+     * input issues, with the failure, its stack trace in the log; the others are reported, and the run ends with
+     * exit code 3. When every read set failed, the fault is not the samples' (a bug, a program that cannot run):
+     * the run fails, as it did.
+     */
+    static void leaveOutFailedSearches(PipelineContext context, Map<String, RuntimeException> failed, int readSets) {
+        if (failed.isEmpty()) {
+            return;
+        }
+        if (failed.size() == readSets) {
+            String first = failed.keySet().stream().sorted().findFirst().orElseThrow();
+            throw new PipelineException("Read-level amplicon search failed", failed.get(first));
+        }
+        failed.keySet().stream().sorted().forEach(name -> {
+            Sample sample = context.samples().remove(name);
+            RuntimeException why = failed.get(name);
+            java.io.StringWriter trace = new java.io.StringWriter();
+            why.printStackTrace(new java.io.PrintWriter(trace));
+            context.monitor().info("The read-level search of " + name + " failed:\n" + trace.toString().strip());
+            InputCheck.Issue issue = new InputCheck.Issue(name, sample == null ? List.of() : sample.files().stream()
+                    .map(file -> file.getFileName().toString()).toList(), "the read-level search failed",
+                    why + " (its trace is in log.txt)");
+            context.inputIssues().add(issue);
+            context.monitor().warning("Warning: " + issue.line());
+        });
+        if (context.samples().isEmpty()) {
+            throw noSampleLeft(context.config());
+        }
+    }
+
     static PipelineException noSampleLeft(PipelineConfig config) {
         return new PipelineException("No sample of " + config.inputsText() + " can be analysed: every sample is left out"
                 + " (each is named in a warning above)");

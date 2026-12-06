@@ -47,6 +47,36 @@ public final class RunFailure {
     }
 
     /**
+     * Whether {@code error}, or something that caused it, is this program running out of its heap (#184): an
+     * {@link OutOfMemoryError} about the Java heap, not about threads, direct buffers or the class space.
+     */
+    public static boolean ranOutOfHeap(Throwable error) {
+        for (Throwable link = error; link != null; link = link.getCause()) {
+            if (link instanceof OutOfMemoryError memory) {
+                String message = memory.getMessage();
+                return message == null || message.contains("Java heap space") || message.contains("GC overhead")
+                        || message.contains("Requested array size");
+            }
+        }
+        return false;
+    }
+
+    /**
+     * What to print when the run ran out of its heap ({@link #ranOutOfHeap}): how much it had, and how to give it
+     * more ({@code JDK_JAVA_OPTIONS}, which the Java launcher reads, whatever launcher starts it) or ask less.
+     */
+    public static List<String> outOfHeapLines(long maxHeapBytes) {
+        long gib = Math.max(1, Math.round(maxHeapBytes / (1024.0 * 1024 * 1024)));
+        return List.of(
+                "Error: insilicoPCR ran out of memory: its heap holds at most " + gib + " GB (by default, Java gives a"
+                        + " program a quarter of the computer's memory).",
+                "  Give it more with the environment variable JDK_JAVA_OPTIONS, for example",
+                "    JDK_JAVA_OPTIONS=-Xmx" + Math.max(2 * gib, 8) + "g run-insilicoPCR.sh ...",
+                "  (on Windows: set JDK_JAVA_OPTIONS=-Xmx" + Math.max(2 * gib, 8) + "g, then the command), or run"
+                        + " fewer samples at once: fewer threads (-t), or the samples in several runs.");
+    }
+
+    /**
      * The lines to print for a failure that {@link #isForTheUser}: its message, then the
      * message of each cause that says something the lines before it do not.
      */

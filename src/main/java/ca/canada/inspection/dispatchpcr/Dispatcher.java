@@ -114,10 +114,13 @@ public final class Dispatcher {
             // no fault to show a trace of.
             err.println("Run cancelled");
             return 1;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
             // A failure the user can act on is its message; anything else is a bug and
-            // keeps the stack trace a report of it needs.
-            if (RunFailure.isForTheUser(e)) {
+            // keeps the stack trace a report of it needs. Out of memory, bare or as the cause of a step's failure,
+            // says how to give the program more (#184).
+            if (RunFailure.ranOutOfHeap(e)) {
+                RunFailure.outOfHeapLines(Runtime.getRuntime().maxMemory()).forEach(err::println);
+            } else if (RunFailure.isForTheUser(e)) {
                 RunFailure.lines(e).forEach(err::println);
             } else {
                 e.printStackTrace(err);

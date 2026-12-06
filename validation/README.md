@@ -36,7 +36,7 @@ detect in a genome of that species, not a bench result for that genome.
 | `level<N>/<data set>/` | The source, the truth table, and the script that builds the inputs from the source's files |
 | `results/<date>_v<version>_<data set>/` | One record for each run: never rewritten |
 
-The scripts need Python 3.9 or later and nothing else. Run them with `python3 -I`.
+The scripts need Python 3.9 or later and nothing else (run them with `python3 -I`); the few `.java` ones need a JDK: `level1/kayama2021/ReadResults.java` any of 11 or later, `scripts/SiteScan.java` and `scripts/SiteTm.java` the one the release bundles, with its jar.
 
 Genomes, reads and the program's output folders are not kept here. Each data set's notes say where its files
 come from, and each record keeps what is needed to score it again.

@@ -165,3 +165,38 @@ is decided afterwards, apart from this record.
     (flag line 0) until another data set judges it.
   - **No pass mark**: the numbers are reported and the maintainer decides. The design (the line, the call, the
     attribute) is not changed on these numbers; a design changed after this run is judged on other data.
+- **2026-12-05, the judgement above made exact, after a review by five readers and before any run.** No version
+  of the program has been run on the Kayama set. Where these points and the addition above differ, these hold.
+  - **What was seen, and when.** The result pictures were looked at while the results were read from them, after
+    the flag line was chosen; the code of the call (PR #187: which sites are flagged, how they are searched for,
+    which reading of a place is kept, the contig-end rules) was written and reviewed afterwards, with the
+    Kayama files at hand. No primer was compared with any template, and no Tm, 3' penalty or in silico call was
+    worked out for them. A sentence of the pull request that said "many pairs carry a few mismatches near the 3'
+    end" was an inference from the paper's design, not a measure, and is withdrawn. The commit times of this
+    computer run about an hour ahead of GitHub's; GitHub's record of the pull requests dates them.
+  - **The build judged**: the published release 3.1.0, unpacked from its Linux ZIP, as for 3.0.0 above, its
+    sha256 given in the record; release 3.0.0 as the baseline. One run of each per setting below; any other run
+    made on the set is recorded too.
+  - **The templates**: as made, from their oligos (`level1/kayama2021/SOURCE.md`, "The templates as made"):
+    every one of the 31 joins in one way only, so none is left out.
+  - **Settings**: as above, `ta=56` (primary) and `--oligo-conc 500`; Mg2+ and dNTP stay at the defaults (3 mM
+    and 0.8 mM), likely above the commercial mix's, so that a site's Tm is somewhat higher than in the tube: no
+    third run is added for it. The 54 test sets of the paper (results as totals only) are not used.
+  - **A pair's 3' penalty** is the highest `ThreePrimePenalty` of its `three-prime` products. The pairs refused
+    above the flag line are those the new build calls `none` with a `no_product.tsv` reason saying the 3' rule
+    alone refuses the site (its Tm reached), for every primer of the pair that has a row.
+  - **Products of one primer alone** (`one-primer`, `Positive` null) are no answer in the tables, and are
+    reported apart against the gel.
+  - **The tables**: besides the one above (where `three-prime` is no answer), the new build's is also given with
+    `three-prime` taken as positive and as negative, as for `impaired`.
+  - **By primer group**: the 72 sets are 47 groups joined by a shared primer; the figures are also given by
+    group (for each group, its `three-prime` pairs and how many of them the gel shows amplified), with the
+    number of groups behind them. Sets 34 and 51, one primer pair under two names, are both kept; where their
+    gel results differ the disagreement is counted, with cause `truth`.
+  - **Too few to judge**: under 30 `three-prime` pairs in the primary run, or pairs of under 5 primer groups.
+    The record then says the data cannot judge the call, and the call ships off by default (flag line 0) until
+    another data set judges it: the maintainer's decision of 2026-12-05, an exception to "it proposes no change
+    to a default" above, made before any run.
+  - **A cause the list lacks**: a pair whose flagged site the search does not reach, as its documentation says
+    (more than 3 substitutions from the primer with no 8 bases in a row in common, 2 for a primer of 13 to 16
+    bases), gets the cause `search-reach`.

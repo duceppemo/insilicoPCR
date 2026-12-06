@@ -219,7 +219,7 @@ Its sites are then judged at that temperature: `hly702`'s need 50 °C, `hlyQ`'s 
 
 ## Assays that rely on a 3' mismatch (optional)
 
-Since 3.1 a product whose primer sites reach the Tm but which the 3' rule alone refuses, up to `--3p-flag-penalty` (default 3), is listed as a **3' mismatch** (call `three-prime`), neither positive nor negative ([Amplicon Calling](Amplicon-Calling#the-flag-line---3p-flag-penalty-since-31)). An assay that relies on a mismatch at a primer's 3' end to stay negative, such as an allele-specific or species-discriminating assay, is not read that way: declare it with `3p=strict` after a primer's ID, on any one of its primers:
+Since 3.1 a product whose primer sites reach the Tm but which the 3' rule alone refuses, up to `--3p-flag-penalty` (off by default since 3.1.1; 3 in 3.1.0), is listed as a **3' mismatch** (call `three-prime`), neither positive nor negative ([Amplicon Calling](Amplicon-Calling#the-flag-line---3p-flag-penalty-since-31)). An assay that relies on a mismatch at a primer's 3' end to stay negative, such as an allele-specific or species-discriminating assay, is not read that way: declare it with `3p=strict` after a primer's ID, on any one of its primers:
 
 ```text
 >BA-F ta=62 3p=strict

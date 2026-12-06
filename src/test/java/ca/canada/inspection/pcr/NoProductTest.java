@@ -22,11 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** An assay without a product is said to be, with the rule that decided it. */
 class NoProductTest {
 
+    /** Options with the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static AmpliconOptions.Builder flagging() {
+        return AmpliconOptions.builder().threePrimeFlagPenalty(3);
+    }
+
     /** About 60 °C on a perfect match, as most primers. */
     private static final String PRIMER = "GAAGTCGGACTACCTGGTGA";
     /** About 20 °C: anneals nowhere at 60. */
     private static final String AT_RICH = "TTTATTAATATTTAATAT";
-    private static final AmpliconOptions GATED = AmpliconOptions.builder().tmGate(TmGate.DEFAULT).build();
+    private static final AmpliconOptions GATED = flagging().tmGate(TmGate.DEFAULT).build();
 
     private static PrimerPanel panel(String... idAndSequence) {
         Map<String, String> sequences = new LinkedHashMap<>();
@@ -462,7 +467,7 @@ class NoProductTest {
         sample.hits().add("a-R", minus("a-R", 400, PRIMER), 60);
         Map<String, Sample> bySample = Map.of("s", sample);
         PrimerPanel primers = panel("a-F", PRIMER, "a-R", PRIMER);
-        AmpliconOptions longOnly = AmpliconOptions.builder().minLength(1000).tmGate(TmGate.DEFAULT).build();
+        AmpliconOptions longOnly = flagging().minLength(1000).tmGate(TmGate.DEFAULT).build();
         NoProduct none = NoProduct.of(bySample, primers, longOnly, Products.ofRun(bySample, primers, longOnly,
                 Map.of())).getFirst();
         assertEquals("every oligo has a site, but no forward and reverse site face each other on one sequence 1000 to"
@@ -544,7 +549,7 @@ class NoProductTest {
         // are not listed as without a site; the probe is, as having no accepted site in the product (it was "none
         // was found in the mini-assembly", and each primer "none was found" too).
         PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = flagging().build();
         Map<String, Sample> samples = Map.of("s", sample("s", Sample.FileType.FASTQ));
         ReportRow held = new ReportRow("s", "a", new ReportRow.Site(31, 150, 120, "read_126", "", '+'),
                 new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
@@ -575,7 +580,7 @@ class NoProductTest {
         // listed with the probe's reason (the minority's row, detected, made it an assay with a product, and the
         // file said nothing of it).
         PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = flagging().build();
         Map<String, Sample> samples = Map.of("s", sample("s", Sample.FileType.FASTQ));
         ReportRow without = new ReportRow("s", "a", new ReportRow.Site(31, 150, 120, "read_117", "", '+'),
                 new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
@@ -636,7 +641,7 @@ class NoProductTest {
         // gets, best site and Tm included (it read "the primers make a product ..., but the probe has no accepted
         // site in it: its accepted sites lie elsewhere", without a site: a sample's probe hits were not looked at).
         PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = flagging().build();
         java.util.function.BiFunction<String, Boolean, ReportRow> onContig = (contig, detected) -> new ReportRow("s",
                 "a", new ReportRow.Site(11, 130, 120, contig, "", '+'),
                 new ReportRow.Binding("a-F", 0, 0, 0, 60.0), new ReportRow.Binding("a-R", 0, 0, 0, 60.0),
@@ -698,7 +703,7 @@ class NoProductTest {
         // The primers face each other and the probe has no site at all: the report has the product, not
         // detected. The reason is the probe's, not that no two primer sites face each other.
         PrimerPanel primers = PrimerPanel.of(Map.of("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER));
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = flagging().build();
         Sample sample = sample("s", Sample.FileType.FASTA);
         sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
         sample.hits().add("a-R", minus("a-R", 400, PRIMER), 60);
@@ -727,7 +732,7 @@ class NoProductTest {
         String shorter = PRIMER.substring(6);
         String longer = PRIMER.substring(3);
         PrimerPanel primers = PrimerPanel.of(Map.of("a-F", shorter, "a-F_2", longer, "a-R", PRIMER));
-        AmpliconOptions options = AmpliconOptions.builder().tmGate(TmGate.at(75)).build();
+        AmpliconOptions options = flagging().tmGate(TmGate.at(75)).build();
         TmGate gate = options.tmGate();
         assertTrue(gate.perfectTm(shorter) < gate.perfectTm(longer) && gate.perfectTm(longer) < 70);
         Sample sample = sample("s", Sample.FileType.FASTA);

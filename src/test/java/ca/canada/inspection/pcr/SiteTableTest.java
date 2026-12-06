@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The table of sites: its columns, a line written and read back, and the loop that judges a table's sites. */
 class SiteTableTest {
 
+    /** Options with the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static AmpliconOptions.Builder flagging() {
+        return AmpliconOptions.builder().threePrimeFlagPenalty(3);
+    }
+
     private static final String PRIMER = "TTTCCTCATGCAATTCAAAACC";
     private static final PrimerPanel PRIMERS = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "toxA-F", PRIMER));
     /** The 3' rule as up to 3.0 (no flag line): a site whose 3' end does not pair is refused. */
@@ -123,7 +128,7 @@ class SiteTableTest {
         // A flagged site whose Tm fails fails the 3' rule too: its near miss says so, with its Tm (since 3.1).
         Hits low = new Hits();
         SiteTable.read(new BufferedReader(new StringReader(SiteTable.HEADER + "\n" + line("contig2", ended) + "\n")),
-                low, PRIMERS, AmpliconOptions.builder().tmGate(TmGate.at(99)).build(), line -> { }, false);
+                low, PRIMERS, flagging().tmGate(TmGate.at(99)).build(), line -> { }, false);
         ca.canada.inspection.model.NearMiss miss = low.nearMisses().get("assay-F");
         org.junit.jupiter.api.Assertions.assertTrue(miss.failsThreePrimeRule() && Double.isFinite(miss.tm()),
                 miss.toString());
@@ -133,7 +138,7 @@ class SiteTableTest {
         // mismatch on the terminal base, 3), in the table's order.
         Hits flagged = new Hits();
         List<String> keptFlagged = new ArrayList<>();
-        SiteTable.read(new BufferedReader(new StringReader(table)), flagged, PRIMERS, AmpliconOptions.defaults(),
+        SiteTable.read(new BufferedReader(new StringReader(table)), flagged, PRIMERS, flagging().build(),
                 keptFlagged::add, false);
         assertEquals(List.of(line("contig1", PRIMER_20), line("contig2", ended), line("contig3", PRIMER_20)),
                 keptFlagged);

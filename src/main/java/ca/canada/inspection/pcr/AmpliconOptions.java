@@ -36,10 +36,13 @@ public record AmpliconOptions(
     public static final int DEFAULT_THREE_PRIME_WINDOW = 5;
     public static final int DEFAULT_THREE_PRIME_PENALTY = 0;
     /**
-     * The flag line of the command line and the application (since 3.1): any single mismatch in the 3' window but a
-     * G/C one on the terminal base, or two away from the last base.
+     * The flag line of the command line and the application: none (0) since 3.1.1, so that the 3' rule is that of 3.0
+     * unless a run asks for the call. 3.1.0 had 3 (any single mismatch in the 3' window but a G/C one on the
+     * terminal base, or two away from the last base); the data set held to judge the call (Kayama et al. 2021,
+     * validation/results/2026-12-05_v3.1.0_kayama2021) held too few such products to judge it, and the validation
+     * protocol turns the call off by default until another data set does.
      */
-    public static final int DEFAULT_THREE_PRIME_FLAG_PENALTY = 3;
+    public static final int DEFAULT_THREE_PRIME_FLAG_PENALTY = 0;
     /**
      * The 5' bases of a primer whose differences from the template are reported as unpaired 5' bases, not as
      * mismatches (the {@code 5PrimeUnpaired} columns): up to 2.x BLAST trimmed terminal mismatches, so a single SNP

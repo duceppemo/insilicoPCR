@@ -148,7 +148,9 @@ class EndToEndTest {
         Files.writeString(genomes.resolve("isolate.fasta"), ">ctg1\n" + contig + "\n");
 
         Path output = directory.resolve("flagged_out");
-        pipeline(config(genomes, output)).run();
+        // The call is asked for: off by default since 3.1.1.
+        pipeline(PipelineConfig.builder(genomes, output, PRIMERS).threads(2).ampliconOptions(
+                ca.canada.inspection.pcr.AmpliconOptions.builder().threePrimeFlagPenalty(3).build()).build()).run();
 
         assertEquals(List.of("isolate toxA 312 target 1"),
                 cells(report(output), "Sample", "Assay", "AmpliconSize", "SizeCheck", "ThreePrimePenalty"));
@@ -182,7 +184,8 @@ class EndToEndTest {
         Path strictPrimers = Files.writeString(directory.resolve("strict.fasta"), Files.readString(PRIMERS)
                 .replace(">toxA-F size=312", ">toxA-F size=312 3p=strict"));
         Path strict = directory.resolve("flagged_strict");
-        pipeline(PipelineConfig.builder(genomes, strict, strictPrimers).threads(2).build()).run();
+        pipeline(PipelineConfig.builder(genomes, strict, strictPrimers).threads(2).ampliconOptions(
+                ca.canada.inspection.pcr.AmpliconOptions.builder().threePrimeFlagPenalty(3).build()).build()).run();
         assertEquals(List.of(), cells(report(strict), "Assay"));
         assertTrue(cells(strict.resolve("no_product.tsv"), "Assay", "Reason").stream().anyMatch(row ->
                 row.startsWith("toxA ") && row.contains("and its assay declares 3p=strict")),

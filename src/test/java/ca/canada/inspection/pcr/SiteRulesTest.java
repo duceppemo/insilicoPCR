@@ -14,13 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The rules a site is accepted by: a primer's 3' end, then the Tm of the oligo where it is aligned. */
 class SiteRulesTest {
 
+    /** Options with the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static AmpliconOptions.Builder flagging() {
+        return AmpliconOptions.builder().threePrimeFlagPenalty(3);
+    }
+
     /** The 3' rule as up to 3.0: no flag line (--3p-flag-penalty 0), a site that fails it is refused. */
     private static final AmpliconOptions STRICT = AmpliconOptions.builder().threePrimeFlagPenalty(0).build();
-    private static final AmpliconOptions LENIENT_THREE_PRIME = AmpliconOptions.builder().threePrimePenalty(99).build();
+    private static final AmpliconOptions LENIENT_THREE_PRIME = flagging().threePrimePenalty(99).build();
 
-    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5; the default flag line (3). */
+    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5; the flag line of 3.1.0 (3). */
     private static AmpliconOptions needing(double minimum) {
-        return AmpliconOptions.builder().tmGate(TmGate.at(minimum + TmGate.DEFAULT_MARGIN)).build();
+        return flagging().tmGate(TmGate.at(minimum + TmGate.DEFAULT_MARGIN)).build();
     }
 
     /** As {@link #needing}, without a flag line: the 3' rule as up to 3.0. */
@@ -145,7 +150,7 @@ class SiteRulesTest {
         Site site = part("assay-F", 1, 19);
         assertFalse(SiteRules.accepts(site, STRICT));
         Optional<Site> accepted = SiteRules.accepted(site,
-                AmpliconOptions.builder().threePrimePenalty(3).tmGate(TmGate.at(10)).build());
+                flagging().threePrimePenalty(3).tmGate(TmGate.at(10)).build());
         assertTrue(accepted.isPresent());
         assertEquals(1, accepted.get().primerMismatches());
         // A base past the end is not known to mismatch: no flagged site (since 3.1), and a product could span the
@@ -203,14 +208,14 @@ class SiteRulesTest {
         assertFalse(SiteRules.accepts(site, needingWithoutFlag(1)));
         // Raising the 3' penalty allowance rescues it (G/C mismatch at distance 2 scores 2+1).
         assertTrue(SiteRules.accepts(site,
-                AmpliconOptions.builder().threePrimePenalty(3).tmGate(TmGate.at(10)).build()));
-        assertFalse(SiteRules.flagged(site, AmpliconOptions.builder().threePrimePenalty(3).build()),
+                flagging().threePrimePenalty(3).tmGate(TmGate.at(10)).build()));
+        assertFalse(SiteRules.flagged(site, flagging().threePrimePenalty(3).build()),
                 "accepted by the 3' rule: not a flagged site");
     }
 
     @Test
     void theFlagLineKeepsASiteTheThreePrimeRuleAloneRefuses() {
-        // Since 3.1 the default flag line (3) keeps it, as a flagged site: its Tm is worked out and passes.
+        // Since 3.1 the flag line (3, the default of 3.1.0) keeps it, as a flagged site: its Tm is worked out and passes.
         Site site = whole("assay-F", changed(17));
         SiteRules.Judged judged = SiteRules.judge(site, needing(1));
         assertFalse(judged.primes());

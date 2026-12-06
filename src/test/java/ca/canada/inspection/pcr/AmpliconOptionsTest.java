@@ -19,13 +19,14 @@ class AmpliconOptionsTest {
         assertEquals(5000, options.maxAmpliconLength());
         assertSame(TmGate.DEFAULT, options.tmGate());
         assertEquals(5, AmpliconOptions.FIVE_PRIME_FREE);
-        assertEquals(3, options.threePrimeFlagPenalty());
+        assertEquals(0, options.threePrimeFlagPenalty()); // since 3.1.1: the call is not judged yet
+        assertFalse(options.flagsAny());
         assertTrue(options.strictThreePrime().isEmpty());
     }
 
     @Test
     void theFlagLineKeepsWhatTheThreePrimeRuleAloneRefusesUpToIt() {
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = AmpliconOptions.builder().threePrimeFlagPenalty(3).build();
         assertTrue(options.flagsAny());
         assertFalse(options.flags("a-F", 0), "accepted by the 3' rule");
         assertTrue(options.flags("a-F", 1) && options.flags("a-R", 3));
@@ -48,8 +49,9 @@ class AmpliconOptionsTest {
         assertFalse(off.flagsAny() || off.flags("a-F", 1));
         assertSame(off, off.withoutThreePrimeFlag());
         assertFalse(AmpliconOptions.builder().threePrimePenalty(3).build().flagsAny());
-        assertTrue(AmpliconOptions.builder().threePrimePenalty(1).build().flags("a-F", 2));
-        assertFalse(AmpliconOptions.builder().threePrimePenalty(1).build().flags("a-F", 1), "accepted");
+        assertTrue(AmpliconOptions.builder().threePrimeFlagPenalty(3).threePrimePenalty(1).build().flags("a-F", 2));
+        assertFalse(AmpliconOptions.builder().threePrimeFlagPenalty(3).threePrimePenalty(1).build().flags("a-F", 1),
+                "accepted");
         // The constructor of 3.0's fields gives no line.
         assertEquals(0, new AmpliconOptions(5, 0, 0, 5000, TmGate.DEFAULT).threePrimeFlagPenalty());
         assertThrows(IllegalArgumentException.class,

@@ -16,6 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SiteOligosTest {
 
+    /** Options with the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static AmpliconOptions.Builder flagging() {
+        return AmpliconOptions.builder().threePrimeFlagPenalty(3);
+    }
+
     private static final TmGate GATE = TmGate.DEFAULT;
 
     @Test
@@ -32,8 +37,8 @@ class SiteOligosTest {
         assertEquals(List.of(true, true, false), byDefault.stream().map(SiteFinder.Oligo::anchored).toList());
 
         // A 3' rule that takes a mismatch, or looks at fewer bases than the anchor, anchors nothing.
-        assertFalse(SiteOligos.of(panel, AmpliconOptions.builder().threePrimePenalty(1).build()).getFirst().anchored());
-        assertFalse(SiteOligos.of(panel, AmpliconOptions.builder().threePrimeWindow(4).build()).getFirst().anchored());
+        assertFalse(SiteOligos.of(panel, flagging().threePrimePenalty(1).build()).getFirst().anchored());
+        assertFalse(SiteOligos.of(panel, flagging().threePrimeWindow(4).build()).getFirst().anchored());
     }
 
     @Test
@@ -47,7 +52,7 @@ class SiteOligosTest {
         sequences.put("stx-R", "CTGAAGTCGGACTACCTGGTGA");
         sequences.put("control", "ACGGTTCAGGTCAAGTCCATCGTA");
         PrimerPanel panel = PrimerPanel.of(sequences);
-        AmpliconOptions options = AmpliconOptions.defaults();
+        AmpliconOptions options = flagging().build();
 
         List<SiteFinder.Oligo> oligos = SiteOligos.of(panel, options);
         assertEquals(List.of(0, 0, 0, 1, 1, 1, -1), oligos.stream().map(SiteFinder.Oligo::group).toList());
@@ -63,7 +68,7 @@ class SiteOligosTest {
         org.junit.jupiter.api.Assertions.assertNotSame(inner.holds(), inner.strictly());
         SiteFinder.Inner noFlag = SiteOligos.inner(oligos, panel, options.withoutThreePrimeFlag(), false);
         org.junit.jupiter.api.Assertions.assertSame(noFlag.holds(), noFlag.strictly());
-        assertEquals(0, SiteOligos.inner(oligos, panel, AmpliconOptions.builder().maxLength(0).build(), true).reach());
+        assertEquals(0, SiteOligos.inner(oligos, panel, flagging().maxLength(0).build(), true).reach());
         assertTrue(SiteOligos.inner(oligos, panel, options, true).everywhere());
 
         // A primer's site holds its probe when the run would accept it: its Tm, and its 3' end.
@@ -143,8 +148,7 @@ class SiteOligosTest {
         for (boolean defaultEnd : new boolean[]{true, false}) {
             Random random = new Random(defaultEnd ? 20261133 : 20261134);
             TmGate gate = TmGate.DEFAULT;
-            AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
-                    .threePrimePenalty(99)).build();
+            AmpliconOptions options = (defaultEnd ? flagging() : flagging().threePrimePenalty(99)).build();
             Map<String, String> sequences = new LinkedHashMap<>();
             while (sequences.size() < (defaultEnd ? 6 : 3)) {
                 String oligo = random(random, 18 + random.nextInt(9));
@@ -242,8 +246,7 @@ class SiteOligosTest {
     private static int[] floorAgainstTheRun(long seed, int primers, int bases, boolean defaultEnd, double annealTemp) {
         Random random = new Random(seed);
         TmGate gate = TmGate.at(annealTemp);
-        AmpliconOptions options = (defaultEnd ? AmpliconOptions.builder() : AmpliconOptions.builder()
-                .threePrimePenalty(99)).build().withTmGate(gate);
+        AmpliconOptions options = (defaultEnd ? flagging() : flagging().threePrimePenalty(99)).build().withTmGate(gate);
         Map<String, String> sequences = new LinkedHashMap<>();
         while (sequences.size() < primers) {
             String oligo = random(random, 18 + random.nextInt(11));

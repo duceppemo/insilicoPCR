@@ -133,7 +133,10 @@ class PrimerServiceTest {
         PrimerService.PrimerFile read = PrimerService.read(file);
         assertTrue(read.warnings().isEmpty(), read.warnings().toString());
         assertEquals(java.util.Set.of("a"), read.strictThreePrime());
-        PipelineConfig config = PipelineConfig.builder(dir.resolve("in"), dir.resolve("out"), file).build();
+        // With the flag line asked for (off by default since 3.1.1).
+        PipelineConfig config = PipelineConfig.builder(dir.resolve("in"), dir.resolve("out"), file)
+                .ampliconOptions(ca.canada.inspection.pcr.AmpliconOptions.builder().threePrimeFlagPenalty(3).build())
+                .build();
         PrimerPanel panel = PrimerService.load(config, warning -> { });
         assertEquals(java.util.Set.of("a"), panel.strictThreePrime());
         ca.canada.inspection.pcr.AmpliconOptions options = PrimerService.withAnnealTemps(config, panel)

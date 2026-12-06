@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FastqDiagnosticsTest {
 
     private static final AmpliconOptions DEFAULTS = AmpliconOptions.defaults();
+    /** With the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static final AmpliconOptions FLAGGING = AmpliconOptions.builder().threePrimeFlagPenalty(3).build();
     private static final PrimerPanel PRIMERS = PrimerPanel.of(Map.of(
             "assay-F", PRIMER_20, "assay-R", PRIMER_20, "assay-P", PRIMER_20));
     private static final Map<String, Long> ALL_IN_READS = Map.of("assay-F", 50L, "assay-R", 54L, "assay-P", 64L);
@@ -78,7 +80,8 @@ class FastqDiagnosticsTest {
         sample.hits().add("assay-R", TestHits.minusHit("assay-R", "contig_0", 281));
         sample.hits().add("assay-P", TestHits.plusHit("assay-P", "contig_0", 200));
 
-        Finding finding = assess(sample, noReadCall(ALL_IN_READS), Map.of()).getFirst();
+        Finding finding = FastqDiagnostics.assess(sample, PRIMERS, FLAGGING, noReadCall(ALL_IN_READS), Map.of())
+                .getFirst();
         assertEquals(Assembly.THREE_PRIME_PRODUCT, finding.assembly());
         assertEquals("contig(s): contig_0, 3' penalty 3 (a 3' mismatch in the report)", finding.assemblyDetail());
     }

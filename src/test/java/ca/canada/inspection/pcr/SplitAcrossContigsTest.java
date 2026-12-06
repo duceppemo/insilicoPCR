@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SplitAcrossContigsTest {
 
     private static final AmpliconOptions DEFAULTS = AmpliconOptions.defaults();
+    /** With the flag line of 3.1.0 (3): off by default since 3.1.1, asked for by the call's tests. */
+    private static final AmpliconOptions FLAGGING = AmpliconOptions.builder().threePrimeFlagPenalty(3).build();
     private static final PrimerPanel PRIMERS = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
     private static final Map<String, Integer> LENGTHS = Map.of("contig_1", 1000, "contig_2", 800, "plasmid", 3000);
 
@@ -61,8 +63,8 @@ class SplitAcrossContigsTest {
         // would be one the 3' rule alone refuses: no split is said of it.
         Site flagged = TestHits.plusHit("assay-F", "contig_1", 941, PRIMER_20.substring(0, 19) + "A", PRIMER_20);
         Sample sample = genome(flagged, minusHit("assay-R", "contig_2", 31));
-        assertTrue(SiteRules.flagged(flagged, DEFAULTS));
-        assertEquals(List.of(), find(sample, DEFAULTS));
+        assertTrue(SiteRules.flagged(flagged, FLAGGING));
+        assertEquals(List.of(), find(sample, FLAGGING));
     }
 
     @Test

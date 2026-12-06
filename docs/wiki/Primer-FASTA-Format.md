@@ -226,7 +226,7 @@ Since 3.1 a product whose primer sites reach the Tm but which the 3' rule alone 
 ...
 ```
 
-Its sites that fail the 3' rule are refused whatever their Tm, as up to 3.0: such a product is no product of it, and `no_product.tsv` gives the reason (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*).
+With the default (`--3p-flag-penalty 0`) it changes nothing: it matters only when the flag line is on. Its sites that fail the 3' rule are then refused whatever their Tm, as up to 3.0: such a product is no product of it, and `no_product.tsv` gives the reason (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*).
 
 - Each assay on its own: assays sharing a reaction (`mix=`) are not made strict together.
 - `3p=` takes one value, `strict` (any case); another value stops the run with a message naming the primer.

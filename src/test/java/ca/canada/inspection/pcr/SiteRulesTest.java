@@ -23,7 +23,7 @@ class SiteRulesTest {
     private static final AmpliconOptions STRICT = AmpliconOptions.builder().threePrimeFlagPenalty(0).build();
     private static final AmpliconOptions LENIENT_THREE_PRIME = flagging().threePrimePenalty(99).build();
 
-    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5; the default flag line (3). */
+    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5; the flag line of 3.1.0 (3). */
     private static AmpliconOptions needing(double minimum) {
         return flagging().tmGate(TmGate.at(minimum + TmGate.DEFAULT_MARGIN)).build();
     }
@@ -215,7 +215,7 @@ class SiteRulesTest {
 
     @Test
     void theFlagLineKeepsASiteTheThreePrimeRuleAloneRefuses() {
-        // Since 3.1 the default flag line (3) keeps it, as a flagged site: its Tm is worked out and passes.
+        // Since 3.1 the flag line (3, the default of 3.1.0) keeps it, as a flagged site: its Tm is worked out and passes.
         Site site = whole("assay-F", changed(17));
         SiteRules.Judged judged = SiteRules.judge(site, needing(1));
         assertFalse(judged.primes());

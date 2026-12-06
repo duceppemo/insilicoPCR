@@ -134,7 +134,7 @@ class SiteTableTest {
                 miss.toString());
         assertEquals(java.util.Map.of(), low.nearestToAccepted(), "no site passing the 3' rule");
 
-        // The default flag line (3, since 3.1) keeps the site whose last base alone does not pair (an A/T
+        // The flag line (3, the default of 3.1.0) keeps the site whose last base alone does not pair (an A/T
         // mismatch on the terminal base, 3), in the table's order.
         Hits flagged = new Hits();
         List<String> keptFlagged = new ArrayList<>();

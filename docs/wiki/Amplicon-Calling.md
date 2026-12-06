@@ -77,7 +77,7 @@ So the default `--3p-penalty 0` stays, and a site that **reaches the Tm** and fa
 
 **Off by default since 3.1.1.** The call was to be judged on a data set apart, with rules fixed before any run on it: Kayama et al. 2021, 72 primer sets on 31 templates, 2,232 gel results ([the record](https://github.com/duceppemo/insilicoPCR/blob/master/validation/results/2026-12-05_v3.1.0_kayama2021/README.md)). Release 3.1.0 called 7 of its pairs `three-prime`, all of which the gel shows amplified, but 7 pairs of 2 primer groups are too few to judge the call, and by the validation protocol it is off by default until another data set judges it. Give `--3p-flag-penalty 3` (or the window's **3' flag line**) to have it, as 3.1.0 did by default.
 
-| Situation (window 5) | Penalty | With `--3p-penalty 0` and `--3p-flag-penalty 3` (the default: refused) |
+| Situation (window 5) | Penalty | With `--3p-flag-penalty 3` (at the default, 0, every row but the first is refused) |
 |---|---|---|
 | Perfect 3' window | 0 | accepted |
 | One mismatch anywhere in the window, but a G/C one on the terminal base | 1 to 3 | flagged, when the site reaches the Tm |
@@ -86,7 +86,7 @@ So the default `--3p-penalty 0` stays, and a site that **reaches the Tm** and fa
 | G/C mismatch on the terminal base; two mismatches near the terminus; an indel on the terminal base | 4 or more | refused |
 | A 3' base past the end of a contig or read | 3 or more (4 for a G/C base) | refused, not flagged: the base is not known to mismatch, and a product could span the break ([Primers at contig ends](Reports#html-report)) |
 
-- **`3p=strict`**: an assay that relies on a 3' mismatch to stay negative (allele-specific, species-discriminating) declares it on one of its primers ([Primer FASTA Format](Primer-FASTA-Format#assays-that-rely-on-a-3-mismatch-optional)): none of its sites is flagged, and a product the 3' rule refuses is no product of it, as up to 3.0.
+- **`3p=strict`**: an assay that relies on a 3' mismatch to stay negative (allele-specific, species-discriminating) declares it on one of its primers ([Primer FASTA Format](Primer-FASTA-Format#assays-that-rely-on-a-3-mismatch-optional)): none of its sites is flagged, and a product the 3' rule refuses is no product of it, as up to 3.0. With the default (`--3p-flag-penalty 0`) it changes nothing: it matters only when the flag line is above `--3p-penalty`.
 - `--3p-flag-penalty 0` (the default since 3.1.1, or a value at or below `--3p-penalty`) flags nothing: the 3' rule as up to 3.0.
 - `no_product.tsv` gives the Tm of the best site whatever refused it (empty for a 3' refusal up to 3.0), and the reason says when the 3' rule alone refuses it (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*), why it is not flagged (*"and the flag line 3 (--3p-flag-penalty)"*, or *"and its assay declares 3p=strict"*), or, within the line, that its Tm is too low as well (*"within the flag line 3 (--3p-flag-penalty): reaching the Tm needed, it would give a 3' mismatch"*). A primer whose only sites are flagged ones that pair into no product is named (*"its only sites fail the 3' rule, kept by the flag line ..."*). An assay whose products are all flagged has no row there: they are in the report.
 - **Not modelled**: how late. A flagged call is no prediction of a Ct, and the program cannot know how an assay is read.

@@ -124,7 +124,7 @@ class EndToEndTest {
     void aProductTheThreePrimeRuleAloneRefusesIsListedAsAThreePrimeMismatch() throws IOException {
         // Since 3.1: toxA's product of isolate_01, its forward primer's base 4 from the 3' end changed (an A/T
         // mismatch, a 3' penalty of 1), on a contig of random bases: the site melts high enough, the 3' rule
-        // refuses it, the default flag line (3) keeps it.
+        // refuses it, the flag line (3, the default of 3.1.0) keeps it.
         StringBuilder isolate = new StringBuilder();
         for (String line : lines(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"))) {
             if (!line.startsWith(">")) {

@@ -52,8 +52,8 @@ public final class FastaSearch {
     /**
      * {@link #search}, with the scans made by {@code newScan} (a test makes one that fails). A task that fails,
      * with an exception or an {@link Error} such as {@code OutOfMemoryError}, ends the search with that failure
-     * once the reader sees it, at the latest before it reads the next sequence: the reader does not wait for a
-     * permit a failed task would never give back (#185).
+     * once the reader sees it: at the latest after reading one more sequence, before searching it. The reader does
+     * not wait for a permit a failed task would never give back (#185).
      */
     static List<Found> search(Path fasta, Map<String, Integer> circles, SiteFinder finder, int threads,
                               java.util.function.Function<SiteFinder.Nearest, SiteFinder.Scan> newScan)
@@ -125,9 +125,7 @@ public final class FastaSearch {
                             } finally {
                                 // The permit first: giving the scan back allocates, and may fail too.
                                 inFlight.release();
-                                if (scan != null) {
-                                    idle.add(scan);
-                                }
+                                giveBack(idle, scan, failed);
                             }
                         }));
                     }
@@ -157,9 +155,7 @@ public final class FastaSearch {
                                 throw failure;
                             } finally {
                                 inFlight.release();
-                                if (scan != null) {
-                                    idle.add(scan);
-                                }
+                                giveBack(idle, scan, failed);
                             }
                         }));
                     }
@@ -242,6 +238,23 @@ public final class FastaSearch {
             throw new IOException("Interrupted while searching for primer sites", e);
         }
         stopOn(failed.get());
+    }
+
+    /**
+     * Gives {@code scan} back for the next task, when there is one. Giving it back allocates: a failure here is the
+     * task's, recorded for the reader as any other.
+     */
+    private static void giveBack(ConcurrentLinkedQueue<SiteFinder.Scan> idle, SiteFinder.Scan scan,
+                                 java.util.concurrent.atomic.AtomicReference<Throwable> failed) {
+        if (scan == null) {
+            return;
+        }
+        try {
+            idle.add(scan);
+        } catch (Throwable failure) {
+            failed.compareAndSet(null, failure);
+            throw failure;
+        }
     }
 
     /** Throws {@code failure} as it is, an exception or an {@link Error}; nothing when it is {@code null}. */

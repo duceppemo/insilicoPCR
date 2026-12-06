@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FastaSearchTest {
@@ -52,6 +54,34 @@ class FastaSearchTest {
                 "read_100:61+", "read_150:61+", "read_200:61+"), whole);
         // Each oligo's best sites below the score are there too, among their sequence's sites.
         assertTrue(one.stream().anyMatch(found -> found.site().oligo() == 1));
+    }
+
+    @Test
+    void aSearchWhoseTasksFailEndsWithTheirFailureInsteadOfWaitingForEver() throws IOException {
+        // #185: a task that failed (an OutOfMemoryError while making its scan) kept its permit, and with every
+        // permit taken the reader waited for ever. Many reads, one thread (4 permits), every scan failing.
+        Random random = new Random(185);
+        StringBuilder fasta = new StringBuilder();
+        for (int read = 1; read <= 50; read++) {
+            fasta.append(">read_").append(read).append('\n').append(random(random, 150)).append('\n');
+        }
+        Path file = Files.writeString(folder.resolve("reads.fasta"), fasta);
+        SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("p-F", PRIMER, true, SiteFinder.STACK * 12)));
+        java.util.concurrent.atomic.AtomicInteger made = new java.util.concurrent.atomic.AtomicInteger();
+
+        for (int threads : new int[]{1, 4}) {
+            OutOfMemoryError error = assertTimeoutPreemptively(java.time.Duration.ofSeconds(30), () ->
+                    assertThrows(OutOfMemoryError.class, () -> FastaSearch.search(file, Map.of(), finder, threads,
+                            nearest -> {
+                                made.incrementAndGet();
+                                throw new OutOfMemoryError("no scan for you");
+                            })));
+            assertEquals("no scan for you", error.getMessage());
+        }
+        assertTrue(made.get() >= 2);
+        // And a search that does not fail still finds what it finds.
+        assertEquals(FastaSearch.search(file, Map.of(), finder, 1), FastaSearch.search(file, Map.of(), finder, 1,
+                finder::scan));
     }
 
     @Test

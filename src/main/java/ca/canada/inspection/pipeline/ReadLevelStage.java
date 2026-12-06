@@ -91,15 +91,19 @@ public final class ReadLevelStage {
         // Unpaired, the reads were searched as the anchors of the second bait were found (BaitAnchors), and are
         // written the same again; their hits are this run's, which deleted any earlier.
         boolean searched = !paired && Files.isRegularFile(hitsFile);
-        BaitedReads.ReadSet reads = BaitedReads.write(readInputs(files, paired), paired, fasta);
-        if (reads.lengths().isEmpty()) {
+        // Written without holding anything per read: what is held for them (their lengths and descriptions, the
+        // search, the calls) is held once their memory is reserved (#184).
+        BaitedReads.Written written = BaitedReads.write(readInputs(files, paired), paired, fasta);
+        if (written.records() == 0) {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(hitsFile); // no stale hits from an earlier run in this folder
             return new ReadEvidence(Map.of(), Map.of(), Map.of());
         }
-        // The search and the calls from its sites hold memory in proportion to the reads (#184).
-        try (HeapGate.Lease lease = HeapGate.RUN.reserve(fasta)) {
+        try (HeapGate.Lease lease = HeapGate.RUN.reserve(written.records(), written.bytes())) {
+            BaitedReads.ReadSet reads = BaitedReads.readSet(fasta, written);
             if (!searched) {
-                searchReads(settings, threadsEach, fasta, hitsFile);
+                // The run's threads shared among the searches the heap lets run now, not among all the samples.
+                searchReads(settings, Math.max(threadsEach, HeapGate.RUN.threadsEach(settings.threads())), fasta,
+                        hitsFile);
             }
             return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
         }

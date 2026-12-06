@@ -14,18 +14,25 @@ import java.util.concurrent.Semaphore;
  * at once. Counted against the memory budget of BBTools' programs, as blastn was, dozens of large samples were
  * searched at once in a heap of 30 GB, which ran out.
  *
- * <p>A search reserves, before it starts, {@link #HEAP_PER_FASTA_BYTE} bytes of heap for each byte of the FASTA it
- * reads, out of {@link #SHARE} of the heap: it waits while other searches hold that, and one larger than all of it
- * runs alone. Its reservation is given back when its work is done.</p>
+ * <p>A search reserves, before anything per read is held, {@link #HEAP_PER_READ} bytes of heap for each read and
+ * {@link #HEAP_PER_FASTA_BYTE} for each byte of the FASTA it reads, out of {@link #SHARE} of the heap: it waits
+ * while other searches hold that, and one larger than all of it runs alone. Its reservation is given back when its
+ * work is done. A search granted its reservation takes the run's threads shared among the searches holding one
+ * ({@link #threadsEach}): when the heap lets few run at once, they do not leave threads idle.</p>
  */
 final class HeapGate {
 
     /**
-     * Heap held for each byte of the FASTA of reads searched: 5.8 to 6.3, measured on simulated read sets of 0.5 and
-     * 2 million reads of 150 bases, each baited (1,054 to 1,079 and 2,563 to 2,668 MB at the most after a collection,
-     * for FASTA files of 85 and 341 MB), rounded up: the most held between two collections is higher.
+     * Heap held for each read and for each byte of the FASTA of reads searched. Measured as the smallest heap in
+     * which one search of a sample's baited reads passed alone, in times its FASTA: 9.5 for reads of 2 x 50 bases,
+     * 7.25 for 2 x 75, 6.3 for 2 x 100, 5.6 for 2 x 150, 4.2 for 2 x 250 (merged), about 450 bytes a read and 3.2 a
+     * byte; the second bait's search needs less. Rounded up: a third more for reads of 2 x 150 bases, a fifth for
+     * 2 x 50. Checked end to end: a sample of 2.5 million baited reads of 50 bases, alone in a heap the size of its
+     * reservation (2,147 MB), passed, and ran out of memory in 80% of it; one of 1.8 million reads of 150 bases passed
+     * in 80% of it.
      */
-    static final int HEAP_PER_FASTA_BYTE = 8;
+    static final int HEAP_PER_READ = 600;
+    static final int HEAP_PER_FASTA_BYTE = 4;
 
     /** The share of the heap the searches of reads may hold at once: the rest is the run's own. */
     static final double SHARE = 0.7;
@@ -38,6 +45,7 @@ final class HeapGate {
 
     private final int megabytes;
     private final Semaphore free;
+    private final java.util.concurrent.atomic.AtomicInteger holders = new java.util.concurrent.atomic.AtomicInteger();
 
     /** A gate of {@code megabytes} megabytes. */
     HeapGate(int megabytes) {
@@ -52,41 +60,58 @@ final class HeapGate {
     }
 
     /**
-     * Reserves the heap a search of {@code fasta} needs, waiting for it, all of the gate at most. A run cancelled
-     * while it waits ends with a {@link CancellationException}, the thread's interrupt kept.
+     * Reserves the heap a search of {@code reads} reads, written as {@code bytes} bytes of FASTA, needs, waiting for
+     * it, all of the gate at most. A run cancelled while it waits ends with a {@link CancellationException}, the
+     * thread's interrupt kept.
      */
-    Lease reserve(Path fasta) {
-        long bytes;
+    Lease reserve(long reads, long bytes) {
+        return reserveMegabytes(megabytesFor(reads, bytes));
+    }
+
+    /** {@link #reserve(long, long)} for a FASTA file, its reads counted from its headers. */
+    Lease reserve(Path fasta, long reads) {
         try {
-            bytes = Files.size(fasta);
+            return reserve(reads, Files.size(fasta));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return reserveMegabytes(megabytesFor(bytes));
     }
 
-    /** The megabytes a search of a FASTA file of {@code bytes} bytes reserves: at least 1, the whole gate at most. */
-    int megabytesFor(long bytes) {
-        long wanted = (bytes * HEAP_PER_FASTA_BYTE + MEGABYTE - 1) / MEGABYTE;
+    /** The megabytes a search of {@code reads} reads in {@code bytes} bytes reserves: at least 1, the gate at most. */
+    int megabytesFor(long reads, long bytes) {
+        long wanted = (reads * HEAP_PER_READ + bytes * HEAP_PER_FASTA_BYTE + MEGABYTE - 1) / MEGABYTE;
         return (int) Math.clamp(wanted, 1, megabytes);
     }
 
     Lease reserveMegabytes(int wanted) {
+        // Made before the permits are taken: an allocation failing after would keep them for the program's life.
+        Lease lease = new Lease() {
+            private final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean();
+
+            @Override
+            public void close() {
+                if (closed.compareAndSet(false, true)) {
+                    holders.decrementAndGet();
+                    free.release(wanted);
+                }
+            }
+        };
         try {
             free.acquire(wanted);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new CancellationException("The run was cancelled while a search waited for memory.");
         }
-        boolean[] closed = {false};
-        return () -> {
-            synchronized (closed) {
-                if (!closed[0]) {
-                    closed[0] = true;
-                    free.release(wanted);
-                }
-            }
-        };
+        holders.incrementAndGet();
+        return lease;
+    }
+
+    /**
+     * The threads a search granted its reservation takes: {@code threads}, the run's, shared among the searches that
+     * hold one now (itself among them), at least 1.
+     */
+    int threadsEach(int threads) {
+        return Math.max(1, threads / Math.max(1, holders.get()));
     }
 
     /** Megabytes not reserved now. */

@@ -1031,4 +1031,28 @@ class ReadLevelCallerTest {
         assertEquals(2, contained.of(List.of("assay-F", "assay-R")).size());
         assertEquals(0, ReadLevelCaller.withContainedHits(reads, Map.of("read_1", 99)).of(List.of("assay-F")).size());
     }
+
+    @Test
+    void theReadsCarryingAnOligoAreKeptAsNumbersAndReadAsTheirIds() {
+        // #184: a set of read_<n> strings per oligo, kept for every sample until the reports, held about a third of
+        // the baited reads' size; as numbers it reads the same.
+        java.util.Set<String> ids = new java.util.HashSet<>(java.util.List.of("read_12", "read_3", "read_100000"));
+        java.util.Set<String> compact = ReadIds.of(ids);
+        assertEquals(ids, compact);
+        assertEquals(compact, ids);
+        assertEquals(ids.hashCode(), compact.hashCode());
+        assertEquals(java.util.List.of("read_3", "read_12", "read_100000"), new java.util.ArrayList<>(compact));
+        assertTrue(compact.contains("read_12") && !compact.contains("read_4") && !compact.contains("read_012")
+                && !compact.contains("read_") && !compact.contains(12) && !compact.contains("read_99999999999"));
+        assertTrue(compact instanceof ReadIds);
+        // Other IDs (another naming, a test's) are kept as they are.
+        java.util.Set<String> other = ReadIds.of(java.util.Set.of("read_1", "r7"));
+        assertEquals(java.util.Set.of("read_1", "r7"), other);
+        assertTrue(!(other instanceof ReadIds));
+        assertTrue(!(ReadIds.of(java.util.Set.of("read_01")) instanceof ReadIds), "read_01 is not read_1");
+        ReadLevelCaller.ReadEvidence evidence = new ReadLevelCaller.ReadEvidence(java.util.Map.of("a-F", ids),
+                java.util.Map.of(), java.util.Map.of());
+        assertTrue(evidence.readsWithOligo().get("a-F") instanceof ReadIds);
+        assertEquals(3, evidence.readsCarrying(java.util.List.of("a-F", "b-F")));
+    }
 }

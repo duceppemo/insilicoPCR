@@ -29,6 +29,14 @@ final class BaitedReads {
     record ReadSet(Map<String, Integer> lengths, Map<String, String> descriptions, Map<String, String> fragments) {
     }
 
+    /**
+     * What {@link #write} wrote: how many reads, how many bytes, and the first read of the interleaved mates (the
+     * last file of paired input), -1 for none. Enough to reserve the memory of their search before anything per read
+     * is held ({@link HeapGate}, #184), and to read the {@link ReadSet} back from the file ({@link #readSet}).
+     */
+    record Written(int records, long bytes, int firstMate) {
+    }
+
     /** One read of the file: its original header and its sequence. */
     record ReadRecord(String description, String sequence) {
     }
@@ -42,41 +50,72 @@ final class BaitedReads {
      * The original header is kept as the description. For paired input the second
      * file holds BBMerge's unmerged mates, interleaved; consecutive records there are
      * one pair and share a fragment, so a read-level call counts the pair once.
+     * Nothing per read is held: {@link #readSet} reads them back.
      */
-    static ReadSet write(List<Path> fastqFiles, boolean pairedUnmergedLast, Path fasta) {
-        Map<String, Integer> lengths = new HashMap<>();
-        Map<String, String> descriptions = new HashMap<>();
-        Map<String, String> fragments = new HashMap<>();
+    static Written write(List<Path> fastqFiles, boolean pairedUnmergedLast, Path fasta) {
         int[] index = {0};
+        long[] bytes = {0};
+        int firstMate = -1;
         try (BufferedWriter writer = Files.newBufferedWriter(fasta, StandardCharsets.UTF_8)) {
             for (int file = 0; file < fastqFiles.size(); file++) {
-                boolean interleavedMates = pairedUnmergedLast && file == fastqFiles.size() - 1;
-                List<String> mateIds = new ArrayList<>(2);
+                if (pairedUnmergedLast && file == fastqFiles.size() - 1) {
+                    firstMate = index[0];
+                }
                 FastqRecords.forEach(fastqFiles.get(file), record -> {
-                    String id = "read_" + index[0]++;
+                    String line = ">read_" + index[0]++ + " " + record.header();
                     try {
-                        writer.write(">" + id + " " + record.header());
+                        writer.write(line);
                         writer.write('\n');
                         writer.write(record.sequence());
                         writer.write('\n');
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
-                    lengths.put(id, record.sequence().length());
-                    descriptions.put(id, record.header());
-                    if (interleavedMates) {
-                        mateIds.add(id);
-                        if (mateIds.size() == 2) {
-                            fragments.put(mateIds.get(1), mateIds.get(0));
-                            fragments.put(mateIds.get(0), mateIds.get(0));
-                            mateIds.clear();
-                        }
-                    }
+                    bytes[0] += line.length() + record.sequence().length() + 2;
                 });
             }
         } catch (IOException | UncheckedIOException e) {
             throw new PipelineException("Could not write baited reads FASTA: " + fasta + " ("
                     + (e.getMessage() == null ? e : e.getMessage()) + ")", e);
+        }
+        return new Written(index[0], bytes[0], firstMate);
+    }
+
+    /**
+     * The reads {@link #write} wrote to {@code fasta}, with their lengths and descriptions, and which of them are
+     * mates of one pair: as it gave them up to 3.1.1, read back from the file, so that they are held only once
+     * the memory of their search is reserved.
+     */
+    static ReadSet readSet(Path fasta, Written written) {
+        Map<String, Integer> lengths = new HashMap<>(Math.max(16, written.records() * 4 / 3 + 1));
+        Map<String, String> descriptions = new HashMap<>(Math.max(16, written.records() * 4 / 3 + 1));
+        Map<String, String> fragments = new HashMap<>();
+        try (BufferedReader reader = Files.newBufferedReader(fasta, StandardCharsets.UTF_8)) {
+            String header;
+            int index = 0;
+            String mate = null;
+            while ((header = reader.readLine()) != null) {
+                String sequence = reader.readLine();
+                int space = header.indexOf(' ');
+                if (!header.startsWith(">") || sequence == null || space < 0) {
+                    throw new PipelineException("Malformed baited reads FASTA: " + fasta + " near: " + header);
+                }
+                String id = header.substring(1, space);
+                lengths.put(id, sequence.length());
+                descriptions.put(id, header.substring(space + 1));
+                if (written.firstMate() >= 0 && index >= written.firstMate()) {
+                    if (mate == null) {
+                        mate = id;
+                    } else {
+                        fragments.put(id, mate);
+                        fragments.put(mate, mate);
+                        mate = null;
+                    }
+                }
+                index++;
+            }
+        } catch (IOException e) {
+            throw new PipelineException("Could not read baited reads FASTA: " + fasta, e);
         }
         return new ReadSet(lengths, descriptions, fragments);
     }

@@ -41,31 +41,33 @@ final class BaitAnchors {
         try {
             // The sample's own word: mates named apart (fastq-dump's SRR1.1.1 and SRR1.1.2) are not alike by name.
             int records = paired ? writeQuery(firstBait, query) : writeReads(firstBait, query);
-            Hits accepted = new Hits();
+            BitSet keep = new BitSet(records);
+            int[] withSite = {0};
             if (records > 0) {
-                // Its memory is in proportion to the first bait's reads, as the read-level search's (#184).
-                try (HeapGate.Lease lease = HeapGate.RUN.reserve(query)) {
-                    SitesFile.search(query, threads, hits);
+                // Its memory is in proportion to the first bait's reads, as the read-level search's (#184): held,
+                // sites and all, until only the reads to keep are left.
+                try (HeapGate.Lease lease = HeapGate.RUN.reserve(query, records)) {
+                    SitesFile.search(query, Math.max(threads, HeapGate.RUN.threadsEach(context.config().threads())),
+                            hits);
+                    Hits accepted = new Hits();
                     // Reads keep the 3' rule as up to 3.0 (no flag line).
                     SitesFile.keepAccepted(hits, context.primers(),
                             context.config().ampliconOptions().withoutThreePrimeFlag(), accepted);
+                    // Read r of the first baiting is query r; a read with a site keeps its mate (paired reads come
+                    // as mates one after the other).
+                    accepted.byOligo().values().forEach(list -> {
+                        for (Site hit : list) {
+                            // r<index>, or read_<index> as the read-level search names the reads
+                            String id = hit.sequenceId();
+                            int record = Integer.parseInt(id.substring(id.startsWith("read_") ? 5 : 1));
+                            if (!keep.get(record)) {
+                                withSite[0]++;
+                            }
+                            keep.set(record);
+                        }
+                    });
                 }
             }
-            // Read r of the first baiting is query r; a read with a site keeps its mate (paired reads come as
-            // mates one after the other).
-            BitSet keep = new BitSet(records);
-            int[] withSite = {0};
-            accepted.byOligo().values().forEach(list -> {
-                for (Site hit : list) {
-                    // r<index>, or read_<index> as the read-level search names the reads
-                    String id = hit.sequenceId();
-                    int record = Integer.parseInt(id.substring(id.startsWith("read_") ? 5 : 1));
-                    if (!keep.get(record)) {
-                        withSite[0]++;
-                    }
-                    keep.set(record);
-                }
-            });
             if (paired) {
                 BitSet mates = new BitSet(records);
                 keep.stream().forEach(record -> mates.set(record ^ 1));
@@ -94,7 +96,7 @@ final class BaitAnchors {
             return 0;
         }
         try {
-            return BaitedReads.write(List.of(fastq), false, query).lengths().size();
+            return BaitedReads.write(List.of(fastq), false, query).records();
         } catch (PipelineException e) {
             throw new IOException(e.getMessage(), e); // said as for a paired sample's reads
         }

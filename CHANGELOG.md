@@ -7,14 +7,21 @@
 - **Large FASTQ runs no longer run out of memory searching many samples at
   once** (#184). Since 3.0 the primer sites are searched in the program's
   own heap, and the read-level search of each sample holds memory in
-  proportion to its baited reads (about 6 bytes for each byte of the FASTA
-  of reads, measured); the number of samples searched at once was counted
-  against BBTools' memory budget, 2 GiB a search, as when blastn searched,
-  and a run of dozens of samples of 100 million read pairs ran out of a
-  heap of 30 GB. Each search of reads (the second bait's, and the
-  read-level search with its calls) now reserves 8 bytes of heap for each
-  byte of the reads it searches, out of 70% of the heap, and waits while
-  others hold it; one larger than all of it runs alone.
+  proportion to its baited reads (4 to 9.5 times the size of the FASTA of
+  reads, measured, the most for short reads); the number of samples
+  searched at once was counted against BBTools' memory budget, 2 GiB a
+  search, as when blastn searched, and a run of dozens of samples of 100
+  million read pairs ran out of a heap of 30 GB. Each search of reads (the
+  second bait's, and the read-level search with its calls) now reserves,
+  before it holds anything per read, 600 bytes of heap for each read and 4
+  for each byte of them, out of 70% of the heap, and waits while others hold
+  it; one larger than all of it runs alone. A search takes the run's threads
+  shared among the searches running then, not among all the samples. 16
+  samples of 250,000 read pairs in a 2 GB heap ran out of memory; they now
+  run, with the reports of 3.1.1.
+- The reads of each sample that carry an oligo, kept until the reports, are
+  kept as numbers (about a fifteenth of the memory), and the second bait
+  gives back its sites before it writes its anchors.
 - **Out of memory says so**: the run ends with `insilicoPCR ran out of
   memory`, the heap it had of the computer's memory, and how to give it
   more (`JDK_JAVA_OPTIONS=-Xmx<n>g`, which Java's launcher reads, whatever

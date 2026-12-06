@@ -20,12 +20,16 @@ class HeapGateTest {
     @Test
     void aSearchReservesHeapForItsReadsAndOneLargerThanTheGateRunsAlone(@TempDir Path dir) throws IOException {
         HeapGate gate = new HeapGate(100);
-        assertEquals(1, gate.megabytesFor(0, 0), "at least a megabyte");
-        assertEquals(5, gate.megabytesFor(1024 * 1024 / 600, 1024 * 1024), "600 bytes a read, 4 a byte of FASTA");
-        assertEquals(100, gate.megabytesFor(1L << 30, 1L << 40), "the whole gate at most");
+        assertEquals(1, gate.megabytesFor(0, 0, 5), "at least a megabyte");
+        assertEquals(5, gate.megabytesFor(1024 * 1024 / 600, 1024 * 1024, 5), "600 bytes a read, 4 a byte of FASTA");
+        assertEquals(5, gate.megabytesFor(1024 * 1024 / 600, 1024 * 1024, 1), "fewer oligos: no less");
+        // 64 bytes a read more for each oligo past 5: 1 million reads, 40 oligos, 2,840 bytes a read.
+        assertEquals((int) Math.ceil(1_000_000 * 2840.0 / (1024 * 1024)), new HeapGate(100_000)
+                .megabytesFor(1_000_000, 0, 40));
+        assertEquals(100, gate.megabytesFor(1L << 30, 1L << 40, 5), "the whole gate at most");
 
         Path reads = Files.write(dir.resolve("reads.fasta"), new byte[5 * 1024 * 1024]);
-        try (HeapGate.Lease lease = gate.reserve(reads, 0)) {
+        try (HeapGate.Lease lease = gate.reserve(reads, 0, 5)) {
             assertEquals(80, gate.available());
             assertEquals(16, lease.threads(16, 1), "alone, all the threads");
             assertEquals(16, lease.threads(16, 1), "decided once");

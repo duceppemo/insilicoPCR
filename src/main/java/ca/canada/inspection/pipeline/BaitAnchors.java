@@ -46,7 +46,8 @@ final class BaitAnchors {
             if (records > 0) {
                 // Its memory is in proportion to the first bait's reads, as the read-level search's (#184): held,
                 // sites and all, until only the reads to keep are left.
-                try (HeapGate.Lease lease = HeapGate.RUN.reserve(query, records)) {
+                int oligos = context.primers().expanded().size();
+                try (HeapGate.Lease lease = HeapGate.RUN.reserve(query, records, oligos)) {
                     // Its sample's share of the threads, as up to 3.1.1: the other samples' BBTools programs run
                     // beside it, on theirs.
                     SitesFile.search(query, threads, hits);

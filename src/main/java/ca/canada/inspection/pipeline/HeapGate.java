@@ -14,8 +14,10 @@ import java.util.concurrent.Semaphore;
  * at once. Counted against the memory budget of BBTools' programs, as blastn was, dozens of large samples were
  * searched at once in a heap of 30 GB, which ran out.
  *
- * <p>A search reserves, before anything per read is held, {@link #HEAP_PER_READ} bytes of heap for each read and
- * {@link #HEAP_PER_FASTA_BYTE} for each byte of the FASTA it reads, out of {@link #SHARE} of the heap: it waits
+ * <p>A search reserves, before anything per read is held, {@link #HEAP_PER_READ} bytes of heap for each read (and
+ * {@link #HEAP_PER_READ_AND_OLIGO} more for each oligo of the panel past {@link #OLIGOS_MEASURED}: a read can hold
+ * sites of several oligos, each kept until the file is searched) and {@link #HEAP_PER_FASTA_BYTE} for each byte of
+ * the FASTA it reads, out of {@link #SHARE} of the heap: it waits
  * while other searches hold that, and one larger than all of it runs alone. Its reservation is given back when its
  * work is done. A search granted its reservation takes the run's threads shared among the searches holding one,
  * within what the others took ({@link Lease#threads}): when the heap lets few run at once, they do not leave threads
@@ -34,6 +36,17 @@ final class HeapGate {
      */
     static final int HEAP_PER_READ = 600;
     static final int HEAP_PER_FASTA_BYTE = 4;
+
+    /**
+     * The oligos of the panel the figures above were measured with (two assays, one with a probe), and the heap held
+     * for each read for each oligo past them. Where several oligos have sites on the same reads (assays of one
+     * target), each read holds a site of each: on 1.56 million reads of 100 bases, 5 oligos needed about 0.7 of the
+     * reservation above, 40 oligos on the same target 2.7 times it, about 62 bytes a read for each oligo more. A
+     * panel's oligos do not all sit on the same reads; how many do is not known before the search: each counts, an
+     * upper bound (a large panel's samples run fewer at once).
+     */
+    static final int OLIGOS_MEASURED = 5;
+    static final int HEAP_PER_READ_AND_OLIGO = 64;
 
     /** The share of the heap the searches of reads may hold at once: the rest is the run's own. */
     static final double SHARE = 0.7;
@@ -95,26 +108,27 @@ final class HeapGate {
     }
 
     /**
-     * Reserves the heap a search of {@code reads} reads, written as {@code bytes} bytes of FASTA, needs, waiting for
-     * it, all of the gate at most. A run cancelled while it waits ends with a {@link CancellationException}, the
-     * thread's interrupt kept.
+     * Reserves the heap a search of {@code reads} reads, written as {@code bytes} bytes of FASTA, for {@code oligos}
+     * oligos (the sequences searched, a degenerate one's each), needs, waiting for it, all of the gate at most. A run
+     * cancelled while it waits ends with a {@link CancellationException}, the thread's interrupt kept.
      */
-    Lease reserve(long reads, long bytes) {
-        return reserveMegabytes(megabytesFor(reads, bytes));
+    Lease reserve(long reads, long bytes, int oligos) {
+        return reserveMegabytes(megabytesFor(reads, bytes, oligos));
     }
 
-    /** {@link #reserve(long, long)} for a FASTA file, its reads counted from its headers. */
-    Lease reserve(Path fasta, long reads) {
+    /** {@link #reserve(long, long, int)} for a FASTA file. */
+    Lease reserve(Path fasta, long reads, int oligos) {
         try {
-            return reserve(reads, Files.size(fasta));
+            return reserve(reads, Files.size(fasta), oligos);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
     /** The megabytes a search of {@code reads} reads in {@code bytes} bytes reserves: at least 1, the gate at most. */
-    int megabytesFor(long reads, long bytes) {
-        long wanted = (reads * HEAP_PER_READ + bytes * HEAP_PER_FASTA_BYTE + MEGABYTE - 1) / MEGABYTE;
+    int megabytesFor(long reads, long bytes, int oligos) {
+        long perRead = HEAP_PER_READ + (long) HEAP_PER_READ_AND_OLIGO * Math.max(0, oligos - OLIGOS_MEASURED);
+        long wanted = (reads * perRead + bytes * HEAP_PER_FASTA_BYTE + MEGABYTE - 1) / MEGABYTE;
         return (int) Math.clamp(wanted, 1, megabytes);
     }
 

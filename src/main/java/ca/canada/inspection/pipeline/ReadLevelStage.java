@@ -98,7 +98,8 @@ public final class ReadLevelStage {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(hitsFile); // no stale hits from an earlier run in this folder
             return new ReadEvidence(Map.of(), Map.of(), Map.of());
         }
-        try (HeapGate.Lease lease = HeapGate.RUN.reserve(written.records(), written.bytes())) {
+        try (HeapGate.Lease lease = HeapGate.RUN.reserve(written.records(), written.bytes(),
+                primers.expanded().size())) {
             BaitedReads.ReadSet reads = BaitedReads.readSet(fasta, written);
             if (!searched) {
                 // The run's threads shared among the searches the heap lets run now, not among all the samples.

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 (2026-12-05)
+
+The summary of this release, and what to change when coming from 3.0.0, is
+in `docs/release-notes/3.1.0.md`.
 
 ### Changes (3.1)
 

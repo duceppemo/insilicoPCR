@@ -56,6 +56,16 @@ class SplitAcrossContigsTest {
     }
 
     @Test
+    void aFlaggedSiteMakesNoProductAcrossTheBreak() {
+        // Since 3.1: the forward site's last base does not pair (a flagged site, penalty 3). Joined, the product
+        // would be one the 3' rule alone refuses: no split is said of it.
+        Site flagged = TestHits.plusHit("assay-F", "contig_1", 941, PRIMER_20.substring(0, 19) + "A", PRIMER_20);
+        Sample sample = genome(flagged, minusHit("assay-R", "contig_2", 31));
+        assertTrue(SiteRules.flagged(flagged, DEFAULTS));
+        assertEquals(List.of(), find(sample, DEFAULTS));
+    }
+
+    @Test
     void aProductAcrossTheBreakIsNeverSaidShorterThanItsLongerPrimer() {
         // Forward on the last 12 bases of contig_1, reverse on the first 6 of contig_2: 18 bases on the contigs, but a
         // product holds each 20-mer in full (two 17-mers cut after 7 bases made "at least 15 bp"). The bases past

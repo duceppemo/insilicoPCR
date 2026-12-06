@@ -80,6 +80,23 @@ class ScorecardTest {
     }
 
     @Test
+    void aProductTheThreePrimeRuleAloneRefusesIsNoProductAndItsReasonIsTheThreePrimeRule() {
+        // Since 3.1: a row with ThreePrimePenalty is listed, flagged; the case expects no product, as the 3' rule
+        // without a flag line says. Its reason is the 3' rule, as for a site the flag line does not keep.
+        Scenario scenario = new Scenario("suite", "flagged", 1);
+        scenario.assembly("s", List.of());
+        scenario.expect("none", "category", "s", "a", "");
+        Observed observed = Observed.ofText("Sample\tAssay\tAmpliconSize\tThreePrimePenalty\ns\ta\t100\t2\n", "",
+                "", "", "Sample\tStatus\tInput\ns\tanalysed\tFASTA\n");
+        Scorecard scorecard = new Scorecard();
+        scorecard.add(scenario, new App.Run(0, 1, Path.of("output"), Path.of("log")), observed);
+        assertEquals(List.of(Scorecard.Result.ABSENT), scorecard.lines().stream().map(Scorecard.Line::result).toList());
+        assertEquals(List.of(Observed.THREE_PRIME), scorecard.lines().stream().map(Scorecard.Line::said).toList());
+        assertEquals(Observed.THREE_PRIME, Observed.reason("its only sites fail the 3' rule, kept by the flag line 3"));
+        assertEquals(Observed.THREE_PRIME, Observed.reason("no site is accepted; the best fails the 3' rule, with"));
+    }
+
+    @Test
     void aCaseTheBaselineScoredWhoseSampleIsNowLeftOutIsWorse() {
         // A concordance case whose assembly a new build leaves out: no reference, so it is not scored. It read
         // "Changed", and the comparison with the baseline ended well.

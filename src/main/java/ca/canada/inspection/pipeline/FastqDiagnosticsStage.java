@@ -99,8 +99,37 @@ public final class FastqDiagnosticsStage {
      * @param notes    samples that could not be checked, with the reason
      */
     public record Result(Path file, List<Finding> findings, List<String> notes) {
+        /**
+         * The findings of {@code status}, but those set apart ({@link #threePrimeOnContigs}): an assay whose
+         * mini-assembly holds a 3' mismatch is no negative, which the groups of these statuses say of theirs.
+         */
         public List<Finding> withStatus(Status status) {
-            return findings.stream().filter(finding -> finding.status() == status).toList();
+            return findings.stream().filter(finding -> finding.status() == status && !apart(finding)).toList();
+        }
+
+        /**
+         * The findings of a negative status (only some primers in the reads, none of a product in them, extended
+         * reads that do not meet) whose mini-assembly holds the assay's product as a 3' mismatch (since 3.1): listed
+         * in the report, neither positive nor negative (the reads keep the 3' rule as up to 3.0). A finding of a
+         * product called from reads, or withheld, keeps its group, its detail naming the 3' mismatch.
+         */
+        public List<Finding> threePrimeOnContigs() {
+            return findings.stream().filter(Result::apart).toList();
+        }
+
+        private static boolean apart(Finding finding) {
+            return finding.assembly() == FastqDiagnostics.Assembly.THREE_PRIME_PRODUCT
+                    && NEGATIVE.contains(finding.status());
+        }
+
+        /** The statuses whose log groups call their assays negative. */
+        private static final java.util.Set<Status> NEGATIVE = java.util.EnumSet.of(Status.PARTIAL_BAIT,
+                Status.NOT_IN_READS, Status.NOT_CLOSED_BY_EXTENSION);
+
+        /** The heading of {@link #threePrimeOnContigs}, {@code n} of them. */
+        static String threePrimeHeading(int n) {
+            return "FASTQ mode: " + n + " assay(s) have, on the mini-assembly, only a product the 3' rule alone"
+                    + " refuses (a 3' mismatch in the report; the reads keep the 3' rule as up to 3.0):";
         }
 
         /** Lines for the console or GUI log: per status ({@link #LOG}), in its order, then the notes. */
@@ -113,6 +142,10 @@ public final class FastqDiagnosticsStage {
                 } else if (!found.isEmpty()) {
                     lines.add(entry.level() + ": " + found.size() + entry.count() + file);
                 }
+            }
+            if (!threePrimeOnContigs().isEmpty()) {
+                lines.add("FASTQ mode: " + threePrimeOnContigs().size() + " assay(s) have, on the mini-assembly,"
+                        + " only a product the 3' rule alone refuses, listed as a 3' mismatch; see " + file);
             }
             notes.forEach(note -> lines.add("Warning: " + note));
             return lines;
@@ -135,6 +168,11 @@ public final class FastqDiagnosticsStage {
                         found.forEach(finding -> lines.add("  " + finding.message()));
                     }
                 }
+            }
+            List<Finding> threePrime = threePrimeOnContigs();
+            if (!threePrime.isEmpty()) {
+                lines.add(threePrimeHeading(threePrime.size()));
+                threePrime.forEach(finding -> lines.add("  " + finding.message()));
             }
             // Every status has its lines above (FastqDiagnosticsStageTest.everyStatusHasItsLinesInTheLog).
             if (findings.isEmpty()) {

@@ -37,7 +37,8 @@ public final class ResultsFile {
     static final Set<String> WHOLE = Set.of("AmpliconSize", "ForwardMismatches", "ReverseMismatches",
             "Forward3PrimeMismatches", "Reverse3PrimeMismatches", "ProbeSize", "ProbeMismatches",
             "Forward5PrimeUnpaired", "Reverse5PrimeUnpaired", "ReadsSupporting", "ReadsInformative", "Products",
-            "Detected", "ReadsWithForward", "ReadsWithReverse", "ReadsWithProbe", "CheckableLength");
+            "Detected", "ReadsWithForward", "ReadsWithReverse", "ReadsWithProbe", "CheckableLength",
+            "ThreePrimePenalty");
     /** The columns that hold a temperature, to a tenth of a degree, or nothing. */
     static final Set<String> DECIMAL = Set.of("ForwardTm", "ReverseTm", "ProbeTm", "BestSiteTm", "NeededTm");
     /** The columns that say yes or no, or nothing where the question does not arise (an assay without a probe). */
@@ -117,6 +118,7 @@ public final class ResultsFile {
             case UNEXPECTED -> "unexpected";
             case ONE_PRIMER -> "one-primer";
             case MINORITY -> "minority";
+            case THREE_PRIME -> "three-prime";
             case INCONCLUSIVE -> "inconclusive";
             case UNCONFIRMED -> "unconfirmed";
             case ACROSS_ENDS -> "across-ends";
@@ -138,7 +140,7 @@ public final class ResultsFile {
         return switch (state) {
             case TARGET, AMPLIFIED -> "positive";
             case OTHER, UNEXPECTED, ONE_PRIMER -> "other-size";
-            case MINORITY, INCONCLUSIVE, UNCONFIRMED -> "withheld";
+            case MINORITY, THREE_PRIME, INCONCLUSIVE, UNCONFIRMED -> "withheld";
             case ACROSS_ENDS, UNCHECKED -> UNDETERMINED;
             case NOT_DETECTED, NONE -> "negative";
         };

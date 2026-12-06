@@ -82,9 +82,13 @@ public final class SplitAcrossContigs {
             }
             // With the primers whose 3' end runs off a contig end: a break inside a primer's site left the assay
             // negative without a word.
+            // Not the flagged sites (since 3.1): a product joined from one would be one the 3' rule alone refuses,
+            // and the assay's cell would read "primers at contig ends" for it.
             List<Site> forward = new ArrayList<>(sample.hits().of(group.forward()));
+            forward.removeIf(site -> SiteRules.flagged(site, options));
             forward.addAll(sample.hits().cutByEnd(group.forward()));
             List<Site> reverse = new ArrayList<>(sample.hits().of(group.reverse()));
+            reverse.removeIf(site -> SiteRules.flagged(site, options));
             reverse.addAll(sample.hits().cutByEnd(group.reverse()));
             if (forward.isEmpty() || reverse.isEmpty()) {
                 continue; // a primer that does not bind: an ordinary negative

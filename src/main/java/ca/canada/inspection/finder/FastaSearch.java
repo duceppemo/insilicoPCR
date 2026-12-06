@@ -179,7 +179,8 @@ public final class FastaSearch {
             int[] lengths = finder.oligos().stream().mapToInt(oligo -> oligo.sequence().length()).toArray();
             for (int number = 0; number < bySequence.size(); number++) {
                 String id = ids.get(number);
-                for (Candidate site : distinct(bySequence.get(number), lengths, circleLengths.get(number), finder::holds)) {
+                for (Candidate site : distinctRanked(bySequence.get(number), lengths, circleLengths.get(number),
+                        finder::standing)) {
                     found.add(new Found(id, site));
                 }
             }
@@ -230,14 +231,25 @@ public final class FastaSearch {
      * @param accepted     whether the rules accept a site; asked only of sites that have another reading
      */
     static List<Candidate> distinct(List<Candidate> sites, int[] oligoLengths, int circle, Predicate<Candidate> accepted) {
+        return distinctRanked(sites, oligoLengths, circle, site -> accepted.test(site) ? 2 : 0);
+    }
+
+    /**
+     * As {@link #distinct(List, int[], int, Predicate)}, with what the rules say of a site as a rank
+     * ({@link SiteFinder#standing}: 2 accepted, 1 accepted as a flagged site, 0 rejected): of two readings, one of a
+     * higher rank is never given up for one of a lower rank. A reading that passes the 3' rule is a place's site
+     * before a flagged reading of it with fewer differences (since 3.1; the flag line only adds products).
+     */
+    static List<Candidate> distinctRanked(List<Candidate> sites, int[] oligoLengths, int circle,
+                                          java.util.function.ToIntFunction<Candidate> standing) {
         List<Candidate> sorted = new ArrayList<>(sites);
         sorted.sort(Comparator.comparingInt(Candidate::oligo).thenComparing(Candidate::plus)
                 .thenComparingLong(FastaSearch::threePrime)
                 .thenComparing(Comparator.comparingInt(Candidate::matches).reversed()).thenComparingInt(Candidate::gaps)
                 .thenComparing(SiteFinder.ORDER));
         // What the rules say of a site, asked once.
-        Map<Candidate, Boolean> known = new HashMap<>();
-        Predicate<Candidate> isAccepted = site -> known.computeIfAbsent(site, accepted::test);
+        Map<Candidate, Integer> known = new HashMap<>();
+        java.util.function.ToIntFunction<Candidate> rank = site -> known.computeIfAbsent(site, standing::applyAsInt);
         List<Candidate> once = new ArrayList<>();
         Candidate last = null;
         for (Candidate site : sorted) {
@@ -245,8 +257,9 @@ public final class FastaSearch {
                     || threePrime(last) != threePrime(site)) {
                 once.add(site);
                 last = site;
-            } else if (!site.equals(last) && !isAccepted.test(last) && isAccepted.test(site)) {
-                // Another alignment that ends on the same base: the first is kept, unless only this one is accepted.
+            } else if (!site.equals(last) && rank.applyAsInt(site) > rank.applyAsInt(last)) {
+                // Another alignment that ends on the same base: the first is kept, unless the rules rank this one
+                // higher (only this one is accepted, or only this one passes the 3' rule).
                 once.set(once.size() - 1, site);
                 last = site;
             }
@@ -280,14 +293,14 @@ public final class FastaSearch {
             }
             boolean best = true;
             for (int j = first; j <= end && best; j++) {
-                best = !(stays[j] && better(once.get(j), site, length, circle, isAccepted));
+                best = !(stays[j] && better(once.get(j), site, length, circle, rank));
             }
             if (!best) {
                 continue;
             }
             stays[i] = true;
             for (int j = first; j <= end; j++) {
-                if (j != i && stays[j] && better(site, once.get(j), length, circle, isAccepted)) {
+                if (j != i && stays[j] && better(site, once.get(j), length, circle, rank)) {
                     stays[j] = false;
                 }
             }
@@ -312,16 +325,17 @@ public final class FastaSearch {
     }
 
     /** Whether {@code other} is the site that {@code site} is another register of. */
-    private static boolean better(Candidate other, Candidate site, int length, int circle, Predicate<Candidate> accepted) {
+    private static boolean better(Candidate other, Candidate site, int length, int circle,
+                                  java.util.function.ToIntFunction<Candidate> rank) {
         if (2 * shared(site, other, circle) < length) {
             return false;
         }
         boolean fewer = differences(other, length) < differences(site, length);
         // Only when the two differ by what the rules say is that asked: most sites have no other reading at all.
         if (fewer) {
-            return accepted.test(other) || !accepted.test(site);
+            return rank.applyAsInt(other) >= rank.applyAsInt(site);
         }
-        return accepted.test(other) && !accepted.test(site);
+        return rank.applyAsInt(other) > rank.applyAsInt(site);
     }
 
     /** How far an alignment is from the oligo on its perfect site: as the aligner counts, an unaligned base a mismatch. */

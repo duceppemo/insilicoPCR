@@ -160,8 +160,10 @@ public final class ReadLevelCaller {
     public static List<ReportRow> withReadSupport(List<ReportRow> rows, ReadEvidence reads) {
         List<ReportRow> labelled = new ArrayList<>(rows.size());
         for (ReportRow row : rows) {
+            // A product the 3' rule alone refuses is not looked for in the reads (since 3.1, they keep the 3' rule
+            // as it was): their counts would be those of another product.
             ReportRow.Source.Reads support = !(row.source() instanceof ReportRow.Source.Assembly assembly)
-                    || !assembly.mini() || row.pairing() != ReportRow.Pairing.DESIGNED ? null
+                    || !assembly.mini() || row.pairing() != ReportRow.Pairing.DESIGNED || row.threePrime() ? null
                     : supportOfVersion(row, reads);
             labelled.add(support == null ? row : row.withSource(new ReportRow.Source.Assembly(true, support)));
         }

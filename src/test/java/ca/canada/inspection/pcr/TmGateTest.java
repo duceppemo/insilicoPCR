@@ -17,7 +17,8 @@ class TmGateTest {
     /** Not its own reverse complement, so that a strand mixed up shows. */
     private static final String PRIMER = "GAAGTCGGACTACCTGGTGA";
     private static final PrimerPanel PRIMERS = PrimerPanel.of(Map.of("g-F", PRIMER, "g-P", PRIMER));
-    private static final AmpliconOptions STRICT = AmpliconOptions.defaults();
+    /** The 3' rule as up to 3.0: no flag line (--3p-flag-penalty 0), a site that fails it is refused. */
+    private static final AmpliconOptions STRICT = AmpliconOptions.builder().threePrimeFlagPenalty(0).build();
 
     // A line of the table of sites (SiteTable): the sequence's row, the oligo's first and last base, its row.
     private static String line(String sseqid, int mismatch, int qstart, int qend, String qseq, int sstart, int send,

@@ -55,7 +55,11 @@ final class SiteSearch {
         standIn = null;
         List<SiteFinder.Oligo> oligos = SiteOligos.of(primers, options);
         contigs = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, options, false));
-        reads = new SiteFinder(oligos, SiteOligos.inner(oligos, primers, options, true));
+        // Reads keep the 3' rule as up to 3.0 (no flag line, since 3.1): a read-level product the 3' rule alone
+        // refuses is not reported yet, and its primers are looked up by their last bases, as before.
+        AmpliconOptions ofReads = options.withoutThreePrimeFlag();
+        List<SiteFinder.Oligo> readOligos = ofReads == options ? oligos : SiteOligos.of(primers, ofReads);
+        reads = new SiteFinder(readOligos, SiteOligos.inner(readOligos, primers, ofReads, true));
     }
 
     /** The {@link #SETTING} as a line of a log. */

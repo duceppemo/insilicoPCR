@@ -9,6 +9,11 @@ import java.util.Optional;
  * weighted penalty of imperfections inside the 3' window does not exceed {@code maxThreePrimePenalty} (the 3'
  * rule). Hydrolysis probes (-P) do not extend: the Tm alone decides for them.
  *
+ * <p>Since 3.1 a primer's site that the Tm rule accepts and that fails the 3' rule only up to the flag line
+ * ({@code --3p-flag-penalty}, {@link AmpliconOptions#flags}) is kept too, as a flagged site: a reaction may extend
+ * from it late or weakly, or not at all, and the products it makes are reported as such, neither positive nor
+ * negative.</p>
+ *
  * <p>A site is the oligo aligned from end to end ({@link Site}), so the rules read every base of it from its
  * alignment: the bases a primer has beyond the end of a sequence face nothing, and count as bases that do not
  * pair.</p>
@@ -24,23 +29,40 @@ public final class SiteRules {
      *
      * @param site              the site; a primer's with its 5' bases counted ({@link Site#withFivePrimeFree})
      * @param placement         the template strand under the site, and where the site's alignment puts the oligo
-     *                          on it; {@code null} for a site that fails the 3' rule, which needs no Tm
+     *                          on it; {@code null} for a site that fails the 3' rule beyond the flag line, which
+     *                          needs no Tm
      * @param threePrimePenalty the 3' penalty of a primer's site ({@code --3p-penalty}); 0 for a probe
      * @param primes            whether it passes the 3' rule (a probe always does: it does not extend)
+     * @param flagged           whether it fails the 3' rule only up to the flag line ({@link AmpliconOptions#flags}):
+     *                          accepted when its Tm passes, as a flagged site
      */
-    public record Judged(Site site, TmGate.Placement placement, int threePrimePenalty, boolean primes) {
+    public record Judged(Site site, TmGate.Placement placement, int threePrimePenalty, boolean primes,
+                         boolean flagged) {
+        /** A site judged without a flag line. */
+        public Judged(Site site, TmGate.Placement placement, int threePrimePenalty, boolean primes) {
+            this(site, placement, threePrimePenalty, primes, false);
+        }
+
         /**
          * The Tm of the site, °C ({@link TmGate#siteTm(Site, TmGate.Placement)});
-         * {@link Double#NEGATIVE_INFINITY} for a site that fails the 3' rule, which has no placement: it needs no
-         * Tm.
+         * {@link Double#NEGATIVE_INFINITY} for a site that fails the 3' rule beyond the flag line, which has no
+         * placement: it needs no Tm.
          */
         public double tm(TmGate gate) {
             return gate.siteTm(site, placement);
         }
 
-        /** Whether the rules accept the site, its Tm being {@code tm}: the one acceptance test. */
+        /** Whether its Tm is worked out: a site that passes the 3' rule, or fails it only up to the flag line. */
+        public boolean needsTm() {
+            return primes || flagged;
+        }
+
+        /**
+         * Whether the rules accept the site, its Tm being {@code tm}: the one acceptance test. A flagged site is
+         * accepted as one ({@link #flagged}).
+         */
         public boolean accepted(TmGate gate, double tm) {
-            return primes && gate.accepts(site.oligoId(), tm);
+            return needsTm() && gate.accepts(site.oligoId(), tm);
         }
 
         /** The site, with its Tm {@code tm}, when the rules accept it ({@link #accepted}); empty otherwise. */
@@ -61,7 +83,23 @@ public final class SiteRules {
         Site primer = site.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         int penalty = primer.threePrimePenalty(options.threePrimeWindow());
         boolean primes = penalty <= options.maxThreePrimePenalty();
-        return new Judged(primer, primes ? TmGate.placement(primer) : null, penalty, primes);
+        // A 3' base past the end of the sequence is not known to mismatch: such a site is no flagged one, but one a
+        // product could span the break from (cutBySequenceEnd), as without a flag line.
+        boolean flagged = !primes && options.flags(primer.oligoId(), penalty) && primer.threePrimeUncovered() == 0;
+        return new Judged(primer, primes || flagged ? TmGate.placement(primer) : null, penalty, primes, flagged);
+    }
+
+    /**
+     * Whether an accepted site of a primer is a flagged one ({@link AmpliconOptions#flags}): the 3' rule refuses it,
+     * the flag line keeps it. Its 3' penalty is {@link #threePrimePenalty}.
+     */
+    public static boolean flagged(Site site, AmpliconOptions options) {
+        return !PrimerId.isProbe(site.oligoId()) && threePrimePenalty(site, options) > options.maxThreePrimePenalty();
+    }
+
+    /** The 3' penalty of a primer's site as the rule scores it (its 5' bases counted as {@link #judge} does). */
+    public static int threePrimePenalty(Site site, AmpliconOptions options) {
+        return site.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE).threePrimePenalty(options.threePrimeWindow());
     }
 
     /** {@code site} with its Tm, when the rules accept it; empty otherwise. One site at a time. */
@@ -95,8 +133,10 @@ public final class SiteRules {
         }
         Site onSequence = site.withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
         Site paired = pairedPastTheEnd(onSequence, sequenceLength, circular);
+        // Joined, a site the flag line would keep is still one the 3' rule refuses: no product of it could span the
+        // break that counts (since 3.1), so it is judged without the flag line.
         return paired != null && onSequence.alignedOligoBases() >= minimumOnSequence(onSequence.oligoLength())
-                && !accepts(onSequence, options) && accepts(paired, options)
+                && !accepts(onSequence, options) && accepts(paired, options.withoutThreePrimeFlag())
                 ? Optional.of(onSequence) : Optional.empty();
     }
 

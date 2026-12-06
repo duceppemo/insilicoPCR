@@ -89,11 +89,21 @@ public final class GelColors {
     /** What the legend calls such products, as the HTML report names their cell; listed only when the gel has one. */
     static final String ONE_PRIMER_NAME = "One primer alone";
 
+    /**
+     * The colour of a product the 3' rule alone refuses ({@link GelBand#threePrime}, since 3.1): a greyish tan, of
+     * low saturation, which is no assay's colour (the palette's and the hues past it are saturated) and no size
+     * check's, and no grey: a fourth grey could not be told from the others. The band is there, since the Tm allows
+     * it; its colour says a reaction may make it late or weakly, or not at all.
+     */
+    static final Color THREE_PRIME = Color.web("#a08c64");
+    /** What the legend calls such products, as the HTML report names their cell; listed only when the gel has one. */
+    static final String THREE_PRIME_NAME = "3' mismatch";
+
     /** The name of the colour a band has for what it is, not for its assay or its size; {@code null} for none. */
     static String apartName(GelBand band) {
         // What the product is before how many reads hold it, as the report's grid has it.
         return !band.detected() ? NOT_DETECTED_NAME : band.onePrimer() ? ONE_PRIMER_NAME
-                : band.minority() ? MINORITY_NAME : null;
+                : band.minority() ? MINORITY_NAME : band.threePrime() ? THREE_PRIME_NAME : null;
     }
 
     /**
@@ -174,12 +184,17 @@ public final class GelColors {
                 && band.minority())) {
             legend.put(MINORITY_NAME, MINORITY);
         }
+        if (mode != GelColorMode.BLACK && bands.stream().anyMatch(band -> band.detected() && !band.onePrimer()
+                && !band.minority() && band.threePrime())) {
+            legend.put(THREE_PRIME_NAME, THREE_PRIME);
+        }
         return legend;
     }
 
     /** The colour of a band that is not drawn in its assay's or its size check's. */
     private static Color apart(GelBand band) {
-        return !band.detected() ? NOT_DETECTED : band.onePrimer() ? ONE_PRIMER : MINORITY;
+        return !band.detected() ? NOT_DETECTED : band.onePrimer() ? ONE_PRIMER : band.minority() ? MINORITY
+                : THREE_PRIME;
     }
 
     /** Assigns a stable palette color to each gene, in first-appearance order across lanes. */

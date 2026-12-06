@@ -71,6 +71,39 @@ class GelColorsTest {
     }
 
     @Test
+    void aProductTheThreePrimeRuleAloneRefusesHasAColourOfItsOwn() {
+        // Since 3.1: a flagged primer site (the 3' rule refuses it, the flag line keeps it).
+        ca.canada.inspection.pcr.ReportRow row = ca.canada.inspection.pcr.TestRows.row("S", "q", 11, 210, "c1", "");
+        ca.canada.inspection.pcr.ReportRow.Binding forward = row.forward();
+        ca.canada.inspection.pcr.ReportRow three = new ca.canada.inspection.pcr.ReportRow(row.sample(), row.assay(),
+                row.site(), new ca.canada.inspection.pcr.ReportRow.Binding(forward.primer(), 1, 1, 0, 58.0, "", 2),
+                row.reverse(), row.probe(), row.source());
+        GelBand counted = GelBand.of(row, ExpectedSizes.Label.TARGET);
+        GelBand flagged = GelBand.of(three, ExpectedSizes.Label.TARGET);
+        Map<String, Color> genes = GelColors.assignGeneColors(Map.of("S", List.of(counted, flagged)));
+        assertTrue(flagged.threePrime() && flagged.detected() && !flagged.counted() && !counted.threePrime());
+        assertEquals(GelColors.THREE_PRIME, GelColors.of(GelColorMode.GENE, flagged, genes));
+        assertEquals(GelColors.THREE_PRIME, GelColors.of(GelColorMode.SIZE_CHECK, flagged, genes));
+        assertEquals(null, GelColors.of(GelColorMode.BLACK, flagged, genes));
+        for (Color other : List.of(GelColors.MINORITY, GelColors.NOT_DETECTED, GelColors.ONE_PRIMER)) {
+            assertTrue(!GelColors.THREE_PRIME.equals(other));
+        }
+        for (int assay = 0; assay < 40; assay++) {
+            assertTrue(!GelColors.color(assay).equals(GelColors.THREE_PRIME), "assay " + assay);
+        }
+        assertEquals(List.of("q", GelColors.THREE_PRIME_NAME),
+                List.copyOf(GelColors.legend(GelColorMode.GENE, List.of(counted, flagged), genes).keySet()));
+        assertTrue(!GelColorMode.GENE.group(counted).equals(GelColorMode.GENE.group(flagged)));
+        // Said once, of the product: read back from a report, which primer's site it is is not known.
+        String tooltip = GelText.tooltip(List.of(flagged));
+        assertTrue(tooltip.contains("\n3' mismatch: a primer site fails the 3' rule, 3' penalty 2"), tooltip);
+        assertTrue(!tooltip.contains("Tm 58.0 °C, 3' mismatch"), tooltip);
+        assertTrue(GelText.tooltip(List.of(flagged, counted)).contains("3' mismatch (3' penalty 2)"));
+        assertTrue(GelText.searchText(List.of(flagged)).contains("3' mismatch"));
+        assertTrue(!GelText.searchText(List.of(counted)).contains("3' mismatch"));
+    }
+
+    @Test
     void aMinorityProductHasAColourOfItsOwnAndTheLegendSaysSoWhenThereIsOne() {
         ca.canada.inspection.pcr.ReportRow row = ca.canada.inspection.pcr.TestRows.row("S", "q", 11, 210, "c1", "");
         GelBand counted = GelBand.of(row, ExpectedSizes.Label.TARGET);

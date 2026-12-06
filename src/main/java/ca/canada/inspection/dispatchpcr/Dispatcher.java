@@ -192,6 +192,11 @@ public final class Dispatcher {
                 .desc("Maximum weighted 3'-end penalty (mismatch: 3 at terminus, 2 at -1/-2, 1 beyond;"
                         + " +1 if a G/C pair is broken near the terminus; an indel scores as a mismatch at its place, +1); default: "
                         + AmpliconOptions.DEFAULT_THREE_PRIME_PENALTY).build());
+        options.addOption(Option.builder().longOpt("3p-flag-penalty").hasArg().argName("score")
+                .desc("A product whose primer sites reach the Tm but which the 3' rule refuses only up to this 3'"
+                        + " penalty is listed as a 3' mismatch (call three-prime), neither positive nor negative; 0"
+                        + " lists none, and an assay whose primer header gives 3p=strict is never flagged; default: "
+                        + AmpliconOptions.DEFAULT_THREE_PRIME_FLAG_PENALTY).build());
         options.addOption(Option.builder().longOpt("anneal-temp").hasArg().argName("°C")
                 .desc("Annealing temperature of the reaction: a primer or probe site is accepted when its Tm on the"
                         + " template (Primer3's thermodynamic alignment) reaches it less --tm-margin, and a primer's"

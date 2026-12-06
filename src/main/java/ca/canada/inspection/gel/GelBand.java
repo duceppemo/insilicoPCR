@@ -55,11 +55,21 @@ public record GelBand(
     }
 
     /**
-     * Whether the band is drawn in its assay's or its size check's colour: detected, no minority product, and
-     * not the product of one primer alone (as the report counts a product for its assay).
+     * Whether a primer site of the product is one the 3' rule alone refuses ({@link ReportRow#threePrime}, since
+     * 3.1): it has a band, since the Tm allows it, drawn in a colour of its own. A band without its report row is
+     * none.
+     */
+    public boolean threePrime() {
+        return row != null && row.threePrime();
+    }
+
+    /**
+     * Whether the band is drawn in its assay's or its size check's colour: detected, no minority product, not the
+     * product of one primer alone, and none the 3' rule alone refuses (as the report counts a product for its
+     * assay).
      */
     public boolean counted() {
-        return detected() && !minority() && !onePrimer();
+        return detected() && !minority() && !onePrimer() && !threePrime();
     }
 
     /** The band of a report's row, its size checked as {@code sizeCheck} says. */

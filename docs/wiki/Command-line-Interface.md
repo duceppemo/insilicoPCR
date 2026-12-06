@@ -20,6 +20,13 @@ Expected help output:
 ```text
 usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
             [-t n] [--anneal-temp °C] [-l bp]
+    --3p-flag-penalty <score>    A product whose primer sites reach the Tm
+                                 but which the 3' rule refuses only up to
+                                 this 3' penalty is listed as a 3'
+                                 mismatch (call three-prime), neither
+                                 positive nor negative; 0 lists none, and
+                                 an assay whose primer header gives
+                                 3p=strict is never flagged; default: 3
     --3p-penalty <score>         Maximum weighted 3'-end penalty
                                  (mismatch: 3 at terminus, 2 at -1/-2, 1
                                  beyond; +1 if a G/C pair is broken near
@@ -144,6 +151,7 @@ usage: java -jar insilicoPCR.jar -i <input ...> -o <output> -p <primers>
 | `--min-length` | `0` | Minimum amplicon length in bp |
 | `--3p-window` | `5` | Number of bases at the primer 3' end checked with the weighted penalty |
 | `--3p-penalty` | `0` | Maximum tolerated weighted 3'-end penalty |
+| `--3p-flag-penalty` | `3` | Since 3.1: a product whose primer sites reach the Tm but which the 3' rule refuses only up to this 3' penalty is listed as a 3' mismatch (call `three-prime`), neither positive nor negative. `0` lists none: the 3' rule as up to 3.0. An assay whose primer file declares `3p=strict` is never flagged. See [Amplicon Calling](Amplicon-Calling#the-flag-line---3p-flag-penalty-since-31) |
 | `--na` | `50` | Reaction, for the Tm: monovalent cations (Na+, K+), mM |
 | `--mg` | `3` | Reaction, for the Tm: Mg2+, mM |
 | `--dntp` | `0.8` | Reaction, for the Tm: dNTP, mM |

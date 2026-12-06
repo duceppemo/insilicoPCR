@@ -56,6 +56,11 @@ final class GelText {
                             + tm(row.probe().tm(), ", Tm ") : "no site in the product")
                     .append(row.detected() ? "" : " (not detected)");
         }
+        if (row.threePrime()) {
+            // Said of the product: a report read back gives its penalty, not which primer's site it is (since 3.1).
+            text.append(lineStart).append("3' mismatch: a primer site fails the 3' rule, 3' penalty ")
+                    .append(row.threePrimePenalty()).append(" (kept up to --3p-flag-penalty)");
+        }
         Weakest weakest = weakest(row);
         if (weakest != null) {
             text.append(lineStart).append("Weakest site: ").append(weakest.oligo()).append(tm(weakest.tm(), ", "));
@@ -153,6 +158,7 @@ final class GelText {
         int unpaired = row.forwardUnpaired() + row.reverseUnpaired();
         // Said of each amplicon of a band of several: one its probe does not detect can run with one it does.
         return (row.detected() ? "" : ", probe not detected") + (row.minority() ? ", minority product" : "")
+                + (row.threePrime() ? ", 3' mismatch (3' penalty " + row.threePrimePenalty() + ")" : "")
                 + (weakest == null ? "" : tm(weakest.tm(), ", weakest site "))
                 + (mismatches + threePrime + unpaired == 0 ? "" : ", " + differences(mismatches, threePrime, unpaired));
     }
@@ -211,7 +217,8 @@ final class GelText {
                         + (gelBand.sizeCheck() == null ? "" : "\t" + gelBand.sizeCheck().text())
                         + (gelBand.pairingTag().isEmpty() ? "" : "\t" + gelBand.pairingTag())
                         + (gelBand.detected() ? "" : "\tprobe not detected")
-                        + (gelBand.minority() ? "\tminority product" : ""))
+                        + (gelBand.minority() ? "\tminority product" : "")
+                        + (gelBand.threePrime() ? "\t3' mismatch" : ""))
                 .collect(Collectors.joining("\n"));
     }
 
@@ -230,7 +237,8 @@ final class GelText {
                         // Found by what the legend calls it; "detected" alone finds these too, as it reads.
                         + (gelBand.detected() ? "" : " " + GelColors.NOT_DETECTED_NAME)
                         + (gelBand.minority() ? " " + GelColors.MINORITY_NAME : "")
-                        + (gelBand.onePrimer() ? " " + GelColors.ONE_PRIMER_NAME : ""))
+                        + (gelBand.onePrimer() ? " " + GelColors.ONE_PRIMER_NAME : "")
+                        + (gelBand.threePrime() ? " " + GelColors.THREE_PRIME_NAME : ""))
                 .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
     }

@@ -26,8 +26,9 @@ import java.util.TreeMap;
  *                  empty when every oligo has one
  * @param reason    why, in words
  * @param site      the oligo's best rejected site, {@code contig:start-end(strand)}; empty for none
- * @param siteTm    its Tm, °C; one that would round to {@code neededTm} or above is cut to 0.1 °C below it (49.98
- *                  is 49.9 when 50 is needed); {@code NaN} for none, or a site that fails the 3' rule
+ * @param siteTm    its Tm, °C; one that would round to {@code neededTm} without reaching it is cut to 0.1 °C below
+ *                  it (49.98 is 49.9 when 50 is needed); for a site that fails the 3' rule too (since 3.1;
+ *                  {@code NaN} up to 3.0), which can reach {@code neededTm}; {@code NaN} for none
  * @param neededTm  the Tm a site of the assay needs, °C ({@link TmGate#minimumTm(String)})
  */
 public record NoProduct(String sample, String assay, String oligo, String reason, String site, double siteTm,
@@ -143,6 +144,7 @@ public record NoProduct(String sample, String assay, String oligo, String reason
             // reaction the report gives the product under.
             Map<String, List<ReportRow>> withoutProbeOnContigs = Products.undetected(sample, primers, options);
             Map<String, String> fromReads = readsReportedUnder.getOrDefault(sample.getName(), Map.of());
+            Map<String, List<ReportRow>> flaggedOnContigs = Products.flagged(sample, primers, options);
             primers.assays().forEach((assay, group) -> {
                 List<String> key = List.of(sample.getName(), assay);
                 if (made.contains(key)) {
@@ -157,10 +159,15 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     String other = under != null ? under : underFromReads;
                     String too = made.contains(List.of(sample.getName(), other)) ? ""
                             : " (see " + other + " in this file for why it does not count)";
+                    // Made, on the contigs, through a primer site the 3' rule alone refuses (since 3.1): the other
+                    // assay's row counts, this one's own product would not.
+                    String flaggedHere = under != null && flaggedOnContigs.containsKey(assay)
+                            ? "; its own primer site there fails the 3' rule, kept by the flag line: a 3' mismatch,"
+                            + " neither positive nor negative" : "";
                     found.add(new NoProduct(sample.getName(), assay, "", REPORTED_UNDER + other + too
                             + (under != null ? ": the two assays share a reaction (mix=) and make it at the"
                             + " same place" : ": the two assays share a reaction (mix=), and their"
-                            + " primers of the same sequences make it in the reads at the same size"),
+                            + " primers of the same sequences make it in the reads at the same size") + flaggedHere,
                             "", Double.NaN, gate.minimumTm(group.forward().getFirst())));
                     return;
                 }
@@ -180,6 +187,30 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                     // are not "elsewhere": it is given its reason for the product without it, as in a sample
                     // without that version (it read "its accepted sites lie elsewhere", without its best site).
                     boolean acceptedInMinorityOnly = probe && probeInMinority.contains(key);
+                    // A primer whose only sites are flagged ones (since 3.1: the 3' rule alone refuses them), which
+                    // pair into no product: named, with its best such site. Read as "has a site", it was left out
+                    // and the assay's row said its sites did not face each other.
+                    // Not when the report lists a product of the assay all the same (one its probe does not detect,
+                    // or one of a primer alone): its sites gave that one.
+                    boolean listed = withoutProbe.contains(key) || withoutProbeOnContigs.containsKey(assay)
+                            || onePrimer.contains(key);
+                    List<Site> ofRole = probe || inReads || listed ? List.of() : role.stream()
+                            .flatMap(id -> accepted.getOrDefault(id, List.of()).stream()).toList();
+                    if (!ofRole.isEmpty() && ofRole.stream().allMatch(site -> SiteRules.flagged(site, options))) {
+                        everyOligoHasASite = false;
+                        // Its own site, the one most like it, as for any oligo without an accepted site; the
+                        // flagged ones said beside it. Without a rejected site to name, the best flagged one.
+                        String flaggedClause = flaggedSites(ofRole, options);
+                        if (role.stream().anyMatch(misses::containsKey)) {
+                            NoProduct own = withoutSite(sample.getName(), assay, role, misses,
+                                    sample.hits().nearestToAccepted(), primers, gate, options, where, "");
+                            found.add(new NoProduct(own.sample(), own.assay(), own.oligo(), own.reason()
+                                    + flaggedClause + alone, own.site(), own.siteTm(), own.neededTm()));
+                        } else {
+                            found.add(onlyFlagged(sample.getName(), assay, ofRole, gate, options, where, alone));
+                        }
+                        continue;
+                    }
                     if (!acceptedInMinorityOnly && role.stream().anyMatch(id -> !accepted.getOrDefault(id, List.of())
                             .isEmpty()) || inReads && !probe) {
                         continue;
@@ -256,6 +287,34 @@ public record NoProduct(String sample, String assay, String oligo, String reason
                 held.contig() + ":" + probe.start() + "-" + probe.end(), below(probe.tm(), needed), needed);
     }
 
+    /**
+     * What a reason adds of a primer's sites that are all flagged ones ({@code sites}, since 3.1), beside its own best
+     * site: {@code ; its only accepted sites fail the 3' rule, kept by the flag line 3 (--3p-flag-penalty) as 3'
+     * mismatches, and give no product: the best melts at 53.1 °C (contig:1-18(+))}.
+     */
+    private static String flaggedSites(List<Site> sites, AmpliconOptions options) {
+        Site best = sites.stream().max(java.util.Comparator.comparingDouble(Site::tm)).orElseThrow();
+        return String.format(Locale.ROOT, "; its only accepted sites fail the 3' rule, kept by the flag line %d"
+                + " (--3p-flag-penalty) as 3' mismatches, and give no product: the best melts at %s °C (%s)",
+                options.threePrimeFlagPenalty(), Numbers.tenth(best.tm()), site(best));
+    }
+
+    /**
+     * Why a primer whose only accepted sites are flagged ones ({@code sites}, since 3.1) gives no product: the 3' rule
+     * alone refuses them, and they pair into none. Named with the best of them, the highest-melting.
+     */
+    private static NoProduct onlyFlagged(String sample, String assay, List<Site> sites, TmGate gate,
+                                         AmpliconOptions options, String where, String alone) {
+        Site best = sites.stream().max(java.util.Comparator.comparingDouble(Site::tm)).orElseThrow();
+        String oligo = best.oligoId();
+        double needed = gate.minimumTm(oligo);
+        return new NoProduct(sample, assay, oligo, String.format(Locale.ROOT, "its only sites%s fail the 3' rule,"
+                        + " kept by the flag line %d (--3p-flag-penalty) as 3' mismatches, and give no product; the"
+                        + " best melts at %s °C with a 3' penalty of %d%s", where, options.threePrimeFlagPenalty(),
+                Numbers.tenth(best.tm()), SiteRules.threePrimePenalty(best, options), binding(best)) + alone,
+                site(best), best.tm(), needed);
+    }
+
     /** {@code  within 5000 bp (--max-length)}: the product sizes the run allows; empty for any. */
     private static String lengths(AmpliconOptions options) {
         int min = options.minAmpliconLength();
@@ -322,9 +381,17 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         Site hit = best.site();
         String binding = binding(hit);
         double needed = gate.minimumTm(closest);
+        // The Tm of a site the 3' rule refuses is not worked out as the sites are judged (most such places are
+        // short chance stretches): it is here, for the one site named, so that the reason says whether the 3' rule
+        // alone refuses it (since 3.1).
+        // A flagged site whose Tm fails has its Tm already. The column and the reason give the same figure: cut
+        // below the Tm needed when it would round to it, as for any site.
+        double tm = below(best.failsThreePrimeRule() && Double.isNaN(best.tm())
+                ? gate.siteTm(hit, TmGate.placement(hit)) : best.tm(), needed);
         String reason = best.failsThreePrimeRule()
                 ? "no site is accepted" + where + "; the best fails the 3' rule, with a 3' penalty of "
-                + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)" + binding
+                + best.threePrimePenalty() + ", more than " + options.maxThreePrimePenalty() + " (--3p-penalty)"
+                + flagLine(best.threePrimePenalty(), closest, hit, options) + binding + threePrimeAlone(tm, needed)
                 : String.format(Locale.ROOT, noSite + " reaches %s °C%s; the best melts at %s °C%s",
                 Numbers.plain(needed), where, Numbers.tenth(below(best.tm(), needed)), binding);
         // The best site is the one most like the oligo, its own site: said beside it, a site of another place that
@@ -333,8 +400,42 @@ public record NoProduct(String sample, String assay, String oligo, String reason
         String another = nearer != null && !nearer.samePlaceAs(best) && needed - nearer.tm() <= NEAR_ACCEPTED
                 ? String.format(Locale.ROOT, "; another site comes nearer to being accepted: it melts at %s °C (%s)",
                 Numbers.tenth(below(nearer.tm(), needed)), site(nearer.site())) : "";
-        return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), below(best.tm(), needed),
-                needed);
+        return new NoProduct(sample, assay, closest, reason + another + alone, site(hit), tm, needed);
+    }
+
+    /**
+     * Why a site whose 3' penalty is {@code penalty} is not kept as a flagged one, when a flag line could keep sites
+     * of {@code oligo} ({@code --3p-flag-penalty}, since 3.1): its penalty is above the line, or its assay declares
+     * {@code 3p=strict}. Empty without a flag line.
+     */
+    private static String flagLine(int penalty, String oligo, Site hit, AmpliconOptions options) {
+        if (!options.flagsAny()) {
+            return "";
+        }
+        if (!options.flagsSitesOf(oligo)) {
+            return PrimerId.isProbe(oligo) ? "" : ", and its assay declares 3p=strict";
+        }
+        if (hit.threePrimeUncovered() > 0) {
+            // Its 3' bases past the end are not known to mismatch: not flagged, whatever its penalty.
+            return ", not flagged: its 3' end runs past the end of the sequence";
+        }
+        return penalty > options.threePrimeFlagPenalty()
+                ? " and the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty)"
+                // Within the line: its Tm fails too. Were it to reach the Tm, the product would be a 3' mismatch.
+                : ", within the flag line " + options.threePrimeFlagPenalty() + " (--3p-flag-penalty): reaching the"
+                + " Tm needed, it would give a 3' mismatch, not a product that counts";
+    }
+
+    /**
+     * What the Tm of a site the 3' rule refuses says (since 3.1): {@code ; it melts at 59.0 °C, so the 3' rule alone
+     * refuses it} when it reaches {@code needed}, {@code ; it melts at 48.2 °C} otherwise.
+     */
+    private static String threePrimeAlone(double tm, double needed) {
+        if (!Double.isFinite(tm)) {
+            return "";
+        }
+        return String.format(Locale.ROOT, "; it melts at %s °C", Numbers.tenth(below(tm, needed)))
+                + (tm >= needed ? ", so the 3' rule alone refuses it" : "");
     }
 
     /** {@code  (2 mismatches, 5 unpaired 5' bases)}: how the site differs from the oligo; empty for none. */

@@ -1,5 +1,66 @@
 # Changelog
 
+## Unreleased
+
+### Changes (3.1)
+
+- **A product the 3' rule alone refuses is listed, as a call of its own.**
+  A primer site whose Tm reaches what the site needs, and which fails the
+  3' rule with a penalty above `--3p-penalty` and at most a new flag line,
+  `--3p-flag-penalty` (default 3), is kept as a flagged site. A product
+  with one is listed in `report.tsv` with its penalty (new last column
+  `ThreePrimePenalty`) and called `three-prime` (group `withheld`,
+  `Positive` null; "3' mismatch" in the HTML report, a greyish tan band on
+  the gel): neither positive nor negative, as a reaction may make it late
+  or weakly, or not at all. In `samples.tsv` it is among `Products`, not
+  among `Detected`. Beside a product of the same assay that counts, the
+  assay keeps its call and the cell's note names it; of two rows of one
+  molecule (two primers of a role, two assays of a `mix=` reaction), one
+  the 3' rule accepts is listed before a flagged one. Up to 3.0 such a product was not reported, and the
+  assay read `none`. The validation of 3.0 (`validation/SUMMARY.md`) found
+  that the bench made such products in 69 of 71 end-point cases at a 3'
+  penalty of 1 to 3, often late. The call is to be judged on data set
+  apart for it (Kayama et al. 2021), by an addition to
+  `validation/PROTOCOL.md` made before any run on them.
+- **`3p=strict`** in a primer's header: an assay that relies on a 3'
+  mismatch to stay negative (allele-specific, species-discriminating) is
+  never flagged, and keeps the 3' rule as up to 3.0.
+- `--3p-flag-penalty 0` gives the 3' rule of 3.0. The window's amplicon
+  settings have the field (**3' flag line**); the run's settings list it.
+- `no_product.tsv` gives the Tm of a best site that fails the 3' rule
+  (`BestSiteTm`, empty up to 3.0), and the reason says when the 3' rule
+  alone refuses it and why it is not flagged, or that its Tm is too low
+  as well. A primer whose only sites are flagged ones that pair into no
+  product is named. A site whose 3' end runs past a contig's end is not
+  flagged (the base is not known to mismatch), and flagged sites are not
+  used by the contig-ends check.
+- `fastq_diagnostics.tsv`: a new `Assembly` value, `THREE_PRIME_PRODUCT`,
+  for a mini-assembly whose only product of the assay is flagged; the log
+  lists such assays apart, not among the negatives.
+- The amplicon table of the HTML report shows a flagged product with its
+  size only and a tag `3' mismatch (penalty)`; the gel's hover text says it
+  once for the product.
+- A key starting with a digit in a primer header (`3prime=strict`) is now
+  warned about as an unknown key.
+- **Reading a 3.1 report with 3.0:** 3.0 does not know `ThreePrimePenalty`
+  and shows a flagged product as one that counts (its gel and **Open
+  Previous Run**). Open 3.1 runs with 3.1.
+- In 3.1 the read-level calls and the extended reads keep the 3' rule of
+  3.0; products of the mini-assembly's contigs are flagged like an
+  assembly's. A flagged product does not keep an assay from being looked
+  for in the reads.
+- The search is unchanged: a primer is still looked up by its last 5
+  bases, and its places where they do not pair are found within 3
+  substitutions of it or with 8 bases in a row in common. Looking flaggable
+  primers up by every 4 bases made a search 11 to 17 times as long on
+  assemblies (196 *E. coli*, 1,794 *Brucella*). Against that look-up the
+  products found are the same on Knight 2025 (211) and eDNAssay (83)
+  templates and on the 1,794 *Brucella* genomes (5,852), 2 of 376 are
+  missed on Döring 2019 templates, and on *E. coli* assemblies the products
+  missed are all of one primer alone, at chance sites of 4 to 6
+  substitutions. Of two readings of one place, one the 3' rule accepts is
+  its site before a flagged one.
+
 ## 3.0.0 (2026-12-01)
 
 The summary of this release, and what to change when coming from 2.1.1, is

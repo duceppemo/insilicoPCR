@@ -34,6 +34,7 @@ public final class RunSettings {
                 + " --oligo-conc)", options.tmGate().describe()));
         settings.add(new Setting("3' window / max penalty (--3p-window / --3p-penalty)",
                 options.threePrimeWindow() + " / " + options.maxThreePrimePenalty()));
+        settings.add(new Setting("3' flag line (--3p-flag-penalty)", threePrimeFlag(options)));
         settings.add(new Setting("Product length (--min-length to --max-length)", options.minAmpliconLength() + " to "
                 + (options.maxAmpliconLength() > 0 ? options.maxAmpliconLength() + " bp" : "no limit")));
         // Said since 3.0, for a reader used to 2.x, whose sites BLAST found.
@@ -50,6 +51,20 @@ public final class RunSettings {
         // For assemblies too: it sizes the BLAST searches running at once (since 0.15.3).
         settings.add(new Setting("Memory (--memory)", bbtoolsMemory(config.bbtoolsMemoryGiB())));
         return settings;
+    }
+
+    /**
+     * What the flag line keeps (since 3.1): products the 3' rule alone refuses up to that penalty, reported as such,
+     * and the assays that declare {@code 3p=strict}.
+     */
+    static String threePrimeFlag(AmpliconOptions options) {
+        if (!options.flagsAny()) {
+            return options.threePrimeFlagPenalty() + ": none (a product the 3' rule refuses is no product)";
+        }
+        String strict = options.strictThreePrime().isEmpty() ? ""
+                : "; not for " + String.join(", ", new java.util.TreeSet<>(options.strictThreePrime())) + " (3p=strict)";
+        return options.threePrimeFlagPenalty() + ": a product the 3' rule alone refuses, up to that 3' penalty, is"
+                + " listed as a 3' mismatch, neither positive nor negative" + strict;
     }
 
     /** The HTML report's "Run details": the run's paths, then its settings. */

@@ -180,9 +180,9 @@ Values are in bp:
 Rules:
 
 - Put the words on the header of any one primer of the assay (`-F`, `-R` or `-P`), after the ID. The keys
-  `size`, `other`, `mix` and `ta` are read in any letter case (`Size=434` is `size=434`). Other words on the header
+  `size`, `other`, `mix`, `ta` and `3p` (since 3.1) are read in any letter case (`Size=434` is `size=434`). Other words on the header
   are free text and are ignored; since 1.0, a word of the form `key=value` with another key (`Tm=60`, a mistyped
-  `sise=420`) is named in a warning (`Warning: the header of primer ... holds Tm=60, which insilicoPCR does not
+  `sise=420`, and since 3.1 a key that starts with a digit, such as `3prime=strict`) is named in a warning (`Warning: the header of primer ... holds Tm=60, which insilicoPCR does not
   read ...`) and ignored: a later release might read it, and a mistyped key was ignored without a word. Write
   such a note otherwise (`Tm 60`).
 - `size=` and `other=` can sit on different primers of the same assay. Giving the same word twice for one
@@ -216,6 +216,21 @@ Its sites are then judged at that temperature: `hly702`'s need 50 °C, `hlyQ`'s 
 - Assays that share a reaction (`mix=`, below) anneal at one temperature: `ta=` on one of them sets it for all, and two different values in one reaction are refused.
 - A value that is not a temperature of 0 to 100 °C, or two different values for one assay, stops the run with a message naming the primer.
 - The run's messages, `log.txt` and the HTML report's run details list the assays and their temperatures; the run's messages and `log.txt` also list each oligo's Tm on a perfect match with the Tm its sites need.
+
+## Assays that rely on a 3' mismatch (optional)
+
+Since 3.1 a product whose primer sites reach the Tm but which the 3' rule alone refuses, up to `--3p-flag-penalty` (default 3), is listed as a **3' mismatch** (call `three-prime`), neither positive nor negative ([Amplicon Calling](Amplicon-Calling#the-flag-line---3p-flag-penalty-since-31)). An assay that relies on a mismatch at a primer's 3' end to stay negative, such as an allele-specific or species-discriminating assay, is not read that way: declare it with `3p=strict` after a primer's ID, on any one of its primers:
+
+```text
+>BA-F ta=62 3p=strict
+...
+```
+
+Its sites that fail the 3' rule are refused whatever their Tm, as up to 3.0: such a product is no product of it, and `no_product.tsv` gives the reason (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*).
+
+- Each assay on its own: assays sharing a reaction (`mix=`) are not made strict together.
+- `3p=` takes one value, `strict` (any case); another value stops the run with a message naming the primer.
+- The run's messages, `log.txt` and the HTML report's run details name the assays that declare it, when the flag line is on (with `--3p-flag-penalty 0` no assay is flagged, and none is named).
 
 ## Assays in one reaction (multiplex)
 

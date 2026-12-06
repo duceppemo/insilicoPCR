@@ -124,6 +124,12 @@ public final class FastqDiagnostics {
          */
         PRODUCT_WITHOUT_PROBE,
         /**
+         * The mini-assembly holds the product, a primer site of it refused by the 3' rule alone and kept by the
+         * flag line (since 3.1, {@code --3p-flag-penalty}): it is in the report, a 3' mismatch. The reads keep the
+         * 3' rule as up to 3.0. Up to then such a contig read {@link #NO_VALID_PAIR}, or {@link #NOT_ASSEMBLED}.
+         */
+        THREE_PRIME_PRODUCT,
+        /**
          * The assembly reports the assay, but only at another size: the product called
          * from reads is one it lacks.
          */
@@ -192,7 +198,11 @@ public final class FastqDiagnostics {
                                        Map<String, ReadExtensionCaller.Outcome> extension) {
         Map<String, List<ReportRow>> assembledRows = Products.designed(sample, primers, options);
         Map<String, Set<Integer>> assembled = Products.sizes(sample, primers, options);
-        Map<String, Set<String>> otherProducts = otherProducts(Products.of(sample, primers, options));
+        List<ReportRow> contigRows = Products.of(sample, primers, options);
+        Map<String, Set<String>> otherProducts = otherProducts(contigRows);
+        // The designed products of the mini-assembly that the 3' rule alone refuses (since 3.1), by assay: each
+        // assay's own, also one listed under another assay of its reaction (mix=).
+        Map<String, List<ReportRow>> flaggedAssembled = Products.flagged(sample, primers, options);
         Map<String, List<ReportRow>> withoutProbeAssembled = Products.undetected(sample, primers, options);
         List<Finding> findings = new ArrayList<>();
         Set<String> likely = null; // the oligos with a plausible rejected site: once, for the first assay that asks
@@ -313,9 +323,15 @@ public final class FastqDiagnostics {
                 readDetail += notExtended(assay, products, primers.expectedSizes());
             }
             List<ReportRow> assembledWithoutProbe = withoutProbeAssembled.getOrDefault(assay, List.of());
-            AssemblyFinding assembly = assembledWithoutProbe.isEmpty() ? classifyAssembly(group, sample, contigLengths)
-                    : new AssemblyFinding(Assembly.PRODUCT_WITHOUT_PROBE, "contig(s): " + String.join(", ",
-                    assembledWithoutProbe.stream().map(row -> shortName(row.contig())).distinct().sorted().toList()));
+            List<ReportRow> assembledFlagged = flaggedAssembled.getOrDefault(assay, List.of());
+            AssemblyFinding assembly = !assembledWithoutProbe.isEmpty()
+                    ? new AssemblyFinding(Assembly.PRODUCT_WITHOUT_PROBE, "contig(s): " + String.join(", ",
+                    assembledWithoutProbe.stream().map(row -> shortName(row.contig())).distinct().sorted().toList()))
+                    : !assembledFlagged.isEmpty() ? new AssemblyFinding(Assembly.THREE_PRIME_PRODUCT, "contig(s): "
+                    + String.join(", ", assembledFlagged.stream().map(row -> shortName(row.contig())).distinct()
+                    .sorted().toList()) + ", 3' penalty " + assembledFlagged.stream()
+                    .mapToInt(ReportRow::threePrimePenalty).max().orElseThrow() + " (a 3' mismatch in the report)")
+                    : classifyAssembly(group, sample, contigLengths);
             // The report may still show the assay's primers in a product that is not its designed pair's: the
             // finding said "only the forward primer in the reads" beside a report row of the assay.
             Set<String> others = otherProducts.get(assay);

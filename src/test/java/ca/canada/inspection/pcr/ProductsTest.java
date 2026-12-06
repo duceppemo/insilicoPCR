@@ -29,6 +29,88 @@ class ProductsTest {
     }
 
     @Test
+    void aProductOfAFlaggedSiteIsListedButIsNoSignOfTheAssaysOwnProduct() {
+        // Since 3.1: the forward primer's last base does not pair (an A/T mismatch on the terminal base, a 3'
+        // penalty of 3), its site kept by the flag line. The product is listed, flagged, not counted; the steps
+        // that ask whether the assay has its product (the reads, the split check) are told it has none.
+        PrimerPanel primers = PrimerPanel.of(Map.of("toxA-F", PRIMER_20, "toxA-R", PRIMER_20));
+        Sample sample = new Sample("S");
+        sample.hits().add("toxA-F", plusHit("toxA-F", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("toxA-R", minusHit("toxA-R", "c1", 581));
+        AmpliconOptions options = AmpliconOptions.defaults();
+
+        List<ReportRow> rows = Products.of(sample, primers, options);
+        assertEquals(1, rows.size());
+        ReportRow row = rows.getFirst();
+        assertEquals(3, row.forward().flagged());
+        assertEquals(0, row.reverse().flagged());
+        assertEquals(3, row.threePrimePenalty());
+        assertTrue(row.threePrime() && row.detected() && !row.counted());
+        assertTrue(Products.designed(sample, primers, options).isEmpty());
+        assertTrue(Products.sizes(sample, primers, options).isEmpty());
+        assertTrue(Products.undetected(sample, primers, options).isEmpty());
+        // A product of the mini-assembly the 3' rule alone refuses gets no read counts: the reads keep the rule.
+        ReportRow mini = row.withSource(ReportRow.Source.MINI_ASSEMBLY);
+        assertSame(mini, ReadLevelCaller.withReadSupport(List.of(mini),
+                new ReadLevelCaller.ReadEvidence(Map.of(), Map.of(), Map.of())).getFirst());
+    }
+
+    @Test
+    void aProductTheThreePrimeRuleAcceptsIsListedBeforeAFlaggedOneOfTheSameMolecule() {
+        // Two forward primers make the same product: toxA-F_1 with one mismatch, flagged (its last base); toxA-F_2
+        // with two mismatches outside the 3' window. A tube with both makes it through toxA-F_2: that row is kept,
+        // and the assay is positive (the fewest mismatches made it a 3' mismatch).
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("toxA-F_1", PRIMER_20);
+        sequences.put("toxA-F_2", PRIMER_20);
+        sequences.put("toxA-R", PRIMER_20);
+        PrimerPanel primers = PrimerPanel.of(sequences);
+        Sample sample = new Sample("S");
+        sample.hits().add("toxA-F_1", plusHit("toxA-F_1", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("toxA-F_2", plusHit("toxA-F_2", "c1", 101, "ACGTACCTACGTAGGTACGT", PRIMER_20));
+        sample.hits().add("toxA-R", minusHit("toxA-R", "c1", 581));
+
+        List<ReportRow> rows = Products.of(sample, primers, AmpliconOptions.defaults());
+        assertEquals(List.of("toxA-F_2"), rows.stream().map(ReportRow::forwardPrimer).toList());
+        assertTrue(rows.getFirst().counted());
+    }
+
+    @Test
+    void ofTwoAssaysOfAReactionMakingOneMoleculeTheOneTheThreePrimeRuleAcceptsIsListed() {
+        // aaa-F's site is flagged, bbb-F's perfect, at one place, with the same reverse primer, in one reaction: the
+        // molecule is listed under bbb, which makes it as the 3' rule accepts (it was listed under aaa, the first
+        // by name, flagged, and bbb read "reported under aaa" beside a row that does not count).
+        Map<String, String> sequences = new LinkedHashMap<>();
+        sequences.put("aaa-F", PRIMER_20);
+        sequences.put("aaa-R", PRIMER_20);
+        sequences.put("bbb-F", PRIMER_20);
+        sequences.put("bbb-R", PRIMER_20);
+        PrimerPanel primers = PrimerPanel.of(sequences, ExpectedSizes.NONE,
+                MixGroups.fromHeaders(Map.of("aaa-F", "mix=m1", "bbb-F", "mix=m1")));
+        Sample sample = new Sample("S");
+        sample.hits().add("aaa-F", plusHit("aaa-F", "c1", 101, PRIMER_20.substring(0, 19) + "A", PRIMER_20));
+        sample.hits().add("bbb-F", plusHit("bbb-F", "c1", 101));
+        sample.hits().add("aaa-R", minusHit("aaa-R", "c1", 581));
+        sample.hits().add("bbb-R", minusHit("bbb-R", "c1", 581));
+
+        List<ReportRow> designed = Products.of(sample, primers, AmpliconOptions.defaults()).stream()
+                .filter(row -> row.pairing() == ReportRow.Pairing.DESIGNED).toList();
+        assertEquals(List.of("bbb"), designed.stream().map(ReportRow::assay).distinct().toList(),
+                designed.toString());
+        assertTrue(designed.stream().allMatch(ReportRow::counted));
+        // aaa's own product is flagged, before the reaction's products are listed once: the read steps and the
+        // diagnostics know it; no_product.tsv says it is reported under bbb, made through a flagged site.
+        assertEquals(java.util.Set.of("aaa"), Products.flagged(sample, primers, AmpliconOptions.defaults()).keySet());
+        Map<String, Sample> samples = Map.of("S", sample);
+        List<NoProduct> none = NoProduct.of(samples, primers, AmpliconOptions.defaults(), Products.ofRun(samples,
+                primers, AmpliconOptions.defaults(), Map.of()));
+        assertEquals(List.of("aaa"), none.stream().map(NoProduct::assay).toList());
+        assertTrue(none.getFirst().reason().startsWith("its product is reported under bbb: the two assays share a"
+                + " reaction (mix=) and make it at the same place; its own primer site there fails the 3' rule, kept"
+                + " by the flag line: a 3' mismatch, neither positive nor negative"), none.getFirst().reason());
+    }
+
+    @Test
     void aProductOfSeveralVariantsIsOneRowWhateverOrderTheHitsCameIn() {
         // Twelve variants make the same product: one row, the same one every run.
         Sample sample = new Sample("S");

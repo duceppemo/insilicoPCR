@@ -69,6 +69,21 @@ class FastqDiagnosticsTest {
     }
 
     @Test
+    void aMiniAssemblyWhoseOnlyProductIsAThreePrimeMismatchSaysSo() {
+        // Since 3.1: the contig's forward site is flagged (its last base); the product is in the report as a 3'
+        // mismatch. It read NO_VALID_PAIR ("both primers share a contig but form no product") beside it.
+        Sample sample = fastqSample();
+        sample.hits().add("assay-F", TestHits.plusHit("assay-F", "contig_0", 101, PRIMER_20.substring(0, 19) + "A",
+                PRIMER_20));
+        sample.hits().add("assay-R", TestHits.minusHit("assay-R", "contig_0", 281));
+        sample.hits().add("assay-P", TestHits.plusHit("assay-P", "contig_0", 200));
+
+        Finding finding = assess(sample, noReadCall(ALL_IN_READS), Map.of()).getFirst();
+        assertEquals(Assembly.THREE_PRIME_PRODUCT, finding.assembly());
+        assertEquals("contig(s): contig_0, 3' penalty 3 (a 3' mismatch in the report)", finding.assemblyDetail());
+    }
+
+    @Test
     void assayWithoutOligosInReadsIsAnOrdinaryNegative() {
         assertTrue(assess(fastqSample(), noReadCall(Map.of()), Map.of()).isEmpty());
     }

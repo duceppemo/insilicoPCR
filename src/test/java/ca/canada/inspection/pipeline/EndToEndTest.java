@@ -120,6 +120,76 @@ class EndToEndTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void aProductTheThreePrimeRuleAloneRefusesIsListedAsAThreePrimeMismatch() throws IOException {
+        // Since 3.1: toxA's product of isolate_01, its forward primer's base 4 from the 3' end changed (an A/T
+        // mismatch, a 3' penalty of 1), on a contig of random bases: the site melts high enough, the 3' rule
+        // refuses it, the default flag line (3) keeps it.
+        StringBuilder isolate = new StringBuilder();
+        for (String line : lines(EXAMPLE.resolve("genomes").resolve("isolate_01.fasta"))) {
+            if (!line.startsWith(">")) {
+                isolate.append(line.strip());
+            }
+        }
+        StringBuilder stretch = new StringBuilder(isolate.substring(3900, 4412)); // toxA-F at its base 101
+        int changed = 100 + 18; // toxA-F (22 bases): its base 19, 3 bases from the 3' end
+        assertEquals('A', stretch.charAt(changed));
+        stretch.setCharAt(changed, 'C');
+        java.util.Random random = new java.util.Random(11);
+        StringBuilder contig = new StringBuilder();
+        while (contig.length() < 2_000) {
+            contig.append("ACGT".charAt(random.nextInt(4)));
+        }
+        contig.append(stretch);
+        while (contig.length() < 4_000) {
+            contig.append("ACGT".charAt(random.nextInt(4)));
+        }
+        Path genomes = Files.createDirectory(directory.resolve("flagged"));
+        Files.writeString(genomes.resolve("isolate.fasta"), ">ctg1\n" + contig + "\n");
+
+        Path output = directory.resolve("flagged_out");
+        pipeline(config(genomes, output)).run();
+
+        assertEquals(List.of("isolate toxA 312 target 1"),
+                cells(report(output), "Sample", "Assay", "AmpliconSize", "SizeCheck", "ThreePrimePenalty"));
+        Map<String, Object> results = ca.canada.inspection.util.Json.parseObject(
+                Files.readString(output.resolve("results.json")));
+        Map<String, Object> call = ((List<Map<String, Object>>) results.get("calls")).stream()
+                .filter(one -> "toxA".equals(one.get("Assay"))).findFirst().orElseThrow();
+        assertEquals(List.of("three-prime", "withheld"), List.of(call.get("Call"), call.get("Group")));
+        assertEquals(null, call.get("Positive"));
+        assertEquals(1L, ((List<Map<String, Object>>) results.get("products")).getFirst().get("ThreePrimePenalty"));
+        // Not counted among the sample's products that count; no reason in no_product.tsv: it is in the report.
+        assertEquals(List.of("0"), cells(output.resolve("samples.tsv"), "Detected"));
+        assertEquals(List.of(), cells(output.resolve("no_product.tsv"), "Assay").stream()
+                .filter("toxA"::equals).toList());
+        assertTrue(Files.readString(output.resolve("report.html")).contains("chip three_prime"));
+        assertTrue(Files.readString(output.resolve("log.txt")).contains("3' flag line (--3p-flag-penalty): 3"));
+
+        // Without a flag line, as up to 3.0: no product, and the reason gives the site's Tm.
+        Path off = directory.resolve("flagged_off");
+        pipeline(PipelineConfig.builder(genomes, off, PRIMERS).threads(2).ampliconOptions(ca.canada.inspection.pcr.AmpliconOptions.builder()
+                .threePrimeFlagPenalty(0).build()).build()).run();
+        assertEquals(List.of(), cells(report(off), "Assay"));
+        List<String> reason = cells(off.resolve("no_product.tsv"), "Assay", "Oligo", "Reason").stream()
+                .filter(row -> row.startsWith("toxA ")).toList();
+        assertEquals(1, reason.size(), reason.toString());
+        assertTrue(reason.getFirst().startsWith("toxA toxA-F no site is accepted; the best fails the 3' rule, with a"
+                + " 3' penalty of 1, more than 0 (--3p-penalty)") && reason.getFirst().endsWith(
+                ", so the 3' rule alone refuses it"), reason.getFirst());
+
+        // An assay that declares 3p=strict: no product either.
+        Path strictPrimers = Files.writeString(directory.resolve("strict.fasta"), Files.readString(PRIMERS)
+                .replace(">toxA-F size=312", ">toxA-F size=312 3p=strict"));
+        Path strict = directory.resolve("flagged_strict");
+        pipeline(PipelineConfig.builder(genomes, strict, strictPrimers).threads(2).build()).run();
+        assertEquals(List.of(), cells(report(strict), "Assay"));
+        assertTrue(cells(strict.resolve("no_product.tsv"), "Assay", "Reason").stream().anyMatch(row ->
+                row.startsWith("toxA ") && row.contains("and its assay declares 3p=strict")),
+                cells(strict.resolve("no_product.tsv"), "Assay", "Reason").toString());
+    }
+
+    @Test
     void aChromosomeLongSequenceIsSearchedWholeAndItsProductsKeepTheirPlace() throws IOException {
         // Up to 2.x a sequence over 1 Mb was given to BLAST in overlapping pieces, its hits put back on it. Here
         // the toxA product of isolate_01 (4001-4312 there) lies across the millionth base, where a piece ended.

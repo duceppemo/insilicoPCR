@@ -165,6 +165,35 @@ class FastaSearchTest {
         }));
     }
 
+    @Test
+    void aReadingThatPassesTheThreePrimeRuleIsAPlacesSiteBeforeAFlaggedOne() {
+        // Since 3.1: of two readings the rules accept, one that the 3' rule accepts (rank 2) stays before a flagged
+        // one (rank 1, the 3' rule alone refusing it) with fewer differences: the flag line only adds products.
+        String primer = "GCAGGTTCAACGGCTATATA";
+        Candidate fewer = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTATGTA", primer, 19, 1, 0);
+        Candidate more = site(0, true, 103, 123, 1, 20, "AGGTTCAACGGCTATGTATAC", "GCAGGTTCAACGGCTA-TATA", 15, 5, 1);
+        assertEquals(List.of(more), FastaSearch.distinctRanked(List.of(more, fewer), new int[]{20}, 0,
+                site -> site.equals(more) ? 2 : 1));
+        // Of one rank, the fewer differences, as before; a flagged one before a rejected one.
+        assertEquals(List.of(fewer), FastaSearch.distinctRanked(List.of(more, fewer), new int[]{20}, 0, site -> 2));
+        assertEquals(List.of(more), FastaSearch.distinctRanked(List.of(more, fewer), new int[]{20}, 0,
+                site -> site.equals(more) ? 1 : 0));
+        // Two that end on the same base: the higher rank, whatever the matches.
+        Candidate gapped = site(0, true, 99, 120, 1, 20, "GCAGGTTCAACGGC--TATATA".replace("-", "T"), "GCAGGTTCAACGGC--TATATA",
+                20, 0, 2);
+        Candidate sameEnd = site(0, true, 101, 120, 1, 20, "GCAGGTTCAACGGCTTTATA", primer, 19, 1, 0);
+        assertEquals(List.of(sameEnd), FastaSearch.distinctRanked(List.of(sameEnd, gapped), new int[]{20}, 0,
+                site -> site.equals(sameEnd) ? 2 : 1));
+        // The finder ranks by its rules: what holds, and what holds without a flag line.
+        SiteFinder.Inner rules = new SiteFinder.Inner(site -> !site.equals(gapped), 0, false, more::equals);
+        SiteFinder finder = new SiteFinder(List.of(new SiteFinder.Oligo("o-F", primer, true, 0)), rules);
+        assertEquals(2, finder.standing(more));
+        assertEquals(1, finder.standing(fewer));
+        assertEquals(0, finder.standing(gapped));
+        assertEquals(2, new SiteFinder(List.of(new SiteFinder.Oligo("o-F", primer, true, 0)),
+                new SiteFinder.Inner(site -> true, 0, false, null)).standing(fewer), "no flag line: holds is all");
+    }
+
     private static Candidate site(int oligo, boolean plus, long start, long end, int from, int to, String template,
                              String aligned, int matches, int mismatches, int gaps) {
         return new Candidate(oligo, plus, start, end, from, to, template, aligned, matches, mismatches, gaps, 0);

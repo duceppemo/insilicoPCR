@@ -14,12 +14,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The rules a site is accepted by: a primer's 3' end, then the Tm of the oligo where it is aligned. */
 class SiteRulesTest {
 
-    private static final AmpliconOptions STRICT = AmpliconOptions.defaults();
+    /** The 3' rule as up to 3.0: no flag line (--3p-flag-penalty 0), a site that fails it is refused. */
+    private static final AmpliconOptions STRICT = AmpliconOptions.builder().threePrimeFlagPenalty(0).build();
     private static final AmpliconOptions LENIENT_THREE_PRIME = AmpliconOptions.builder().threePrimePenalty(99).build();
 
-    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5. */
+    /** Options whose Tm rule needs {@code minimum} °C, the margin being 5; the default flag line (3). */
     private static AmpliconOptions needing(double minimum) {
         return AmpliconOptions.builder().tmGate(TmGate.at(minimum + TmGate.DEFAULT_MARGIN)).build();
+    }
+
+    /** As {@link #needing}, without a flag line: the 3' rule as up to 3.0. */
+    private static AmpliconOptions needingWithoutFlag(double minimum) {
+        return AmpliconOptions.builder().threePrimeFlagPenalty(0).tmGate(TmGate.at(minimum + TmGate.DEFAULT_MARGIN))
+                .build();
     }
 
     /** A site of the whole 20-mer on the plus strand at 101 to 120, over {@code template}. */
@@ -141,6 +148,19 @@ class SiteRulesTest {
                 AmpliconOptions.builder().threePrimePenalty(3).tmGate(TmGate.at(10)).build());
         assertTrue(accepted.isPresent());
         assertEquals(1, accepted.get().primerMismatches());
+        // A base past the end is not known to mismatch: no flagged site (since 3.1), and a product could span the
+        // break from it, as without a flag line.
+        SiteRules.Judged judged = SiteRules.judge(site, needing(10));
+        assertFalse(judged.flagged() || judged.primes());
+        assertFalse(SiteRules.accepts(site, needing(10)));
+        assertTrue(SiteRules.cutBySequenceEnd(site, needing(10), 1000, false).isEmpty(), "not past the end of 1000");
+        assertTrue(SiteRules.cutBySequenceEnd(site, needing(10), 119, false).isPresent(), "past the end of 119");
+        // Joined, a site the flag line would keep is still refused by the 3' rule: no product across the break
+        // that counts, and so no cut site (a mismatch 2 bases from the 3' end, and its last base past the end).
+        String twoFromEnd = changed(17).substring(0, 19);
+        Site mismatched = Site.of("contig1", "assay-F", PRIMER_20, true, 101, 1, twoFromEnd,
+                PRIMER_20.substring(0, 19));
+        assertTrue(SiteRules.cutBySequenceEnd(mismatched, needing(10), 119, false).isEmpty());
     }
 
     @Test
@@ -180,10 +200,36 @@ class SiteRulesTest {
     void mismatchInsideThreePrimeWindowIsRejectedByDefaultWhateverItsTm() {
         // Mismatch at primer position 18 (distance 2): the default 3' penalty of 0 rejects it.
         Site site = whole("assay-F", changed(17));
-        assertFalse(SiteRules.accepts(site, needing(1)));
+        assertFalse(SiteRules.accepts(site, needingWithoutFlag(1)));
         // Raising the 3' penalty allowance rescues it (G/C mismatch at distance 2 scores 2+1).
         assertTrue(SiteRules.accepts(site,
                 AmpliconOptions.builder().threePrimePenalty(3).tmGate(TmGate.at(10)).build()));
+        assertFalse(SiteRules.flagged(site, AmpliconOptions.builder().threePrimePenalty(3).build()),
+                "accepted by the 3' rule: not a flagged site");
+    }
+
+    @Test
+    void theFlagLineKeepsASiteTheThreePrimeRuleAloneRefuses() {
+        // Since 3.1 the default flag line (3) keeps it, as a flagged site: its Tm is worked out and passes.
+        Site site = whole("assay-F", changed(17));
+        SiteRules.Judged judged = SiteRules.judge(site, needing(1));
+        assertFalse(judged.primes());
+        assertTrue(judged.flagged());
+        assertTrue(judged.needsTm() && judged.placement() != null);
+        assertEquals(3, judged.threePrimePenalty());
+        Optional<Site> kept = SiteRules.accepted(site, needing(1));
+        assertTrue(kept.isPresent());
+        assertTrue(SiteRules.flagged(kept.get(), needing(1)));
+        assertEquals(3, SiteRules.threePrimePenalty(kept.get(), needing(1)));
+        // Not when its Tm fails, nor above the line, nor for an assay that declares 3p=strict.
+        assertFalse(SiteRules.accepts(site, needing(tm(site) + 0.1)));
+        assertFalse(SiteRules.accepts(site, AmpliconOptions.builder().threePrimeFlagPenalty(2)
+                .tmGate(TmGate.at(1 + TmGate.DEFAULT_MARGIN)).build()));
+        assertFalse(SiteRules.accepts(site, needing(1).withStrictThreePrime(java.util.Set.of("assay"))));
+        assertTrue(SiteRules.accepts(site, needing(1).withStrictThreePrime(java.util.Set.of("other"))));
+        // Two mismatches at the 3' end score more than the line: refused, no Tm worked out.
+        SiteRules.Judged twice = SiteRules.judge(whole("assay-F", changed(17, 19)), needing(1));
+        assertFalse(twice.flagged() || twice.needsTm());
     }
 
     @Test

@@ -204,7 +204,7 @@ public final class SiteTable {
             }
             SiteRules.Judged site = SiteRules.judge(found.get(), options);
             String oligo = site.site().oligoId();
-            if (!site.primes()) {
+            if (!site.needsTm()) {
                 // No Tm: it would not decide, and many short stretches fail the 3' rule.
                 into.nearMiss(oligo, NearMiss.failingThreePrimeRule(site.site(), site.threePrimePenalty(),
                         gate.minimumTm(oligo)));
@@ -244,7 +244,10 @@ public final class SiteTable {
                 into.add(oligo, kept.get());
                 accepted.accept(next.line());
             } else {
-                into.nearMiss(oligo, NearMiss.of(site.site(), tm, site.threePrimePenalty(), gate.minimumTm(oligo)));
+                // A flagged site whose Tm fails fails the 3' rule too (since 3.1): said so, as without a flag line.
+                into.nearMiss(oligo, site.flagged()
+                        ? NearMiss.failingBoth(site.site(), tm, site.threePrimePenalty(), gate.minimumTm(oligo))
+                        : NearMiss.of(site.site(), tm, site.threePrimePenalty(), gate.minimumTm(oligo)));
                 if (PrimerId.isProbe(oligo)) {
                     into.addRejectedProbe(oligo, site.site().withTm(tm));
                 }

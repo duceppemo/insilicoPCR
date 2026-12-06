@@ -12,11 +12,11 @@ import java.util.function.Consumer;
  */
 public final class HeaderLabels {
 
-    /** Every key the program reads, lower case, in the order the docs give them: size, other, mix, ta. */
+    /** Every key the program reads, lower case, in the order the docs give them: size, other, mix, ta, 3p. */
     public static final List<String> KEYS = List.of(ExpectedSizes.TARGET_KEY, ExpectedSizes.OTHER_KEY, MixGroups.KEY,
-            AnnealTemps.KEY);
+            AnnealTemps.KEY, StrictThreePrime.KEY);
 
-    /** {@link #KEYS} as a message lists them: {@code size=, other=, mix= and ta=}. */
+    /** {@link #KEYS} as a message lists them: {@code size=, other=, mix=, ta= and 3p=}. */
     public static String listed() {
         List<String> words = KEYS.stream().map(key -> key + "=").toList();
         return String.join(", ", words.subList(0, words.size() - 1)) + " and " + words.getLast();

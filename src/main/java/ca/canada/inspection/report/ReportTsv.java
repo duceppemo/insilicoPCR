@@ -188,13 +188,17 @@ public final class ReportTsv {
                 !"no".equals(fields.text(ReportColumn.PROBE_DETECTED)));
         String strand = fields.text(ReportColumn.STRAND);
         String description = fields.text(ReportColumn.CONTIG_DESCRIPTION);
+        // The report gives the product's flagged penalty, not which primer's site it is: kept on the forward
+        // primer's binding, which is all the row's ThreePrimePenalty reads (none before 3.1).
+        int flagged = fields.numberOrZero(ReportColumn.THREE_PRIME_PENALTY);
         return new ReportRow(fields.text(ReportColumn.SAMPLE), fields.text(ReportColumn.ASSAY),
                 new ReportRow.Site(location[0], location[1], size, fields.text(ReportColumn.CONTIG), description,
                         strand.isEmpty() ? ' ' : strand.charAt(0)),
                 new ReportRow.Binding(fields.text(ReportColumn.FORWARD_PRIMER),
                         fields.numberOrZero(ReportColumn.FORWARD_MISMATCHES),
                         fields.numberOrZero(ReportColumn.FORWARD_THREE_PRIME),
-                        fields.numberOrZero(ReportColumn.FORWARD_UNPAIRED), fields.tm(ReportColumn.FORWARD_TM)),
+                        fields.numberOrZero(ReportColumn.FORWARD_UNPAIRED), fields.tm(ReportColumn.FORWARD_TM), "",
+                        flagged),
                 new ReportRow.Binding(fields.text(ReportColumn.REVERSE_PRIMER),
                         fields.numberOrZero(ReportColumn.REVERSE_MISMATCHES),
                         fields.numberOrZero(ReportColumn.REVERSE_THREE_PRIME),

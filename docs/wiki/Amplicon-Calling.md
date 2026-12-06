@@ -69,6 +69,29 @@ A site must pass both rules: a tolerated 3' mismatch also lowers the site's Tm, 
 
 **Indels in the 3' window.** Since 3.0 the alignment places an indel wherever the primer then differs least from the template, the 3' window included, and the indel row of the table applies there. With the default `--3p-penalty 0` nothing changes: a site with an indel in the window is rejected, as before. With a higher one, a site with such an indel passes at a lower penalty than in 2.x. BLAST (`blastn-short`) keeps a gap in an alignment only when about 8 matching bases follow it, so it never placed an indel within about 7 bases of either end of a primer; 2.x compared those bases with the template one for one, and an indel showed as one mismatch for every base it shifts (the deletion above: 3 mismatches, penalty 7).
 
+### The flag line (`--3p-flag-penalty`, since 3.1)
+
+A mismatch at a primer's 3' end usually makes a reaction **late or weak**, not absent. Measured on published bench results ([validation](https://github.com/duceppemo/insilicoPCR/tree/master/validation), `SUMMARY.md`), primer pairs whose sites all reach the Tm and that the 3' rule alone refuses gave a product at the bench in 69 of 71 end-point cases at a 3' penalty of 1 to 3, against 3 of 33 at 5 or more; where a Ct is known, about half of those at 1 to 3 were late or lost at a low amount. Yet some assays rely on such a mismatch to tell two templates apart, and read a late reaction as negative.
+
+So the default `--3p-penalty 0` stays, and a site that **reaches the Tm** and fails the 3' rule with a penalty above `--3p-penalty` and **at most the flag line** (`--3p-flag-penalty`, default **3**) is kept as a *flagged* site. A product with a flagged primer site is listed in `report.tsv` with its penalty (`ThreePrimePenalty`) and called **`three-prime`** ("3' mismatch" in the HTML report): **neither positive nor negative**, a product a reaction may make late or weakly, or not at all ([Reports](Reports#the-calls)). In `samples.tsv` it is among the sample's `Products`, not among those `Detected`. Beside a product of the same assay that counts, the assay keeps its call and the cell's note names the flagged product. Where two primers of one role, or two assays of one reaction (`mix=`), make the same molecule, a product the 3' rule accepts is listed before a flagged one: a tube with both makes it.
+
+| Situation (window 5) | Penalty | Default (`--3p-penalty 0`, `--3p-flag-penalty 3`) |
+|---|---|---|
+| Perfect 3' window | 0 | accepted |
+| One mismatch anywhere in the window, but a G/C one on the terminal base | 1 to 3 | flagged, when the site reaches the Tm |
+| Two mismatches 3 or more bases from the terminus, or one of those with one 1-2 bases from it (A/T) | 2 or 3 | flagged, when the site reaches the Tm |
+| A 1-base indel 3 or more bases from the terminus (an A/T or a G/C there), or 1-2 bases from it (A/T): the worked example above, a deletion 2 bases from the terminus, scores 3 | 2 or 3 | flagged, when the site reaches the Tm |
+| G/C mismatch on the terminal base; two mismatches near the terminus; an indel on the terminal base | 4 or more | refused |
+| A 3' base past the end of a contig or read | 3 or more (4 for a G/C base) | refused, not flagged: the base is not known to mismatch, and a product could span the break ([Primers at contig ends](Reports#html-report)) |
+
+- **`3p=strict`**: an assay that relies on a 3' mismatch to stay negative (allele-specific, species-discriminating) declares it on one of its primers ([Primer FASTA Format](Primer-FASTA-Format#assays-that-rely-on-a-3-mismatch-optional)): none of its sites is flagged, and a product the 3' rule refuses is no product of it, as up to 3.0.
+- `--3p-flag-penalty 0` (or a value at or below `--3p-penalty`) flags nothing: the 3' rule as up to 3.0.
+- `no_product.tsv` gives the Tm of the best site whatever refused it (empty for a 3' refusal up to 3.0), and the reason says when the 3' rule alone refuses it (*"...; it melts at 59.0 °C, so the 3' rule alone refuses it"*), why it is not flagged (*"and the flag line 3 (--3p-flag-penalty)"*, or *"and its assay declares 3p=strict"*), or, within the line, that its Tm is too low as well (*"within the flag line 3 (--3p-flag-penalty): reaching the Tm needed, it would give a 3' mismatch"*). A primer whose only sites are flagged ones that pair into no product is named (*"its only sites fail the 3' rule, kept by the flag line ..."*). An assay whose products are all flagged has no row there: they are in the report.
+- **Not modelled**: how late. A flagged call is no prediction of a Ct, and the program cannot know how an assay is read.
+- **Reads**: in 3.1 the calls made from reads (read-level calls, extended reads) keep the 3' rule as up to 3.0; a product of the mini-assembly's contigs is flagged like an assembly's. A flagged product does not keep an assay from being looked for in the reads.
+- **The search**: a primer is looked up by its last 5 bases, as before; its places where they do not pair are found when they are within 3 substitutions of it (a primer of 17 bases or more; 2 for 13 to 16 bases, fewer for shorter ones), or share 8 bases in a row with it. A flagged site further from the primer than that (for example 5 substitutions, one of them in the 3' window, on a GC-rich template) can be missed. Looking primers up by every 4 bases, which finds more of them, made the search 11 to 17 times as long on assemblies. Compared with that look-up, the products missed on published test sets were 2 of 376 (Döring 2019 templates), none of 211 (Knight 2025) and 83 (eDNAssay), none of 5,852 on 1,794 *Brucella* genomes; on *E. coli* assemblies, products of one primer alone at chance sites of 4 to 6 substitutions.
+- Of two readings of one place, one that passes the 3' rule is its site before a flagged one with fewer differences: the flag line only adds products.
+
 ### Probes are different
 
 Hydrolysis probes (`-P`) report by 5'→3' exonuclease cleavage while hybridized, not by extension, so the primer 3' rule does not apply to them (their 3' end is blocked anyway). A probe site is accepted by the Tm rule alone, with the same minimum as the primers. Probes are typically longer and designed ~8–10 °C hotter than the primers, so a site with a mismatch or two usually still melts above the minimum: the Tm gives them the tolerance that 1.x gave through a separate budget (`--probe-mismatches`, removed in 2.0).
@@ -99,7 +122,7 @@ FASTQ input: products called from the reads themselves ([read-level calls](Repor
 
 | Goal | Suggested options |
 |---|---|
-| Assay validation (default) | none: sites melting at 55 °C or more, perfect 3' window |
+| Assay validation (default) | none: sites melting at 55 °C or more, perfect 3' window; a product the 3' rule alone refuses, up to a penalty of 3, is listed as a 3' mismatch (since 3.1) |
 | The reaction anneals at another temperature | `--anneal-temp 58` (sites then need 53 °C) |
 | Assays published at different temperatures | `ta=<°C>` on a primer header of each ([Primer FASTA Format](Primer-FASTA-Format#annealing-temperature-optional)) |
 | Accept weaker sites, perfect 3' end | `--tm-margin 8` (or a lower `--anneal-temp`) |
@@ -124,7 +147,7 @@ Since 3.0 insilicoPCR finds primer and probe sites itself. 2.x searched with BLA
 
 - **A primer is looked up by its last 5 bases**, on both strands of every sequence. With the default 3' rule a site is accepted only when those bases pair, so every site the rule can accept is looked at, whatever its other mismatches. With a 3' rule that takes mismatches (`--3p-penalty` above 0, or a window under 5), a primer is looked up by every 4 bases in a row it holds.
 - **At each such place the primer is aligned from end to end** on the sequence, so as to differ least from it: 2 for a mismatch, 3 for each base of an indel. That one alignment gives the site's location, its mismatches, its 3' penalty, and the place the oligo lies at for its Tm. The template under the oligo may be longer or shorter than the oligo by at most 2 bases, or a tenth of the oligo's length when that is more (3 for a 30-mer, 4 for a 43-mer), whichever way the site is found: a place where the template under the oligo, or under any stretch of it from its start, is longer or shorter than the oligo by more than that is not a site.
-- **The place is kept when the oligo can melt there at the minimum Tm.** A lower limit of the duplex's free energy tells it without working the Tm out, and it is proved from the Tm calculation, not fitted to examples: no site the rules accept is left out ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)).
+- **The place is kept when the oligo can melt there at the minimum Tm.** A lower limit of the duplex's free energy tells it without working the Tm out, and it is proved from the Tm calculation, not fitted to examples: no site the rules accept is left out (a flagged one, since 3.1, is found within the reach given in [the flag line](#the-flag-line---3p-flag-penalty-since-31)) ([Architecture](Architecture#the-site-finder-cacanadainspectionfinder)).
 - **A probe is looked for inside the products** of its assay's primers, at every base between them.
 - A sequence is searched whole, whatever its length, and a circular one as a circle.
 

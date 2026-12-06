@@ -72,6 +72,7 @@ final class Observed {
      */
     static Observed ofText(String report, String noProduct, String qaLog, String diagnostics, String samples) {
         Observed observed = new Observed();
+        Set<Key> threePrime = new LinkedHashSet<>();
         for (Map<String, String> row : rows(samples)) {
             if ("not-analysed".equals(row.get("Status"))) {
                 observed.notAnalysed.add(row.get("Sample"));
@@ -87,6 +88,14 @@ final class Observed {
             if ("yes".equals(row.get("Minority"))) {
                 continue;
             }
+            // And a product the 3' rule alone refuses (since 3.1, a flagged site): listed, labelled, no positive.
+            // An assay whose designed product it is has no row of no_product.tsv: the 3' rule is what refuses it,
+            // as the reason says there of a site above the flag line.
+            String flagged = row.get("ThreePrimePenalty");
+            if (flagged != null && !flagged.isEmpty()) {
+                threePrime.add(new Key(row.get("Sample"), row.get("Assay")));
+                continue;
+            }
             observed.products.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new ArrayList<>())
                     .add(new Product(Integer.parseInt(row.get("AmpliconSize")), row.getOrDefault("Source", ""),
                             row.getOrDefault("Pairing", "")));
@@ -97,6 +106,7 @@ final class Observed {
             reasons.computeIfAbsent(new Key(row.get("Sample"), row.get("Assay")), key -> new LinkedHashSet<>())
                     .add(reason(row.get("Reason")));
         }
+        threePrime.forEach(key -> reasons.computeIfAbsent(key, ignored -> new LinkedHashSet<>()).add(THREE_PRIME));
         reasons.forEach((key, texts) -> observed.said.put(key, String.join(" + ", texts)));
         qaLog.lines().forEach(line -> {
             java.util.regex.Matcher split = CONTIG_ENDS.matcher(line);
@@ -137,6 +147,9 @@ final class Observed {
         return notAnalysed.contains(sample);
     }
 
+    /** The reason of a site the 3' rule refuses, and of an assay whose only products it alone refuses (since 3.1). */
+    static final String THREE_PRIME = "3' rule";
+
     /**
      * A reason of {@code no_product.tsv} as a few words: the sentence up to its first number or detail, which
      * change from site to site.
@@ -148,8 +161,9 @@ final class Observed {
         if (text.startsWith("no site: ")) {
             return "no site found";
         }
-        if (text.contains("fails the 3' rule")) {
-            return "3' rule";
+        // A primer whose only sites are flagged ones (since 3.1) says "its only sites ... fail the 3' rule".
+        if (text.contains("fails the 3' rule") || text.startsWith("its only sites")) {
+            return THREE_PRIME;
         }
         // A probe's reason says where it was looked for (since 3.0): "no site between its primers' sites reaches".
         if (text.startsWith("no site reaches") || text.startsWith("no site between its primers' sites reaches")) {

@@ -4,6 +4,7 @@ import ca.canada.inspection.model.Site;
 import ca.canada.inspection.model.NearMiss;
 import ca.canada.inspection.model.Sample;
 import ca.canada.inspection.report.NoProductReport;
+import ca.canada.inspection.util.Numbers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** An assay without a product is said to be, with the rule that decided it. */
@@ -134,9 +136,112 @@ class NoProductTest {
         sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(TestHits.minusHit("a-R", "c1", 600,
                 PRIMER.substring(0, 18) + "-A", PRIMER), 3));
         NoProduct reverse = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
-        assertEquals("no site is accepted; the best fails the 3' rule, with a 3' penalty of 3, more than 0"
-                + " (--3p-penalty) (1 mismatch or indel)", reverse.reason());
-        assertTrue(Double.isNaN(reverse.siteTm()));
+        // Since 3.1 its Tm is worked out, for the site named, and said.
+        // Within the flag line (3), its Tm too low: the reason says what it would be at the Tm needed.
+        assertTrue(reverse.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty"
+                + " of 3, more than 0 (--3p-penalty), within the flag line 3 (--3p-flag-penalty): reaching the Tm"
+                + " needed, it would give a 3' mismatch, not a product that counts (1 mismatch or indel); it melts at "),
+                reverse.reason());
+        assertTrue(Double.isFinite(reverse.siteTm()));
+        assertTrue(reverse.reason().endsWith(Numbers.tenth(reverse.siteTm()) + " °C"), reverse.reason());
+    }
+
+    @Test
+    void aPrimerWhoseOnlySitesAreFlaggedOnesThatGiveNoProductIsNamed() {
+        // Since 3.1: the reverse primer's only site is a flagged one (its last base), on another contig than the
+        // forward's: no product. Read as "has a site", it was left out, and the row said the sites face no other.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        String ended = PRIMER.substring(0, 19) + (PRIMER.charAt(19) == 'A' ? 'C' : 'A');
+        // On the plus strand, as the helpers make a site's 3' end; on another contig, so that it pairs with nothing.
+        Site flagged = TestHits.plusHit("a-R", "c2", 400, ended, PRIMER).withTm(58.4);
+        assertTrue(SiteRules.flagged(flagged, GATED));
+        sample.hits().add("a-R", flagged);
+        List<NoProduct> found = of(panel("a-F", PRIMER, "a-R", PRIMER), sample);
+        assertEquals(List.of("a-R"), found.stream().map(NoProduct::oligo).toList());
+        assertTrue(found.getFirst().reason().startsWith("its only sites fail the 3' rule, kept by the flag line 3"
+                + " (--3p-flag-penalty) as 3' mismatches, and give no product; the best melts at 58.4 °C with a 3'"
+                + " penalty of "), found.getFirst().reason());
+        assertEquals("c2:400-419(+)", found.getFirst().site());
+        assertEquals(58.4, found.getFirst().siteTm());
+    }
+
+    @Test
+    void aPrimerWithOnlyFlaggedSitesIsNamedByItsOwnSiteWhenItHasOne() {
+        // Its own site, the one most like it, is named as for any primer without an accepted site (the user's rule
+        // of 2026-11-29), and its flagged sites are said after: they named a chance site in its place.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        String ended = PRIMER.substring(0, 19) + (PRIMER.charAt(19) == 'A' ? 'C' : 'A');
+        sample.hits().add("a-R", TestHits.plusHit("a-R", "c2", 400, ended, PRIMER).withTm(58.4));
+        sample.hits().nearMiss("a-R", NearMiss.of(minus("a-R", 900, PRIMER), 41.2, 0));
+        NoProduct row = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
+        assertEquals("a-R", row.oligo());
+        assertEquals("c1:900-919(-)", row.site());
+        assertTrue(row.reason().startsWith("no site reaches 55 °C; the best melts at 41.2 °C; its only accepted"
+                + " sites fail the 3' rule, kept by the flag line 3 (--3p-flag-penalty) as 3' mismatches, and give no"
+                + " product: the best melts at 58.4 °C (c2:400-419(+))"), row.reason());
+    }
+
+    @Test
+    void aPrimerWithOnlyFlaggedSitesThatGaveAListedProductIsNotSaidToGiveNone() {
+        // The flagged sites gave a product its probe does not detect, listed in the report: the probe is named, not
+        // the primer ("give no product" was false).
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        String ended = PRIMER.substring(0, 19) + (PRIMER.charAt(19) == 'A' ? 'C' : 'A');
+        sample.hits().add("a-R", TestHits.plusHit("a-R", "c1", 400, ended, PRIMER).withTm(58.4));
+        ReportRow undetected = new ReportRow("s", "a", new ReportRow.Site(101, 419, 319, "c1", "", '+'),
+                new ReportRow.Binding("a-F", 0, 0, 0, 60), new ReportRow.Binding("a-R", 1, 1, 0, 58.4, "", 3),
+                ReportRow.Probe.notDetected("a-P"), ReportRow.Source.ASSEMBLY);
+        Map<String, Sample> samples = Map.of("s", sample);
+        List<NoProduct> found = NoProduct.of(samples, panel("a-F", PRIMER, "a-R", PRIMER, "a-P", PRIMER), GATED,
+                List.of(undetected));
+        assertTrue(found.stream().noneMatch(row -> row.reason().contains("give no product")), found.toString());
+    }
+
+    @Test
+    void aSiteWhoseThreePrimeEndRunsPastTheSequenceEndIsSaidNotFlagged() {
+        // Its last base past the end of the contig: a penalty of 3, within the flag line, but no flagged site (the
+        // base is not known to mismatch). The reason said "within the flag line", which it is not.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        Site cut = TestHits.truncatedPlusHit("a-R", "c1", 981, 1, 19, PRIMER)
+                .withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
+        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(cut, 3));
+        NoProduct row = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
+        assertTrue(row.reason().contains("(--3p-penalty), not flagged: its 3' end runs past the end of the sequence"),
+                row.reason());
+        assertFalse(row.reason().contains("within the flag line"), row.reason());
+    }
+
+    @Test
+    void aSiteTheFlagLineDoesNotKeepSaysWhy() {
+        // Since 3.1. Above the line: a G/C mismatch on the terminal base (4), its Tm reached. And the same site of an
+        // assay that declares 3p=strict, whose sites are never flagged.
+        Sample sample = sample("s", Sample.FileType.FASTA);
+        sample.hits().add("a-F", plus("a-F", 101, PRIMER), 60);
+        // On the plus strand, as the helpers make a whole site: what is judged here is the reason's wording.
+        Site hit = TestHits.plusHit("a-R", "c1", 400, PRIMER, PRIMER)
+                .withFivePrimeFree(AmpliconOptions.FIVE_PRIME_FREE);
+        sample.hits().nearMiss("a-R", NearMiss.failingThreePrimeRule(hit, 4));
+        Map<String, Sample> samples = Map.of("s", sample);
+        PrimerPanel primers = panel("a-F", PRIMER, "a-R", PRIMER);
+
+        NoProduct above = NoProduct.of(samples, primers, GATED, List.of()).getFirst();
+        assertTrue(above.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty of 4,"
+                + " more than 0 (--3p-penalty) and the flag line 3 (--3p-flag-penalty); it melts at "), above.reason());
+        assertTrue(above.reason().endsWith(", so the 3' rule alone refuses it"), above.reason());
+        assertTrue(above.siteTm() >= above.neededTm());
+
+        AmpliconOptions strict = GATED.withStrictThreePrime(java.util.Set.of("a"));
+        NoProduct declared = NoProduct.of(samples, primers, strict, List.of()).getFirst();
+        assertTrue(declared.reason().contains(" (--3p-penalty), and its assay declares 3p=strict; it melts at "),
+                declared.reason());
+        // Without a flag line, neither is said.
+        NoProduct off = NoProduct.of(samples, primers, GATED.withoutThreePrimeFlag(), List.of()).getFirst();
+        assertTrue(off.reason().startsWith("no site is accepted; the best fails the 3' rule, with a 3' penalty of 4,"
+                + " more than 0 (--3p-penalty); it melts at "), off.reason());
     }
 
     @Test
@@ -154,7 +259,11 @@ class NoProductTest {
 
         NoProduct forward = of(panel("a-F", PRIMER, "a-R", PRIMER), sample).getFirst();
 
-        assertTrue(forward.reason().endsWith(" (1 mismatch or indel, 1 unpaired 5' base)"), forward.reason());
+        assertTrue(forward.reason().contains(" (1 mismatch or indel, 1 unpaired 5' base); it melts at "),
+                forward.reason());
+        // It reaches the Tm needed: the 3' rule alone refuses it, and says so.
+        assertTrue(forward.siteTm() >= forward.neededTm(), forward.reason());
+        assertTrue(forward.reason().endsWith(", so the 3' rule alone refuses it"), forward.reason());
     }
 
     @Test

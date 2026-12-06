@@ -67,6 +67,13 @@ public final class HtmlReport {
         MINORITY("Minority product", "A product is listed, but fewer of the reads that could hold it do so than a"
                 + " call needs (--read-min-fraction): neither positive nor negative (a mixed or contaminated sample,"
                 + " or copies that differ)", "\u25d4"),
+        /**
+         * Products whose primer sites melt high enough but which the 3' rule alone refuses (a flagged site, since
+         * 3.1), and none that counts: listed, not a positive.
+         */
+        THREE_PRIME("3' mismatch", "A product is listed whose primer sites melt high enough, but a primer has a"
+                + " mismatch near its 3' end that the 3' rule refuses (kept up to --3p-flag-penalty): neither positive"
+                + " nor negative; a reaction may make it late or weakly, or not at all", "3\u2032"),
         /** A complete amplicon in too few of the reads to be reported (FASTQ input). */
         INCONCLUSIVE("Seen in too few reads", "A complete amplicon is in one read only, too few to be reported", "?"),
         /** Extended reads join the primers, but read pairs do not confirm the product (FASTQ input). */
@@ -227,8 +234,19 @@ public final class HtmlReport {
             return sizes();
         }
 
+        /** Whether a product's primer site is a flagged one, and nothing else keeps it from counting. */
+        private static boolean threePrimeOnly(Product product) {
+            return product.row().detected() && product.row().threePrime() && !product.row().minority()
+                    && !onePrimer(product);
+        }
+
         /** Sizes of the products that decide the state, smallest first. */
         List<Integer> sizes() {
+            if (state == State.THREE_PRIME) {
+                // The products the 3' rule alone refuses are what the state says of the sample.
+                return new ArrayList<>(products.stream().filter(Cell::threePrimeOnly)
+                        .map(Product::size).collect(Collectors.toCollection(TreeSet::new)));
+            }
             if (state == State.MINORITY) {
                 // The minority products are what the state says of the sample: their sizes are the ones shown.
                 return new ArrayList<>(products.stream()
@@ -249,7 +267,8 @@ public final class HtmlReport {
             List<Integer> deciding = sizes();
             return !deciding.isEmpty() && products.stream()
                     .filter(product -> product.row().detected() && deciding.contains(product.size())
-                            && (product.row().counted() || state == State.MINORITY))
+                            && (product.row().counted() || state == State.MINORITY
+                            || state == State.THREE_PRIME && Cell.threePrimeOnly(product)))
                     .allMatch(Product::partlyBound);
         }
     }
@@ -408,6 +427,9 @@ public final class HtmlReport {
     /** What the amplicon table says of the size check of a product that one primer makes alone. */
     static final String SIZE_ONLY = "What its size is for the assay, and no more: a product of one primer alone is not"
             + " the assay's product";
+    /** The size check of a product the 3' rule alone refuses, as the amplicon table shows it (since 3.1). */
+    static final String THREE_PRIME_SIZE_ONLY = "What its size is for the assay, and no more: the 3' rule alone"
+            + " refuses a site of this product, which is neither positive nor negative";
 
     /** How such a cell goes on when the reads, or the contig ends, say more of the product of the assay's pair. */
     static final String OF_THE_PAIR = " Of its primer pair: ";
@@ -454,6 +476,45 @@ public final class HtmlReport {
     }
 
     /**
+     * What a cell says of a sample whose products of an assay the 3' rule alone refuses (since 3.1): {@code products}
+     * of them, the highest 3' penalty among their flagged primer sites {@code penalty}.
+     */
+    static String threePrimeNote(long products, int penalty) {
+        return threePrimeNote(products, penalty, penalty);
+    }
+
+    /** As {@link #threePrimeNote(long, int)}, the products' 3' penalties from {@code lowest} to {@code highest}. */
+    static String threePrimeNote(long products, int lowest, int highest) {
+        return (products > 1 ? "3' mismatch: products whose primer sites melt high enough, but" : "3' mismatch: a"
+                + " product whose primer sites melt high enough, but") + " the 3' rule refuses a primer's site for a"
+                + " mismatch near its 3' end (3' penalty " + (lowest == highest ? lowest + "" : lowest + " to "
+                + highest) + ", kept up to --3p-flag-penalty). Neither positive nor negative: a reaction may make "
+                + (products > 1 ? "them" : "it") + " late or weakly, or not at all.";
+    }
+
+    /** {@code first}, then {@code then}, as sentences: a full stop between them where {@code first} has none. */
+    static String join(String first, String then) {
+        String later = then.strip();
+        if (later.isEmpty()) {
+            return first;
+        }
+        if (first.isEmpty()) {
+            return later;
+        }
+        return first + (first.endsWith(".") ? " " : ". ") + later;
+    }
+
+    /**
+     * What a cell of a counted product adds of the sample's products the 3' rule alone refuses (since 3.1):
+     * {@code products} of them, of {@code sizes}.
+     */
+    static String threePrimeBeside(long products, List<Integer> sizes) {
+        String listed = sizes.stream().map(String::valueOf).collect(Collectors.joining(", ")) + " bp";
+        return (products > 1 ? products + " more products (" + listed + ") are" : "1 more product (" + listed + ") is")
+                + " refused by the 3' rule alone (3' mismatch), and not counted.";
+    }
+
+    /**
      * Decides what a sample shows for an assay from its products and, without any, from the reads
      * ({@code finding}, its FASTQ diagnostics) or from {@code split}, where a product could span
      * contigs; either may be {@code null}.
@@ -482,18 +543,35 @@ public final class HtmlReport {
         Set<ExpectedSizes.Label> labels = detected.stream().map(Product::label).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
         AssayVerdict verdict = AssayVerdict.of(assay, detected.size(), labels, sizes, finding, split);
+        // Products the 3' rule alone refuses (since 3.1): those of the assay's pair decide a cell of their own; any
+        // (of one primer alone too) are named beside the products that decide another.
+        List<Product> threePrimes = products.stream().filter(Cell::threePrimeOnly).toList();
+        List<Product> flagged = products.stream().filter(product -> product.row().detected()
+                && product.row().threePrime() && !product.row().minority()).toList();
         if (onePrimerShown) {
             // A state of its own: counted as a product of its size it read "Target size", a positive, beside the
             // reason why the assay's own pair gave no product.
+            int penalty = products.stream().filter(product -> product.row().detected())
+                    .mapToInt(product -> product.row().threePrimePenalty()).max().orElse(0);
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.ONE_PRIMER : State.of(verdict.kind()),
-                    products, ONE_PRIMER + (verdict.note().isEmpty() ? "" : OF_THE_PAIR + verdict.note()));
+                    products, ONE_PRIMER + (penalty > 0 ? String.format(ONE_PRIMER_THREE_PRIME, penalty) : "")
+                    + (verdict.note().isEmpty() ? "" : OF_THE_PAIR + verdict.note()));
         }
         if (detected.isEmpty() && minority) {
             // Its probe detects it (or it needs none), in a minority of the reads: said before a product of the
             // same sample that its probe does not detect.
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.MINORITY : State.of(verdict.kind()),
-                    products, minorityNote(minorities, readMinFraction)
-                    + (verdict.note().isEmpty() ? "" : " " + verdict.note()));
+                    products, join(minorityNote(minorities, readMinFraction)
+                    + (verdict.note().isEmpty() ? "" : " " + verdict.note()), beside(flagged)));
+        }
+        if (detected.isEmpty() && !threePrimes.isEmpty()) {
+            // Its probe detects it (or it needs none), the Tm allows it, the 3' rule alone refuses it: said before a
+            // product of the same sample that its probe does not detect. A product is in hand: its state, whatever
+            // the reads or the contig ends say of a product the 3' rule would accept, which the note adds.
+            java.util.IntSummaryStatistics penalties = threePrimes.stream()
+                    .mapToInt(product -> product.row().threePrimePenalty()).summaryStatistics();
+            return new Cell(State.THREE_PRIME, products, threePrimeNote(threePrimes.size(), penalties.getMin(),
+                    penalties.getMax()) + (verdict.note().isEmpty() ? "" : AS_ACCEPTED + verdict.note()));
         }
         if (detected.isEmpty() && !products.isEmpty()) {
             String note = NOT_DETECTED + (onlyOnePrimer ? NOT_DETECTED_ONE_PRIMER : "")
@@ -502,8 +580,36 @@ public final class HtmlReport {
             return new Cell(verdict.kind() == AssayVerdict.Kind.NONE ? State.NOT_DETECTED : State.of(verdict.kind()),
                     products, note);
         }
+        if (!detected.isEmpty() && !flagged.isEmpty()) {
+            return new Cell(State.of(verdict.kind()), products, join(verdict.note(), beside(flagged)));
+        }
         return new Cell(State.of(verdict.kind()), products, verdict.note());
     }
+
+    /**
+     * What a cell decided by other products says of {@code flagged}, products with a flagged primer site; empty for
+     * none. Those of the assay's pair the 3' rule alone refuses; one of a primer alone would not count either way,
+     * and is said apart.
+     */
+    private static String beside(List<Product> flagged) {
+        List<Product> ofPair = flagged.stream().filter(product -> !Cell.onePrimer(product)).toList();
+        List<Product> alone = flagged.stream().filter(Cell::onePrimer).toList();
+        String said = ofPair.isEmpty() ? ""
+                : threePrimeBeside(ofPair.size(), ofPair.stream().map(Product::size).distinct().sorted().toList());
+        if (!alone.isEmpty()) {
+            List<Integer> sizes = alone.stream().map(Product::size).distinct().sorted().toList();
+            said = join(said, (alone.size() > 1 ? alone.size() + " products" : "1 product") + " of one primer alone ("
+                    + sizes.stream().map(String::valueOf).collect(Collectors.joining(", ")) + " bp), with a site the 3'"
+                    + " rule refuses (3' mismatch), not counted.");
+        }
+        return said;
+    }
+
+    /** Before what the reads or the contig ends say, in a cell of products the 3' rule alone refuses. */
+    static final String AS_ACCEPTED = " For a product the 3' rule would accept: ";
+    /** What a cell of one primer alone adds when a site of its product is one the 3' rule alone refuses. */
+    static final String ONE_PRIMER_THREE_PRIME = " A site of it fails the 3' rule for a mismatch near the primer's 3'"
+            + " end (3' penalty %d, kept up to --3p-flag-penalty).";
 
     static void render(Page html, Input input, List<Product> products, ReportGrid grid) {
         String reportName = input.reportTsv().getFileName().toString();
@@ -591,6 +697,9 @@ public final class HtmlReport {
         }
         if (totals.getOrDefault(State.MINORITY, 0) > 0) {
             tile(html, totals.get(State.MINORITY), "minority product, neither positive nor negative", "inconclusive");
+        }
+        if (totals.getOrDefault(State.THREE_PRIME, 0) > 0) {
+            tile(html, totals.get(State.THREE_PRIME), "3' mismatch, neither positive nor negative", "inconclusive");
         }
         if (totals.getOrDefault(State.INCONCLUSIVE, 0) > 0) {
             tile(html, totals.get(State.INCONCLUSIVE), "seen in too few reads, not reported", "inconclusive");
@@ -738,6 +847,9 @@ public final class HtmlReport {
             if (!product.row().detected()) {
                 tip.append("; probe not detected");
             }
+            if (product.row().threePrime()) {
+                tip.append("; 3' mismatch, 3' penalty ").append(product.row().threePrimePenalty());
+            }
             ReportRow.Source.Reads held = product.row().readSupport();
             if (held != null && held.minority()) {
                 tip.append("; minority product, in ").append(held.supporting()).append(" of ")
@@ -792,6 +904,17 @@ public final class HtmlReport {
         return " <span class=\"tag\" title=\"" + escape("The same product, which the primers of "
                 + String.join(", ", also) + " make too: listed once, under this assay") + "\">also " + escape(names)
                 + "</span>";
+    }
+
+    /**
+     * The tag of a product the 3' rule alone refuses (since 3.1), with its penalty: {@code 3' mismatch (2)}; the
+     * filter box finds it by these words. Empty for any other product.
+     */
+    private static String threePrimeTag(ReportRow row) {
+        return !row.threePrime() ? "" : " <span class=\"tag\" title=\"" + escape("A primer site of it fails the 3'"
+                + " rule for a mismatch near the primer's 3' end, 3' penalty " + row.threePrimePenalty() + " (kept up to"
+                + " --3p-flag-penalty): neither positive nor negative") + "\">" + escape("3' mismatch ("
+                + row.threePrimePenalty() + ")") + "</span>";
     }
 
     private static String pairingTag(ReportRow row) {
@@ -936,11 +1059,17 @@ public final class HtmlReport {
             html.append("<tr data-s=\"").append(escape(product.sample())).append("\" data-a=\"")
                     .append(escape(product.assay())).append(also == null ? "" : "\" data-also=\""
                     + escape(ca.canada.inspection.util.Json.write(also).strip())).append("\"><td>").append(escape(product.sample())).append("</td><td>")
-                    .append(escape(product.assay())).append(pairingTag(product.row())).append(alsoTag(also))
+                    .append(escape(product.assay())).append(pairingTag(product.row())).append(threePrimeTag(product.row()))
+                    .append(alsoTag(also))
                     .append("</td><td class=\"num\">").append(product.size()).append("</td>");
             if (labels) {
                 html.append("<td>");
-                if (product.label() != null && product.row().pairing() == ReportRow.Pairing.ONE_PRIMER) {
+                if (product.label() != null && product.row().threePrime()
+                        && product.row().pairing() != ReportRow.Pairing.ONE_PRIMER) {
+                    // Likewise a product the 3' rule alone refuses (since 3.1): its size, and what refuses it.
+                    html.append("<span class=\"chip size_only\" title=\"").append(escape(THREE_PRIME_SIZE_ONLY))
+                            .append("\">").append(product.label().text()).append("</span>");
+                } else if (product.label() != null && product.row().pairing() == ReportRow.Pairing.ONE_PRIMER) {
                     // What its size is, as the report's SizeCheck says, and no more: not the tick and the green
                     // of a product at its target, which is the look of a positive (since 3.0, as on the gel).
                     html.append("<span class=\"chip size_only\" title=\"").append(SIZE_ONLY).append("\">")

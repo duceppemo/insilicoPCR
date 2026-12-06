@@ -62,6 +62,30 @@ class FastqProcessorTest {
         assertTrue(error.getMessage().startsWith("No sample of "), error.getMessage());
     }
 
+    @Test
+    void aSampleWhoseReadLevelSearchFailedIsLeftOutOrTheRunFails(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        // #184: one sample's failure no longer loses the run; every read set failing still does (a bug, a program).
+        RuntimeException failure = new IllegalStateException("broken");
+        PipelineContext context = TestContexts.writingTo(dir.resolve("out"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "b", sample(dir, "b"), "g", sample(dir, "g"))));
+        InSilicoPcrPipeline.leaveOutFailedSearches(context, java.util.Map.of("a", failure), 2);
+        assertEquals(java.util.Set.of("b", "g"), context.samples().keySet());
+        ca.canada.inspection.util.InputCheck.Issue issue = context.inputIssues().getFirst();
+        assertEquals(java.util.List.of("a", "the read-level search failed"), java.util.List.of(issue.sample(),
+                issue.problem()));
+        assertTrue(issue.detail().contains("broken") && issue.detail().contains("log.txt"), issue.detail());
+
+        PipelineContext all = TestContexts.writingTo(dir.resolve("out2"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "b", sample(dir, "b"), "g", sample(dir, "g"))));
+        PipelineException error = org.junit.jupiter.api.Assertions.assertThrows(PipelineException.class,
+                () -> InSilicoPcrPipeline.leaveOutFailedSearches(all, java.util.Map.of("a", failure, "b", failure), 2));
+        assertEquals("Read-level amplicon search failed", error.getMessage());
+        assertEquals(failure, error.getCause());
+        assertEquals(3, all.samples().size(), "nothing left out");
+        InSilicoPcrPipeline.leaveOutFailedSearches(all, java.util.Map.of(), 2);
+        assertEquals(3, all.samples().size());
+    }
+
     private static ca.canada.inspection.model.Sample sample(java.nio.file.Path dir, String name) {
         ca.canada.inspection.model.Sample sample = new ca.canada.inspection.model.Sample(name);
         sample.addFile(dir.resolve(name + "_R1.fastq.gz"));

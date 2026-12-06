@@ -103,7 +103,8 @@ public record RuntimeDependencies(AppPaths.RuntimeLayout layout) {
     /** The first group of {@code pattern} in what {@code command} prints within {@code seconds}, or "unknown". */
     static String firstMatch(List<String> command, String pattern, int seconds) {
         try {
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            Process process = ExternalProgram.withoutUsersJavaOptions(new ProcessBuilder(command))
+                    .redirectErrorStream(true).start();
             process.getOutputStream().close();
             String output;
             try (java.io.InputStream in = process.getInputStream()) {

@@ -79,6 +79,15 @@ Upgrade to 0.9.0 or newer, which bundles BBTools 40.04. The files are then read 
 
 Releases before 0.9.0 ran the second baiting pass with the `-m` mismatch budget as BBDuk's `hdist`, and on large samples with `-m 2` or more its k-mer table outgrew any heap. Since 0.9.0 that pass runs with `hdist=0`. Upgrade.
 
+## A run fails with `insilicoPCR ran out of memory`
+
+insilicoPCR itself ran out of its heap (since 3.0 it searches the primer sites in its own memory, which grows with the reads of the samples it searches at once). The message says how much it had: by default Java gives a program a quarter of the computer's memory. Since 3.1.2 the searches of reads wait for their share of the heap (each reserves about 8 bytes for each byte of reads it searches, out of 70% of the heap), so a run of many large samples runs them a few at a time instead of all at once; a single sample too large for the heap still runs out.
+
+- Give the program more heap with the environment variable `JDK_JAVA_OPTIONS`, which Java's launcher reads, whatever starts it (the ZIPs' launcher, the conda package, a workflow): `JDK_JAVA_OPTIONS=-Xmx160g run-insilicoPCR.sh -i reads/ -p primers.fasta -o out/` (on Windows: `set JDK_JAVA_OPTIONS=-Xmx160g`, then the command). Java then prints `Picked up JDK_JAVA_OPTIONS: ...`.
+- Or run fewer samples at once: fewer threads (`-t`), or the samples in several runs.
+
+Up to 3.1.1 the run ended with a stack trace (`java.lang.OutOfMemoryError: Java heap space`, or `Read-level amplicon search failed` caused by it), or stopped making progress and never ended (#185, fixed in 3.1.2).
+
 ## FASTQ run fails with `ran out of memory on sample`
 
 The message is `Tadpole ran out of memory on sample <name> with -Xmx<n>g` (or `BBDuk`, `BBMerge`). The sample had all the memory insilicoPCR gives a BBTools program: `--memory` (`--bbtools-memory` before 1.0) when given, otherwise three quarters of the memory it leaves free on the computer, at least half of its own heap; up to 64 GB. (Samples that run out of only their share, when several run at once, are run again alone automatically; see [Threads and memory in FASTQ mode](Command-line-Interface#threads-and-memory-in-fastq-mode).)

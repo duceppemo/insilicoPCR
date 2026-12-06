@@ -43,10 +43,13 @@ final class BaitAnchors {
             int records = paired ? writeQuery(firstBait, query) : writeReads(firstBait, query);
             Hits accepted = new Hits();
             if (records > 0) {
-                SitesFile.search(query, threads, hits);
-                // Reads keep the 3' rule as up to 3.0 (no flag line).
-                SitesFile.keepAccepted(hits, context.primers(),
-                        context.config().ampliconOptions().withoutThreePrimeFlag(), accepted);
+                // Its memory is in proportion to the first bait's reads, as the read-level search's (#184).
+                try (HeapGate.Lease lease = HeapGate.RUN.reserve(query)) {
+                    SitesFile.search(query, threads, hits);
+                    // Reads keep the 3' rule as up to 3.0 (no flag line).
+                    SitesFile.keepAccepted(hits, context.primers(),
+                            context.config().ampliconOptions().withoutThreePrimeFlag(), accepted);
+                }
             }
             // Read r of the first baiting is query r; a read with a site keeps its mate (paired reads come as
             // mates one after the other).

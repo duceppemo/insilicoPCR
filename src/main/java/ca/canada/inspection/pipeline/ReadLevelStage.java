@@ -46,23 +46,46 @@ public final class ReadLevelStage {
     private ReadLevelStage() {
     }
 
-    /** @return read-level evidence per FASTQ sample name */
+    /** @return read-level evidence per FASTQ sample name; a sample that fails fails the stage */
     public static Map<String, ReadEvidence> run(Settings settings, PipelineDirectories directories,
                                                 Map<String, Sample> samples,
                                                 PrimerPanel primers, AmpliconOptions options) {
+        Map<String, RuntimeException> failed = new ConcurrentHashMap<>();
+        Map<String, ReadEvidence> evidence = run(settings, directories, samples, primers, options, failed);
+        if (!failed.isEmpty()) {
+            throw new PipelineException("Read-level amplicon search failed", failed.values().iterator().next());
+        }
+        return evidence;
+    }
+
+    /**
+     * The read-level evidence of each FASTQ sample, by name. A sample whose search or calls fail with an exception
+     * is put in {@code failed} with it, and the others go on (#184): its caller leaves it out of the run. An
+     * {@link Error} (out of memory) or a cancelled run still ends the stage.
+     */
+    public static Map<String, ReadEvidence> run(Settings settings, PipelineDirectories directories,
+                                                Map<String, Sample> samples, PrimerPanel primers,
+                                                AmpliconOptions options, Map<String, RuntimeException> failed) {
         List<Sample> fastq = PipelineContext.fastqSamples(samples);
         if (fastq.isEmpty()) {
             return Map.of();
         }
-        // Samples run in parallel, as many as the memory holds searches (SiteSearchRunner); give each
-        // search its share of the threads.
-        int atOnce = ChildJavaMemory.searchesAtOnce(settings.memoryBudgetGiB(), settings.threads(), fastq.size());
+        // Samples run in parallel, as many as the threads; each search waits for its share of this program's heap
+        // (HeapGate, #184): it was counted against the memory of BBTools' programs, 2 GiB a search, as when blastn
+        // searched, and dozens of large samples ran out of a heap of 30 GB. Each search has its share of the threads.
+        int atOnce = Math.clamp(settings.threads(), 1, fastq.size());
         int threadsEach = ChildJavaMemory.searchThreads(settings.threads(), atOnce);
         Map<String, ReadEvidence> evidence = new ConcurrentHashMap<>();
-        ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(),
-                sample -> evidence.put(sample.getName(), searchSample(settings, threadsEach,
-                        directories.sample(sample.getName()), sample, primers, options)),
-                ParallelStageRunner.Progress.NONE);
+        ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(), sample -> {
+            try {
+                evidence.put(sample.getName(), searchSample(settings, threadsEach,
+                        directories.sample(sample.getName()), sample, primers, options));
+            } catch (java.util.concurrent.CancellationException cancelled) {
+                throw cancelled;
+            } catch (RuntimeException failure) {
+                failed.put(sample.getName(), failure);
+            }
+        }, ParallelStageRunner.Progress.NONE);
         return Map.copyOf(evidence);
     }
 
@@ -80,10 +103,13 @@ public final class ReadLevelStage {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(hitsFile); // no stale hits from an earlier run in this folder
             return new ReadEvidence(Map.of(), Map.of(), Map.of());
         }
-        if (!searched) {
-            searchReads(settings, threadsEach, fasta, hitsFile);
+        // The search and the calls from its sites hold memory in proportion to the reads (#184).
+        try (HeapGate.Lease lease = HeapGate.RUN.reserve(fasta)) {
+            if (!searched) {
+                searchReads(settings, threadsEach, fasta, hitsFile);
+            }
+            return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
         }
-        return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
     }
 
     /**

@@ -74,7 +74,7 @@ public final class RunFailure {
         return false;
     }
 
-    /** {@link #outOfHeapLines(long, long, boolean)} for this program: its heap, the computer's memory, its options. */
+    /** {@link #outOfHeapLines(long, long, boolean, String)} for this program: its heap, the computer, its options. */
     public static List<String> outOfHeapLines() {
         long memory = 0;
         if (java.lang.management.ManagementFactory.getOperatingSystemMXBean()
@@ -83,36 +83,50 @@ public final class RunFailure {
         }
         boolean given = java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
                 .anyMatch(argument -> argument.startsWith("-Xmx") || argument.startsWith("-XX:MaxHeapSize"));
-        return outOfHeapLines(Runtime.getRuntime().maxMemory(), memory, given);
+        return outOfHeapLines(Runtime.getRuntime().maxMemory(), memory, given, System.getenv("_JAVA_OPTIONS"));
     }
+
+    /** The share of the computer's memory the message suggests for the heap at most: BBTools' programs need theirs. */
+    static final double MOST_OF_MEMORY = 0.6;
 
     /**
      * What to print when the run ran out of its heap ({@link #ranOutOfHeap}): how much it had, and how to give it
-     * more ({@code JDK_JAVA_OPTIONS}, which the Java launcher reads, whatever launcher starts it), up to three
-     * quarters of the computer's memory (the rest is for BBTools' programs and the system), or ask less.
+     * more ({@code JDK_JAVA_OPTIONS}, which the Java launcher reads, whatever launcher starts it), up to
+     * {@link #MOST_OF_MEMORY} of the computer's memory (BBTools' programs are given at least half of the heap, and
+     * three quarters of what it leaves free: ChildJavaMemory), or ask less.
      *
-     * @param memoryBytes the computer's memory, 0 when not known
-     * @param heapGiven   whether the heap was set ({@code -Xmx}), rather than Java's default
+     * @param memoryBytes  the computer's memory, 0 when not known
+     * @param heapGiven    whether the heap was set ({@code -Xmx}), rather than Java's default
+     * @param javaOptions  {@code _JAVA_OPTIONS}, which Java applies after every other option: set, it decides the
+     *                     heap whatever {@code JDK_JAVA_OPTIONS} says; null when not set
      */
-    static List<String> outOfHeapLines(long maxHeapBytes, long memoryBytes, boolean heapGiven) {
-        double gib = maxHeapBytes / (1024.0 * 1024 * 1024);
-        double memory = memoryBytes / (1024.0 * 1024 * 1024);
-        long most = memoryBytes > 0 ? (long) Math.floor(memory * 0.75) : Long.MAX_VALUE;
-        long suggested = Math.min(Math.max(Math.round(2 * gib), 8), most);
+    static List<String> outOfHeapLines(long maxHeapBytes, long memoryBytes, boolean heapGiven, String javaOptions) {
+        double mebi = 1024.0 * 1024;
+        double gib = maxHeapBytes / (mebi * 1024);
+        double memory = memoryBytes / (mebi * 1024);
+        long heapMb = Math.round(maxHeapBytes / mebi);
+        long mostMb = memoryBytes > 0 ? (long) (memoryBytes * MOST_OF_MEMORY / mebi) : Long.MAX_VALUE;
+        long suggestedMb = Math.min(Math.max(2 * heapMb, 8192), mostMb);
+        String size = suggestedMb % 1024 == 0 ? suggestedMb / 1024 + "g" : suggestedMb + "m";
         List<String> lines = new ArrayList<>();
         lines.add("Error: insilicoPCR ran out of memory: its heap holds at most " + gigabytes(gib)
                 + (memoryBytes > 0 ? ", of the computer's " + gigabytes(memory) : "")
-                + (heapGiven ? "." : " (by default, Java gives a program a quarter of the computer's memory)."));
-        if (suggested > Math.ceil(gib)) {
-            lines.add("  Give it more with the environment variable JDK_JAVA_OPTIONS (not _JAVA_OPTIONS, which would"
-                    + " give it to BBTools' programs too), for example");
-            lines.add("    JDK_JAVA_OPTIONS=-Xmx" + suggested + "g run-insilicoPCR.sh ...");
-            lines.add("  (in a Windows command prompt: set JDK_JAVA_OPTIONS=-Xmx" + suggested + "g; in PowerShell:"
-                    + " $env:JDK_JAVA_OPTIONS=\"-Xmx" + suggested + "g\"; then the command), or run fewer samples at"
+                + (heapGiven ? "." : " (by default, Java gives a program a quarter of the computer's memory, at most"
+                + " about 32 GB)."));
+        if (javaOptions != null && !javaOptions.isBlank()) {
+            lines.add("  The environment variable _JAVA_OPTIONS is set (" + javaOptions.strip() + "): Java applies it"
+                    + " after every other option, so it decides the heap. Unset it, and give the heap with"
+                    + " JDK_JAVA_OPTIONS instead, for example JDK_JAVA_OPTIONS=-Xmx" + size + ".");
+        } else if (suggestedMb > heapMb * 1.1) {
+            lines.add("  Give it more with the environment variable JDK_JAVA_OPTIONS, for example");
+            lines.add("    JDK_JAVA_OPTIONS=-Xmx" + size + " run-insilicoPCR.sh ...");
+            lines.add("  (in a Windows command prompt: set JDK_JAVA_OPTIONS=-Xmx" + size + "; in PowerShell:"
+                    + " $env:JDK_JAVA_OPTIONS=\"-Xmx" + size + "\"; then the command), or run fewer samples at"
                     + " once: fewer threads (-t), or the samples in several runs.");
         } else {
-            lines.add("  It has about as much as this computer can give: run fewer samples at once (fewer threads, -t,"
-                    + " or the samples in several runs), or run on a computer with more memory.");
+            lines.add("  It has about as much as this computer can give beside BBTools' programs: run fewer samples at"
+                    + " once (fewer threads, -t, or the samples in several runs), or run on a computer with more"
+                    + " memory.");
         }
         return lines;
     }

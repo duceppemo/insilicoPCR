@@ -27,15 +27,29 @@ class HeapGateTest {
         Path reads = Files.write(dir.resolve("reads.fasta"), new byte[5 * 1024 * 1024]);
         try (HeapGate.Lease lease = gate.reserve(reads, 0)) {
             assertEquals(80, gate.available());
-            assertEquals(16, gate.threadsEach(16), "alone, all the threads");
+            assertEquals(16, lease.threads(16, 1), "alone, all the threads");
+            assertEquals(16, lease.threads(16, 1), "decided once");
             try (HeapGate.Lease second = gate.reserveMegabytes(10)) {
-                assertEquals(8, gate.threadsEach(16), "two searches, half each");
-                assertEquals(1, gate.threadsEach(1));
+                // Two searches now: half each, but the first holds them all: the second takes its stage's share.
+                assertEquals(1, second.threads(16, 1));
+                assertEquals(17, gate.threadsInUse());
             }
+            assertEquals(16, gate.threadsInUse());
             lease.close(); // closing twice gives it back once
         }
         assertEquals(100, gate.available());
-        assertEquals(16, gate.threadsEach(16));
+        assertEquals(0, gate.threadsInUse());
+        // Staggered searches together stay within the run's threads (and their shares).
+        try (HeapGate.Lease a = gate.reserveMegabytes(1); HeapGate.Lease b = gate.reserveMegabytes(1)) {
+            assertEquals(8, a.threads(16, 1));
+            assertEquals(8, b.threads(16, 1));
+            try (HeapGate.Lease c = gate.reserveMegabytes(1)) {
+                assertEquals(1, c.threads(16, 1));
+            }
+        }
+        try (HeapGate.Lease alone = gate.reserveMegabytes(1)) {
+            assertEquals(1, alone.threads(1, 1), "-t 1");
+        }
     }
 
     @Test
@@ -111,20 +125,26 @@ class HeapGateTest {
         assertFalse(RunFailure.causedByError(new PipelineException("x", new java.io.IOException("y"))));
 
         long gib = 1024L * 1024 * 1024;
-        // 30 GB by default, of 503: double it.
-        String text = String.join("\n", RunFailure.outOfHeapLines(30 * gib, 503 * gib, false));
+        // 30 GB by default (Java's, at most about 32 GB), of 503: double it.
+        String text = String.join("\n", RunFailure.outOfHeapLines(30 * gib, 503 * gib, false, null));
         assertTrue(text.startsWith("Error: insilicoPCR ran out of memory: its heap holds at most 30 GB, of the"
-                + " computer's 503 GB (by default"), text);
+                + " computer's 503 GB (by default, Java gives a program a quarter of the computer's memory, at most"
+                + " about 32 GB)."), text);
         assertTrue(text.contains("JDK_JAVA_OPTIONS=-Xmx60g run-insilicoPCR.sh") && text.contains("$env:JDK_JAVA_OPTIONS"),
                 text);
-        // 300 GB given, of 503: no more than three quarters of the computer's memory.
-        text = String.join("\n", RunFailure.outOfHeapLines(300 * gib, 503 * gib, true));
-        assertTrue(text.contains("-Xmx377g") && !text.contains("by default"), text);
-        // Already about all the computer can give: fewer samples, or a larger computer.
-        text = String.join("\n", RunFailure.outOfHeapLines(380 * gib, 503 * gib, true));
+        // 200 GB given, of 503: no more than 60% of the computer's memory (BBTools' programs need theirs).
+        text = String.join("\n", RunFailure.outOfHeapLines(200 * gib, 503 * gib, true, null));
+        assertTrue(text.contains("-Xmx309043m") && !text.contains("by default"), text);
+        // Already about all the computer can give beside BBTools: fewer samples, or a larger computer.
+        text = String.join("\n", RunFailure.outOfHeapLines(300 * gib, 503 * gib, true, null));
         assertTrue(text.contains("about as much as this computer can give") && !text.contains("-Xmx"), text);
-        // Small heaps with a decimal.
-        assertTrue(RunFailure.outOfHeapLines(1536L * 1024 * 1024, 8 * gib, true).getFirst()
+        // Small heaps: a decimal, and the suggestion in megabytes rather than said to be at the limit.
+        text = String.join("\n", RunFailure.outOfHeapLines(512L * 1024 * 1024, 2 * gib, false, null));
+        assertTrue(text.contains("at most 0.5 GB, of the computer's 2.0 GB") && text.contains("-Xmx1228m"), text);
+        assertTrue(RunFailure.outOfHeapLines(1536L * 1024 * 1024, 8 * gib, true, null).getFirst()
                 .contains("at most 1.5 GB, of the computer's 8.0 GB."));
+        // _JAVA_OPTIONS decides the heap whatever JDK_JAVA_OPTIONS says: unset it.
+        text = String.join("\n", RunFailure.outOfHeapLines(4 * gib, 64 * gib, true, "-Xmx4g"));
+        assertTrue(text.contains("_JAVA_OPTIONS is set (-Xmx4g)") && text.contains("Unset it"), text);
     }
 }

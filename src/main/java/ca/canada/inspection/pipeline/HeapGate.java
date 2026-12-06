@@ -17,8 +17,9 @@ import java.util.concurrent.Semaphore;
  * <p>A search reserves, before anything per read is held, {@link #HEAP_PER_READ} bytes of heap for each read and
  * {@link #HEAP_PER_FASTA_BYTE} for each byte of the FASTA it reads, out of {@link #SHARE} of the heap: it waits
  * while other searches hold that, and one larger than all of it runs alone. Its reservation is given back when its
- * work is done. A search granted its reservation takes the run's threads shared among the searches holding one
- * ({@link #threadsEach}): when the heap lets few run at once, they do not leave threads idle.</p>
+ * work is done. A search granted its reservation takes the run's threads shared among the searches holding one,
+ * within what the others took ({@link Lease#threads}): when the heap lets few run at once, they do not leave threads
+ * idle, and together they do not take more than the run's.</p>
  */
 final class HeapGate {
 
@@ -46,6 +47,8 @@ final class HeapGate {
     private final int megabytes;
     private final Semaphore free;
     private final java.util.concurrent.atomic.AtomicInteger holders = new java.util.concurrent.atomic.AtomicInteger();
+    /** The threads the searches holding a reservation took ({@link Lease#threads}); guarded by this gate. */
+    private int threadsInUse;
 
     /** A gate of {@code megabytes} megabytes. */
     HeapGate(int megabytes) {
@@ -53,10 +56,42 @@ final class HeapGate {
         this.free = new Semaphore(megabytes, true);
     }
 
-    /** A reservation, given back when closed. */
-    interface Lease extends AutoCloseable {
+    /** A reservation, given back when closed, with the threads its search took. */
+    final class Lease implements AutoCloseable {
+        private final int wanted;
+        private final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean();
+        private int threads;
+
+        private Lease(int wanted) {
+            this.wanted = wanted;
+        }
+
+        /**
+         * The threads its search takes, decided once: the run's {@code runThreads} shared among the searches holding
+         * a reservation now, within what the others took, and at least {@code share} (its stage's share, when every
+         * sample runs at once).
+         */
+        int threads(int runThreads, int share) {
+            synchronized (HeapGate.this) {
+                if (threads == 0) {
+                    int fair = Math.max(1, runThreads / Math.max(1, holders.get()));
+                    threads = Math.max(Math.max(1, share), Math.min(fair, runThreads - threadsInUse));
+                    threadsInUse += threads;
+                }
+                return threads;
+            }
+        }
+
         @Override
-        void close();
+        public void close() {
+            if (closed.compareAndSet(false, true)) {
+                synchronized (HeapGate.this) {
+                    threadsInUse -= threads;
+                }
+                holders.decrementAndGet();
+                free.release(wanted);
+            }
+        }
     }
 
     /**
@@ -85,17 +120,7 @@ final class HeapGate {
 
     Lease reserveMegabytes(int wanted) {
         // Made before the permits are taken: an allocation failing after would keep them for the program's life.
-        Lease lease = new Lease() {
-            private final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean();
-
-            @Override
-            public void close() {
-                if (closed.compareAndSet(false, true)) {
-                    holders.decrementAndGet();
-                    free.release(wanted);
-                }
-            }
-        };
+        Lease lease = new Lease(wanted);
         try {
             free.acquire(wanted);
         } catch (InterruptedException e) {
@@ -106,12 +131,9 @@ final class HeapGate {
         return lease;
     }
 
-    /**
-     * The threads a search granted its reservation takes: {@code threads}, the run's, shared among the searches that
-     * hold one now (itself among them), at least 1.
-     */
-    int threadsEach(int threads) {
-        return Math.max(1, threads / Math.max(1, holders.get()));
+    /** The threads the searches holding a reservation took. */
+    synchronized int threadsInUse() {
+        return threadsInUse;
     }
 
     /** Megabytes not reserved now. */

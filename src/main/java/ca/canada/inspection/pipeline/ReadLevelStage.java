@@ -102,8 +102,7 @@ public final class ReadLevelStage {
             BaitedReads.ReadSet reads = BaitedReads.readSet(fasta, written);
             if (!searched) {
                 // The run's threads shared among the searches the heap lets run now, not among all the samples.
-                searchReads(settings, Math.max(threadsEach, HeapGate.RUN.threadsEach(settings.threads())), fasta,
-                        hitsFile);
+                searchReads(settings, lease.threads(settings.threads(), threadsEach), fasta, hitsFile);
             }
             return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
         }

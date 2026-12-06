@@ -378,6 +378,9 @@ public final class ReadLevelCaller {
          * role, or two sequences of a degenerate primer, is counted once.
          */
         public long readsCarrying(Collection<String> oligoIds) {
+            if (oligoIds.size() == 1) {
+                return readsWithOligo.getOrDefault(oligoIds.iterator().next(), Set.of()).size();
+            }
             Set<String> reads = new HashSet<>();
             for (String oligo : oligoIds) {
                 reads.addAll(readsWithOligo.getOrDefault(oligo, Set.of()));

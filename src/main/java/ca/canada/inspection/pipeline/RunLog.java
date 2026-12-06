@@ -215,7 +215,10 @@ final class RunLog implements RunMonitor {
         }
         StringWriter trace = new StringWriter();
         failure.printStackTrace(new PrintWriter(trace));
-        return "Run failed:\n" + trace.toString().strip();
+        // Out of memory: the advice the console and the window give, and the trace (#184).
+        String advice = RunFailure.ranOutOfHeap(failure)
+                ? String.join("\n", RunFailure.outOfHeapLines()) + "\n" : "";
+        return "Run failed:\n" + advice + trace.toString().strip();
     }
 
     private static boolean stoppedByACancel(Throwable failure, boolean cancelled) {

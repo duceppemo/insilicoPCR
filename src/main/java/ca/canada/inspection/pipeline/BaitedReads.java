@@ -30,7 +30,8 @@ final class BaitedReads {
     }
 
     /**
-     * What {@link #write} wrote: how many reads, how many bytes, and the first read of the interleaved mates (the
+     * What {@link #write} wrote: how many reads, how many characters (its bytes, for the ASCII headers of sequencers
+     * and archives), and the first read of the interleaved mates (the
      * last file of paired input), -1 for none. Enough to reserve the memory of their search before anything per read
      * is held ({@link HeapGate}, #184), and to read the {@link ReadSet} back from the file ({@link #readSet}).
      */

@@ -727,8 +727,8 @@ public final class HtmlReport {
         }
         // Each kind of issue with its own advice: "faulty" was said of every sample left out, also of one whose
         // files are sound but share its name with others.
-        html.append("<section>\n<h2>Input not analysed</h2>\n<p class=\"hint\">Nothing was run on these samples")
-                .append(" and they are not in the tables below: they are neither positive nor negative. A sample is")
+        html.append("<section>\n<h2>Input not analysed</h2>\n<p class=\"hint\">These samples are not in the tables below")
+                .append(": they are neither positive nor negative. A sample is")
                 .append(" left out when a file given for it is faulty (replace the file), when its files share a")
                 .append(" sample name with others or their names differ only in case, or when a file's name makes")
                 .append(" no sample name or cannot be used as it is (rename the files), or when it holds long")

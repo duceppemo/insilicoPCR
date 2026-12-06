@@ -240,11 +240,15 @@ public final class InSilicoPcrPipeline {
             context.monitor().info("The read-level search of " + name + " failed:\n" + trace.toString().strip());
             // Its sites were written by the search for primer sites; the run reports nothing of it.
             ca.canada.inspection.util.OutputFiles.deleteQuietly(context.directories().sample(name).sitesTable());
+            // A failure the user can act on (a full disk, a lost mount) says so; anything else is the program's.
+            boolean theUsers = RunFailure.isForTheUser(why);
+            String said = RunFailure.lines(why).stream().map(line -> line.strip().replaceFirst("^(Error|Cause): ", ""))
+                    .collect(java.util.stream.Collectors.joining("; "));
             InputCheck.Issue issue = new InputCheck.Issue(name, sample == null ? List.of() : sample.files().stream()
                     .map(file -> file.getFileName().toString()).toList(),
-                    "an error of insilicoPCR in its read-level search",
-                    String.join("; ", RunFailure.lines(why)).replaceFirst("^Error: ", "")
-                            + ". Please report it, with log.txt, which holds its trace");
+                    theUsers ? "its read-level search failed" : "an error of insilicoPCR in its read-level search",
+                    said + (theUsers ? " (its trace is in log.txt)"
+                            : ". Please report it, with log.txt, which holds its trace"));
             context.inputIssues().add(issue);
             context.monitor().warning("Warning: " + issue.line());
         });

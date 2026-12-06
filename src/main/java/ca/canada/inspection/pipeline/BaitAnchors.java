@@ -47,8 +47,9 @@ final class BaitAnchors {
                 // Its memory is in proportion to the first bait's reads, as the read-level search's (#184): held,
                 // sites and all, until only the reads to keep are left.
                 try (HeapGate.Lease lease = HeapGate.RUN.reserve(query, records)) {
-                    SitesFile.search(query, Math.max(threads, HeapGate.RUN.threadsEach(context.config().threads())),
-                            hits);
+                    // Its sample's share of the threads, as up to 3.1.1: the other samples' BBTools programs run
+                    // beside it, on theirs.
+                    SitesFile.search(query, threads, hits);
                     Hits accepted = new Hits();
                     // Reads keep the 3' rule as up to 3.0 (no flag line).
                     SitesFile.keepAccepted(hits, context.primers(),

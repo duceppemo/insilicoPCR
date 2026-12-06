@@ -7,7 +7,7 @@
 - **Large FASTQ runs no longer run out of memory searching many samples at
   once** (#184). Since 3.0 the primer sites are searched in the program's
   own heap, and the read-level search of each sample holds memory in
-  proportion to its baited reads (4 to 9.5 times the size of the FASTA of
+  proportion to its baited reads (4.2 to 9.5 times the size of the FASTA of
   reads, measured, the most for short reads); the number of samples
   searched at once was counted against BBTools' memory budget, 2 GiB a
   search, as when blastn searched, and a run of dozens of samples of 100
@@ -15,8 +15,10 @@
   second bait's, and the read-level search with its calls) now reserves,
   before it holds anything per read, 600 bytes of heap for each read and 4
   for each byte of them, out of 70% of the heap, and waits while others hold
-  it; one larger than all of it runs alone. A search takes the run's threads
-  shared among the searches running then, not among all the samples. 16
+  it; one larger than all of it runs alone. A read-level search takes the
+  run's threads shared among the searches running then, within those the
+  others took, not a share among all the samples (the second bait's keeps
+  its sample's share, beside the BBTools programs of the others). 16
   samples of 250,000 read pairs in a 2 GB heap ran out of memory; they now
   run, with the reports of 3.1.1.
 - The reads of each sample that carry an oligo, kept until the reports, are
@@ -25,12 +27,14 @@
 - **Out of memory says so**: the run ends with `insilicoPCR ran out of
   memory`, the heap it had of the computer's memory, and how to give it
   more (`JDK_JAVA_OPTIONS=-Xmx<n>g`, which Java's launcher reads, whatever
-  starts it; up to three quarters of the computer's memory), instead of a
-  stack trace; in the window too. `JDK_JAVA_OPTIONS` and `_JAVA_OPTIONS`
+  starts it; up to 60% of the computer's memory, or to unset
+  `_JAVA_OPTIONS`, which overrides it), instead of a stack trace; in the
+  window and in `log.txt` too. `JDK_JAVA_OPTIONS` and `_JAVA_OPTIONS`
   are not passed on to BBTools' programs (`_JAVA_OPTIONS` gave each one its
   heap instead of the one insilicoPCR gives it).
 - **One sample's failed read-level search no longer loses the run**: the
-  sample is left out as an error of insilicoPCR to report (exit code 3,
+  sample is left out (as an error of insilicoPCR to report, or for a full
+  disk or a lost mount, as such; exit code 3,
   `samples.tsv` and the reports say why, its stack trace in `log.txt`, its
   table of sites removed), the others are reported. When several read sets
   all fail, or the failed one is the run's only sample, or the failure is an

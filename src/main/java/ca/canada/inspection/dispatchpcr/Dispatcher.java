@@ -257,7 +257,8 @@ public final class Dispatcher {
                         + " the extended reads) under work/ in the output folder; without it, they are removed when"
                         + " the run ends").build());
         options.addOption(Option.builder().longOpt(ALLOW_PARTIAL)
-                .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads);"
+                .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads, an"
+                        + " error of insilicoPCR in one sample's read-level search);"
                         + " without it, such a run writes its reports and exits with code " + PARTIAL).build());
         options.addOption(Option.builder().longOpt("input-check").hasArg().argName("full|quick")
                 .desc("How the input files are checked before the run. full: every read of every FASTQ file"

@@ -1,0 +1,13 @@
+pair	part	minor_run	minor_strain	major_run	major_strain	about	left_out
+E01	settle	ERR1949074	IAI62	ERR1949046	IAI30	yjaA(minor-only),TspE4C2(minor-only),arpA(major-only)	
+E02	judge	ERR1949095	NILS01	ERR1948974	ECOR15	chuA(minor-only)	
+E03	settle	ERR1949096	NILS10	ERR1948976	ECOR17	yjaA(minor-only)	
+E04	judge	ERR1949097	NILS11	ERR1948983	ECOR24	yjaA(minor-only)	
+E05	settle	ERR1949098	NILS12	ERR1948987	ECOR28	yjaA(minor-only),TspE4C2(major-only)	
+E06	judge	ERR1949099	NILS13	ERR1949019	IAI02	yjaA(minor-only),TspE4C2(major-only)	
+E07	settle	ERR1949100	NILS14	ERR1949020	IAI03	yjaA(minor-only)	
+E08	judge	ERR1949104	NILS18	ERR1948988	ECOR29	chuA(minor-only),TspE4C2(major-only)	
+E09	settle	ERR1949105	NILS19	ERR1949048	IAI33	yjaA(minor-only),TspE4C2(minor-only)	
+E10	judge	ERR1949106	NILS02	ERR1949033	IAI16	TspE4C2(minor-only)	
+E11	settle	ERR1949107	NILS20	ERR1948968	ECOR09	chuA(minor-only),TspE4C2(minor-only),arpA(major-only)	
+E12	judge	ERR1949111	NILS24	ERR1949034	IAI17	TspE4C2(minor-only)	

@@ -1,0 +1,19 @@
+part	genome	assay	kind	native_size	changed_size	native_start	note
+settle	U00096.3	V_ins50	versions	200	250	467089	insertion
+settle	U00096.3	V_ins200	versions	200	400	929219	insertion
+settle	U00096.3	V_ins1000	versions	200	1200	1397787	insertion
+settle	U00096.3	V_del100	versions	200	100	1857956	deletion
+settle	U00096.3	L300	long	300	0	2322085	deleted in the lacking genome
+settle	U00096.3	L1000	long	1000	0	2789950	deleted in the lacking genome
+settle	U00096.3	L4000	long	4000	0	3249490	deleted in the lacking genome
+settle	U00096.3	L1000c	long	1000	0	3713581	deleted in the lacking genome
+settle	U00096.3	L1000c_chance	chance	150	150	4409570	planted in both genomes, 1 mismatch in each primer, none in the last 8 bases
+judge	BA000007.3	V_ins50	versions	200	250	550413	insertion
+judge	BA000007.3	V_ins200	versions	200	400	1101936	insertion
+judge	BA000007.3	V_ins1000	versions	200	1200	1651239	insertion
+judge	BA000007.3	V_del100	versions	200	100	2199617	deletion
+judge	BA000007.3	L300	long	300	0	2751214	deleted in the lacking genome
+judge	BA000007.3	L1000	long	1000	0	3300479	deleted in the lacking genome
+judge	BA000007.3	L4000	long	4000	0	3849449	deleted in the lacking genome
+judge	BA000007.3	L1000c	long	1000	0	4401342	deleted in the lacking genome
+judge	BA000007.3	L1000c_chance	chance	150	150	5223650	planted in both genomes, 1 mismatch in each primer, none in the last 8 bases

@@ -200,3 +200,38 @@ is decided afterwards, apart from this record.
   - **A cause the list lacks**: a pair whose flagged site the search does not reach, as its documentation says
     (more than 3 substitutions from the primer with no 8 bases in a row in common, 2 for a primer of 13 to 16
     bases), gets the cause `search-reach`.
+- **2026-12-07, how the rework of reads is settled and judged, fixed before its data are run.** The maintainer
+  approved on 2026-12-07 a plan for data on which to rework the share of a product in reads, the extension of
+  reads and its default (decisions 5 and 6 of 2026-12-05), with two answers of the same day (series D stops at
+  10%; seven *Brucella* pairs). No version of the program has been run on any read of these data; insilicoPCR
+  3.1.2 was run on the designed genomes of `simulated_2026` only, as a check of the design (its SOURCE.md).
+  - **The data**: [`partR/shares_2026`](partR/shares_2026/SOURCE.md) (part A: real read sets mixed at known
+    shares, 304 samples), [`partR/simulated_2026`](partR/simulated_2026/SOURCE.md) (parts B and C: products in
+    two versions, and products longer than a read, 60 samples), and the 77 read sets of
+    [`partR/extension_ecoli94`](partR/extension_ecoli94/SOURCE.md) (part C, real), each split as its SOURCE.md
+    says into a `settle` part and a `judge` part.
+  - **What was seen before.** Release 3.0.0 has run both halves of `extension_ecoli94` in all three modes (record
+    of 2026-12-03), and each *E. coli* read set of `shares_2026` whole (the level 2 record of 2026-12-02); no
+    mixture of `shares_2026` and no read of `simulated_2026` has been run. The judge half of `extension_ecoli94` is
+    therefore not unseen: its numbers are reported apart from those of the unseen judge parts.
+  - **Settle and judge**: the `settle` parts may be run as often as the rework needs, by any build. Each `judge`
+    part is run **once**, by the build the maintainer declares final (a release, the sha256 of its Linux ZIP in the
+    record), and once by release 3.1.2 as the baseline; any other run made on a judge part is recorded too.
+  - **Settings**: the defaults, with the data sets' primer files (`partR/mixtures_2026/primers_ecoli.fasta`,
+    `.../primers_brucella.fasta`, `partR/simulated_2026/primers_<part>.fasta`, `level2/ecoli_beghain2018` for
+    `extension_ecoli94`); for the modes of extension, each mode compared is run on the same samples.
+  - **The share** (parts A and B): for each sample and assay whose product carries `ReadsSupporting` and
+    `ReadsInformative`, the reported share (their ratio) against the true share of `truth.tsv`. Reported: the mean
+    and the spread (the range, and the 10th and 90th centiles) of reported less true, at each true share, separately
+    for series T and D and for each species; what a strain alone reads; for part B, each version's reported share
+    against its true share, and the samples where a version of the other size is in the contigs ("0 of N").
+  - **The calls** (parts A and C): at each true share, how many units are reported (`Positive` true), withheld
+    (`Group` `withheld`: minority, inconclusive, unconfirmed and the others), without an answer otherwise, or
+    negative. **A wrong call** is a product reported for an assay in a sample that holds none of it (true share
+    0), or reported at a size the sample does not hold; every wrong call is listed with its cause.
+  - **Extension** (part C, and series T of part A): for each mode compared (`unreported`, `target`, one where only
+    products counted by the share stop extension, and a mix if the rework proposes one), the answers given, the
+    wrong calls, the support an extended product carries against its true share, and the time of the run.
+  - **No pass mark**: the numbers are reported and the maintainer decides. One rule: **a rework that adds a wrong
+    call on a judge part is not adopted as it is.** The design of a rework is not changed on the numbers of a
+    judge part; a design changed after its run is judged on other data.

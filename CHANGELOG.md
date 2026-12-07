@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.1.2 (2026-12-06)
+
+The summary of this release, and what to change when coming from 3.1.1, is
+in `docs/release-notes/3.1.2.md`.
 
 ### Changes (3.1.2)
 

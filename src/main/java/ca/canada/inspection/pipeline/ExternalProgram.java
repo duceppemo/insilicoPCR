@@ -24,6 +24,19 @@ final class ExternalProgram {
     }
 
     /**
+     * The Java options a user gave this program ({@code JDK_JAVA_OPTIONS}, for its heap: #184; {@code _JAVA_OPTIONS},
+     * which Java applies after the command line) are not passed on to the programs it starts (BBTools' Java, given its
+     * own heap): Java's launcher would read them there too, print "Picked up ..." in each one's output, and with
+     * {@code _JAVA_OPTIONS} give each one that heap instead of its own. {@code JAVA_TOOL_OPTIONS}, which yields to the
+     * command line, is passed on.
+     */
+    static ProcessBuilder withoutUsersJavaOptions(ProcessBuilder builder) {
+        builder.environment().remove("JDK_JAVA_OPTIONS");
+        builder.environment().remove("_JAVA_OPTIONS");
+        return builder;
+    }
+
+    /**
      * @param workingDirectory directory to run in; {@code null} keeps the current one
      * @param program          name of the program, for messages
      */
@@ -33,6 +46,7 @@ final class ExternalProgram {
         if (workingDirectory != null) {
             builder.directory(workingDirectory.toFile());
         }
+        withoutUsersJavaOptions(builder);
         // The output is read to recognise a program saying it ran out of memory. On the console, both its outputs go
         // to standard error: standard output holds this program's own lines only (makeblastdb's went there, among
         // them, into what a script reads).

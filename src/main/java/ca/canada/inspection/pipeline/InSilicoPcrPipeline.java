@@ -186,8 +186,11 @@ public final class InSilicoPcrPipeline {
         Map<String, ReadEvidence> readEvidence = Map.of();
         if (context.hasFastqSamples()) {
             // Reads keep the 3' rule as up to 3.0 (no flag line, since 3.1): their products are not flagged yet.
+            Map<String, RuntimeException> failed = new java.util.concurrent.ConcurrentHashMap<>();
+            int readSets = PipelineContext.fastqSamples(sampleMap).size();
             readEvidence = ReadLevelStage.run(search, directories, sampleMap, context.primers(),
-                    settings.ampliconOptions().withoutThreePrimeFlag());
+                    settings.ampliconOptions().withoutThreePrimeFlag(), failed);
+            leaveOutFailedSearches(context, failed, readSets);
             monitor.info("Completed read-level amplicon search");
         }
         done(Step.READ_SEARCH);
@@ -209,6 +212,49 @@ public final class InSilicoPcrPipeline {
         long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startTime);
         monitor.info("Done in " + seconds + " seconds");
         return result;
+    }
+
+    /**
+     * Leaves out of the run the samples whose read-level search failed with an exception (#184): named in a warning
+     * and in the run's input issues as an error of this program, with the failure, its stack trace in the log, its
+     * table of sites removed; the others are reported, and the run ends with exit code 3. When the fault cannot be the
+     * samples' (several read sets, all failed; or the run's only sample) the run fails, as it did: so the rule of the
+     * reads BBDuk refuses ({@link FastqProcessor#programAtFault}).
+     */
+    static void leaveOutFailedSearches(PipelineContext context, Map<String, RuntimeException> failed, int readSets) {
+        if (failed.isEmpty()) {
+            return;
+        }
+        List<String> names = failed.keySet().stream().sorted().toList();
+        if (failed.size() == readSets && (readSets > 1 || context.samples().size() == 1)) {
+            for (String name : names.subList(1, names.size())) {
+                context.monitor().info("The read-level search of " + name + " failed too: " + failed.get(name));
+            }
+            throw new PipelineException("Read-level amplicon search failed", failed.get(names.getFirst()));
+        }
+        names.forEach(name -> {
+            Sample sample = context.samples().remove(name);
+            RuntimeException why = failed.get(name);
+            java.io.StringWriter trace = new java.io.StringWriter();
+            why.printStackTrace(new java.io.PrintWriter(trace));
+            context.monitor().info("The read-level search of " + name + " failed:\n" + trace.toString().strip());
+            // Its sites were written by the search for primer sites; the run reports nothing of it.
+            ca.canada.inspection.util.OutputFiles.deleteQuietly(context.directories().sample(name).sitesTable());
+            // A failure the user can act on (a full disk, a lost mount) says so; anything else is the program's.
+            boolean theUsers = RunFailure.isForTheUser(why);
+            String said = RunFailure.lines(why).stream().map(line -> line.strip().replaceFirst("^(Error|Cause): ", ""))
+                    .collect(java.util.stream.Collectors.joining("; "));
+            InputCheck.Issue issue = new InputCheck.Issue(name, sample == null ? List.of() : sample.files().stream()
+                    .map(file -> file.getFileName().toString()).toList(),
+                    theUsers ? "its read-level search failed" : "an error of insilicoPCR in its read-level search",
+                    said + (theUsers ? " (its trace is in log.txt)"
+                            : ". Please report it, with log.txt, which holds its trace"));
+            context.inputIssues().add(issue);
+            context.monitor().warning("Warning: " + issue.line());
+        });
+        if (context.samples().isEmpty()) {
+            throw noSampleLeft(context.config());
+        }
     }
 
     /**

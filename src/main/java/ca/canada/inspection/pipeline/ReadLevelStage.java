@@ -46,23 +46,39 @@ public final class ReadLevelStage {
     private ReadLevelStage() {
     }
 
-    /** @return read-level evidence per FASTQ sample name */
+    /**
+     * The read-level evidence of each FASTQ sample, by name. A sample whose search or calls fail with an exception
+     * is put in {@code failed} with it, and the others go on (#184): its caller leaves it out of the run. An
+     * {@link Error} (out of memory) or a cancelled run still ends the stage.
+     */
     public static Map<String, ReadEvidence> run(Settings settings, PipelineDirectories directories,
-                                                Map<String, Sample> samples,
-                                                PrimerPanel primers, AmpliconOptions options) {
+                                                Map<String, Sample> samples, PrimerPanel primers,
+                                                AmpliconOptions options, Map<String, RuntimeException> failed) {
         List<Sample> fastq = PipelineContext.fastqSamples(samples);
         if (fastq.isEmpty()) {
             return Map.of();
         }
-        // Samples run in parallel, as many as the memory holds searches (SiteSearchRunner); give each
-        // search its share of the threads.
-        int atOnce = ChildJavaMemory.searchesAtOnce(settings.memoryBudgetGiB(), settings.threads(), fastq.size());
+        // Samples run in parallel, as many as the threads; each search waits for its share of this program's heap
+        // (HeapGate, #184): it was counted against the memory of BBTools' programs, 2 GiB a search, as when blastn
+        // searched, and dozens of large samples ran out of a heap of 30 GB. Each search has its share of the threads.
+        int atOnce = Math.clamp(settings.threads(), 1, fastq.size());
         int threadsEach = ChildJavaMemory.searchThreads(settings.threads(), atOnce);
         Map<String, ReadEvidence> evidence = new ConcurrentHashMap<>();
-        ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(),
-                sample -> evidence.put(sample.getName(), searchSample(settings, threadsEach,
-                        directories.sample(sample.getName()), sample, primers, options)),
-                ParallelStageRunner.Progress.NONE);
+        ParallelStageRunner.run("Read-level amplicon search", fastq, atOnce, settings.monitor(), sample -> {
+            try {
+                evidence.put(sample.getName(), searchSample(settings, threadsEach,
+                        directories.sample(sample.getName()), sample, primers, options));
+            } catch (java.util.concurrent.CancellationException cancelled) {
+                throw cancelled;
+            } catch (RuntimeException failure) {
+                // An Error wrapped on the way (a worker's OutOfMemoryError in an IllegalStateException) is the
+                // program's state, not this sample's: it ends the stage, and the run says so.
+                if (RunFailure.causedByError(failure)) {
+                    throw failure;
+                }
+                failed.put(sample.getName(), failure);
+            }
+        }, ParallelStageRunner.Progress.NONE);
         return Map.copyOf(evidence);
     }
 
@@ -75,15 +91,22 @@ public final class ReadLevelStage {
         // Unpaired, the reads were searched as the anchors of the second bait were found (BaitAnchors), and are
         // written the same again; their hits are this run's, which deleted any earlier.
         boolean searched = !paired && Files.isRegularFile(hitsFile);
-        BaitedReads.ReadSet reads = BaitedReads.write(readInputs(files, paired), paired, fasta);
-        if (reads.lengths().isEmpty()) {
+        // Written without holding anything per read: what is held for them (their lengths and descriptions, the
+        // search, the calls) is held once their memory is reserved (#184).
+        BaitedReads.Written written = BaitedReads.write(readInputs(files, paired), paired, fasta);
+        if (written.records() == 0) {
             ca.canada.inspection.util.OutputFiles.deleteQuietly(hitsFile); // no stale hits from an earlier run in this folder
             return new ReadEvidence(Map.of(), Map.of(), Map.of());
         }
-        if (!searched) {
-            searchReads(settings, threadsEach, fasta, hitsFile);
+        try (HeapGate.Lease lease = HeapGate.RUN.reserve(written.records(), written.bytes(),
+                primers.expanded().size())) {
+            BaitedReads.ReadSet reads = BaitedReads.readSet(fasta, written);
+            if (!searched) {
+                // The run's threads shared among the searches the heap lets run now, not among all the samples.
+                searchReads(settings, lease.threads(settings.threads(), threadsEach), fasta, hitsFile);
+            }
+            return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
         }
-        return callFromHits(name, hitsFile, fasta, reads, primers, options, settings.minSupportFraction());
     }
 
     /**

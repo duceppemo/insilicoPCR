@@ -359,7 +359,8 @@ public final class ReadLevelCaller {
             undetected.forEach((assay, products) -> undetectedCopy.put(assay, List.copyOf(products)));
             undetected = Map.copyOf(undetectedCopy);
             Map<String, Set<String>> copy = new HashMap<>();
-            readsWithOligo.forEach((oligo, ids) -> copy.put(oligo, Set.copyOf(ids)));
+            // Kept the whole run, for every sample: as numbers when they can be (ReadIds, #184).
+            readsWithOligo.forEach((oligo, ids) -> copy.put(oligo, ReadIds.of(ids)));
             readsWithOligo = Map.copyOf(copy);
             Map<String, List<ReadCall>> callsCopy = new HashMap<>();
             calls.forEach((assay, products) -> callsCopy.put(assay, List.copyOf(products)));
@@ -377,6 +378,9 @@ public final class ReadLevelCaller {
          * role, or two sequences of a degenerate primer, is counted once.
          */
         public long readsCarrying(Collection<String> oligoIds) {
+            if (oligoIds.size() == 1) {
+                return readsWithOligo.getOrDefault(oligoIds.iterator().next(), Set.of()).size();
+            }
             Set<String> reads = new HashSet<>();
             for (String oligo : oligoIds) {
                 reads.addAll(readsWithOligo.getOrDefault(oligo, Set.of()));

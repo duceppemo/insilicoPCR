@@ -1684,7 +1684,8 @@ class EndToEndTest {
         // Not "faulty" of every sample left out: names that clash, and long reads, are said apart.
         assertTrue(lines(output.resolve("log.txt")).contains("Input not analysed: nothing was run on these samples"
                 + " (a faulty file, files whose names clash, make no sample name or cannot be used as they are, or"
-                + " long reads: each line says which)."));
+                + " long reads), or the program failed on them (an error of insilicoPCR, to report with this log):"
+                + " each line says which."));
         assertTrue(Files.readString(output.resolve("report.html"))
                 .contains("cutshort_R1.fastq.gz"), "named in the HTML report's Input not analysed");
     }

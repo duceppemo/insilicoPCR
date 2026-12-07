@@ -114,10 +114,13 @@ public final class Dispatcher {
             // no fault to show a trace of.
             err.println("Run cancelled");
             return 1;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
             // A failure the user can act on is its message; anything else is a bug and
-            // keeps the stack trace a report of it needs.
-            if (RunFailure.isForTheUser(e)) {
+            // keeps the stack trace a report of it needs. Out of memory, bare or as the cause of a step's failure,
+            // says how to give the program more (#184).
+            if (RunFailure.ranOutOfHeap(e)) {
+                RunFailure.outOfHeapLines().forEach(err::println);
+            } else if (RunFailure.isForTheUser(e)) {
                 RunFailure.lines(e).forEach(err::println);
             } else {
                 e.printStackTrace(err);
@@ -254,7 +257,8 @@ public final class Dispatcher {
                         + " the extended reads) under work/ in the output folder; without it, they are removed when"
                         + " the run ends").build());
         options.addOption(Option.builder().longOpt(ALLOW_PARTIAL)
-                .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads);"
+                .desc("Exit with code 0 when the run finishes with samples left out (a faulty file, long reads, an"
+                        + " error of insilicoPCR in one sample's read-level search);"
                         + " without it, such a run writes its reports and exits with code " + PARTIAL).build());
         options.addOption(Option.builder().longOpt("input-check").hasArg().argName("full|quick")
                 .desc("How the input files are checked before the run. full: every read of every FASTQ file"

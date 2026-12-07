@@ -113,6 +113,9 @@ final class PcrPipelineTask extends Task<RunResult> {
 
     /** The message of a failure the user can act on; the stack trace of anything else (a bug). */
     private static String failureText(Throwable error) {
+        if (RunFailure.ranOutOfHeap(error)) {
+            return "Run failed\n" + String.join("\n", RunFailure.outOfHeapLines());
+        }
         if (RunFailure.isForTheUser(error)) {
             return "Run failed\n" + String.join("\n", RunFailure.lines(error));
         }

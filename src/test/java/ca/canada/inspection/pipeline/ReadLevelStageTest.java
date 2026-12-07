@@ -40,7 +40,7 @@ class ReadLevelStageTest {
                 "@p1/1\nCCCC\n+\nIIII\n@p1/2\nGGGG\n+\nIIII\n@p2/1\nTTTT\n+\nIIII\n@p2/2\nACGT\n+\nIIII\n");
         Path fasta = dir.resolve("reads.fasta");
 
-        BaitedReads.ReadSet reads = BaitedReads.write(List.of(merged, unmerged), true, fasta);
+        BaitedReads.ReadSet reads = BaitedReads.readSet(fasta, BaitedReads.write(List.of(merged, unmerged), true, fasta));
 
         assertEquals(5, reads.lengths().size());
         assertEquals("m1", reads.descriptions().get("read_0"));
@@ -54,7 +54,8 @@ class ReadLevelStageTest {
     void singleEndReadsAreTheirOwnFragments() throws IOException {
         Path reads = Files.writeString(dir.resolve("s.fq"), "@a\nAAAA\n+\nIIII\n@b\nCCCC\n+\nIIII\n");
 
-        BaitedReads.ReadSet set = BaitedReads.write(List.of(reads), false, dir.resolve("s.fasta"));
+        BaitedReads.ReadSet set = BaitedReads.readSet(dir.resolve("s.fasta"),
+                BaitedReads.write(List.of(reads), false, dir.resolve("s.fasta")));
 
         assertTrue(set.fragments().isEmpty());
         assertEquals(2, set.lengths().size());
@@ -90,7 +91,7 @@ class ReadLevelStageTest {
         Path reads = Files.writeString(dir.resolve("s.fq"), fastq.toString());
         Path fasta = dir.resolve("s.fasta");
         Path hitsFile = Files.writeString(dir.resolve("s.blast.txt"), SitesFile.HEADER + "\n" + hits);
-        BaitedReads.ReadSet set = BaitedReads.write(List.of(reads), false, fasta);
+        BaitedReads.ReadSet set = BaitedReads.readSet(fasta, BaitedReads.write(List.of(reads), false, fasta));
 
         ReadCall call = ReadLevelStage.callFromHits("S", hitsFile, fasta, set,
                 PrimerPanel.of(Map.of("assay-F", primer, "assay-R", primer)), AmpliconOptions.defaults(), 0.3)

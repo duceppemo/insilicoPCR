@@ -62,6 +62,56 @@ class FastqProcessorTest {
         assertTrue(error.getMessage().startsWith("No sample of "), error.getMessage());
     }
 
+    @Test
+    void aSampleWhoseReadLevelSearchFailedIsLeftOutOrTheRunFails(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        // #184: one sample's failure no longer loses the run; when it cannot be the samples' fault, it still does.
+        RuntimeException failure = new PipelineException("Could not write the primer sites of a",
+                new java.io.IOException("No space left on device"));
+        PipelineContext context = TestContexts.writingTo(dir.resolve("out"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "b", sample(dir, "b"), "g", sample(dir, "g"))));
+        java.nio.file.Path table = context.directories().sample("a").sitesTable();
+        java.nio.file.Files.createDirectories(table.getParent());
+        java.nio.file.Files.writeString(table, "sites");
+        InSilicoPcrPipeline.leaveOutFailedSearches(context, java.util.Map.of("a", failure), 2);
+        assertEquals(java.util.Set.of("b", "g"), context.samples().keySet());
+        assertFalse(java.nio.file.Files.exists(table), "its sites are not left in the run's folder");
+        ca.canada.inspection.util.InputCheck.Issue issue = context.inputIssues().getFirst();
+        // A full disk is the user's to fix, said as such; a bug is the program's, to report.
+        assertEquals(java.util.List.of("a", "its read-level search failed"), java.util.List.of(issue.sample(),
+                issue.problem()));
+        assertEquals("Could not write the primer sites of a; No space left on device (its trace is in log.txt)",
+                issue.detail());
+        PipelineContext bug = TestContexts.writingTo(dir.resolve("out5"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "b", sample(dir, "b"))));
+        InSilicoPcrPipeline.leaveOutFailedSearches(bug, java.util.Map.of("a", new IllegalStateException("broken")), 2);
+        assertEquals("an error of insilicoPCR in its read-level search", bug.inputIssues().getFirst().problem());
+        assertTrue(bug.inputIssues().getFirst().detail().endsWith("broken. Please report it, with log.txt, which holds"
+                + " its trace"), bug.inputIssues().getFirst().detail());
+
+        // Two read sets, both failed: not the samples' fault; the run fails, nothing left out.
+        PipelineContext all = TestContexts.writingTo(dir.resolve("out2"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "b", sample(dir, "b"), "g", sample(dir, "g"))));
+        PipelineException error = org.junit.jupiter.api.Assertions.assertThrows(PipelineException.class,
+                () -> InSilicoPcrPipeline.leaveOutFailedSearches(all, java.util.Map.of("a", failure, "b", failure), 2));
+        assertEquals("Read-level amplicon search failed", error.getMessage());
+        assertEquals(failure, error.getCause());
+        assertEquals(3, all.samples().size(), "nothing left out");
+        InSilicoPcrPipeline.leaveOutFailedSearches(all, java.util.Map.of(), 2);
+        assertEquals(3, all.samples().size());
+
+        // The only read set, beside an assembly: left out, the assembly reported (as for reads BBDuk refuses).
+        PipelineContext one = TestContexts.writingTo(dir.resolve("out3"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"), "g", sample(dir, "g"))));
+        InSilicoPcrPipeline.leaveOutFailedSearches(one, java.util.Map.of("a", failure), 1);
+        assertEquals(java.util.Set.of("g"), one.samples().keySet());
+        // The run's only sample: the run fails.
+        PipelineContext alone = TestContexts.writingTo(dir.resolve("out4"), new java.util.HashMap<>(java.util.Map.of(
+                "a", sample(dir, "a"))));
+        org.junit.jupiter.api.Assertions.assertThrows(PipelineException.class,
+                () -> InSilicoPcrPipeline.leaveOutFailedSearches(alone, java.util.Map.of("a", failure), 1));
+    }
+
     private static ca.canada.inspection.model.Sample sample(java.nio.file.Path dir, String name) {
         ca.canada.inspection.model.Sample sample = new ca.canada.inspection.model.Sample(name);
         sample.addFile(dir.resolve(name + "_R1.fastq.gz"));

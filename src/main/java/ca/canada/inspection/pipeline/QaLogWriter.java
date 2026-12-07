@@ -106,7 +106,8 @@ final class QaLogWriter {
                 .add(issue.describe()));
         List<String> lines = new ArrayList<>();
         lines.add("Input not analysed: nothing was run on these samples (a faulty file, files whose names clash,"
-                + " make no sample name or cannot be used as they are, or long reads: each line says which).");
+                + " make no sample name or cannot be used as they are, or long reads), or the program failed on them"
+                + " (an error of insilicoPCR, to report with this log): each line says which.");
         bySample.forEach((sample, problems) -> {
             // As the warnings write a name: one that holds a line break made a line of its own in the record.
             lines.add(NOT_ANALYSED_PREFIX + InputCheck.visible(sample));

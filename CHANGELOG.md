@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changes (3.1.2)
+
+- **The search for primer sites no longer waits for ever after an error in
+  one of its tasks** (#185). A task that failed with an `Error` (out of
+  memory) while taking or making its scan, or while giving it back, kept
+  its permit; with every permit taken, the reader of the file waited for
+  ever (a run sat at 0% CPU for 13 hours). The permit is given back first,
+  and the search ends with the task's failure as soon as the reader sees it.
+- A run cancelled while its input files were checked fast went on: the
+  check now looks at the cancel before each file's result (a test failed so
+  now and then).
+
 ## 3.1.1 (2026-12-06)
 
 The summary of this release, and what to change when coming from 3.1.0, is

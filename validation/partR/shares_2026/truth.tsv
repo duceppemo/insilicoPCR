@@ -893,7 +893,7 @@ B02-D020	BM_10	B	B02	judge	D	20	neither	0	no	yes
 B02-D020	BS	B	B02	judge	D	20	minor-only	20	yes	yes
 B02-D010	Bru_genus	B	B02	judge	D	10	both	100	yes	yes
 B02-D010	BA	B	B02	judge	D	10	major-only	90	yes	yes
-B02-D010	BM_10	B	B02	judge	D	10	neither	0	no	yes
+B02-D010	BM_10	B	B02	judge	D	10	neither	0	no	no: the major's reads hold 2 read pairs of the BM_10 product (purity_third_B.tsv)
 B02-D010	BS	B	B02	judge	D	10	minor-only	10	yes	yes
 B03-T100	Bru_genus	B	B03	settle	T	100	both	100	yes	yes
 B03-T100	BA	B	B03	settle	T	100	neither	0	no	yes

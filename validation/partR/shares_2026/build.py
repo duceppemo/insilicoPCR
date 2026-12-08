@@ -17,8 +17,10 @@ Sampling as in mixtures_2026: each read set has one fixed order of its read pair
 "n pairs of a run" is the first n of it, so no read is used twice in a sample. A sample's pairs are written in an
 order shuffled by random.Random("<SEED>:<sample>"). Both read sets of a pair are cut to the shorter of their two
 longest reads. The shares are shares of read pairs; where reads were trimmed to uneven lengths (set B) a share of
-bases differs, so the build also writes WORK/bases.tsv: the bases of each sample from each strain, its share of
-bases and the minor's depth.
+bases differs, and where the two genomes differ in length a share of the locus's coverage differs too, so the
+build also writes WORK/bases.tsv: the bases of each sample from each strain, the minor's share of the bases, its
+depth, and its share of the depth (its depth over the sum of the two strains' depths, the genome being the
+assembly's length).
 """
 import argparse
 import array
@@ -39,6 +41,8 @@ ASSAYS = {"E": ["arpA", "chuA", "yjaA", "TspE4C2"], "B": ["Bru_genus", "BA", "BM
 BRUCELLA = {"Brucella abortus": {"Bru_genus", "BA"}, "Brucella melitensis": {"Bru_genus", "BM_10"},
             "Brucella suis": {"Bru_genus", "BS"}}
 ECOLI = os.path.join(HERE, "..", "..", "level2", "ecoli_beghain2018", "truth.tsv")
+# Units left out of the scoring before any run, and why (SOURCE.md, "The third species").
+NOT_SCORED = {("B02-D010", "BM_10"): "the major's reads hold 2 read pairs of the BM_10 product (purity_third_B.tsv)"}
 
 
 def read_tsv(path):
@@ -77,7 +81,6 @@ def design():
         minor, major = pair["minor_run"], pair["major_run"]
         species = {minor: pair.get("minor_species", ""), major: pair.get("major_species", "")}
         cut = min(int(sources[minor]["read_length"]), int(sources[major]["read_length"]))
-        left_out = {item.split("(")[0] for item in pair.get("left_out", "").split(",") if item}
         n_minor_d = round(DEPTH_D * int(sources[minor]["genome"]) / (2 * cut))
         plans = [("T", s, round(TOTAL * s / 100), TOTAL - round(TOTAL * s / 100)) for s in SHARES_T]
         plans += [("D", s, n_minor_d, round(n_minor_d * (100 - s) / s)) for s in SHARES_D]
@@ -100,7 +103,8 @@ def design():
                               "part": pair["part"], "series": series, "share_minor": share, "role": role,
                               "true_share": ("%.2f" % share_true).rstrip("0").rstrip("."),
                               "present": "yes" if share_true > 0 else "no",
-                              "scored": "no: the purity check failed" if assay in left_out else "yes"})
+                              "scored": "no: " + NOT_SCORED[(sample, assay)] if (sample, assay) in NOT_SCORED
+                              else "yes"})
     write_tsv(os.path.join(HERE, "design.tsv"), list(samples[0]), samples)
     write_tsv(os.path.join(HERE, "truth.tsv"), list(truth[0]), truth)
     return sources, samples
@@ -159,9 +163,11 @@ def build_pair(job):
     for row in rows:
         minor_bases = prefix[row["minor_run"]][int(row["minor_pairs"])]
         major_bases = prefix[row["major_run"]][int(row["major_pairs"])]
-        bases.append("%s\t%d\t%d\t%.4f\t%.2f" % (
+        minor_depth = minor_bases / int(sources[row["minor_run"]]["genome"])
+        major_depth = major_bases / int(sources[row["major_run"]]["genome"])
+        bases.append("%s\t%d\t%d\t%.4f\t%.2f\t%.4f" % (
             row["sample"], minor_bases, major_bases, 100.0 * minor_bases / (minor_bases + major_bases),
-            minor_bases / int(sources[row["minor_run"]]["genome"])))
+            minor_depth, 100.0 * minor_depth / (minor_depth + major_depth)))
         records = (reads[row["minor_run"]][:int(row["minor_pairs"])]
                    + reads[row["major_run"]][:int(row["major_pairs"])])
         order = list(range(len(records)))
@@ -205,7 +211,7 @@ def main():
     with open(os.path.join(args.work, "mixtures.sha256"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(sorted(sums, key=lambda s: s.split()[1])) + "\n")
     with open(os.path.join(args.work, "bases.tsv"), "w", encoding="utf-8") as handle:
-        handle.write("sample\tminor_bases\tmajor_bases\tbase_share_minor\tminor_depth\n")
+        handle.write("sample\tminor_bases\tmajor_bases\tbase_share_minor\tminor_depth\tdepth_share_minor\n")
         handle.write("\n".join(sorted(bases)) + "\n")
     print("%d samples written to %s" % (len(samples), os.path.join(args.work, "input")))
 

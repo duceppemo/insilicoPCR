@@ -56,8 +56,8 @@ disappear: the record says so if it does.
 ## The reads (`design.tsv`, `mixtures.sha256`)
 
 Simulated as the benchmark's `ReadSimulator` does (fragments drawn evenly along the genome from either strand, a
-read from each end, 0.2% substitutions, quality `I`), on fragments short enough for the two mates to overlap: 2 x 150
-on 250 +- 25 bp, 2 x 100 on 170 +- 17 bp. A read's name ends in `.a` or `.b`: the genome it came from (the program
+read from each end, 0.2% substitutions, quality `I`), on fragments short enough for the two mates of most pairs to
+overlap: 2 x 150 on 250 +- 25 bp, 2 x 100 on 170 +- 17 bp (2.1% and 3.6% of the pairs do not overlap). A read's name ends in `.a` or `.b`: the genome it came from (the program
 does not read the names; the record can count reads against the truth with them).
 
 - **Part B**: the variant genome's read pairs at 100, 70, 50, 30, 20, 10, 5, 2 and 1% of a sample, the rest from
@@ -65,15 +65,29 @@ does not read the names; the record can count reads against the truth with them)
 - **Part C**: the native genome's read pairs at the same shares, the rest from the lacking genome, and the lacking
   genome alone (`native000`); 2 x 150 and 2 x 100; 60 times the genome. 20 samples a part.
 
-**What the reads hold** (counted in the settle part's samples at 100%, by sequence): the fragments that hold a
-product whole are 6 to 21 for the native 150-bp products, 8 for the 200-bp version, 38 for the 90-bp version, none
-for the 350 and 1,150-bp versions; 8 (2 x 100) and 14 (2 x 150) for the 150-bp chance site, in every sample of part
-C; none for the products of part C. Short versions can be counted read by read; the others only from the
-mini-assembly or by extension.
+**What the reads hold** (`holders.tsv`, `products.tsv`; `build.py holders`). `products.tsv` gives every product of
+each assay in each of the eight designed genomes, with its size and start, found by the exact sequence of its two
+primers (the chance product by its own sequence). `holders.tsv` gives, for every sample, product and source genome,
+the read pairs whose fragment spans the product, and those of them that hold it whole: in one read, or in two mates
+that overlap by at least 12 bases. It replays the draws of each pool and checks every read pair it regenerates
+against the pool. In the settle part, at 100% of their genome:
+
+- part B: the 150-bp native products, 6 to 21 pairs; the 200-bp version 10, the 90-bp version 37; the 350 and
+  1,150-bp versions none, in any sample: they can be found only from the mini-assembly or by extension, and their
+  share from reads is "0 of N" by construction;
+- part C: the 150-bp chance product, 12 to 18 pairs a sample at 2 x 150 and 3 to 5 at 2 x 100 (judge part: 15 to 21
+  and 2 to 6); the native 150-bp products 14 to 22 at 2 x 150 and 2 to 9 at 2 x 100; no pair holds a product of
+  part C (300 bp and over) whole.
+
+**One draw at each share.** With so few holding pairs, and the samples nested, the share among the pairs that hold a
+version whole is a draw around the design share, often far from it: in the settle part, `V_del60` at 1% has 3
+pairs of the 90-bp version against 21 of the native one (12.5%), and `V_ins50` at 50% has 4 against 3. The share of
+part B is therefore scored against the share among the holding pairs (`holders.tsv`), with the design share beside
+it (maintainer's answer of 2026-12-08).
 
 Sampling as in `mixtures_2026`: each genome and read profile has one pool in a fixed order, "n pairs" is its first
 n, and the pairs of a sample are shuffled; the samples of one part are therefore nested, not independent. Seed
-`20261207`. `build.py design WORK` then `build.py reads WORK` rebuilds everything; `designs.sha256` and
+`20261207`. `build.py design WORK`, then `build.py reads WORK` and `build.py holders WORK`, rebuilds everything; `designs.sha256` and
 `mixtures.sha256` (of each file's uncompressed content) say whether a rebuild is the same.
 
 ## What the truth is
@@ -81,8 +95,11 @@ n, and the pairs of a sample are shuffled; the samples of one part are therefore
 For each sample and assay, by design (`truth_design.tsv`, `design.tsv`): which product(s) the sample holds, at
 which size, and the share of its read pairs drawn from a genome holding each. A unit is an assay and a product
 size. In part B both versions are products of the assay: the native one in `100 - share`% of the read pairs, the
-variant's in `share`%. In part C the long product is in the native genome's share; the 150-bp chance product of
-`L1000c` is in every read pair's genome (100%), and is scored as its own unit.
+variant's in `share`%, and the share scored is the share among the read pairs that hold a version whole
+(`holders.tsv`). In part C the long product is in the native genome's share; the 150-bp chance product of `L1000c`
+is in every read pair's genome (100%), and is scored as its own unit; part B's genomes do not hold it (0%). Every
+assay is in every genome: the products of the part C assays are in both genomes of part B, those of the part B
+assays (150 bp) in both genomes of part C (`products.tsv`).
 
 ## What this data set does not say
 

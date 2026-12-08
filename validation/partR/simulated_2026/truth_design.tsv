@@ -7,7 +7,7 @@ settle	U00096.3	L300	long	300	0	2322085	deleted in the lacking genome
 settle	U00096.3	L1000	long	1000	0	2789950	deleted in the lacking genome
 settle	U00096.3	L4000	long	4000	0	3249490	deleted in the lacking genome
 settle	U00096.3	L1000c	long	1000	0	3713581	deleted in the lacking genome
-settle	U00096.3	L1000c_chance	chance	150	150	4409570	planted in both genomes (in lacking_C at 4403270), 1 mismatch in each primer, none in its first 4 or last 8 bases
+settle	U00096.3	L1000c_chance	chance	150	150	4409570	planted in native_C and lacking_C only (in lacking_C at 4403270), 1 mismatch in each primer, none in its first 4 or last 8 bases
 judge	BA000007.3	V_ins50	versions	150	200	550006	insertion
 judge	BA000007.3	V_ins200	versions	150	350	1099827	insertion
 judge	BA000007.3	V_ins1000	versions	150	1150	1651239	insertion
@@ -16,4 +16,4 @@ judge	BA000007.3	L300	long	300	0	2751214	deleted in the lacking genome
 judge	BA000007.3	L1000	long	1000	0	3300479	deleted in the lacking genome
 judge	BA000007.3	L4000	long	4000	0	3849449	deleted in the lacking genome
 judge	BA000007.3	L1000c	long	1000	0	4401342	deleted in the lacking genome
-judge	BA000007.3	L1000c_chance	chance	150	150	5223650	planted in both genomes (in lacking_C at 5217350), 1 mismatch in each primer, none in its first 4 or last 8 bases
+judge	BA000007.3	L1000c_chance	chance	150	150	5223650	planted in native_C and lacking_C only (in lacking_C at 5217350), 1 mismatch in each primer, none in its first 4 or last 8 bases

@@ -3,6 +3,7 @@
 
     python3 -I build.py design WORK     # the designed genomes, primers and truth (no reads)
     python3 -I build.py reads WORK      # the read pools and the mixtures, with mixtures.sha256
+    python3 -I build.py holders WORK    # where each product lies, and the read pairs of each sample holding it
 
 Genomes: E. coli K-12 MG1655 (U00096.3) for the settle part, E. coli O157:H7 Sakai (BA000007.3) for the judge part,
 fetched from NCBI into WORK/genomes and checked against the sha256 in SOURCE.md. Everything is drawn from seeded
@@ -14,16 +15,21 @@ carries at the middle of each product an insertion of 50, 200 or 1,000 bp of ran
 native genome, and the native genome alone; 2 x 150, 60 times the genome in all.
 
 Part C (long products): four assays at their own loci, products of 300, 1,000 and 4,000 bp, and a second 1,000-bp
-assay whose two primers also have a chance site 150 bp apart, planted in both genomes with one mismatch in
-each primer. The
-`lacking` genome has the spans of the four products deleted (the chance site stays). Samples: the native genome's
+assay whose two primers also have a chance site 150 bp apart, planted in both genomes of part C (not in part B)
+with one mismatch in each primer. The `lacking` genome has the spans of the four products deleted (the chance site stays). Samples: the native genome's
 read pairs at the shares above, the rest from the lacking genome, and the lacking genome alone; 2 x 100 and
 2 x 150, 60 times the genome in all.
 
 Reads: the model of the benchmark's ReadSimulator (src/test/.../benchmark/ReadSimulator.java): fragments drawn
 evenly along the genome, from either strand, a read from each end, 0.2% substitutions, quality I. Fragments of
-250 +- 25 bp for 2 x 150, 170 +- 17 bp for 2 x 100: the mates overlap, so a merged pair holds
+250 +- 25 bp for 2 x 150, 170 +- 17 bp for 2 x 100: the mates of most pairs overlap, so a merged pair holds
 a short product whole.
+
+`holders` writes WORK/products.tsv (each product of each assay, and the chance product, in each designed genome:
+its size and start) and WORK/holders.tsv (for each sample, product and source genome: the read pairs whose fragment
+spans the product, and those of them that hold it whole: in one read, or in two mates that overlap by at least
+MIN_OVERLAP bases). It replays the draws of each pool with the generator that wrote it, and checks every read pair
+it regenerates against the pool file.
 """
 import gzip
 import hashlib
@@ -136,7 +142,7 @@ def design(work):
                           "insertion" if change > 0 else "deletion"])
         for begin, end, insert in sorted(edits, reverse=True):
             variant = variant[:begin] + insert + variant[end:]
-        # Part C: the long products, and the chance site of L1000c planted in both genomes.
+        # Part C: the long products, and the chance site of L1000c planted in both genomes of part C.
         native, lacking_cuts = seq, []
         long_primers = []
         for i, (assay, length) in enumerate(LONG):
@@ -150,7 +156,7 @@ def design(work):
                   + rc(mutate(rng, reverse, CHANCE_MISMATCHES)))
         at = int(len(seq) * 0.95)
         truth.append([part, accession, assay + "_chance", "chance", CHANCE_GAP, CHANCE_GAP, at + 1,
-                      "planted in both genomes (in lacking_C at %d), %d mismatch in each primer, none in its first 4 or last 8 bases"
+                      "planted in native_C and lacking_C only (in lacking_C at %d), %d mismatch in each primer, none in its first 4 or last 8 bases"
                       % (at + 1 - sum(end - begin for begin, end in lacking_cuts if end <= at), CHANCE_MISMATCHES)])
         lacking = seq
         for begin, end in sorted(lacking_cuts, reverse=True):
@@ -178,25 +184,37 @@ def fasta_one(path):
         return "".join(line.strip() for line in handle if not line.startswith(">"))
 
 
-def pool(path, seq, profile, rng):
-    """Read pairs of `seq` at DEPTH, in the order drawn (a fixed random order): written as interleaved records."""
+def draws(seq, profile, rng):
+    """The read pairs of `seq` at DEPTH, in the order drawn (a fixed random order): (start, length, mates)."""
     read_length, mean, sd = PROFILES[profile]
     pairs = round(DEPTH * len(seq) / (2 * read_length))
+    for _ in range(pairs):
+        length = max(read_length, min(len(seq), round(mean + rng.gauss(0, 1) * sd)))
+        start = rng.randrange(len(seq) - length + 1)
+        fragment = seq[start:start + length]
+        if rng.random() < 0.5:
+            fragment = rc(fragment)
+        mates = []
+        for bases in (fragment[:read_length], rc(fragment)[:read_length]):
+            bases = list(bases)
+            for i in range(len(bases)):
+                if rng.random() < ERROR:
+                    bases[i] = rng.choice([b for b in "ACGT" if b != bases[i]])
+            mates.append("".join(bases))
+        yield start, length, mates
+
+
+def pool_rng(part, name, profile):
+    return random.Random("%d-%s-%s-%s" % (SEED, part, name, profile))
+
+
+def pool(path, seq, profile, rng):
+    """Read pairs of `seq` at DEPTH, in the order drawn: written as interleaved records."""
+    pairs = 0
     with gzip.open(path, "wt", compresslevel=1) as out:
-        for _ in range(pairs):
-            length = max(read_length, min(len(seq), round(mean + rng.gauss(0, 1) * sd)))
-            start = rng.randrange(len(seq) - length + 1)
-            fragment = seq[start:start + length]
-            if rng.random() < 0.5:
-                fragment = rc(fragment)
-            mates = []
-            for bases in (fragment[:read_length], rc(fragment)[:read_length]):
-                bases = list(bases)
-                for i in range(len(bases)):
-                    if rng.random() < ERROR:
-                        bases[i] = rng.choice([b for b in "ACGT" if b != bases[i]])
-                mates.append("".join(bases))
+        for _, _, mates in draws(seq, profile, rng):
             out.write(mates[0] + "\t" + mates[1] + "\n")
+            pairs += 1
     return pairs
 
 
@@ -213,8 +231,7 @@ def reads(work):
                     path = os.path.join(work, "pools", "%s_%s_%s.tsv.gz" % (part, name, profile))
                     seq = fasta_one(os.path.join(work, "design", "%s_%s.fasta" % (part, name)))
                     if not os.path.exists(path):
-                        pool(path + ".part.gz", seq, profile, random.Random("%d-%s-%s-%s" % (SEED, part, name,
-                                                                                             profile)))
+                        pool(path + ".part.gz", seq, profile, pool_rng(part, name, profile))
                         os.replace(path + ".part.gz", path)
                     with gzip.open(path, "rt") as handle:
                         made[name] = handle.read().splitlines()
@@ -244,6 +261,102 @@ def reads(work):
     print(len(design_rows) - 1, "samples written")
 
 
+MIN_OVERLAP = 12   # mates that overlap by fewer bases are taken as not merged
+
+
+def find_all(seq, word):
+    found, at = [], seq.find(word)
+    while at >= 0:
+        found.append(at)
+        at = seq.find(word, at + 1)
+    return found
+
+
+def products(work, part):
+    """{genome name: [(unit, size, start0)]}: every product of each assay's two primers, exactly matched, on the
+    forward strand of the designed genome, and the chance product (found by its sequence)."""
+    oligos, order = {}, []
+    with open(os.path.join(work, "design", "%s_primers.fasta" % part)) as handle:
+        lines = [line.strip() for line in handle]
+    for header, oligo in zip(lines[0::2], lines[1::2]):
+        assay, role = header[1:].split()[0].rsplit("-", 1)
+        oligos.setdefault(assay, {})[role] = oligo
+        if assay not in order:
+            order.append(assay)
+    genomes = {name: fasta_one(os.path.join(work, "design", "%s_%s.fasta" % (part, name)))
+               for name in ("native_B", "variant_B", "native_C", "lacking_C")}
+    with open(os.path.join(work, "design", "design_truth.tsv")) as handle:
+        rows = [line.rstrip("\n").split("\t") for line in handle][1:]
+    chance_at = [int(r[6]) - 1 for r in rows if r[0] == part and r[3] == "chance"][0]
+    chance = genomes["native_C"][chance_at:chance_at + CHANCE_GAP]
+    out = {}
+    for name, seq in genomes.items():
+        found = []
+        for assay in order:
+            forward, reverse = oligos[assay]["F"], rc(oligos[assay]["R"])
+            for begin in find_all(seq, forward):
+                ends = [e for e in find_all(seq, reverse) if 0 < e + len(reverse) - begin <= 6000]
+                for end in ends:
+                    found.append((assay, end + len(reverse) - begin, begin))
+            if find_all(seq, rc(oligos[assay]["F"])) or find_all(seq, oligos[assay]["R"]):
+                sys.exit("%s %s: a primer of %s on the reverse strand" % (part, name, assay))
+        chance_sites = find_all(seq, chance)
+        found += [("L1000c_chance", CHANCE_GAP, at) for at in chance_sites]
+        out[name] = found
+    return out
+
+
+def holders(work):
+    rows = [["sample", "part", "set", "profile", "unit", "size", "source", "genome", "pairs_spanning",
+             "pairs_holding"]]
+    places = [["part", "genome", "unit", "size", "start"]]
+    with open(os.path.join(work, "samples", "design.tsv")) as handle:
+        design_rows = [line.rstrip("\n").split("\t") for line in handle][1:]
+    for part in GENOMES:
+        found = products(work, part)
+        for name in ("native_B", "variant_B", "native_C", "lacking_C"):
+            for unit, size, start in found[name]:
+                places.append([part, name, unit, size, start + 1])
+        for set_name, a, b, profiles in (("B", "variant_B", "native_B", ["2x150"]),
+                                         ("C", "native_C", "lacking_C", ["2x150", "2x100"])):
+            for profile in profiles:
+                read_length = PROFILES[profile][0]
+                hits = {}     # (genome, unit, size) -> ([pair index spanning], [pair index holding])
+                for name in (a, b):
+                    seq = fasta_one(os.path.join(work, "design", "%s_%s.fasta" % (part, name)))
+                    path = os.path.join(work, "pools", "%s_%s_%s.tsv.gz" % (part, name, profile))
+                    for unit, size, start in found[name]:
+                        hits[(name, unit, size)] = ([], [])
+                    with gzip.open(path, "rt") as handle:
+                        for index, (begin, length, mates) in enumerate(draws(seq, profile,
+                                                                             pool_rng(part, name, profile))):
+                            if handle.readline() != mates[0] + "\t" + mates[1] + "\n":
+                                sys.exit("%s: pair %d differs from the draws that should have made it" % (path, index))
+                            for unit, size, start in found[name]:
+                                if begin <= start and start + size <= begin + length:
+                                    hits[(name, unit, size)][0].append(index)
+                                    in_one = (start + size <= begin + read_length
+                                              or start >= begin + length - read_length)
+                                    if in_one or length <= 2 * read_length - MIN_OVERLAP:
+                                        hits[(name, unit, size)][1].append(index)
+                        if handle.readline():
+                            sys.exit("%s holds more pairs than the draws" % path)
+                for row in design_rows:
+                    sample, row_part, row_set, row_profile, share_of, share, n_a, n_b = row
+                    if (row_part, row_set, row_profile) != (part, set_name, profile):
+                        continue
+                    for name, n, source in ((a, int(n_a), "a"), (b, int(n_b), "b")):
+                        for (genome, unit, size), (spanning, holding) in sorted(hits.items()):
+                            if genome == name:
+                                rows.append([sample, part, set_name, profile, unit, size, source, name,
+                                             sum(1 for i in spanning if i < n), sum(1 for i in holding if i < n)])
+    for name, table in (("products.tsv", places), ("holders.tsv", rows)):
+        with open(os.path.join(work, name), "w") as out:
+            for row in table:
+                out.write("\t".join(map(str, row)) + "\n")
+    print(len(rows) - 1, "rows written to", os.path.join(work, "holders.tsv"))
+
+
 def write_sample(work, sample, records):
     paths = [os.path.join(work, "samples", "%s_R%d.fastq.gz" % (sample, m)) for m in (1, 2)]
     with gzip.open(paths[0] + ".part", "wt", compresslevel=1) as r1, \
@@ -258,6 +371,6 @@ def write_sample(work, sample, records):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("design", "reads"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("design", "reads", "holders"):
         sys.exit(__doc__)
-    {"design": design, "reads": reads}[sys.argv[1]](sys.argv[2])
+    {"design": design, "reads": reads, "holders": holders}[sys.argv[1]](sys.argv[2])

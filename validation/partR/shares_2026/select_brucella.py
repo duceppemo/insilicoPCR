@@ -21,7 +21,7 @@ B. suis in B. abortus, B. suis in B. melitensis, B. abortus in B. melitensis, B.
 A major has at least 270 times its genome (amendment of 2026-12-06), and enough read pairs for series D at 10% with
 its minor once both are cut to the pair's shorter read (build.py); a major short of them for one minor can still be
 paired with another, and candidates_B.tsv says for which minors it was short. Writes candidates_B.tsv, purity_B.tsv
-and pairs_B.tsv in OUT_DIR, and purity_third_B.tsv: for the record, each read set of a pair checked for the product
+and pairs_B.tsv in OUT_DIR, sources_B.tsv (what build.py needs of each read set used), and purity_third_B.tsv: for the record, each read set of a pair checked for the product
 of the third species.
 """
 import argparse
@@ -145,7 +145,9 @@ class Candidates:
             return "ENA lists %d FASTQ files, not two" % len(urls)
         for url, want, path in zip(urls, sums, self.reads(run)):
             if os.path.exists(path) and os.path.exists(path + ".md5ok"):
-                continue
+                with open(path + ".md5ok") as handle:
+                    if handle.read().strip() == want:
+                        continue
             log("  fetching", os.path.basename(path))
             # A failed download says nothing of the read set: resume it, then stop the run if it never completes.
             # ENA often closes a long transfer partway, so each attempt goes on from the bytes already there
@@ -262,15 +264,16 @@ class Candidates:
             longest = 0
             with gzip.open(self.reads(run)[0], "rt") as handle:
                 for i, line in enumerate(handle):
+                    if i == 40000:
+                        break
                     if i % 4 == 1:
                         longest = max(longest, len(line.strip()))
-                    if i > 40000:
-                        break
             self.status[run][2]["longest"] = longest
         return self.status[run][2]["longest"]
 
     def purity(self, holder, other):
-        """(distinguishing 31-mers of holder's product, reads of other (mates counted apart) holding two of them;
+        """(distinguishing 31-mers of holder's product, BBDuk's count of reads of other holding two of them: it flags
+        both reads of a pair when either holds them, so the count is twice the read pairs;
         -1 when there are none to look for)."""
         product = self.status[holder][2]["product"]
         distinguishing = canonical_kmers(product) - self.kmers[other]
@@ -328,9 +331,11 @@ def main():
                     if cands.check(major, True):
                         continue
                     if cands.status[major["run_accession"]][2]["depth"] < MAJOR_DEPTH:
-                        cands.status[major["run_accession"]] = (False, "depth %dx, under the %dx a major needs" % (
-                            cands.status[major["run_accession"]][2]["depth"], MAJOR_DEPTH),
-                            cands.status[major["run_accession"]][2])
+                        # not a major; it may still be a minor of a later kind
+                        note = "any minor (depth %dx, under %dx)" % (cands.status[major["run_accession"]][2]["depth"],
+                                                                     MAJOR_DEPTH)
+                        if note not in too_few.get(major["run_accession"], []):
+                            too_few.setdefault(major["run_accession"], []).append(note)
                         continue
                     m, j = minor["run_accession"], major["run_accession"]
                     # Series D at its lowest share takes the minor at DEPTH_D times its genome, at the pair's cut,
@@ -394,6 +399,18 @@ def main():
         handle.write("pair\tpart\tminor_run\tminor_species\tmajor_run\tmajor_species\tabout\n")
         for row in pairs_out:
             handle.write("\t".join(row) + "\n")
+    # What build.py needs of each read set used: read pairs, the longest of its first 10,000 reads (the cut is the
+    # shorter of a pair's two), the genome (its assembly's length), the depth and ENA's md5.
+    snap = {row["run_accession"]: row for row in rows}
+    with open(os.path.join(args.out, "sources_B.tsv"), "w", encoding="utf-8") as handle:
+        handle.write("run\tset\tstrain_or_species\trole\tpairs\tread_length\tgenome\tdepth\tfastq_md5\n")
+        for row in pairs_out:
+            for run, species, role in ((row[2], row[3], "minor"), (row[4], row[5], "major")):
+                genome = cands.status[run][2]["genome"]
+                handle.write("\t".join(map(str, (run, "B", species, role, snap[run]["read_count"],
+                                                  cands.longest(run), genome,
+                                                  round(int(snap[run]["base_count"]) / genome),
+                                                  snap[run]["fastq_md5"]))) + "\n")
     print("%d candidates looked at; %d pairs" % (len(cands.status), len(pairs_out)))
 
 

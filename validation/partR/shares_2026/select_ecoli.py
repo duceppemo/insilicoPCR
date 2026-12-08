@@ -9,7 +9,8 @@ bench-positive product lies in its strain's assembly). The purity check is BBDuk
 
 WORK is the level 2 work folder (assemblies/, reads/, out_assemblies/report.tsv). Writes, in OUT_DIR:
 candidates_E.tsv (every read set of the study and why it is kept or refused), purity_E.tsv (every check the pairing looks at),
-pairs_E.tsv (the pairs, their part and the assays each is about). Deterministic: no random choice. A purity_E.tsv
+pairs_E.tsv (the pairs, their part and the assays each is about), sources_E.tsv (what build.py needs of each read set
+used; sources.tsv is sources_E.tsv then the rows of sources_B.tsv). Deterministic: no random choice. A purity_E.tsv
 already in OUT_DIR is taken as BBDuk's counts for the checks it lists (the same reads, the same 31-mers): delete it to
 count again. It is rewritten with the checks the pairing looks at, in the order it looks at them.
 """
@@ -91,8 +92,10 @@ def main():
             groups[row[0].replace("#", "").strip()] = (row[5].strip(), row[9].strip())
     # The run table: read pairs and bases.
     runs = {}
+    md5 = {}
     for row in tsv(os.path.join(LEVEL2, "source", "PRJEB20550_runs.tsv"), 1):
         runs[row[0]] = (int(row[6]), int(row[7]))
+        md5[row[0]] = row[9]
     # Where each bench-positive product lies in its strain's assembly (insilicoPCR 3.0.0 on the assemblies).
     located = {}
     for row in csv.DictReader(open(os.path.join(args.work, "out_assemblies", "report.tsv"), encoding="utf-8"),
@@ -171,8 +174,8 @@ def main():
             checked[(holder, other, assay)] = (int(n), int(hits))
 
     def pure(holder, other, assay):
-        """(distinguishing 31-mers, reads of `other` (mates counted apart) holding two of them); -1 when there are none
-        to look for."""
+        """(distinguishing 31-mers, BBDuk's count of reads of `other` holding two of them: both reads of a pair are
+        flagged when either holds them, so it is twice the read pairs); -1 when there are none to look for."""
         key = (holder, other, assay)
         if key not in consulted:
             consulted.append(key)
@@ -198,7 +201,7 @@ def main():
                 matched = None
                 for line in result.stderr.splitlines():
                     if line.startswith("Contaminants:"):
-                        matched = int(line.split()[1])   # reads, both mates counted
+                        matched = int(line.split()[1])   # reads: twice the read pairs (both mates flagged)
                 if matched is None:
                     sys.exit("bbduk printed no count of matched reads for %s" % other)
             checked[key] = (len(distinguishing), matched)
@@ -248,6 +251,17 @@ def main():
         handle.write("pair\tpart\tminor_run\tminor_strain\tmajor_run\tmajor_strain\tabout\n")
         for row in pairs_out:
             handle.write("\t".join(row) + "\n")
+    # What build.py needs of each read set used: read pairs, read length (the run table's mean: 144 for the minors;
+    # 147 for the majors, whose first reads are 144 bases and second 150, so the cut is 144), the genome (its
+    # assembly's length), the depth and ENA's md5.
+    with open(os.path.join(args.out, "sources_E.tsv"), "w", encoding="utf-8") as handle:
+        handle.write("run\tset\tstrain_or_species\trole\tpairs\tread_length\tgenome\tdepth\tfastq_md5\n")
+        for row in pairs_out:
+            for run, role in ((row[2], "minor"), (row[4], "major")):
+                pairs, bases = runs[run]
+                genome = sum(len(s) for s in assembly(run).values())
+                handle.write("\t".join(map(str, (run, "E", strain_of[run], role, pairs, round(bases / pairs / 2),
+                                                  genome, round(bases / genome), md5[run]))) + "\n")
     print("%d candidates (%d minors, %d majors); %d pairs: %s" % (
         len(candidates), len(minors), len(majors), len(pairs_out), count))
 

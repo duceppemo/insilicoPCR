@@ -295,13 +295,19 @@ def products(work, part):
         for assay in order:
             forward, reverse = oligos[assay]["F"], rc(oligos[assay]["R"])
             for begin in find_all(seq, forward):
-                ends = [e for e in find_all(seq, reverse) if 0 < e + len(reverse) - begin <= 6000]
+                ends = [e for e in find_all(seq, reverse) if e >= begin and e + len(reverse) - begin <= 6000]
                 for end in ends:
                     found.append((assay, end + len(reverse) - begin, begin))
             if find_all(seq, rc(oligos[assay]["F"])) or find_all(seq, oligos[assay]["R"]):
                 sys.exit("%s %s: a primer of %s on the reverse strand" % (part, name, assay))
         chance_sites = find_all(seq, chance)
         found += [("L1000c_chance", CHANCE_GAP, at) for at in chance_sites]
+        # Each assay's product once (the long ones none in lacking_C), the chance product once in part C only.
+        want = {assay: 0 if name == "lacking_C" and assay.startswith("L") else 1 for assay in order}
+        want["L1000c_chance"] = 1 if name.endswith("_C") else 0
+        got = {unit: sum(1 for u, _, _ in found if u == unit) for unit in want}
+        if got != want:
+            sys.exit("%s %s: products found %s, designed %s" % (part, name, got, want))
         out[name] = found
     return out
 

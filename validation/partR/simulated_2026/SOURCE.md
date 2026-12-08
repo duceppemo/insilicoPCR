@@ -3,8 +3,8 @@
 No paper: this data set is made here. It holds what real read sets cannot: a product in two versions at exact
 shares (part B), and products longer than a read at exact shares, with a chance product of the same assay beside
 them (part C). The plan it follows was approved by the maintainer on 2026-12-06; this version was made on 2026-12-07,
-after a review by five readers, **before any of its reads was run** by insilicoPCR. The
-[protocol](../../PROTOCOL.md)'s additions of 2026-12-07 and 2026-12-08 say how it is scored.
+after a review by five readers, and revised on 2026-12-08 after a second review, **before any of its reads was run**
+by insilicoPCR. The [protocol](../../PROTOCOL.md)'s additions of 2026-12-07 and 2026-12-08 say how it is scored.
 
 Source and terms: the two genomes are public records of NCBI (GenBank U00096.3, BA000007.3); everything else is
 made by `build.py` (Python 3.13).
@@ -55,10 +55,11 @@ disappear: the record says so if it does.
 
 ## The reads (`design.tsv`, `mixtures.sha256`)
 
-Simulated as the benchmark's `ReadSimulator` does (fragments drawn evenly along the genome from either strand, a
-read from each end, 0.2% substitutions, quality `I`), on fragments short enough for the two mates of most pairs to
-overlap: 2 x 150 on 250 +- 25 bp, 2 x 100 on 170 +- 17 bp (2.1% and 3.6% of the pairs do not overlap). A read's name ends in `.a` or `.b`: the genome it came from (the program
-does not read the names; the record can count reads against the truth with them).
+Simulated as the benchmark's `ReadSimulator` does (fragments drawn evenly along the genome from either strand, a read
+from each end, 0.2% substitutions, quality `I`), on fragments short enough for the two mates of most pairs to overlap: 2
+x 150 on 250 +- 25 bp, 2 x 100 on 170 +- 17 bp (2.1% and 3.6% of the pairs do not overlap at all; 6.2% and 13.8% overlap
+by fewer than the 12 bases that `holders.tsv` takes as merged). A read's name ends in `.a` or `.b`: the genome it came
+from (the program does not read the names; the record can count reads against the truth with them).
 
 - **Part B**: the variant genome's read pairs at 100, 70, 50, 30, 20, 10, 5, 2 and 1% of a sample, the rest from
   the native genome, and the native genome alone (`variant000`); 2 x 150; 60 times the genome. 10 samples a part.
@@ -82,13 +83,15 @@ against the pool. In the settle part, at 100% of their genome:
 **One draw at each share.** With so few holding pairs, and the samples nested, the share among the pairs that hold a
 version whole is a draw around the design share, often far from it: in the settle part, `V_del60` at 1% has 3
 pairs of the 90-bp version against 21 of the native one (12.5%), and `V_ins50` at 50% has 4 against 3. The share of
-part B is therefore scored against the share among the holding pairs (`holders.tsv`), with the design share beside
-it (maintainer's answer of 2026-12-08).
+part B is therefore compared with the share among the holding pairs (`holders.tsv`), with the design share beside
+it (maintainer's answer of 2026-12-08); whether a version is present follows the design. In the judge part, from 1
+to 10% no read pair even spans the 90 or the 200-bp version: those samples hold the variant only in reads that do
+not reach across its locus.
 
-Sampling as in `mixtures_2026`: each genome and read profile has one pool in a fixed order, "n pairs" is its first
-n, and the pairs of a sample are shuffled; the samples of one part are therefore nested, not independent. Seed
-`20261207`. `build.py design WORK`, then `build.py reads WORK` and `build.py holders WORK`, rebuilds everything; `designs.sha256` and
-`mixtures.sha256` (of each file's uncompressed content) say whether a rebuild is the same.
+Sampling as in `mixtures_2026`: each genome and read profile has one pool in a fixed order, "n pairs" is its first n,
+and the pairs of a sample are shuffled; the samples of one part are therefore nested, not independent. Seed `20261207`.
+`build.py design WORK`, then `build.py reads WORK` and `build.py holders WORK`, rebuilds everything; `designs.sha256`
+and `mixtures.sha256` (of each file's uncompressed content) say whether a rebuild is the same.
 
 ## What the truth is
 

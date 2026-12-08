@@ -80,7 +80,11 @@ BM_10; ERR2993133: BA), and one filed under *B. melitensis* that BrucellaID call
 In `candidates_B.tsv`, `read_length` is ENA's mean and `depth` is over the assembly's length (over 3.3 Mb for a run
 never assembled); in `sources.tsv`, `read_length` is the longest of the first 10,000 reads, which sets the cut.
 ENA lists some read sets twice, under an ERR and an SRR accession (four of the read sets used have such a twin:
-ERR2993141, ERR2993149, ERR2993136, ERR2993139); no twin of a used read set is used.
+ERR2993141, ERR2993149, ERR2993136, ERR2993139); no twin of a used read set is used. The *B. abortus* majors of
+B02 and B07 (judge), SRR3096426 and SRR3096433, are two isolates of one study, place and year (ENA samples
+B11-0249 and B11-0256, Wyoming, 2010), with assemblies of the same length; Mash (1,000 hashes) finds no distance
+between them, nor between them and the settle major of B06 (SRR3096418, B11-0147, 2006), as *B. abortus* varies
+little. They may be near-clones; no isolate is in both parts.
 
 A read set whose reads hold the other species' product is refused as a whole, not only for that pair: it is not
 tried again in a later kind, where the product checked would be another one. This is stricter than rule (b), and it
@@ -131,11 +135,11 @@ uncompressed content.
 
 ## What the truth is (`truth.tsv`)
 
-For each sample and assay: the share of its read pairs drawn from a strain that holds the product (by the bench for
-*E. coli*, by the species for *Brucella*: `Bru_genus` in all, BA in *B. abortus*, BM_10 in *B. melitensis*, BS in
-*B. suis*), its role in the pair (`minor-only`, `major-only`, `both`, `neither`), and whether it is scored. Every
-product a pair is about passed the purity check, so every unit is scored. The shares are shares of read pairs; the
-two strains are taken to hold the locus once, at the depth of the rest of their genome.
+For each sample and assay: the share of its read pairs drawn from a strain that holds the product (by the bench for *E.
+coli*, by the species for *Brucella*: `Bru_genus` in all, BA in *B. abortus*, BM_10 in *B. melitensis*, BS in *B.
+suis*), its role in the pair (`minor-only`, `major-only`, `both`, `neither`), and whether it is scored. Every product a
+pair is about passed the purity check, so every unit is scored but one: B02-D010, BM_10 (above). The shares are shares
+of read pairs; the two strains are taken to hold the locus once, at the depth of the rest of their genome.
 
 **The share scored** is the share of read pairs (`truth.tsv`), as the plan says. What the reads of a locus show is
 nearer the share of the depth: each strain's bases over its genome (its assembly's length, an estimate), over the

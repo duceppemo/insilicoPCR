@@ -8,9 +8,9 @@ Genomes: E. coli K-12 MG1655 (U00096.3) for the settle part, E. coli O157:H7 Sak
 fetched from NCBI into WORK/genomes and checked against the sha256 in SOURCE.md. Everything is drawn from seeded
 random generators: the same WORK is rebuilt byte for byte.
 
-Part B (versions): four assays, each a 200-bp product of the native genome at its own locus. The `variant` genome
+Part B (versions): four assays, each a 150-bp product of the native genome at its own locus. The `variant` genome
 carries at the middle of each product an insertion of 50, 200 or 1,000 bp of random sequence, or a deletion of
-100 bp. Samples: the variant's read pairs at 100, 70, 50, 30, 20, 10, 5, 2 and 1% of a sample, the rest from the
+60 bp. Samples: the variant's read pairs at 100, 70, 50, 30, 20, 10, 5, 2 and 1% of a sample, the rest from the
 native genome, and the native genome alone; 2 x 150, 60 times the genome in all.
 
 Part C (long products): four assays at their own loci, products of 300, 1,000 and 4,000 bp, and a second 1,000-bp
@@ -22,7 +22,8 @@ read pairs at the shares above, the rest from the lacking genome, and the lackin
 
 Reads: the model of the benchmark's ReadSimulator (src/test/.../benchmark/ReadSimulator.java): fragments drawn
 evenly along the genome, from either strand, a read from each end, 0.2% substitutions, quality I. Fragments of
-350 +- 35 bp for 2 x 150, 250 +- 25 bp for 2 x 100.
+250 +- 25 bp for 2 x 150, 170 +- 17 bp for 2 x 100: the mates overlap, so a merged pair holds
+a short product whole.
 """
 import gzip
 import hashlib
@@ -36,13 +37,17 @@ SEED = 20261207
 SHARES = [100, 70, 50, 30, 20, 10, 5, 2, 1]
 DEPTH = 60
 ERROR = 0.002
-PROFILES = {"2x150": (150, 350, 35), "2x100": (100, 250, 25)}
+PROFILES = {"2x150": (150, 250, 25), "2x100": (100, 170, 17)}   # fragments short enough for the mates to overlap
 PRIMER = 22
 TA = 58
 # (assay, product length, change in the variant: +n inserted, -n deleted)
-VERSIONS = [("V_ins50", 200, 50), ("V_ins200", 200, 200), ("V_ins1000", 200, 1000), ("V_del100", 200, -100)]
+VERSIONS = [("V_ins50", 150, 50), ("V_ins200", 150, 200), ("V_ins1000", 150, 1000), ("V_del60", 150, -60)]
 LONG = [("L300", 300), ("L1000", 1000), ("L4000", 4000), ("L1000c", 1000)]
 CHANCE_GAP = 150
+# Loci passed over because the design check (insilicoPCR 3.1.2 on the designed genomes) found another product of
+# their primers in the native genome: (part, assay) -> 0-based starts.
+SKIP = {("settle", "V_ins200"): {929108 - 1}}
+SIZES = dict([(a, n) for a, n, _ in VERSIONS] + LONG)   # size= of each assay: its native product
 CHANCE_MISMATCHES = 1   # at 2, the settle genome's site melts under the Tm needed (design check)
 COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 
@@ -85,11 +90,12 @@ def good_primer(oligo, seq):
     return seq.count(tail) + seq.count(rc(tail)) == 1
 
 
-def design_locus(seq, start, length, taken):
-    """The first product of `length` from `start` on whose two primers are good: (begin, forward, reverse)."""
+def design_locus(seq, start, length, taken, skip=()):
+    """The first product of `length` from `start` on whose two primers are good: (begin, forward, reverse).
+    A locus in `skip` (0-based starts) is passed over: its design check found another product of its primers."""
     pos = start
     while pos + length < len(seq):
-        if not any(pos < end + 5000 and begin < pos + length + 5000 for begin, end in taken):
+        if pos not in skip and not any(pos < end + 5000 and begin < pos + length + 5000 for begin, end in taken):
             forward, reverse = seq[pos:pos + PRIMER], rc(seq[pos + length - PRIMER:pos + length])
             if "N" not in seq[pos:pos + length] and good_primer(forward, seq) and good_primer(reverse, seq):
                 taken.append((pos, pos + length))
@@ -99,9 +105,9 @@ def design_locus(seq, start, length, taken):
 
 
 def mutate(rng, oligo, n):
-    """`oligo` with n substitutions, none in its last 8 bases (a chance site the rules may accept)."""
+    """`oligo` with n substitutions, none in its first 4 or last 8 bases (a chance site the rules may accept)."""
     bases = list(oligo)
-    for i in rng.sample(range(2, len(oligo) - 8), n):
+    for i in rng.sample(range(4, len(oligo) - 8), n):
         bases[i] = rng.choice([b for b in "ACGT" if b != bases[i]])
     return "".join(bases)
 
@@ -118,7 +124,8 @@ def design(work):
         variant = seq
         edits = []
         for i, (assay, length, change) in enumerate(VERSIONS):
-            begin, forward, reverse = design_locus(seq, int(len(seq) * (0.1 + 0.1 * i)), length, taken)
+            begin, forward, reverse = design_locus(seq, int(len(seq) * (0.1 + 0.1 * i)), length, taken,
+                                                   SKIP.get((part, assay), ()))
             primers.append((assay, forward, reverse))
             middle = begin + length // 2
             if change > 0:
@@ -133,7 +140,8 @@ def design(work):
         native, lacking_cuts = seq, []
         long_primers = []
         for i, (assay, length) in enumerate(LONG):
-            begin, forward, reverse = design_locus(seq, int(len(seq) * (0.5 + 0.1 * i)), length, taken)
+            begin, forward, reverse = design_locus(seq, int(len(seq) * (0.5 + 0.1 * i)), length, taken,
+                                                   SKIP.get((part, assay), ()))
             long_primers.append((assay, forward, reverse))
             lacking_cuts.append((begin, begin + length))
             truth.append([part, accession, assay, "long", length, 0, begin + 1, "deleted in the lacking genome"])
@@ -142,7 +150,8 @@ def design(work):
                   + rc(mutate(rng, reverse, CHANCE_MISMATCHES)))
         at = int(len(seq) * 0.95)
         truth.append([part, accession, assay + "_chance", "chance", CHANCE_GAP, CHANCE_GAP, at + 1,
-                      "planted in both genomes, %d mismatch in each primer, none in the last 8 bases" % CHANCE_MISMATCHES])
+                      "planted in both genomes (in lacking_C at %d), %d mismatch in each primer, none in its first 4 or last 8 bases"
+                      % (at + 1 - sum(end - begin for begin, end in lacking_cuts if end <= at), CHANCE_MISMATCHES)])
         lacking = seq
         for begin, end in sorted(lacking_cuts, reverse=True):
             lacking = lacking[:begin] + lacking[end:]
@@ -157,7 +166,7 @@ def design(work):
                     out.write(body[i:i + 80] + "\n")
         with open(os.path.join(work, "design", "%s_primers.fasta" % part), "w") as out:
             for assay, forward, reverse in primers:
-                out.write(">%s-F ta=%d\n%s\n>%s-R\n%s\n" % (assay, TA, forward, assay, reverse))
+                out.write(">%s-F size=%d ta=%d\n%s\n>%s-R\n%s\n" % (assay, SIZES[assay], TA, forward, assay, reverse))
     with open(os.path.join(work, "design", "design_truth.tsv"), "w") as out:
         for row in truth:
             out.write("\t".join(map(str, row)) + "\n")

@@ -8,8 +8,10 @@ bench-positive product lies in its strain's assembly). The purity check is BBDuk
     python3 -I select_ecoli.py --work WORK --bbduk BBDUK_SH --out OUT_DIR
 
 WORK is the level 2 work folder (assemblies/, reads/, out_assemblies/report.tsv). Writes, in OUT_DIR:
-candidates_E.tsv (every read set of the study and why it is kept or refused), purity_E.tsv (every check run),
-pairs_E.tsv (the pairs, their part and the assays each is about). Deterministic: no random choice.
+candidates_E.tsv (every read set of the study and why it is kept or refused), purity_E.tsv (every check the pairing looks at),
+pairs_E.tsv (the pairs, their part and the assays each is about). Deterministic: no random choice. A purity_E.tsv
+already in OUT_DIR is taken as BBDuk's counts for the checks it lists (the same reads, the same 31-mers): delete it to
+count again. It is rewritten with the checks the pairing looks at, in the order it looks at them.
 """
 import argparse
 import csv
@@ -24,7 +26,7 @@ LEVEL2 = os.path.join(HERE, "..", "..", "level2", "ecoli_beghain2018")
 ASSAYS = ["arpA", "chuA", "yjaA", "TspE4C2"]
 K = 31
 MIN_DEPTH = 60          # rule (c)
-MAJOR_DEPTH = 270       # amendment of 2026-12-07: the major of series (ii) gives 270x at 10%
+MAJOR_DEPTH = 270       # amendment of 2026-12-06: the major of series (ii) gives 270x at 10%
 MINOR_LENGTH = 144      # minors: the 2 x 144 read sets
 MAJOR_LENGTH = 147      # majors: the 2 x 147 read sets, cut to 144 bases when mixed
 MIN_PAIRS = 1_000_000   # series (i) takes 1,000,000 read pairs of a strain alone
@@ -162,14 +164,18 @@ def main():
         return other_kmers[run]
 
     checked = {}
+    consulted = []                     # the checks the pairing below looks at, in that order
     cache = os.path.join(args.out, "purity_E.tsv")
     if os.path.exists(cache):          # BBDuk's counts of an earlier run: the same reads, the same 31-mers
         for holder, other, assay, n, hits in tsv(cache, 1):
             checked[(holder, other, assay)] = (int(n), int(hits))
 
     def pure(holder, other, assay):
-        """(distinguishing 31-mers, read pairs of `other` holding two of them); -1 when there are none to look for."""
+        """(distinguishing 31-mers, reads of `other` (mates counted apart) holding two of them); -1 when there are none
+        to look for."""
         key = (holder, other, assay)
+        if key not in consulted:
+            consulted.append(key)
         if key in checked:
             return checked[key]
         distinguishing = canonical_kmers(product(holder, assay)) - kmers_of_assembly(other)
@@ -232,16 +238,14 @@ def main():
             used.add(major)
             pairs_out.append(["E%02d" % (len(pairs_out) + 1), part, minor, strain_of[minor], major,
                               strain_of[major],
-                              ",".join("%s(%s)" % (a, k) for a, k, _, _ in about),
-                              ",".join("%s(%s: %s)" % (a, k, "no distinguishing 31-mer" if h < 0 else
-                                                       "%d reads" % h) for a, k, _, h in refused)])
+                              ",".join("%s(%s)" % (a, k) for a, k, _, _ in about)])
             break
     with open(os.path.join(args.out, "purity_E.tsv"), "w", encoding="utf-8") as handle:
         handle.write("holder\tother\tassay\tdistinguishing_31mers\treads_of_other_with_two\n")
-        for (holder, other, assay), (n, hits) in sorted(checked.items()):
-            handle.write("\t".join(map(str, (holder, other, assay, n, hits))) + "\n")
+        for key in consulted:
+            handle.write("\t".join(map(str, key + checked[key])) + "\n")
     with open(os.path.join(args.out, "pairs_E.tsv"), "w", encoding="utf-8") as handle:
-        handle.write("pair\tpart\tminor_run\tminor_strain\tmajor_run\tmajor_strain\tabout\tleft_out\n")
+        handle.write("pair\tpart\tminor_run\tminor_strain\tmajor_run\tmajor_strain\tabout\n")
         for row in pairs_out:
             handle.write("\t".join(row) + "\n")
     print("%d candidates (%d minors, %d majors); %d pairs: %s" % (

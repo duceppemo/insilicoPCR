@@ -235,3 +235,66 @@ is decided afterwards, apart from this record.
   - **No pass mark**: the numbers are reported and the maintainer decides. One rule: **a rework that adds a wrong
     call on a judge part is not adopted as it is.** The design of a rework is not changed on the numbers of a
     judge part; a design changed after its run is judged on other data.
+- **2026-12-08, the addition above made exact, after a review by five readers and before any run.** No version of
+  the program has been run on any read of these data. Where these points and the addition above differ, these hold.
+  The maintainer's answers to the review are of 2026-12-07.
+  - **Dates.** The plan was approved, and series D answered, on **2026-12-06**, not 2026-12-07 as the addition above
+    says; the answer on the *Brucella* pairs is of 2026-12-07.
+  - **What the program has been run on.** Not only on the designed genomes of `simulated_2026`: release 3.0.0 has run
+    the SKESA assembly of every *E. coli* read set (the level 2 record), and release 3.1.2 the SKESA assembly of every
+    *Brucella* candidate, and the strains were chosen partly on those runs (an assay's product placed once in its
+    strain's assembly; exactly one product of the species' own assay). The strains are therefore ones whose assembly
+    the program already calls as their source does; their reads were not run.
+  - **The chance site** of `simulated_2026` was redesigned after the design check had been run on both genomes (two
+    substitutions in each primer to one, none in the first 4 bases: the settle genome's site failed the Tm, the judge
+    genome's passed). Its margins, the Tm of its sites less the 53.0 °C needed: 10.6 and 1.7 °C (forward, reverse)
+    in the settle genome, 8.8 and 4.7 °C in the judge genome. A rework that moves the Tm or the 3' rule can make the
+    case disappear; the record says so if it does. Part B was rebuilt on fragments short enough for the two reads of
+    a pair to overlap (as first built, no read held most of its versions whole); it had not been run.
+  - **Read sets seen before.** Five read sets of the judge pairs of set E were in `mixtures_2026`: ERR1948974 (E02),
+    ERR1948983 (E04), ERR1949019 (E06), ERR1948988 (E08: the major of the *arpA* case of that record) and ERR1949106
+    (E10). The judge numbers of set E are given with and without these five pairs. The judge half of
+    `extension_ecoli94` was run by 3.0.0 (above); the *arpA* product of 1,177 bp of IAI42, named in the plan, is in its
+    settle half, so no real product over 1 kb is in a judge part.
+  - **The *Brucella* pairs** were chosen again after the review, in run accession order taken by number (the first
+    choice had sorted accessions as text), and with the read pairs a major needs checked at the pair's cut; none of
+    either choice had been run.
+  - **Different from the plan**: 304 samples in part A (6 + 6 *E. coli* pairs, 4 + 3 *Brucella* pairs), not about 360;
+    *E. coli* reads of 2 x 144 and 2 x 147 bases (the major's cut to 144), not 2 x 150 and 2 x 250; parts B and C split
+    by genome alone, every design in both parts, not by genome and insertion size; 10 samples a part in B and 20 in C
+    (simulated), not about 60 and 80.
+  - **Primer files**: `partR/shares_2026/primers_ecoli.fasta` and `primers_brucella.fasta` (not those of
+    `mixtures_2026`) and `partR/simulated_2026/primers_<part>.fasta`, each assay with `size=` its product (*Brucella*:
+    the published 93, 75, 147 and 102 bp; simulated: the designed native size). The truth: `truth.tsv` for part A,
+    `truth_design.tsv` and `design.tsv` for parts B and C.
+  - **Judge runs.** Before any judge run, the maintainer declares in a commit the final build (the sha256 of its Linux
+    ZIP), its default extension mode and every mode to be compared; only then is release 3.1.2 run on the judge parts
+    as the baseline. The judge numbers do not change the declared default; another default is judged on other data.
+    The threads and the heap of every run are in the record. A run stopped by something outside the program (power,
+    disk) is repeated with the same build and settings, and both are recorded; a sample the program fails on is
+    reported as failed, without an answer. No other build is run on a judge part. **Once run, a judge part becomes
+    settle data.**
+  - **The unit** is an assay and a product size: a product matches a truth when its size is within 10 bp of the
+    designed size (simulated) or of the product in the strain's assembly (real). The 150-bp chance product of `L1000c`
+    is a unit of its own, at a true share of 100% in every sample; `L1000c` is judged on whether its 1,000-bp product
+    is in `Sizes`, and at what support.
+  - **The reported share** of a unit is read from the row of `Pairing` `designed` whose size matches, with
+    `ProbeDetected` yes (or no probe); if a contig row and a read row both match, the row whose counts are not empty.
+    `ReadsSupporting` 0 of `ReadsInformative` N > 0 is a share of 0 ("0 of N"). Units without counts are counted and
+    reported at each true share, not dropped from it.
+  - **Reported, withheld.** `calls.tsv` answers for an assay at its declared size only (a product of another size is
+    `unexpected`, `Positive` null), so a unit is read from `report.tsv`: it is **reported** when a row of the assay's
+    designed pair, at the unit's size, counts as `samples.tsv` `Detected` counts a product (its probe detects it or
+    the assay has none, `Minority` not `yes`, no `ThreePrimePenalty`); **withheld** when its only such rows are
+    minority products, or, for the declared size, when the call is of the group `withheld`; otherwise it is not seen.
+    For the declared size, the record also checks that `report.tsv` and `calls.tsv` agree.
+  - **A wrong call** is a unit reported in a sample whose true share for it is 0, including a product at a size the
+    sample does not hold. `other-size` calls (`one-primer` among them) and withheld units at true share 0 are listed
+    apart, as signals where nothing should be. **"Adds a wrong call"** means a unit the final build calls
+    wrongly and release 3.1.2 does not, whatever its cause; every such unit counts. The true products the final build
+    loses against 3.1.2 are reported beside the wrong calls. The purity check of part A covers only the products a
+    pair is about, so the wrong calls on units whose product neither strain holds (`neither`) are also given apart;
+    one of them is known beforehand to sit on reads of its product (B02, BM_10: `purity_third_B.tsv`).
+  - **Approved by the maintainer on 2026-12-07, beyond the plan**: the extension modes also on series T of part A; a
+    product at a size the sample does not hold as a wrong call; the 10th and 90th centiles, and results by species;
+    the true products lost against 3.1.2; the set E judge numbers without the five pairs above.

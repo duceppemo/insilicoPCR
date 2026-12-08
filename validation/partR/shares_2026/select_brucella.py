@@ -18,11 +18,15 @@ a pair needs it, in this order, each step kept in WORK/<run>/ so a run can be re
 
 Pairs (minor, major), filled kind by kind, the settle pair of a kind before its judge pair:
 B. suis in B. abortus, B. suis in B. melitensis, B. abortus in B. melitensis, B. melitensis in B. abortus.
-A major has at least 270 times its genome (amendment of 2026-12-07). Writes candidates_B.tsv, purity_B.tsv and
-pairs_B.tsv in OUT_DIR.
+A major has at least 270 times its genome (amendment of 2026-12-06), and enough read pairs for series D at 10% with
+its minor once both are cut to the pair's shorter read (build.py); a major short of them for one minor can still be
+paired with another, and candidates_B.tsv says for which minors it was short. Writes candidates_B.tsv, purity_B.tsv
+and pairs_B.tsv in OUT_DIR, and purity_third_B.tsv: for the record, each read set of a pair checked for the product
+of the third species.
 """
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import os
@@ -35,7 +39,9 @@ import urllib.request
 GENOME = 3.3e6
 MIN_LENGTH = 240
 MIN_DEPTH = 60
-MAJOR_DEPTH = 270
+MAJOR_DEPTH = 270             # before the cut; the pair's own need is checked at its cut (DEPTH_D, LOWEST_D)
+DEPTH_D = 30                  # build.py: series D, the minor at 30 times its genome
+LOWEST_D = 10                 # build.py: series D's lowest share of the minor, in %
 MIN_PAIRS_BASES = 1_000_000   # series (i): 1,000,000 read pairs of a strain alone
 K = 31
 TAXA = {"Brucella abortus": 235, "Brucella melitensis": 29459, "Brucella suis": 29461}
@@ -73,6 +79,13 @@ def snapshot(out):
         os.replace(path + ".part", path)
     with open(path, encoding="utf-8") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def accession_order(row):
+    """A run accession's place in run accession order: its letters, then its number as a number."""
+    accession = row["run_accession"]
+    digits = accession.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    return accession[:len(accession) - len(digits)], int(digits)
 
 
 def read_fasta(path):
@@ -134,13 +147,20 @@ class Candidates:
             if os.path.exists(path) and os.path.exists(path + ".md5ok"):
                 continue
             log("  fetching", os.path.basename(path))
-            for _ in range(5):     # a failed download says nothing of the read set: retry, then stop the run
-                result = subprocess.run(["curl", "-sS", "-L", "--retry", "10", "--retry-all-errors", "--retry-delay",
-                                         "20", "-o", path + ".part", "https://" + url])
-                if result.returncode == 0 and md5(path + ".part") == want:
-                    break
+            # A failed download says nothing of the read set: resume it, then stop the run if it never completes.
+            # ENA often closes a long transfer partway, so each attempt goes on from the bytes already there
+            # (-C -); a whole file whose md5 is not ENA's is thrown away and fetched again.
+            for _ in range(50):
+                result = subprocess.run(["curl", "-sS", "-L", "-C", "-", "--retry", "10", "--retry-all-errors",
+                                         "--retry-delay", "20", "-o", path + ".part", "https://" + url])
+                if result.returncode == 0:
+                    if md5(path + ".part") == want:
+                        break
+                    os.remove(path + ".part")
+                elif result.returncode == 33:      # the server cannot resume: start again
+                    os.remove(path + ".part")
             else:
-                sys.exit("%s: could not download %s with ENA's md5 in five attempts" % (run, url))
+                sys.exit("%s: could not download %s with ENA's md5 in 50 attempts" % (run, url))
             os.replace(path + ".part", path)
             open(path + ".md5ok", "w").write(want + "\n")
         return ""
@@ -205,8 +225,9 @@ class Candidates:
                 details["mash_distance"] = called.get("MashDistance", "")
                 details["st"] = called.get("SequenceType", "")
                 if called.get("Species", "") != species:
-                    why = "BrucellaID calls it %s (%s)" % (called.get("Species") or "nothing",
-                                                          (called.get("Notes") or "")[:120])
+                    note = (called.get("Notes") or "")[:120]
+                    why = "BrucellaID calls it %s%s" % (called.get("Species") or "nothing",
+                                                        " (%s)" % note if note else "")
         if not why:
             why = self.assemble(run)
         if not why:
@@ -234,8 +255,23 @@ class Candidates:
         self.status[run] = (not why, why, details)
         return why
 
+    def longest(self, run):
+        """The longest read among the first 10,000 of the run's first file: build.py cuts a pair to the shorter of
+        its two runs' (sources.tsv read_length)."""
+        if "longest" not in self.status[run][2]:
+            longest = 0
+            with gzip.open(self.reads(run)[0], "rt") as handle:
+                for i, line in enumerate(handle):
+                    if i % 4 == 1:
+                        longest = max(longest, len(line.strip()))
+                    if i > 40000:
+                        break
+            self.status[run][2]["longest"] = longest
+        return self.status[run][2]["longest"]
+
     def purity(self, holder, other):
-        """(distinguishing 31-mers of holder's product, read pairs of other holding two of them; -1 if none)."""
+        """(distinguishing 31-mers of holder's product, reads of other (mates counted apart) holding two of them;
+        -1 when there are none to look for)."""
         product = self.status[holder][2]["product"]
         distinguishing = canonical_kmers(product) - self.kmers[other]
         if not distinguishing:
@@ -272,8 +308,11 @@ def main():
         pairs, bases = int(row["read_count"] or 0), int(row["base_count"] or 0)
         if pairs and bases / pairs / 2 >= MIN_LENGTH and bases / GENOME >= MIN_DEPTH:
             pool.setdefault(row["filed_under"], []).append(row)
+    for runs in pool.values():         # run accession order: by prefix, then by number (SRR5207304 before SRR23826889)
+        runs.sort(key=accession_order)
     cands = Candidates(args)
     used = set()
+    too_few = {}     # major -> the minors it holds too few read pairs for (series D at the pair's cut)
     pairs_out, purity_rows = [], []
     for minor_species, major_species in KINDS:
         for part in PARTS:
@@ -294,6 +333,15 @@ def main():
                             cands.status[major["run_accession"]][2])
                         continue
                     m, j = minor["run_accession"], major["run_accession"]
+                    # Series D at its lowest share takes the minor at DEPTH_D times its genome, at the pair's cut,
+                    # and (100 - share) / share times as many pairs of the major (as build.py does).
+                    cut = min(cands.longest(m), cands.longest(j))
+                    n_minor = round(DEPTH_D * cands.status[m][2]["genome"] / (2 * cut))
+                    n_major = round(n_minor * (100 - LOWEST_D) / LOWEST_D)
+                    if n_major > int(major["read_count"]):
+                        too_few.setdefault(j, []).append("%s (cut %d: %d pairs needed)" % (m, cut, n_major))
+                        log("  ", j, "holds too few pairs for", m, "at cut", cut)
+                        continue
                     n1, hits1 = cands.purity(m, j)      # the minor's product in the major's reads
                     n2, hits2 = cands.purity(j, m)      # the major's product in the minor's reads
                     purity_rows.append([m, j, ASSAY[minor_species], n1, hits1])
@@ -316,12 +364,28 @@ def main():
                     break
             if not done:
                 log("NO PAIR for", minor_species, "in", major_species, part)
+    # For the record, not a rule: each read set of a pair against the product of the third species, which neither
+    # strain holds (rule b looks only at the pair's own products). The third species' product is taken from the
+    # first strain of that species in the pairs.
+    third_rows = []
+    for name, part, m, minor_species, j, major_species, about in pairs_out:
+        third = (set(ASSAY) - {minor_species, major_species}).pop()
+        holder = next(run for row in pairs_out for run, sp in ((row[2], row[3]), (row[4], row[5])) if sp == third)
+        for run in (m, j):
+            n, hits = cands.purity(holder, run)
+            third_rows.append([name, run, ASSAY[third], holder, n, hits])
+    with open(os.path.join(args.out, "purity_third_B.tsv"), "w", encoding="utf-8") as handle:
+        handle.write("pair\trun\tassay\tproduct_from\tdistinguishing_31mers\treads_with_two\n")
+        for row in third_rows:
+            handle.write("\t".join(map(str, row)) + "\n")
     with open(os.path.join(args.out, "candidates_B.tsv"), "w", encoding="utf-8") as handle:
-        handle.write("run\tfiled_under\tread_length\tread_pairs\tdepth\tbrucellaid\tmash_distance\tST\tstatus\twhy\n")
+        handle.write("run\tfiled_under\tread_length\tread_pairs\tdepth\tbrucellaid\tmash_distance\tST\tstatus\twhy\t"
+                     "too_few_pairs_for\n")
         for run, (kept, why, d) in cands.status.items():
             handle.write("\t".join(str(x) for x in (run, d["species"], d["length"], d["pairs"], d["depth"],
                                                      d.get("brucellaid", ""), d.get("mash_distance", ""),
-                                                     d.get("st", ""), "kept" if kept else "refused", why)) + "\n")
+                                                     d.get("st", ""), "kept" if kept else "refused", why,
+                                                     ", ".join(too_few.get(run, [])))) + "\n")
     with open(os.path.join(args.out, "purity_B.tsv"), "w", encoding="utf-8") as handle:
         handle.write("holder\tother\tassay\tdistinguishing_31mers\treads_of_other_with_two\n")
         for row in purity_rows:

@@ -16,7 +16,9 @@ Two series for each pair (SOURCE.md):
 Sampling as in mixtures_2026: each read set has one fixed order of its read pairs, random.Random("<SEED>:<run>"),
 "n pairs of a run" is the first n of it, so no read is used twice in a sample. A sample's pairs are written in an
 order shuffled by random.Random("<SEED>:<sample>"). Both read sets of a pair are cut to the shorter of their two
-read lengths, so that a share of read pairs is also a share of bases.
+longest reads. The shares are shares of read pairs; where reads were trimmed to uneven lengths (set B) a share of
+bases differs, so the build also writes WORK/bases.tsv: the bases of each sample from each strain, its share of
+bases and the minor's depth.
 """
 import argparse
 import array
@@ -146,8 +148,20 @@ def build_pair(job):
         if not os.path.exists(base + "_1.fastq.gz"):
             base = os.path.join(folders[sources[run]["set"]], run, run)
         reads[run] = load((base + "_1.fastq.gz", base + "_2.fastq.gz"), run, int(sources[run]["pairs"]), keep, cut)
-    sums = []
+    sums, bases = [], []
+    prefix = {}
+    for run, kept in reads.items():         # bases of the first n pairs of each run, after the cut
+        total, sums_of = 0, [0]
+        for first, second in kept:
+            total += len(first.split(b"\n")[1]) + len(second.split(b"\n")[1])
+            sums_of.append(total)
+        prefix[run] = sums_of
     for row in rows:
+        minor_bases = prefix[row["minor_run"]][int(row["minor_pairs"])]
+        major_bases = prefix[row["major_run"]][int(row["major_pairs"])]
+        bases.append("%s\t%d\t%d\t%.4f\t%.2f" % (
+            row["sample"], minor_bases, major_bases, 100.0 * minor_bases / (minor_bases + major_bases),
+            minor_bases / int(sources[row["minor_run"]]["genome"])))
         records = (reads[row["minor_run"]][:int(row["minor_pairs"])]
                    + reads[row["major_run"]][:int(row["major_pairs"])])
         order = list(range(len(records)))
@@ -163,7 +177,7 @@ def build_pair(job):
                     handle.write(block)
             os.replace(os.path.join(folder, name + ".part"), os.path.join(folder, name))
             sums.append("%s  %s (uncompressed)" % (digest.hexdigest(), name))
-    return sums
+    return sums, bases
 
 
 def main():
@@ -183,10 +197,16 @@ def main():
     for row in samples:
         by_pair.setdefault(row["pair"], []).append(row)
     jobs = [(args.work, pair, rows, sources, folders) for pair, rows in by_pair.items()]
+    sums, bases = [], []
     with multiprocessing.Pool(args.jobs) as workers:
-        sums = [line for result in workers.imap(build_pair, jobs) for line in result]
+        for pair_sums, pair_bases in workers.imap(build_pair, jobs):
+            sums += pair_sums
+            bases += pair_bases
     with open(os.path.join(args.work, "mixtures.sha256"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(sorted(sums, key=lambda s: s.split()[1])) + "\n")
+    with open(os.path.join(args.work, "bases.tsv"), "w", encoding="utf-8") as handle:
+        handle.write("sample\tminor_bases\tmajor_bases\tbase_share_minor\tminor_depth\n")
+        handle.write("\n".join(sorted(bases)) + "\n")
     print("%d samples written to %s" % (len(samples), os.path.join(args.work, "input")))
 
 

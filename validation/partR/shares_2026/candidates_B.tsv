@@ -1,96 +1,51 @@
-run	filed_under	read_length	read_pairs	depth	brucellaid	mash_distance	ST	status	why
-SRR1786972	Brucella suis	298	1097587	199	Brucella suis	0.000048	14	kept	
-SRR22388592	Brucella abortus	301	1737259	320	Brucella abortus	0.000168	1	kept	
-SRR23826889	Brucella suis	252	1177428	180	Brucella suis	0.000192	14	kept	
-SRR27199487	Brucella abortus	270	2357035	390	Brucella abortus	0.000096	1	kept	
-SRR5207304	Brucella suis	241	1058041	155	Brucella suis	0.000048	14	kept	
-ERR2993141	Brucella melitensis	288	1773730	310	Brucella melitensis	0.000119	8	kept	
-SRR5207335	Brucella suis	251	1586274	242	Brucella suis	0.000119	14	refused	its reads hold BM_10: 2 reads
-ERR2993149	Brucella melitensis	284	1709997	295	Brucella melitensis	0.000072	8	kept	
-SRR8550487	Brucella suis	301	466087	85				refused	466087 read pairs, under 1000000
-SRR8550488	Brucella suis	301	545287	99				refused	545287 read pairs, under 1000000
-SRR8550491	Brucella suis	301	419472	77				refused	419472 read pairs, under 1000000
-SRR8550495	Brucella suis	301	454291	83				refused	454291 read pairs, under 1000000
-SRR8550496	Brucella suis	301	496770	91				refused	496770 read pairs, under 1000000
-SRR8550507	Brucella suis	301	399795	73				refused	399795 read pairs, under 1000000
-SRR8550513	Brucella suis	301	488889	89				refused	488889 read pairs, under 1000000
-SRR8550514	Brucella suis	301	542277	99				refused	542277 read pairs, under 1000000
-ERR2938686	Brucella abortus	240	433860	63				refused	433860 read pairs, under 1000000
-SRR12368029	Brucella abortus	262	905521	144				refused	905521 read pairs, under 1000000
-SRR12368035	Brucella abortus	269	861372	141				refused	861372 read pairs, under 1000000
-SRR12368050	Brucella abortus	245	983632	146				refused	983632 read pairs, under 1000000
-SRR21979356	Brucella abortus	269	503480	82				refused	503480 read pairs, under 1000000
-SRR21979357	Brucella abortus	272	476861	79				refused	476861 read pairs, under 1000000
-SRR21979359	Brucella abortus	272	522025	86				refused	522025 read pairs, under 1000000
-SRR21979360	Brucella abortus	267	459189	74				refused	459189 read pairs, under 1000000
-SRR21979361	Brucella abortus	249	548913	83				refused	548913 read pairs, under 1000000
-SRR21979362	Brucella abortus	256	455225	71				refused	455225 read pairs, under 1000000
-SRR21979363	Brucella abortus	261	585951	93				refused	585951 read pairs, under 1000000
-SRR21979364	Brucella abortus	263	546937	87				refused	546937 read pairs, under 1000000
-SRR21979365	Brucella abortus	267	461329	75				refused	461329 read pairs, under 1000000
-SRR21979366	Brucella abortus	258	563298	88				refused	563298 read pairs, under 1000000
-SRR21979368	Brucella abortus	262	427399	68				refused	427399 read pairs, under 1000000
-SRR21979369	Brucella abortus	274	525289	87				refused	525289 read pairs, under 1000000
-SRR21979370	Brucella abortus	273	618265	102				refused	618265 read pairs, under 1000000
-SRR21979371	Brucella abortus	267	497265	81				refused	497265 read pairs, under 1000000
-SRR21979372	Brucella abortus	256	530471	82				refused	530471 read pairs, under 1000000
-SRR21979373	Brucella abortus	244	755575	112				refused	755575 read pairs, under 1000000
-SRR21979374	Brucella abortus	240	839238	122				refused	839238 read pairs, under 1000000
-SRR21979375	Brucella abortus	262	559392	89				refused	559392 read pairs, under 1000000
-SRR21979376	Brucella abortus	268	573185	93				refused	573185 read pairs, under 1000000
-SRR21979377	Brucella abortus	262	626695	99				refused	626695 read pairs, under 1000000
-SRR21979378	Brucella abortus	264	535626	86				refused	535626 read pairs, under 1000000
-SRR21979379	Brucella abortus	259	568905	89				refused	568905 read pairs, under 1000000
-SRR21979381	Brucella abortus	259	457893	72				refused	457893 read pairs, under 1000000
-SRR21979382	Brucella abortus	267	402741	65				refused	402741 read pairs, under 1000000
-SRR21979383	Brucella abortus	262	439285	70				refused	439285 read pairs, under 1000000
-SRR21979384	Brucella abortus	256	589674	92				refused	589674 read pairs, under 1000000
-SRR21979385	Brucella abortus	261	690708	109				refused	690708 read pairs, under 1000000
-SRR21979386	Brucella abortus	248	806713	121				refused	806713 read pairs, under 1000000
-SRR21979387	Brucella abortus	256	751861	117				refused	751861 read pairs, under 1000000
-SRR21979389	Brucella abortus	268	393745	64				refused	393745 read pairs, under 1000000
-SRR21979390	Brucella abortus	273	461958	76				refused	461958 read pairs, under 1000000
-SRR21979391	Brucella abortus	257	497526	78				refused	497526 read pairs, under 1000000
-SRR21979392	Brucella abortus	276	463747	77				refused	463747 read pairs, under 1000000
-SRR21979393	Brucella abortus	274	513605	85				refused	513605 read pairs, under 1000000
-SRR21979394	Brucella abortus	266	441682	71				refused	441682 read pairs, under 1000000
-SRR21979395	Brucella abortus	254	547595	84				refused	547595 read pairs, under 1000000
-SRR21979397	Brucella abortus	249	667526	101				refused	667526 read pairs, under 1000000
-SRR21979398	Brucella abortus	258	630686	99				refused	630686 read pairs, under 1000000
-SRR21979399	Brucella abortus	271	596253	98				refused	596253 read pairs, under 1000000
-SRR21979400	Brucella abortus	271	540159	89				refused	540159 read pairs, under 1000000
-SRR21979401	Brucella abortus	265	523518	84				refused	523518 read pairs, under 1000000
-SRR21979402	Brucella abortus	264	533265	85				refused	533265 read pairs, under 1000000
-SRR21979403	Brucella abortus	243	631454	93				refused	631454 read pairs, under 1000000
-SRR21979404	Brucella abortus	270	398106	65				refused	398106 read pairs, under 1000000
-SRR22388589	Brucella abortus	301	1306284	241	Brucella abortus	0.000192	1	refused	its reads hold BM_10: 2 reads
-SRR22388599	Brucella abortus	301	1328900	245	Brucella abortus	0.000240	2	kept	
-SRR27199485	Brucella abortus	278	1512432	258	Brucella abortus	0.000144	1	kept	
-SRR26587684	Brucella melitensis	301	1792980	328	Brucella melitensis	0.000144	8	kept	
-ERR2192790	Brucella melitensis	246	594221	89				refused	594221 read pairs, under 1000000
-ERR2192791	Brucella melitensis	245	642665	95				refused	642665 read pairs, under 1000000
-ERR2192793	Brucella melitensis	246	568590	85				refused	568590 read pairs, under 1000000
-ERR2192796	Brucella melitensis	246	490563	73				refused	490563 read pairs, under 1000000
-ERR2192797	Brucella melitensis	247	509911	76				refused	509911 read pairs, under 1000000
-ERR2192798	Brucella melitensis	247	518504	77				refused	518504 read pairs, under 1000000
-ERR2192799	Brucella melitensis	247	463890	69				refused	463890 read pairs, under 1000000
-ERR2192802	Brucella melitensis	245	602407	90				refused	602407 read pairs, under 1000000
-ERR2192803	Brucella melitensis	245	516541	77				refused	516541 read pairs, under 1000000
-ERR2192807	Brucella melitensis	247	651988	97				refused	651988 read pairs, under 1000000
-ERR2192808	Brucella melitensis	244	849705	126				refused	849705 read pairs, under 1000000
-ERR2938649	Brucella melitensis	243	467153	69				refused	467153 read pairs, under 1000000
-ERR2938654	Brucella melitensis	244	574222	85				refused	574222 read pairs, under 1000000
-ERR2938657	Brucella melitensis	241	528478	77				refused	528478 read pairs, under 1000000
-ERR2938678	Brucella melitensis	244	506669	75				refused	506669 read pairs, under 1000000
-ERR2993131	Brucella melitensis	292	870945	154				refused	870945 read pairs, under 1000000
-ERR2993132	Brucella melitensis	295	485903	87				refused	485903 read pairs, under 1000000
-ERR2993133	Brucella melitensis	286	1056100	184	Brucella melitensis	0.000168	8	refused	its reads hold BA: 2 reads
-SRR27199488	Brucella abortus	277	2247007	383	Brucella abortus	0.000144	1	refused	its reads hold BM_10: 8 reads
-ERR2993134	Brucella melitensis	291	582738	103				refused	582738 read pairs, under 1000000
-ERR2993135	Brucella melitensis	293	753031	134				refused	753031 read pairs, under 1000000
-ERR2993136	Brucella melitensis	272	1368485	227	Brucella melitensis	0.000119	8	kept	
-SRR27199489	Brucella abortus	272	2635906	441	Brucella abortus	0.000096	1	kept	
-ERR2993137	Brucella melitensis	283	718433	123				refused	718433 read pairs, under 1000000
-ERR2993138	Brucella melitensis	274	1004114	167	Brucella suis	0.000024	19	refused	BrucellaID calls it Brucella suis ()
-ERR2993139	Brucella melitensis	286	1178579	205	Brucella melitensis	0.000119	8	kept	
-SRR27199490	Brucella abortus	272	1889590	315	Brucella abortus	0.000119	1	kept	
+run	filed_under	read_length	read_pairs	depth	brucellaid	mash_distance	ST	status	why	too_few_pairs_for
+SRR1786972	Brucella suis	298	1097587	199	Brucella suis	0.000048	14	kept		
+SRR3096414	Brucella abortus	301	1550182	286	Brucella abortus	0.000216	1	kept		
+SRR5207304	Brucella suis	241	1058041	155	Brucella suis	0.000048	14	kept		
+SRR3096418	Brucella abortus	301	1549857	286	Brucella abortus	0.000144	1	kept		SRR5207304 (cut 251: 1767573 pairs needed)
+SRR3096426	Brucella abortus	301	2626256	485	Brucella abortus	0.000906	1	kept		
+SRR5207335	Brucella suis	251	1586274	242	Brucella suis	0.000119	14	refused	its reads hold BM_10: 2 reads	
+ERR2993141	Brucella melitensis	288	1773730	310	Brucella melitensis	0.000119	8	kept		
+SRR8550487	Brucella suis	301	466087	85				refused	466087 read pairs, under 1000000	
+SRR8550488	Brucella suis	301	545287	99				refused	545287 read pairs, under 1000000	
+SRR8550491	Brucella suis	301	419472	77				refused	419472 read pairs, under 1000000	
+SRR8550495	Brucella suis	301	454291	83				refused	454291 read pairs, under 1000000	
+SRR8550496	Brucella suis	301	496770	91				refused	496770 read pairs, under 1000000	
+SRR8550507	Brucella suis	301	399795	73				refused	399795 read pairs, under 1000000	
+SRR8550513	Brucella suis	301	488889	89				refused	488889 read pairs, under 1000000	
+SRR8550514	Brucella suis	301	542277	99				refused	542277 read pairs, under 1000000	
+SRR23826889	Brucella suis	252	1177428	180	Brucella suis	0.000192	14	kept		
+ERR2938686	Brucella abortus	240	433860	63				refused	433860 read pairs, under 1000000	
+SRR3096364	Brucella abortus	301	500145	91				refused	500145 read pairs, under 1000000	
+SRR3096393	Brucella abortus	251	424797	65				refused	424797 read pairs, under 1000000	
+SRR3096404	Brucella abortus	301	1418370	262	Brucella abortus	0.000288	1	kept		
+ERR2993149	Brucella melitensis	284	1709997	295	Brucella melitensis	0.000072	8	kept		
+SRR3096409	Brucella abortus	301	368252	67				refused	368252 read pairs, under 1000000	
+SRR3096415	Brucella abortus	301	1160851	214	Brucella abortus	0.000144	1	kept		
+SRR3106339	Brucella melitensis	300	4529457	828	Brucella melitensis	0.000288	11	kept		
+ERR2192790	Brucella melitensis	246	594221	89				refused	594221 read pairs, under 1000000	
+ERR2192791	Brucella melitensis	245	642665	95				refused	642665 read pairs, under 1000000	
+ERR2192793	Brucella melitensis	246	568590	85				refused	568590 read pairs, under 1000000	
+ERR2192796	Brucella melitensis	246	490563	73				refused	490563 read pairs, under 1000000	
+ERR2192797	Brucella melitensis	247	509911	76				refused	509911 read pairs, under 1000000	
+ERR2192798	Brucella melitensis	247	518504	77				refused	518504 read pairs, under 1000000	
+ERR2192799	Brucella melitensis	247	463890	69				refused	463890 read pairs, under 1000000	
+ERR2192802	Brucella melitensis	245	602407	90				refused	602407 read pairs, under 1000000	
+ERR2192803	Brucella melitensis	245	516541	77				refused	516541 read pairs, under 1000000	
+ERR2192807	Brucella melitensis	247	651988	97				refused	651988 read pairs, under 1000000	
+ERR2192808	Brucella melitensis	244	849705	126				refused	849705 read pairs, under 1000000	
+ERR2938649	Brucella melitensis	243	467153	69				refused	467153 read pairs, under 1000000	
+ERR2938654	Brucella melitensis	244	574222	85				refused	574222 read pairs, under 1000000	
+ERR2938657	Brucella melitensis	241	528478	77				refused	528478 read pairs, under 1000000	
+ERR2938678	Brucella melitensis	244	506669	75				refused	506669 read pairs, under 1000000	
+ERR2993131	Brucella melitensis	292	870945	154				refused	870945 read pairs, under 1000000	
+ERR2993132	Brucella melitensis	295	485903	87				refused	485903 read pairs, under 1000000	
+ERR2993133	Brucella melitensis	286	1056100	184	Brucella melitensis	0.000168	8	refused	its reads hold BA: 2 reads	
+ERR2993134	Brucella melitensis	291	582738	103				refused	582738 read pairs, under 1000000	
+ERR2993135	Brucella melitensis	293	753031	134				refused	753031 read pairs, under 1000000	
+ERR2993136	Brucella melitensis	272	1368485	227	Brucella melitensis	0.000119	8	kept		
+ERR2993137	Brucella melitensis	283	718433	123				refused	718433 read pairs, under 1000000	
+ERR2993138	Brucella melitensis	274	1004114	167	Brucella suis	0.000024	19	refused	BrucellaID calls it Brucella suis	
+ERR2993139	Brucella melitensis	286	1178579	205	Brucella melitensis	0.000119	8	kept		
+SRR3096431	Brucella abortus	301	2333643	431	Brucella abortus	0.000731	1	refused	its reads hold BM_10: 6 reads	
+SRR3096433	Brucella abortus	301	1661899	307	Brucella abortus	0.000631	1	kept		

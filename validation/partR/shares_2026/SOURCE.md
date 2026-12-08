@@ -1,9 +1,11 @@
 # Part R: real read sets mixed at known shares, chosen by fixed rules (Phase 0 of the FASTQ rework, part A)
 
 No paper: this data set is made here, from public read sets. It is the data on which the rework of the share of a
-product in reads (and of the extension default) is settled and judged. Written 2026-12-07, **before any of its
-mixtures was run** by insilicoPCR. The plan it follows was approved on 2026-12-07, with two answers of the same day
-(below); the [protocol](../../PROTOCOL.md)'s addition of that date says how it is scored.
+product in reads (and of the extension default) is settled and judged. Written 2026-12-07 and revised on
+2026-12-08 after a review by five readers, **before any of its mixtures was run** by insilicoPCR. The plan it follows
+was approved by the maintainer on 2026-12-06, with series D answered the same day and the other answers on
+2026-12-07 (below); the [protocol](../../PROTOCOL.md)'s additions of 2026-12-07 and 2026-12-08 say how it is
+scored.
 
 It replaces [`mixtures_2026`](../mixtures_2026/SOURCE.md) for this purpose, and is built to avoid what went wrong
 there: read sets taken as pure that held another strain's product, a share that could not be told apart from
@@ -30,13 +32,21 @@ reason it was kept or refused (`candidates_E.tsv`, `candidates_B.tsv`).
 **The purity check** (`purity_E.tsv`, `purity_B.tsv`), independent of insilicoPCR: for a product held by one strain
 of a pair, the 31-mers of the product's sequence (from that strain's assembly) that are not in the other strain's
 assembly; the other strain's read set is pure for that product when no read holds two of them (BBDuk 40.04,
-`k=31 mm=f rcomp=t minkmerhits=2`). The product's place in its strain's assembly is taken from a run of
-insilicoPCR on the assembly (3.0.0 for *E. coli*, the level 2 record's run; 3.1.2 for *Brucella*); that run says
-where to look, the check itself does not use it.
+`k=31 mm=f rcomp=t minkmerhits=2`; BBDuk counts reads, the two of a pair apart, so "2 reads" can be one read pair).
+The product's place in its strain's assembly is taken from a run of insilicoPCR on the assembly (3.0.0 for
+*E. coli*, the level 2 record's run; 3.1.2 for *Brucella*); that run says where to look, the check itself does not
+use it.
 
-**What the check found.** For *E. coli*, 170 of the 359 checks found such reads: most 2 to 10 in millions (at most
-1,458), as libraries of one sequencing study bleed into each other. A strain of a pair with such reads is not used
-in that pair; the next candidate is tried.
+**The program has seen the assemblies, not the reads.** Those runs on the assemblies also chose strains: an
+*E. coli* strain whose bench-positive product the run does not place once is refused, and a *Brucella* candidate is
+kept only when its assembly gives exactly one product of its own species' assay and none of another's. The strains
+are therefore ones whose assembly the program already calls as their source does. No read of them was run for this
+data set.
+
+**What the check found.** For *E. coli*, 160 of the 344 checks the selection made found such reads: 145 of them 10
+reads or fewer, at most 1,458, as libraries of one sequencing study bleed into each other. When either read set of a
+would-be pair holds such reads for a product of the other strain, the pair is not made and the next major is tried. (`select_ecoli.py` keeps the checks
+it ran in a cache between runs; `purity_E.tsv` lists only those the final selection consulted, in its order.)
 
 ## The pairs (`pairs_E.tsv`, `pairs_B.tsv`)
 
@@ -51,17 +61,31 @@ once, one whose two phylogroups differ, one major under 270x.
 **Set B, *Brucella*** (7 pairs: 4 settle, 3 judge). Kinds, minor in major: *B. suis* in *B. abortus*, *B. suis* in
 *B. melitensis*, *B. abortus* in *B. melitensis*, *B. melitensis* in *B. abortus*, the settle pair of each kind
 before its judge pair. Candidates: ENA runs of the three species, paired Illumina WGS, reads of at least 240 bases
-on average, at least 60x (snapshot of ENA's search of 2026-12-06, `ena_snapshot_B.tsv`). For each, in order: its
-files (md5 of ENA), BrucellaID, SKESA, insilicoPCR 3.1.2 on the assembly (exactly one product of its own species'
-assay, none of another's). 95 candidates looked at: 14 used, 75 under 1,000,000 read pairs, 4 whose reads hold
-the other species' product, and one filed under *B. melitensis* that BrucellaID calls *B. suis* (ERR2993138).
+on average, at least 60x (snapshot of ENA's search of 2026-12-06, `ena_snapshot_B.tsv`), in run accession order (by
+prefix, then by number: SRR5207304 before SRR23826889). For each, in order: its files (md5 of ENA), BrucellaID,
+SKESA, insilicoPCR 3.1.2 on the assembly (exactly one product of its own species' assay, none of another's). A
+major also needs, at the pair's cut (below), the read pairs that series D takes at 10%. 50 candidates looked at: 14
+used, 32 under 1,000,000 read pairs, 3 whose reads hold the other species' product (SRR5207335 and SRR3096431:
+BM_10; ERR2993133: BA), and one filed under *B. melitensis* that BrucellaID calls *B. suis* (ERR2993138). One major
+(SRR3096418) held too few read pairs for the minor of B02, whose reads are 251 bases long, and is the major of B06.
+
+A read set whose reads hold the other species' product is refused as a whole, not only for that pair: it is not
+tried again in a later kind, where the product checked would be another one. This is stricter than rule (b), and it
+was fixed before any pair was made.
 
 **The missing pair** (maintainer's answer of 2026-12-07: keep 7 pairs). The judge part has no *B. suis* in
 *B. melitensis* pair: four *B. suis* read sets hold 1,000,000 read pairs, three are used, and the fourth
-(SRR5207335) holds 2 reads of the *B. melitensis* product. The other eight *B. suis* sets (73 to 99x) have 400,000
-to 545,000 pairs.
+(SRR5207335) holds 2 reads of the *B. melitensis* product (possibly one read pair). The other eight *B. suis* sets
+(73 to 99x) have 400,000 to 545,000 pairs.
 
-Within a *Brucella* pair, both read sets are cut to the shorter of their longest reads (`cut` in `design.tsv`).
+**The third species** (`purity_third_B.tsv`, for the record, not a rule). Rule (b) looks only at the products a pair
+is about. Each read set of a pair was also checked, the same way, for the product of the species neither strain
+is. One holds it: the major of B02, SRR3096426, has 4 reads of the BM_10 product, so B02's BM_10 unit, with a true
+share of 0, sits on reads that hold its product. It is scored, and its numbers are also given apart (protocol,
+addition of 2026-12-08).
+
+Within a *Brucella* pair, both read sets are cut to the shorter of their longest reads (`cut` in `design.tsv`): 251
+bases for B02, 301 for the others.
 
 **Read sets also in `mixtures_2026`.** Nine *E. coli* read sets of this set were in `mixtures_2026`:
 ERR1949074 (E01, settle; was E8, judge), ERR1948974 (E02, judge; was E2, settle), ERR1948983 (E04, judge; was E1,
@@ -73,7 +97,7 @@ them is in its record, and the rework was not settled on them.
 
 ## The mixtures (`design.tsv`, `truth.tsv`; built by `build.py`)
 
-Two series for each pair (amendment of 2026-12-07):
+Two series for each pair (amendment of 2026-12-06):
 
 - **T, total fixed**: 1,000,000 read pairs, the minor at 100, 70, 50, 30, 20, 10, 5, 2 and 1% of them, and the
   major alone (`T000`). Share and depth move together, as in `mixtures_2026`.
@@ -82,7 +106,13 @@ Two series for each pair (amendment of 2026-12-07):
 
 304 samples: 192 of set E, 112 of set B. Sampling as in `mixtures_2026`: each read set has one fixed order of its
 read pairs, "n pairs" is the first n of it, so no read is used twice in a sample; the pairs of a sample are
-shuffled. Seed `20261207`. `mixtures.sha256` gives the checksum of each file's uncompressed content.
+shuffled. The samples of one pair are therefore nested, not independent: a smaller share's minor reads are among
+a larger share's. Seed `20261207`; `build.py` (Python 3.13). `mixtures.sha256` gives the checksum of each file's
+uncompressed content.
+
+**Primers** (`primers_ecoli.fasta`, `primers_brucella.fasta`): the quadruplex of Clermont et al. 2013 as in
+`mixtures_2026` (`size=` 400, 288, 211 and 152 bp, `ta=59`), and the Hoover panel with `size=` its published sizes
+(genus 93, BA 75, BM_10 147, BS 102 bp, `ta=62`), so that the extension mode `target` acts on both sets.
 
 ## What the truth is (`truth.tsv`)
 
@@ -92,9 +122,20 @@ For each sample and assay: the share of its read pairs drawn from a strain that 
 product a pair is about passed the purity check, so every unit is scored. The shares are shares of read pairs; the
 two strains are taken to hold the locus once, at the depth of the rest of their genome.
 
+**Shares of bases** (`bases.tsv`, written by the build). Where the reads of a pair were trimmed to
+uneven lengths, a share of read pairs is not a share of bases. The build counts the bases from each strain in every
+sample, the minor's share of them and the minor's depth; the record can give the share against either. In set E
+(reads of one length) the two agree. In set B, at 10% of read pairs the minor has 8.9 to 10.5% of the bases (B03
+lowest, B04 highest), and series D's minor, planned at 30x from the cut, has 25.1 to 30.0x.
+
 ## What this data set does not say
 
 - *Brucella* species are a classification (Mash and MLST), not a bench result; *E. coli* products are the bench's.
 - The purity check sees reads of the other strain's product only where the two differ: a product identical in
   both strains has no 31-mer to look for (none of the pairs is about such a product).
+- The purity check covers the products a pair is about. A unit whose product neither strain holds (`neither`) was
+  checked only in set B (above); in set E it was not, and libraries of that study bleed into each other (160 of 344
+  checks). A product reported for such a unit may come from such reads: the protocol has those units' numbers
+  given apart.
+- The strains were chosen partly on runs of insilicoPCR on their assemblies (above).
 - Seven *Brucella* pairs, three in the judge part, and one assay a species: few units carry each line of a table.

@@ -16,7 +16,16 @@ WORK="${2:-$(mktemp -d)}"
 
 mkdir -p "$WORK"
 rm -rf "$WORK/app" "$WORK/genomes" "$WORK/results" "$WORK/reads results, run 1" "$WORK/broken" "$WORK/broken-results"
-unzip -q "$ZIP" -d "$WORK/app"
+# unzip where there is one; GitHub's Windows images dropped it from Git Bash (2026-12), and carry 7-Zip.
+SEVENZIP="$(command -v 7z || true)"
+[[ -n "$SEVENZIP" || ! -x "/c/Program Files/7-Zip/7z.exe" ]] || SEVENZIP="/c/Program Files/7-Zip/7z.exe"
+if command -v unzip > /dev/null; then
+  unzip -q "$ZIP" -d "$WORK/app"
+elif [[ -n "$SEVENZIP" ]]; then
+  "$SEVENZIP" x -y -bd -o"$WORK/app" "$ZIP" > /dev/null
+else
+  echo "FAIL: neither unzip nor 7z to open $ZIP" >&2; exit 1
+fi
 
 JAR="$(find "$WORK/app" -maxdepth 2 -name insilicoPCR.jar | head -n 1)"
 [[ -n "$JAR" ]] || { echo "FAIL: no insilicoPCR.jar in $ZIP" >&2; exit 1; }

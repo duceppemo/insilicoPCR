@@ -242,7 +242,7 @@ is decided afterwards, apart from this record.
   in particular they replace its sentences on what was run (its lead paragraph, and the first sentence of "What was
   seen before"; the judge half of `extension_ecoli94` is still reported apart from the unseen judge parts), on the
   primer files ("Settings"), on the share (units without counts are now kept), on the calls (what counts as reported,
-  withheld or a wrong call, now for parts A, B and C) and on the one rule.
+  withheld or a wrong call, now for parts A, B and C) and on the one rule, which now also covers unexplained units.
   - **Dates.** The plan was approved, and series D answered, on **2026-12-06**, not 2026-12-07 as the addition above
     says; the answer on the *Brucella* pairs is of 2026-12-07.
   - **What the program has been run on.** Release 3.0.0 has run each *E. coli* read set of set E whole, and its SKESA
@@ -331,22 +331,42 @@ is decided afterwards, apart from this record.
     detected** when its only such rows have `ProbeDetected` `no`; otherwise it is **not seen**, and for the declared
     size the call's `Group`, whatever it is, says which. A sample that a build fails on gives it no unit at all. For
     the declared size, the record also checks that the products and the call agree.
+  - **Unexplained** (maintainer's answer of 2026-12-11: what the program does not report, it must say why; a result
+    in silico may differ from the bench's, and the user adjusts the settings knowing the reason). A unit is
+    unexplained when (a) the build does not report it, (b) the sample holds its product (a true share above 0, by the
+    design or `truth.tsv`; for `extension_ecoli94`, positive at the bench) or the unit is one of the two near-calls
+    named below, and (c) the build's files give no reason for it. Every reason is the assay's own, never another
+    assay's at the same size: a row of `report.tsv` of the sample under the assay's name (alone, or joined in
+    `two-assays`) within 10 bp of the unit's size, of any `Pairing`, status or column (minority, `ThreePrimePenalty`,
+    `ProbeDetected` `no` among them); for the declared size, the assay's status in `fastq_diagnostics.tsv` (any
+    status) and its rows of `no_product.tsv`; for any size, a clause of the assay's `ReadDetail` that names that
+    size (within 10 bp), or names the declared size in words; and, for every size, the assay's rows of
+    `no_product.tsv` when the assay has no row in `report.tsv`. A product of the assay at another size is not a
+    reason for this one. The chance product of `L1000c` is a unit like the others: if a rework's change of the Tm or
+    the 3' rule loses it with none of these reasons, it is unexplained. A sample either build fails on is reported as
+    failed, not as unexplained. Unexplained units are counted at each true share, for each part and build, and each
+    is listed. A build that withholds a product with a reason passes this part of the rule; the record's numbers
+    say what it costs.
   - **A wrong call** is a unit reported in a sample whose true share for it, by the design, is 0: a product of the
     designed pair that counts, at a size the sample does not hold, is one. Products of one primer alone (`Pairing`
     `one-primer`) or of two assays (`two-assays`), products the probe does not detect, and withheld units, at true share
     0, are listed apart. **"Adds a wrong call"** means a unit that the final build, in its declared default mode, calls
     wrongly and release 3.1.2, at its defaults, does not, on any judge part of A, B or C, whatever its cause; every such
-    unit counts, in a sample 3.1.2 fails on too; a sample the final build fails on is reported as failed. The other
+    unit counts, in a sample 3.1.2 fails on too; a sample the final build fails on is reported as failed. **The rule
+    covers unexplained units too** (maintainer's answer of 2026-12-11): a rework is not adopted as it is if its final
+    build, in its declared default mode, leaves unexplained on a judge part of A, B or C a unit that 3.1.2, at its
+    defaults, reports or explains; every such unit counts, and a true product lost with a reason does not. The other
     modes are reported, not ruled on. The true products the final build loses against 3.1.2 are
     reported beside the wrong calls. The purity check of part A covers only the products a pair is about, so the wrong
     calls on units whose product neither strain holds (`neither`) are also given apart. One such unit is known
     beforehand to hold reads of its product: B02-D010, BM_10 (2 read pairs of the major, SRR3096426;
     `purity_third_B.tsv` and `shares_2026/SOURCE.md`). It is left out of the rule and of the tables, and listed. Two
     `neither` units of set E are known beforehand as near-calls of a strain's own reads (the level 2 record of
-    2026-12-02), and stay in the rule (maintainer's answer of 2026-12-11): E12, *yjaA* (the major IAI17's reads extend
-    to a product of 2,918 bp, withheld for a repeat; its assembly has no accepted forward site) and E04, *chuA* (the
-    minor NILS11's reads hold the 288-bp product whole in 3 reads, withheld for want of read pairs; its assembly's
-    sites fail the Tm). By the program's rules neither is a product, so reporting one is a wrong call; the record also
+    2026-12-02), and stay in the rule (maintainer's answer of 2026-12-11): E12, *yjaA* at 2,918 bp (the major IAI17's
+    reads extend to that product, withheld for a repeat; its assembly has no accepted forward site) and E04, *chuA* at
+    288 bp (the minor NILS11's reads hold that product whole in 3 reads, withheld for want of read pairs; its
+    assembly's sites fail the Tm), each a unit (within 10 bp) in every sample of its pair that holds that strain's
+    reads. By the program's rules neither is a product, so reporting one is a wrong call; the record also
     shows them apart.
   - **Approved by the maintainer on 2026-12-07, beyond the plan**: the extension modes also on series T of part A; a
     product at a size the sample does not hold as a wrong call; the 10th and 90th centiles (nearest rank), and results

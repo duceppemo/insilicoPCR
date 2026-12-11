@@ -1,0 +1,197 @@
+run	strain	role	read_length	read_pairs	depth	group_bench	group_mash	quadruplex_arpA_chuA_yjaA_TspE4C2	status	why
+ERR1948962	ECOR01	major	147	6547655	422	A	A	+-+-	kept	
+ERR1948963	ECOR02		94	944444	34	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948964	ECOR04		94	1002058	41	A	A	+---	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948968	ECOR09	major	147	8623756	491	A	A	+-+-	kept	
+ERR1948969	ECOR10	major	147	4501256	281	A	A	+-+-	kept	
+ERR1948970	ECOR11		94	949111	35	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948971	ECOR12	major	147	8196422	477	A	A	+-+-	kept	
+ERR1948972	ECOR13	major	147	8035043	521	A	A	+-+-	kept	
+ERR1948973	ECOR14		94	741822	28	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948974	ECOR15	major	147	7800830	469	A	A	+---	kept	
+ERR1948975	ECOR16		94	889003	36	A	A	+---	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948976	ECOR17	major	147	6052126	397	A	A	+---	kept	
+ERR1948977	ECOR18	major	147	6179677	399	A	A	+-+-	kept	
+ERR1948978	ECOR19	major	147	6454346	430	A	A	+-+-	kept	
+ERR1948979	ECOR20	major	147	8822690	568	A	A	+-+-	kept	
+ERR1948980	ECOR21		94	703820	30	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948983	ECOR24	major	147	8252080	459	A	A	+---	kept	
+ERR1948984	ECOR25		94	833370	33	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948985	ECOR26		94	605925	25	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948986	ECOR27		94	637760	25	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948987	ECOR28	major	147	7990105	478	B1	B1	+--+	kept	
+ERR1948988	ECOR29	major	147	11375343	680	B1	B1	+--+	kept	
+ERR1948991	ECOR38		94	800309	29	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948992	ECOR39		94	869970	33	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948993	ECOR40		94	620642	23	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948994	ECOR41		94	685938	25	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948995	ECOR42		94	769732	28	E	E	++-+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1948998	ECOR46		94	685651	25	D	D	++--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949001	ECOR50		94	805819	29	D	D	++-+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949002	ECOR52		94	762716	29	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949003	ECOR53		94	985009	36	B2	B2	-++-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949004	ECOR54		94	554745	22	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949006	ECOR57		94	718757	26	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949007	ECOR58		94	575888	23	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949009	ECOR60		94	677542	26	B2	B2	-++-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949010	ECOR63		94	837342	32	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949013	ECOR67		94	1085080	43	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949015	ECOR69		94	832141	34	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949016	ECOR70		94	852306	32	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949018	ECOR72		94	736178	28	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949019	IAI02	major	147	6063710	367	B1	B1	+--+	kept	
+ERR1949020	IAI03	major	147	7767589	469	A	A	+---	kept	
+ERR1949021	IAI04	major	147	4066501	269	A	A	+-+-	refused	depth 269x, under the 270x a major needs
+ERR1949022	IAI05	major	147	8599360	495	E	E	++--	kept	
+ERR1949023	IAI06		94	1026662	40	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949024	IAI07	major	147	12364138	736	A	A	+-+-	kept	
+ERR1949025	IAI08		94	883373	35	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949026	IAI09	major	147	6913023	422	A	A	+-+-	kept	
+ERR1949027	IAI10		94	741808	30	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949028	IAI11	major	147	9193715	525	A	A	+-+-	kept	
+ERR1949029	IAI12	major	147	9516195	596	A	A	+-+-	kept	
+ERR1949030	IAI13	major	147	4921924	310	A	A	+-+-	kept	
+ERR1949031	IAI14		94	667027	27	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949032	IAI15		94	968226	37	A	A	+---	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949033	IAI16	major	147	10447451	652	A	A	+---	kept	
+ERR1949034	IAI17	major	147	8872677	522	A	A	+---	kept	
+ERR1949035	IAI18		94	777360	29	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949036	IAI19	major	147	12663087	799	A	A	+-+-	kept	
+ERR1949037	IAI20		94	858202	34	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949038	IAI21		94	845577	32	B1	B1	+--+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949039	IAI22	major	147	10207547	628	A	A	+-+-	kept	
+ERR1949040	IAI23		94	666124	27	A	A	+---	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949041	IAI24	major	147	9508710	565	E	D	++--	refused	phylogroup at the bench (E) and by Mash (D) differ
+ERR1949042	IAI25		94	700903	27	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949043	IAI26		94	1063093	43	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949044	IAI27		94	756213	28	D	D	++--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949045	IAI28		94	830739	33	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949046	IAI30	major	147	5374718	312	D	D	++--	kept	
+ERR1949047	IAI31		94	684837	25	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949048	IAI33	major	147	11012979	654	F	F	-+--	kept	
+ERR1949049	IAI34		244	301560	30	A	A	+-+-	refused	reads of 2 x 244 (minors are 2 x 144, majors 2 x 147)
+ERR1949050	IAI35		94	708898	26	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949051	IAI36		94	884629	33	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949052	IAI37		94	637954	24	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949053	IAI38		94	681631	25	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949054	IAI40	major	147	9275547	549	A	A	+-+-	kept	
+ERR1949055	IAI41		94	774023	32	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949056	IAI42		94	731526	29	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949057	IAI43		94	757097	27	C	C	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949058	IAI44		94	1095733	44	A	A	+-+-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949059	IAI46		94	781184	29	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949060	IAI47	major	147	11580843	676	B2	B2	-+++	kept	
+ERR1949061	IAI48	major	147	8044565	461	B2	B2	-+++	kept	
+ERR1949062	IAI49		94	857846	33	B2	B2	-+-+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949063	IAI50		94	759926	28	E	E	++--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949064	IAI51		94	735580	28	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949065	IAI53		94	609239	24	B2	B2	-+-+	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949066	IAI54	major	147	15724999	907	B2	B2	-+++	kept	
+ERR1949067	IAI55		94	754946	29	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949068	IAI56		94	702896	26	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949069	IAI57	major	147	11963620	707	B2	B2	-+++	kept	
+ERR1949070	IAI58		94	628461	23	F	F	-+--	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949071	IAI59		94	692351	27	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949072	IAI60		244	485245	47	B2	B2	-+++	refused	reads of 2 x 244 (minors are 2 x 144, majors 2 x 147)
+ERR1949073	IAI61		94	919303	35	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949074	IAI62	minor	144	1878163	110	B2	B2	-+++	kept	
+ERR1949075	IAI63		244	439631	42	B2	B2	-+++	refused	reads of 2 x 244 (minors are 2 x 144, majors 2 x 147)
+ERR1949077	IAI65		94	798947	31	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949078	IAI66		94	753516	29	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949079	IAI67		94	656605	24	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949080	IAI68		94	823757	31	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949081	IAI69		94	658082	25	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949082	IAI70		94	976576	36	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949083	IAI71		94	651774	24	B2	B2	-++-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949084	IAI72		94	743922	28	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949085	IAI73		94	578386	21	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949086	IAI74		94	1005122	37	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949087	IAI75		94	850493	33	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949088	IAI76		94	808460	31	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949089	IAI77		94	875687	33	B2	B2	-++-	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949090	IAI78		94	829067	30	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949091	IAI79		94	765021	28	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949092	IAI80		94	597781	21	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949093	IAI81		94	873575	32	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949094	IAI82		94	995415	38	B2	B2	-+++	refused	reads of 2 x 94 (minors are 2 x 144, majors 2 x 147)
+ERR1949095	NILS01	minor	144	2011174	110	D	D	++--	kept	
+ERR1949096	NILS10	minor	144	2022137	128	A	A	+-+-	kept	
+ERR1949097	NILS11	minor	144	2205443	126	A	A	+-+-	kept	
+ERR1949098	NILS12	minor	144	1940768	112	A	A	+-+-	kept	
+ERR1949099	NILS13	minor	144	2693253	161	A	A	+-+-	kept	
+ERR1949100	NILS14	minor	144	2320717	138	A	A	+-+-	kept	
+ERR1949101	NILS15	minor	144	2065710	123	C	C	+-+-	kept	
+ERR1949102	NILS16	minor	144	1389637	81	A	A	+-+-	kept	
+ERR1949103	NILS17	minor	144	1698505	103	A	A	+-+-	kept	
+ERR1949104	NILS18	minor	144	1797252	97	D	D	++--	kept	
+ERR1949105	NILS19	minor	144	2199868	124	B2	B2	-+++	kept	
+ERR1949106	NILS02	minor	144	2138934	130	B1	B1	+--+	kept	
+ERR1949107	NILS20	minor	144	2340337	127	B2	B2	-+++	kept	
+ERR1949108	NILS21	minor	144	1500029	79	B2	B2	-+++	kept	
+ERR1949109	NILS22	minor	144	1585004	93	A	A	+-+-	kept	
+ERR1949110	NILS23	minor	144	1860715	106	D	D	++--	kept	
+ERR1949111	NILS24	minor	144	2456244	145	B1	B1	+--+	kept	
+ERR1949112	NILS25	minor	144	2471545	136	B2	B2	-+++	kept	
+ERR1949113	NILS26	minor	144	2107516	122	B2	B2	-+-+	kept	
+ERR1949114	NILS27	minor	144	2194983	127	B2	B2	-+++	kept	
+ERR1949115	NILS28	minor	144	2108742	121	B2	B2	-+++	kept	
+ERR1949116	NILS29	minor	144	2380204	135	B2	B2	-+++	kept	
+ERR1949117	NILS03	minor	144	1653224	95	A	A	+---	kept	
+ERR1949118	NILS30	minor	144	1738382	101	A	A	+-+-	kept	
+ERR1949119	NILS31	minor	144	2145323	119	Escherichia clade I	Escherichia clade I	+-+-	kept	
+ERR1949120	NILS32	minor	144	2145253	122	A	A	+-+-	kept	
+ERR1949121	NILS33	minor	144	2177883	124	B1	B1	+--+	kept	
+ERR1949122	NILS34	minor	144	2022849	117	C	C	+-+-	kept	
+ERR1949123	NILS35	minor	144	2123639	125	A	A	+-+-	kept	
+ERR1949124	NILS36	minor	144	2171191	121	F	F	-+--	kept	
+ERR1949125	NILS37	minor	144	2837668	163	A	A	+---	refused	arpA: positive at the bench, 0 products in its assembly
+ERR1949126	NILS38	minor	144	1998876	117	D	D	++--	refused	arpA: positive at the bench, 0 products in its assembly
+ERR1949127	NILS39	minor	144	1895418	103	D	D	++--	kept	
+ERR1949128	NILS04	minor	144	1834347	111	A	A	+---	kept	
+ERR1949129	NILS40	minor	144	1546259	89	C	C	+-+-	kept	
+ERR1949130	NILS41	minor	144	1575278	93	A	A	+---	kept	
+ERR1949131	NILS42	minor	144	1940251	105	D	D	++-+	refused	TspE4C2: positive at the bench, 0 products in its assembly
+ERR1949132	NILS43	minor	144	2184865	139	A	A	+---	kept	
+ERR1949133	NILS44	minor	144	2400516	139	B2	B2	-+++	kept	
+ERR1949134	NILS45	minor	144	1746749	104	E	E	++--	kept	
+ERR1949135	NILS46	minor	144	1932617	105	D	D	++--	kept	
+ERR1949136	NILS47	minor	144	1539190	88	C	C	+-+-	kept	
+ERR1949137	NILS48	minor	144	1671044	97	C	C	+-+-	kept	
+ERR1949138	NILS49	minor	144	2412704	135	B1	B1	+--+	kept	
+ERR1949139	NILS05	minor	144	1600403	88	E	E	++--	kept	
+ERR1949140	NILS50	minor	144	1983953	109	D	D	++--	kept	
+ERR1949141	NILS51	minor	144	1389180	83	D	D	++-+	refused	TspE4C2: positive at the bench, 0 products in its assembly
+ERR1949142	NILS52	minor	144	1175488	67	D	D	++-+	refused	TspE4C2: positive at the bench, 0 products in its assembly
+ERR1949143	NILS53	minor	144	1688886	99	B2	B2	-+++	kept	
+ERR1949144	NILS54	minor	144	1393149	78	B2	B2	-+++	kept	
+ERR1949145	NILS55	minor	144	2336401	129	B2	B2	-+++	kept	
+ERR1949146	NILS56	minor	144	1554313	88	D	D	++-+	refused	TspE4C2: positive at the bench, 0 products in its assembly
+ERR1949147	NILS57	minor	144	2564053	147	B2	B2	-+++	kept	
+ERR1949148	NILS58	minor	144	2064129	118	B2	B2	-+++	kept	
+ERR1949149	NILS59	minor	144	2372861	139	B2	B2	-+++	kept	
+ERR1949150	NILS06	minor	144	1854966	116	A	A	+-+-	kept	
+ERR1949151	NILS60	minor	144	2348202	134	F	F	-+--	kept	
+ERR1949152	NILS61	minor	144	2122803	125	B2	B2	-+++	kept	
+ERR1949153	NILS62	minor	144	2335898	135	B2	B2	-+++	kept	
+ERR1949154	NILS63	minor	144	1912638	113	B2	B2	-+++	kept	
+ERR1949155	NILS64	minor	144	1307769	70	B2	B2	-+++	kept	
+ERR1949156	NILS65	minor	144	2286989	127	B2	B2	-+++	kept	
+ERR1949157	NILS66	minor	144	2037550	112	B2	B2	-+++	kept	
+ERR1949158	NILS67	minor	144	1890224	107	B2	B2	-+++	kept	
+ERR1949159	NILS68	minor	144	1744601	100	B2	B2	-+++	kept	
+ERR1949160	NILS69	minor	144	1790285	108	B2	B2	-+++	kept	
+ERR1949161	NILS07	minor	144	2348800	134	A	A	+-+-	kept	
+ERR1949162	NILS70	minor	144	2249781	126	B2	B2	-++-	kept	
+ERR1949163	NILS71	minor	144	1683470	97	B2	B2	-+++	kept	
+ERR1949164	NILS72	minor	144	1465417	81	B2	B2	-+++	kept	
+ERR1949165	NILS73	minor	144	1953033	105	B2	B2	-+++	kept	
+ERR1949166	NILS74	minor	144	2624010	149	B2	B2	-+++	kept	
+ERR1949167	NILS75	minor	144	1654056	89	B2	B2	-++-	kept	
+ERR1949168	NILS76	minor	144	1752256	100	B2	B2	-+++	kept	
+ERR1949169	NILS77	minor	144	2095746	127	B2	B2	-++-	kept	
+ERR1949170	NILS78	minor	144	2549187	142	B2	B2	-+++	kept	
+ERR1949171	NILS79	minor	144	1888040	108	B2	B2	-+++	kept	
+ERR1949172	NILS08	minor	144	2168081	127	A	A	+-+-	kept	
+ERR1949173	NILS81	minor	144	1790285	98	B2	B2	-+++	kept	
+ERR1949174	NILS82	minor	144	1622048	92	B2	B2	-+++	kept	
+ERR1949175	NILS09	minor	144	1917206	111	A	A	+-+-	kept	

@@ -1,0 +1,8 @@
+pair	part	minor_run	minor_species	major_run	major_species	about
+B01	settle	SRR1786972	Brucella suis	SRR3096414	Brucella abortus	BS(minor-only),BA(major-only)
+B02	judge	SRR5207304	Brucella suis	SRR3096426	Brucella abortus	BS(minor-only),BA(major-only)
+B03	settle	SRR23826889	Brucella suis	ERR2993141	Brucella melitensis	BS(minor-only),BM_10(major-only)
+B04	settle	SRR3096404	Brucella abortus	ERR2993149	Brucella melitensis	BA(minor-only),BM_10(major-only)
+B05	judge	SRR3096415	Brucella abortus	SRR3106339	Brucella melitensis	BA(minor-only),BM_10(major-only)
+B06	settle	ERR2993136	Brucella melitensis	SRR3096418	Brucella abortus	BM_10(minor-only),BA(major-only)
+B07	judge	ERR2993139	Brucella melitensis	SRR3096433	Brucella abortus	BM_10(minor-only),BA(major-only)

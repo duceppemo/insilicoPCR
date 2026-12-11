@@ -16,15 +16,28 @@ WORK="${2:-$(mktemp -d)}"
 
 mkdir -p "$WORK"
 rm -rf "$WORK/app" "$WORK/genomes" "$WORK/results" "$WORK/reads results, run 1" "$WORK/broken" "$WORK/broken-results"
-# unzip where there is one; GitHub's Windows images dropped it from Git Bash (2026-12), and carry 7-Zip.
+# GitHub's Windows images dropped unzip from Git Bash (image 20261207, Git 2.56.1.windows.2) and carry 7-Zip:
+# under Git Bash (cygpath) 7-Zip is used whenever there is one, so every Windows run tests the same path, whatever
+# its image; elsewhere unzip, then 7-Zip.
 SEVENZIP="$(command -v 7z || true)"
 [[ -n "$SEVENZIP" || ! -x "/c/Program Files/7-Zip/7z.exe" ]] || SEVENZIP="/c/Program Files/7-Zip/7z.exe"
-if command -v unzip > /dev/null; then
+if [[ -n "$SEVENZIP" ]] && command -v cygpath > /dev/null; then
+  OPENER=7-Zip
+  "$SEVENZIP" x -y -bd "-o$(cygpath -w "$WORK/app")" "$(cygpath -w "$ZIP")" > /dev/null
+elif command -v unzip > /dev/null; then
+  OPENER=unzip
   unzip -q "$ZIP" -d "$WORK/app"
 elif [[ -n "$SEVENZIP" ]]; then
+  OPENER=7-Zip
   "$SEVENZIP" x -y -bd -o"$WORK/app" "$ZIP" > /dev/null
 else
   echo "FAIL: neither unzip nor 7z to open $ZIP" >&2; exit 1
+fi
+echo "Opened $ZIP with $OPENER"
+if [[ "$OPENER" == 7-Zip ]] && ! command -v cygpath > /dev/null; then
+  # The Linux ZIP stores the launchers' executable bit; not every 7-Zip build restores it.
+  bad="$(find "$WORK/app" -name '*.sh' ! -perm -u+x | head -n 1)"
+  [[ -z "$bad" ]] || { echo "FAIL: 7-Zip lost the executable bit of $bad; install unzip" >&2; exit 1; }
 fi
 
 JAR="$(find "$WORK/app" -maxdepth 2 -name insilicoPCR.jar | head -n 1)"

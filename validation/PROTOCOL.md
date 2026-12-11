@@ -235,11 +235,14 @@ is decided afterwards, apart from this record.
   - **No pass mark**: the numbers are reported and the maintainer decides. One rule: **a rework that adds a wrong
     call on a judge part is not adopted as it is.** The design of a rework is not changed on the numbers of a
     judge part; a design changed after its run is judged on other data.
-- **2026-12-08, the addition above made exact, after two reviews by readers and before any run.** No version of the
-  program has been run on any mixture of `shares_2026` or any read of `simulated_2026`. The maintainer's answers to
-  the first review are of 2026-12-07, to the second of 2026-12-08. Where these points and the addition above differ,
-  these hold; in particular they replace its sentences on what was run (its first point), on the primer files
-  ("Settings"), on the calls (what counts as reported, withheld or a wrong call) and on the one rule.
+- **2026-12-08, the addition above made exact, after two reviews by readers and before any run** (revised on
+  2026-12-11 after a third review, still before any run). No version of the program has been run on any mixture of
+  `shares_2026` or any read of `simulated_2026`. The maintainer's answers to the first review are of 2026-12-07, to
+  the second of 2026-12-08, to the third of 2026-12-11. Where these points and the addition above differ, these hold;
+  in particular they replace its sentences on what was run (its lead paragraph, and the first sentence of "What was
+  seen before"; the judge half of `extension_ecoli94` is still reported apart from the unseen judge parts), on the
+  primer files ("Settings"), on the share (units without counts are now kept), on the calls (what counts as reported,
+  withheld or a wrong call, now for parts A, B and C) and on the one rule.
   - **Dates.** The plan was approved, and series D answered, on **2026-12-06**, not 2026-12-07 as the addition above
     says; the answer on the *Brucella* pairs is of 2026-12-07.
   - **What the program has been run on.** Release 3.0.0 has run each *E. coli* read set of set E whole, and its SKESA
@@ -269,12 +272,13 @@ is decided afterwards, apart from this record.
     split by genome alone, every design in both parts, not by genome and insertion size; 10 samples a part in B and 20
     in C (simulated), not about 60 and 80.
   - **Primer files**, each assay with `size=` its product: `partR/shares_2026/primers_ecoli.fasta` (sha256
-    `4158116d…`) and `primers_brucella.fasta` (`92708a4d…`; the published 93, 75, 147 and 102 bp), not those of
-    `mixtures_2026`; `partR/simulated_2026/primers_settle.fasta` (`fc8c2a3f…`) and `primers_judge.fasta`
+    `4158116d…`, the same file as that of `mixtures_2026`) and `primers_brucella.fasta` (`92708a4d…`: the oligos of
+    `mixtures_2026` with `size=` the published 93, 75, 147 and 102 bp); `partR/simulated_2026/primers_settle.fasta` (`fc8c2a3f…`) and `primers_judge.fasta`
     (`932156c1…`; the designed native sizes); for `extension_ecoli94`, the `primers.fasta` that
     `level2/ecoli_beghain2018/build.py` writes (`70caa272…`). The truth: `truth.tsv` for part A, `truth_design.tsv`
     and `design.tsv` for parts B and C, with `holders.tsv` and `products.tsv` (the read pairs of each sample that hold
-    each product, and where each product lies). The share of part A is the share of read pairs (`truth.tsv`, as the plan
+    each product, and where each product lies; a product with no row in `holders.tsv`, in a genome that lacks it, has
+    0 pairs). The share of part A is the share of read pairs (`truth.tsv`, as the plan
     says); the share of bases and the share of the locus's coverage that the genome sizes give (`bases.tsv`) are
     reported beside it.
   - **Judge runs.** Before any judge run, the maintainer declares in a commit the final build (the sha256 of its Linux
@@ -286,14 +290,23 @@ is decided afterwards, apart from this record.
     fails on (out of memory included) is reported as failed, without an answer. Any other run made on a judge part is
     recorded. **Once run, a judge part becomes settle data.**
   - **The unit** is an assay and a product size: a product matches a truth when its size is within 10 bp of the
-    designed size (simulated) or of the product in the strain's assembly (real). The 150-bp chance product of
-    `L1000c` is a unit of its own, at a true share of 100% in every sample of part C and 0 in part B. Every unit is
-    scored the same way, `L1000c`'s 1,000-bp product included.
+    designed size (simulated) or of the product in the strain's assembly (real). In part A every strain that holds a
+    product has it in its assembly at the declared `size=` (the runs on the assemblies), so the declared size is the
+    unit's, for `neither` units too. The 150-bp chance product of `L1000c` is a unit of its own, at a true share of
+    100% in every sample of part C and 0 in part B. Every unit is scored the same way, `L1000c`'s 1,000-bp product
+    included. Products of one assay in one sample at a size the sample does not hold are one unit where their sizes,
+    in either build, are within 10 bp of each other. For `extension_ecoli94` (maintainer's answer of 2026-12-11) the
+    truth is the bench, as in its level 2 record: a unit is an assay at its bench size, and a product reported where
+    the bench is negative is a wrong call, except one the strain's SKESA assembly also holds (3.0.0 calls it from the
+    assembly), which is listed with cause `truth` and does not count for the rule.
   - **The reported share** of a unit is read from `report.tsv`: the row of `Pairing` `designed` whose size matches,
     with `ProbeDetected` `yes` (or no probe); if several such rows carry counts, the one with the most
     `ReadsSupporting`. `ReadsSupporting` 0 of `ReadsInformative` N > 0 is a share of 0 ("0 of N"). A unit without
     counts (an extended product carries none) is counted and reported at each true share, not dropped; its support is
-    what the build reports for it (for 3.1.2, the reads named in `ContigDescription`), given apart.
+    what the build reports for it (for 3.1.2, the reads named in `ContigDescription`), given apart. A unit with no row
+    has no reported share: it is counted beside the spread at each true share, never entered as 0. `ReadsSupporting`
+    counts reads or read pairs (a pair whose mates hold the product together counts once), the truth read pairs: the
+    two are near, not the same.
   - **The share of part B** (maintainer's answer of 2026-12-08): the reported share of each version of the four
     `V_` assays is compared with the share among the read pairs of the sample that hold a version of that assay
     whole (`simulated_2026/holders.tsv`), not only with the design share, which is reported beside it: few pairs hold
@@ -301,29 +314,40 @@ is decided afterwards, apart from this record.
     version, the held share is undefined and only the design share is given. Every other unit of part B, and
     whether a unit is present at all, follows the design: a version is present in every sample whose design share
     for it is above 0, so reporting it there is never a wrong call. The 350 and 1,150-bp versions are held whole by
-    no read pair in any sample: they are scored for whether they are reported and for their "0 of N", not for the
-    accuracy of a share. In the judge part, from 1 to 10% no read pair even spans the 90 or the 200-bp version.
-  - **Reported, withheld.** The `calls` of `results.json` answer for an assay at its declared size only (a product of
-    another size is `unexpected`, `Positive` null), so a unit is read from the products: it is **reported** when a row
-    of `report.tsv` of the assay's designed pair, at the unit's size, counts as `samples.tsv` `Detected` counts a
-    product (its probe detects it or the assay has none, `Minority` not `yes`, no `ThreePrimePenalty`); **withheld**
-    when its only such rows are minority products, or when `fastq_diagnostics.tsv` gives the assay a product of that
-    size as not reported (`WEAK_READ_SUPPORT`, `EXTENSION_NOT_SUPPORTED_BY_PAIRS`,
-    `EXTENSION_THROUGH_UNRESOLVED_REPEAT`, the size read from `ReadDetail`), or when `ReadDetail` names a product of
-    that size as not reported whatever the assay's status (the scoring script, frozen with the final build, reads
-    `ReadDetail` of both builds and is tested on settle runs of both); otherwise it is **not seen**, and for the
-    declared size the call's group says which (`undetermined`, `negative`). For the declared size, the record also
-    checks that the products and the call agree.
+    no read pair in any sample: they are scored for whether they are reported, and for their "0 of N" where the build
+    gives one, not for the accuracy of a share. Release 3.1.2 gives none: the "other version" it counts is the
+    product with or without its probe's site, at the same size, and these assays have no probe. In the judge part, from 1 to 10% no read pair even spans the 90 or the 200-bp version.
+  - **Reported, withheld** (parts A, B and C). The `calls` of `results.json` answer for an assay at its declared size
+    only (a product of another size is `unexpected`, `Positive` null), so a unit is read from the products: it is
+    **reported** when a row of `report.tsv` of the assay's designed pair, at the unit's size, counts as `samples.tsv`
+    `Detected` counts a product (its probe detects it or the assay has none, `Minority` not `yes`, no
+    `ThreePrimePenalty`; this list governs, and a final build that changes what these columns mean declares the
+    mapping in the commit of its judge runs); **withheld** when its only such rows are minority products, or when
+    `fastq_diagnostics.tsv` gives the assay a product of that size as not reported (`WEAK_READ_SUPPORT`,
+    `EXTENSION_NOT_SUPPORTED_BY_PAIRS`, `EXTENSION_THROUGH_UNRESOLVED_REPEAT`, the size read from `ReadDetail`), or
+    when `ReadDetail` names a product of that size as not reported in any words, "too few to report" included, whatever
+    the assay's status (the scoring script, frozen with the final build, reads `ReadDetail` of both builds and is
+    tested on settle runs of both); **withheld (3')** when its only such rows carry `ThreePrimePenalty`; **probe not
+    detected** when its only such rows have `ProbeDetected` `no`; otherwise it is **not seen**, and for the declared
+    size the call's `Group`, whatever it is, says which. A sample that a build fails on gives it no unit at all. For
+    the declared size, the record also checks that the products and the call agree.
   - **A wrong call** is a unit reported in a sample whose true share for it, by the design, is 0: a product of the
     designed pair that counts, at a size the sample does not hold, is one. Products of one primer alone (`Pairing`
     `one-primer`) or of two assays (`two-assays`), products the probe does not detect, and withheld units, at true share
     0, are listed apart. **"Adds a wrong call"** means a unit that the final build, in its declared default mode, calls
     wrongly and release 3.1.2, at its defaults, does not, on any judge part of A, B or C, whatever its cause; every such
-    unit counts. The other modes are reported, not ruled on. The true products the final build loses against 3.1.2 are
+    unit counts, in a sample 3.1.2 fails on too; a sample the final build fails on is reported as failed. The other
+    modes are reported, not ruled on. The true products the final build loses against 3.1.2 are
     reported beside the wrong calls. The purity check of part A covers only the products a pair is about, so the wrong
     calls on units whose product neither strain holds (`neither`) are also given apart. One such unit is known
     beforehand to hold reads of its product: B02-D010, BM_10 (2 read pairs of the major, SRR3096426;
-    `purity_third_B.tsv` and `shares_2026/SOURCE.md`). It is left out of the rule and of the tables, and listed.
+    `purity_third_B.tsv` and `shares_2026/SOURCE.md`). It is left out of the rule and of the tables, and listed. Two
+    `neither` units of set E are known beforehand as near-calls of a strain's own reads (the level 2 record of
+    2026-12-02), and stay in the rule (maintainer's answer of 2026-12-11): E12, *yjaA* (the major IAI17's reads extend
+    to a product of 2,918 bp, withheld for a repeat; its assembly has no accepted forward site) and E04, *chuA* (the
+    minor NILS11's reads hold the 288-bp product whole in 3 reads, withheld for want of read pairs; its assembly's
+    sites fail the Tm). By the program's rules neither is a product, so reporting one is a wrong call; the record also
+    shows them apart.
   - **Approved by the maintainer on 2026-12-07, beyond the plan**: the extension modes also on series T of part A; a
     product at a size the sample does not hold as a wrong call; the 10th and 90th centiles (nearest rank), and results
     by species; the true products lost against 3.1.2; the set E judge numbers without the five pairs above.

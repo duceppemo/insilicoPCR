@@ -80,7 +80,9 @@ BM_10; ERR2993133: BA), and one filed under *B. melitensis* that BrucellaID call
 In `candidates_B.tsv`, `read_length` is ENA's mean and `depth` is over the assembly's length (over 3.3 Mb for a run
 never assembled); in `sources.tsv`, `read_length` is the longest of the first 10,000 reads, which sets the cut.
 ENA lists some read sets twice, under an ERR and an SRR accession (four of the read sets used have such a twin:
-ERR2993141, ERR2993149, ERR2993136, ERR2993139); no twin of a used read set is used. The *B. abortus* majors of
+ERR2993141, ERR2993149, ERR2993136, ERR2993139); no twin of a used read set is used. The scripts do not look for
+twins: none was tried because the ERR accession of each comes first in the order and the choice stopped before the
+SRR one (the twin of ERR2993133, refused for BA reads, is SRR4436577, never reached). The *B. abortus* majors of
 B02 and B07 (judge), SRR3096426 and SRR3096433, are two isolates of one study, place and year (ENA samples
 B11-0249 and B11-0256, Wyoming, 2010), with assemblies of the same length; Mash (1,000 hashes) finds no distance
 between them, nor between them and the settle major of B06 (SRR3096418, B11-0147, 2006), as *B. abortus* varies
@@ -93,7 +95,7 @@ was fixed before any pair was made.
 **The missing pair** (maintainer's answer of 2026-12-07: keep 7 pairs). The judge part has no *B. suis* in
 *B. melitensis* pair: four *B. suis* read sets hold 1,000,000 read pairs, three are used, and the fourth
 (SRR5207335) holds one read pair of the *B. melitensis* product. The other eight *B. suis* sets
-(73 to 99x) have 400,000 to 545,000 pairs.
+(73 to 99x) have 399,795 to 545,287 pairs.
 
 **The third species** (`purity_third_B.tsv`, for the record, not a rule). Rule (b) looks only at the products a pair
 is about. Each read set of a pair was also checked, the same way, for the product of the species neither strain
@@ -147,7 +149,9 @@ sum of the two. The genomes of a pair differ by up to 8% (E08), and the reads of
 differ by up to 2 points in set E (E08) and 3.3 in set B (B03 at 50%: 46.7%). `bases.tsv` gives the share of the
 depth of every sample (`depth_share_minor`), and the record reports it beside the share scored.
 
-**Shares of bases** (`bases.tsv`, written by the build). Where the reads of a pair were trimmed to
+**Shares of bases** (`bases.tsv`, written by the build; the column `depth_share_minor` was added after the logged
+build, by the same `build.py` with that column, the mixtures unchanged, and every row was recomputed from the bases and
+the genome sizes in review). Where the reads of a pair were trimmed to
 uneven lengths, a share of read pairs is not a share of bases. The build counts the bases from each strain in every
 sample, the minor's share of them and the minor's depth; the record can give the share against either. In set E
 (reads of one length) the two agree. In set B, at 10% of read pairs the minor has 8.9 to 10.5% of the bases (B03
@@ -161,6 +165,8 @@ lowest, B04 highest), and series D's minor, planned at 30x from the cut, has 25.
 - The purity check covers the products a pair is about. A unit whose product neither strain holds (`neither`) was
   checked only in set B (above); in set E it was not, and libraries of that study bleed into each other (160 of 344
   checks). A product reported for such a unit may come from such reads: the protocol has those units' numbers
-  given apart.
+  given apart. Two such units of the judge part are known to be near-calls of a strain's own reads, not of bleed:
+  E12, *yjaA* (IAI17's reads extend to 2,918 bp) and E04, *chuA* (NILS11's reads hold the 288-bp product in 3 reads);
+  by the program's rules neither is a product, and both stay scored (protocol, revised 2026-12-11).
 - The strains were chosen partly on runs of insilicoPCR on their assemblies (above).
 - Seven *Brucella* pairs, three in the judge part, and one assay a species: few units carry each line of a table.

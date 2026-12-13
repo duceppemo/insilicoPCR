@@ -22,14 +22,17 @@ import java.util.TreeSet;
  *       {@link #MIN_VERSION_SHARE} or more of the product's informative read pairs, show alike are a version of the
  *       locus that no product shows (another strain's site that the rules refuse): the read stays in the product's
  *       informative reads, against it;</li>
+ *   <li>so are bases nearer such a version's than the product's at the site: bases that show more than half of the
+ *       version's differences there (that version's read, with a sequencing error of its own at the site);</li>
  *   <li>bases fewer show are sequencing errors: the read holds the product, and counts for it, unless it differs
  *       from the product in more places than {@link #maxErrors} (a read of another version, or another locus, that
  *       the primer's flank lets through).</li>
  * </ul>
  *
  * <p>A site's bases are judged whole, not base by base: reads with many errors (the settle samples' reads differed
- * from their product in up to 1 base in 6) share one wrong base by chance, and seldom all of a site's. A difference
- * elsewhere in the product refuses no site, and a read that holds the product shows such differences too.
+ * from their product in up to 1 base in 6) share one wrong base by chance, and seldom all of a site's, or most of
+ * them. A difference elsewhere in the product refuses no site, and a read that holds the product shows such
+ * differences too.
  * Differences are placed on the product as its forward primer reads it, so that a read from either end shows one
  * difference at one place; an indel is placed as far towards the forward primer as it goes.</p>
  */
@@ -97,10 +100,10 @@ final class ReadVersions {
         int n = versions.size();
         List<Map<String, Read>> aligned = new ArrayList<>(n);
         // How many read pairs show each site's bases, of each product.
-        List<Map<List<Object>, Integer>> shown = new ArrayList<>(n);
+        List<Map<SiteBases, Integer>> shown = new ArrayList<>(n);
         for (Version version : versions) {
             Map<String, Read> byFragment = new HashMap<>();
-            Map<List<Object>, Integer> counts = new HashMap<>();
+            Map<SiteBases, Integer> counts = new HashMap<>();
             if (version.amplicon() != null) {
                 version.unheld().forEach((fragment, segments) -> {
                     if (!holders.contains(fragment)) {
@@ -144,9 +147,14 @@ final class ReadVersions {
             Read read = aligned.get(best).get(fragment);
             int versionReads = Math.max(MIN_VERSION_READS,
                     (int) Math.ceil(MIN_VERSION_SHARE * version.informative()));
-            Map<List<Object>, Integer> counts = shown.get(best);
+            List<SiteBases> shownByVersions = new ArrayList<>();
+            shown.get(best).forEach((site, count) -> {
+                if (count >= versionReads) {
+                    shownByVersions.add(site);
+                }
+            });
             boolean errorsOnly = read.aligned().differences().size() <= maxErrors(version.amplicon().length())
-                    && read.sites().stream().allMatch(site -> counts.get(site) < versionReads);
+                    && read.sites().stream().noneMatch(site -> shownByVersions.stream().anyMatch(site::nearer));
             if (errorsOnly) {
                 assigned.get(best).add(fragment);
             }
@@ -156,9 +164,22 @@ final class ReadVersions {
 
     /**
      * A read pair aligned to a product: its read that aligns at the least cost, and that read's bases at each site
-     * that could refuse it where they differ from the product's, each as (the site, its differences there).
+     * that could refuse it where they differ from the product's.
      */
-    private record Read(Aligned aligned, List<List<Object>> sites) {
+    private record Read(Aligned aligned, List<SiteBases> sites) {
+    }
+
+    /** A read's bases at a site where they differ from the product's: its differences there, never none. */
+    private record SiteBases(Span site, Set<String> differences) {
+
+        /** Whether these bases are {@code version}'s, or nearer them than the product's at the same site. */
+        boolean nearer(SiteBases version) {
+            if (!site.equals(version.site)) {
+                return false;
+            }
+            long shared = differences.stream().filter(version.differences::contains).count();
+            return 2 * shared > version.differences.size();
+        }
     }
 
     /** Of a read pair's reads, the one that aligns to the product at the least cost; {@code null} for none. */
@@ -178,12 +199,12 @@ final class ReadVersions {
         int length = version.amplicon().length();
         // The far primer's site: of a read from the forward primer, the reverse primer's; and the probe's.
         Span far = forward ? new Span(length - version.reverse(), length) : new Span(0, version.forward());
-        List<List<Object>> sites = new ArrayList<>(2);
+        List<SiteBases> sites = new ArrayList<>(2);
         for (Span span : version.probe() == null ? List.of(far) : List.of(far, version.probe())) {
             Set<String> there = new TreeSet<>();
             best.differences().stream().filter(span::holds).forEach(d -> there.add(d.position() + d.change()));
             if (!there.isEmpty()) {
-                sites.add(List.of(span, there));
+                sites.add(new SiteBases(span, there));
             }
         }
         return new Read(best, sites);

@@ -483,11 +483,12 @@ holds read about 14 points low (*Brucella* read sets of the validation, 2026-12-
 no product of the assay is now aligned, from its primer, to each product of the assay, and judged against the one
 it matches best by its bases at the sites that could refuse it: the far primer's and the probe's. Bases at a site
 that 2 read pairs or more, and 1% of the informative read pairs or more, show alike are a version of the locus that
-no product shows (another strain's site that the rules refuse): its reads stay informative, against the product.
-Bases fewer show are sequencing errors, and the read holds the product and counts in `ReadsSupporting`, unless it
-differs from the product in more than 1 base in 10 (3 bases at the least): such a read is of another version, or of
-another locus. A site's bases are judged whole: reads with many errors share one wrong base by chance, and seldom a
-whole site's. A difference elsewhere in the product refuses no site and makes no version (a read that holds the
+no product shows (another strain's site that the rules refuse): its reads stay informative, against the product. So
+do a read's bases that show more than half of such a version's differences at the site: that version's read, with an
+error of its own there. Other bases are sequencing errors, and the read holds the product and counts in
+`ReadsSupporting`, unless it differs from the product in more than 1 base in 10 (3 bases at the least): such a read
+is of another version, or of another locus. A site's bases are judged whole: reads with many errors share one wrong
+base by chance, and seldom a whole site's, or most of it. A difference elsewhere in the product refuses no site and makes no version (a read that holds the
 product can show one too); it counts only towards the 1 in 10. The description says how many of the supporting reads
 hold the product with a sequencing error (`…, 3 of them with a sequencing error in the product`). At a low share, one
 read of a real version looks like an error, and counts for the product it is closest to.

@@ -127,6 +127,18 @@ class ReadVersionsTest {
     }
 
     @Test
+    void basesNearerAVersionsThanTheProductsAreThatVersions() {
+        // A version shows 3 bases at the far primer's site (2 read pairs alike). A read with those and an error of
+        // its own there, or with 2 of the 3, is that version's; a read with 1 of the 3 is nearer the product's.
+        String other = substituted(substituted(substituted(PRODUCT, 60, 'G'), 62, 'A'), 65, 'A');
+        String otherWithAnError = substituted(other, 67, 'C');
+        String twoOfThree = substituted(substituted(PRODUCT, 60, 'G'), 62, 'A');
+        String oneOfThree = substituted(PRODUCT, 65, 'A');
+        assertEquals(List.of(Set.of("r5")), ReadVersions.assign(List.of(version(10, Map.of("r1", other, "r2", other,
+                "r3", otherWithAnError, "r4", twoOfThree, "r5", oneOfThree))), Set.of()));
+    }
+
+    @Test
     void aDifferenceOutsideTheSitesRefusesNothing() {
         // Two reads show the same base inside the product, and an error each at the far primer's site.
         String one = substituted(substituted(PRODUCT, 40, 'C'), 65, 'A');

@@ -252,11 +252,24 @@ public final class ReadLevelCaller {
      *                         two sizes held alike, the smaller), and among those the best-matching
      * @param sizes            amplicon sizes observed across the supporting reads
      * @param minSupportFraction share of informative reads required to report the call
+     * @param withErrors       of the supporting reads, those that hold the product but for sequencing errors
+     *                         ({@link ReadVersions}, since 3.2): its far primer's or probe's site refused for a base
+     *                         no other read shows
      */
     public record ReadCall(String assay, int supportingReads, int informativeReads, int elsewhereReads,
-                           ReportRow row, Set<Integer> sizes, double minSupportFraction) {
+                           ReportRow row, Set<Integer> sizes, double minSupportFraction, int withErrors) {
         public ReadCall {
             sizes = Collections.unmodifiableSortedSet(new TreeSet<>(sizes));
+            if (withErrors < 0 || withErrors > supportingReads) {
+                throw new IllegalArgumentException("reads with errors out of range: " + withErrors + " of "
+                        + supportingReads);
+            }
+        }
+
+        /** A call none of whose reads holds the product with an error. */
+        public ReadCall(String assay, int supportingReads, int informativeReads, int elsewhereReads,
+                        ReportRow row, Set<Integer> sizes, double minSupportFraction) {
+            this(assay, supportingReads, informativeReads, elsewhereReads, row, sizes, minSupportFraction, 0);
         }
 
         public double supportFraction() {
@@ -299,7 +312,8 @@ public final class ReadLevelCaller {
         }
 
         public String supportSummary() {
-            return supportingReads + " of " + informativeReads + " informative read(s) (" + share() + ")";
+            return supportingReads + " of " + informativeReads + " informative read(s) (" + share() + ")"
+                    + (withErrors == 0 ? "" : ", " + withErrors + " of them with a sequencing error in the product");
         }
 
         /**
@@ -434,27 +448,20 @@ public final class ReadLevelCaller {
         }
         Map<String, String> readSequences = wanted.isEmpty() ? Map.of() : sequences.fetch(wanted);
 
-        Map<String, List<ReadCall>> calls = new LinkedHashMap<>();
-        rowsByAssay.forEach((assay, rows) -> {
-            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
-                    readSequences, minSupportFraction);
-            List<ReadCall> products = new ArrayList<>();
-            for (List<ReportRow> productRows : ProductSizes.splitBySize(rows)) {
-                products.add(call(assay, productRows, evidence));
-            }
-            calls.put(assay, products);
-        });
+        Map<String, List<Counted>> designedCounts = count(rowsByAssay, reads, groups, readLengths, fragments,
+                readSequences, minSupportFraction);
         // Each product by the reads that hold it without the probe, and those alone.
-        Map<String, List<ReadCall>> lacking = new LinkedHashMap<>();
-        withoutProbe.forEach((assay, rows) -> {
-            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
-                    readSequences, minSupportFraction);
-            List<ReadCall> products = new ArrayList<>();
-            for (List<ReportRow> productRows : ProductSizes.splitBySize(rows)) {
-                products.add(call(assay, productRows, evidence));
-            }
-            lacking.put(assay, products);
-        });
+        Map<String, List<Counted>> lackingCounts = count(withoutProbe, reads, groups, readLengths, fragments,
+                readSequences, minSupportFraction);
+        // The reads at an assay's locus that hold none of its products, each assigned to the one it holds but for
+        // sequencing errors (since 3.2).
+        for (String assay : withProduct) {
+            List<Counted> products = new ArrayList<>(designedCounts.getOrDefault(assay, List.of()));
+            products.addAll(lackingCounts.getOrDefault(assay, List.of()));
+            assignWithErrors(products, groups.get(assay), readSequences, fragments);
+        }
+        Map<String, List<ReadCall>> calls = calls(designedCounts);
+        Map<String, List<ReadCall>> lacking = calls(lackingCounts);
         // Those of them to list: in 2 reads or more, as any product called from reads, and whatever the reads say
         // of the same product with its probe. (Up to 3.0's review the row counted the reads with the probe too,
         // beside the row of that version: 6 reads with the probe and 1 without read "7 of 21, not detected"; and
@@ -590,7 +597,102 @@ public final class ReadLevelCaller {
         return String.format(java.util.Locale.ROOT, "%.1f%%", Math.floor(1000 * fraction) / 10);
     }
 
-    private static ReadCall call(String assay, List<ReportRow> rows, Evidence evidence) {
+    /** Each product of each assay of {@code rowsByAssay}, its reads counted. */
+    private static Map<String, List<Counted>> count(Map<String, List<ReportRow>> rowsByAssay, Hits reads,
+                                                    Map<String, PrimerId.Assay> groups,
+                                                    Map<String, Integer> readLengths, Map<String, String> fragments,
+                                                    Map<String, String> readSequences, double minSupportFraction) {
+        Map<String, List<Counted>> counted = new LinkedHashMap<>();
+        rowsByAssay.forEach((assay, rows) -> {
+            Evidence evidence = new Evidence(pcrPrimerHits(reads, groups.get(assay)), readLengths, fragments,
+                    readSequences, minSupportFraction);
+            List<Counted> products = new ArrayList<>();
+            for (List<ReportRow> productRows : ProductSizes.splitBySize(rows)) {
+                products.add(call(assay, productRows, evidence));
+            }
+            counted.put(assay, products);
+        });
+        return counted;
+    }
+
+    /** The calls of {@code counted}, each with the reads assigned to it. */
+    private static Map<String, List<ReadCall>> calls(Map<String, List<Counted>> counted) {
+        Map<String, List<ReadCall>> calls = new LinkedHashMap<>();
+        counted.forEach((assay, products) -> calls.put(assay, products.stream().map(Counted::call).toList()));
+        return calls;
+    }
+
+    /**
+     * A product of an assay, its reads counted, before the reads that hold it with errors are added
+     * ({@link #assignWithErrors}).
+     *
+     * @param supporting the fragments that hold it whole
+     * @param unheld     the informative fragments that do not, with the primer sites at its locus that make them
+     *                   informative
+     * @param amplicon   its sequence on the representative read, from the forward primer's 5' end to the reverse
+     *                   primer's; {@code null} when the read's sequence is not known
+     */
+    private record Counted(String assay, Set<String> supporting, int informative, int elsewhere,
+                           Map<String, List<Site>> unheld, ReportRow row, Set<Integer> sizes,
+                           double minSupportFraction, String amplicon, Set<String> withErrors) {
+        ReadCall call() {
+            return new ReadCall(assay, supporting.size() + withErrors.size(), informative, elsewhere, row, sizes,
+                    minSupportFraction, withErrors.size());
+        }
+    }
+
+    /**
+     * Adds to each of an assay's {@code products} the informative fragments that hold no product of the assay and
+     * hold this one but for sequencing errors ({@link ReadVersions}).
+     */
+    private static void assignWithErrors(List<Counted> products, PrimerId.Assay group,
+                                         Map<String, String> sequences, Map<String, String> fragments) {
+        if (products.isEmpty() || group == null) {
+            return;
+        }
+        Set<String> holders = new HashSet<>();
+        products.forEach(product -> holders.addAll(product.supporting()));
+        List<ReadVersions.Version> versions = new ArrayList<>();
+        for (Counted product : products) {
+            Map<String, List<ReadVersions.Segment>> unheld = new HashMap<>();
+            product.unheld().forEach((fragment, hits) -> {
+                List<ReadVersions.Segment> segments = new ArrayList<>();
+                for (Site hit : hits) {
+                    String sequence = sequences.get(hit.sequenceId());
+                    if (sequence != null) {
+                        segments.add(segment(sequence, hit, role(hit) == PrimerId.Role.FORWARD));
+                    }
+                }
+                if (!segments.isEmpty()) {
+                    unheld.put(fragment, segments);
+                }
+            });
+            versions.add(new ReadVersions.Version(product.amplicon(), product.informative(), unheld));
+        }
+        List<Set<String>> assigned = ReadVersions.assign(versions, holders);
+        for (int i = 0; i < products.size(); i++) {
+            products.get(i).withErrors().addAll(assigned.get(i));
+        }
+    }
+
+    /** A read's bases from a primer site's 5' end, in the primer's direction, upper case. */
+    private static ReadVersions.Segment segment(String sequence, Site hit, boolean forward) {
+        String bases = hit.plus() ? sequence.substring(hit.fullStart() - 1)
+                : Dna.reverseComplement(sequence.substring(0, hit.fullEnd()));
+        return new ReadVersions.Segment(forward, bases.toUpperCase(Locale.ROOT));
+    }
+
+    /** The product on its representative read, from the forward primer's 5' end to the reverse one's. */
+    private static String amplicon(ReportRow row, Map<String, String> sequences) {
+        String sequence = sequences.get(row.contig());
+        if (sequence == null || row.start() < 1 || row.end() > sequence.length()) {
+            return null;
+        }
+        String bases = sequence.substring(row.start() - 1, row.end()).toUpperCase(Locale.ROOT);
+        return row.strand() == '-' ? Dna.reverseComplement(bases) : bases;
+    }
+
+    private static Counted call(String assay, List<ReportRow> rows, Evidence evidence) {
         // Evidence is counted per fragment: two unmerged mates of one pair are one molecule.
         Set<String> supporting = new HashSet<>();
         Map<Integer, Set<String>> fragmentsBySize = new TreeMap<>();
@@ -612,14 +714,18 @@ public final class ReadLevelCaller {
         // informative by definition.
         Set<String> informative = new HashSet<>(supporting);
         Set<String> elsewhere = new HashSet<>();
+        // The primer sites at the locus of each informative fragment that does not hold the product: both mates'
+        // of a pair, for the reads assigned to it with errors (ReadVersions).
+        Map<String, List<Site>> unheld = new HashMap<>();
         for (Site hit : evidence.primerHits()) {
             String fragment = evidence.fragment(hit.sequenceId());
-            if (informative.contains(fragment)
+            if (supporting.contains(fragment)
                     || containableLength(hit, evidence.readLengths().get(hit.sequenceId())) < shortest) {
                 continue;
             }
             if (atProductLocus(hit, evidence.sequences().get(hit.sequenceId()), shortest, flanks.get(role(hit)))) {
                 informative.add(fragment);
+                unheld.computeIfAbsent(fragment, ignored -> new ArrayList<>()).add(hit);
             } else {
                 elsewhere.add(fragment);
             }
@@ -645,8 +751,8 @@ public final class ReadLevelCaller {
                         .thenComparing(ReportRow::contig)
                         .thenComparing(ReportRow.VARIANT_ORDER))
                 .orElseThrow();
-        return new ReadCall(assay, supporting.size(), informative.size(), elsewhere.size(), best, sizes,
-                evidence.minSupportFraction());
+        return new Counted(assay, supporting, informative.size(), elsewhere.size(), unheld, best, sizes,
+                evidence.minSupportFraction(), amplicon(best, evidence.sequences()), new HashSet<>());
     }
 
     /**

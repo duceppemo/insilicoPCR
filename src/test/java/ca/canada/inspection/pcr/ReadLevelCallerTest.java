@@ -558,6 +558,12 @@ class ReadLevelCallerTest {
 
     private static final String FLANK = "GATTACAGGCTTAACCGGTTAAGCCATGCA";       // 30 bases after the forward primer
     private static final String OTHER = "TTTTCCCCAAAAGGGGTTTTCCCCAAAAGG";       // an unrelated place in the genome
+    /**
+     * The product's 20 bases after {@link #FLANK} on a read are its last ({@code read} pads with C): these 20 put
+     * another sequence there, where its reverse primer would be (a read of the locus that does not hold the product:
+     * far more differences than sequencing errors, since 3.2).
+     */
+    private static final String OTHER_END = "GTGTGTGTGTGTGTGTGTGT";
     private static final PrimerPanel PCR_PRIMERS = PrimerPanel.of(Map.of("assay-F", PRIMER_20, "assay-R", PRIMER_20));
 
     /** A 101-base read: 10 bases, the forward primer at 11-30, then {@code afterPrimer}, then filler. */
@@ -612,7 +618,7 @@ class ReadLevelCallerTest {
     @Test
     void matesWithoutTheProductCountAsOneInformativeFragment() {
         // Two reads hold it; one pair, both mates at the locus, does not: 3 informative molecules, not 4.
-        ReadCall call = callWithOnePairWithoutIt(FLANK, FLANK);
+        ReadCall call = callWithOnePairWithoutIt(FLANK + OTHER_END, FLANK + OTHER_END);
 
         assertEquals(2, call.supportingReads());
         assertEquals(3, call.informativeReads());
@@ -665,11 +671,30 @@ class ReadLevelCallerTest {
         // The same 50 reads at the product's own locus (same bases after the primer) but
         // without the reverse primer: the sample mostly lacks the target, as with a few
         // contaminating reads in a related organism. 2 of 52 is not a call.
-        ReadCall call = callWithOtherReads(50, FLANK);
+        ReadCall call = callWithOtherReads(50, FLANK + OTHER_END);
 
         assertEquals(52, call.informativeReads());
         assertEquals(0, call.elsewhereReads());
         assertTrue(!call.isReportable());
+    }
+
+    @Test
+    void aReadWithASequencingErrorInTheFarPrimersSiteHoldsTheProduct() {
+        // Two reads hold the product; a third holds it but for one base where its reverse primer is, so that the
+        // site is refused (since 3.2: the read is the product's, one base no other read shows).
+        String error = FLANK + "C".repeat(10) + "A" + "C".repeat(9);
+        ReadCall call = callWithOtherReads(1, error);
+        assertEquals(3, call.supportingReads());
+        assertEquals(3, call.informativeReads());
+        assertEquals(1, call.withErrors());
+        assertEquals("3 of 3 informative read(s) (100%), 1 of them with a sequencing error in the product",
+                call.supportSummary());
+
+        // Two reads with that base: another version of the locus, against the product.
+        ReadCall version = callWithOtherReads(2, error);
+        assertEquals(2, version.supportingReads());
+        assertEquals(4, version.informativeReads());
+        assertEquals(0, version.withErrors());
     }
 
     @Test
@@ -838,7 +863,8 @@ class ReadLevelCallerTest {
     @Test
     void productsOfDifferentSizesAreCalledOnTheirOwnSupport() {
         // Six reads hold the 70 bp target. Two reads from another place where both primers
-        // land give a 40 bp product; eight more reads cover that place without holding it.
+        // land give a 40 bp product; eight more reads cover that place without holding it: 2 bases of the 40 differ
+        // in them all (a version of that place, since 3.2: not sequencing errors).
         Sample reads = reads();
         Map<String, Integer> lengths = new HashMap<>();
         Map<String, String> sequences = new HashMap<>();
@@ -851,7 +877,8 @@ class ReadLevelCallerTest {
             } else if (i <= 8) {
                 reads.hits().add("assay-R", TestHits.minusHit("assay-R", read, 31));
             }
-            sequences.put(read, read(i <= 6 ? FLANK : OTHER));
+            sequences.put(read, read(i <= 6 ? FLANK : i <= 8 ? OTHER : OTHER.substring(0, 14) + "CA"
+                    + OTHER.substring(16)));
         }
 
         List<ReadCall> products = ReadLevelCaller.evaluate(reads.getName(), reads.hits(), lengths, Map.of(), PCR_PRIMERS, DEFAULTS,

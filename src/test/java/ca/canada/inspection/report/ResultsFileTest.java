@@ -49,7 +49,7 @@ class ResultsFileTest {
         // A column added to a report is a decision for the document too: text, unless it is said here to be else.
         Set<String> text = Set.of("Sample", "Assay", "GenomeLocation", "Contig", "ContigDescription", "ForwardPrimer",
                 "ReversePrimer", "Strand", "Probe", "ProbeLocation", "Pairing", "Source", "SizeCheck", "Status", "Input",
-                "Reason", "Oligo", "BestSite", "Assembly", "ReadDetail", "AssemblyDetail");
+                "Reason", "Oligo", "BestSite", "Assembly", "ReadDetail", "AssemblyDetail", "ReadsCountedOn");
         List<String> columns = new ArrayList<>(ConsolidatedReport.COLUMNS);
         for (String header : List.of(SamplesReport.HEADER, NoProductReport.HEADER, FastqDiagnosticsReport.HEADER)) {
             columns.addAll(List.of(header.split("\t")));

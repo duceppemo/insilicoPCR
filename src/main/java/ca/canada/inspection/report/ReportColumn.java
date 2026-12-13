@@ -89,7 +89,16 @@ public enum ReportColumn {
      * since 3.1), the 3' penalty of that site (the higher of two): the Tm allows the product, the 3' rule alone
      * refuses it. Listed, it does not make its assay positive. Empty otherwise.
      */
-    THREE_PRIME_PENALTY("ThreePrimePenalty", row -> row.threePrime() ? String.valueOf(row.threePrimePenalty()) : "");
+    THREE_PRIME_PENALTY("ThreePrimePenalty", row -> row.threePrime() ? String.valueOf(row.threePrimePenalty()) : ""),
+    /**
+     * What {@code ReadsSupporting} and {@code ReadsInformative} were counted on (since 3.2): {@code product} when
+     * they count the reads that hold the whole product, or could have (it is no longer than the reads). Empty for a
+     * product without counts. Placed last, so that no column of 3.1 moves.
+     */
+    READS_COUNTED_ON("ReadsCountedOn", row -> row.readSupport() == null ? "" : ReportColumn.COUNTED_ON_PRODUCT);
+
+    /** {@link #READS_COUNTED_ON} for counts of reads that hold the whole product. */
+    public static final String COUNTED_ON_PRODUCT = "product";
 
     /** Whether the row's probe has a site in the product, accepted or not. */
     private static boolean located(ReportRow row) {

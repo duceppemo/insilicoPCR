@@ -908,7 +908,7 @@ class EndToEndTest {
                 Files.readString(output.resolve("results.json")));
         assertEquals(List.of("schema", "run", "samples", "calls", "products", "no_product", "fastq_diagnostics"),
                 List.copyOf(results.keySet()));
-        assertEquals("insilicoPCR/results/1", results.get("schema"));
+        assertEquals("insilicoPCR/results/2", results.get("schema"));
         Map<String, Object> run = (Map<String, Object>) results.get("run");
         assertEquals(ca.canada.inspection.util.Version.VERSION, run.get("version"));
         assertTrue(String.valueOf(run.get("date")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"),

@@ -27,8 +27,12 @@ import java.util.TreeSet;
  * removed or given another meaning changes it.</p>
  */
 public final class ResultsFile {
-    /** The layout of the document: its name and its number. */
-    public static final String SCHEMA = "insilicoPCR/results/1";
+    /**
+     * The layout of the document: its name and its number. 2 (3.2): {@code ReadsSupporting} also counts the reads
+     * that hold the product but for sequencing errors, and {@code ReadsCountedOn} says what the counts were counted
+     * on; 1 (3.0).
+     */
+    public static final String SCHEMA = "insilicoPCR/results/2";
 
     private ResultsFile() {
     }

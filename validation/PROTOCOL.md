@@ -372,28 +372,42 @@ is decided afterwards, apart from this record.
     product at a size the sample does not hold as a wrong call; the 10th and 90th centiles (nearest rank), and results
     by species; the true products lost against 3.1.2; the set E judge numbers without the five pairs above.
 - **2026-12-12, the rework of reads and how its default is chosen, fixed before any rework code.** The maintainer
-  approved on 2026-12-12 the plan of the rework (decision 5 of 2026-12-05), taking its recommendation on each of its
-  five questions. Release 3.1.2 has run the settle parts, and only them
+  approved on 2026-12-12 the plan of the rework (decisions 5 and 6 of 2026-12-05: the share of a product in reads,
+  the extension of reads and its default), with its recommendation taken on each of five questions: (1) what the
+  share is: the share of the reads at the primer sites, not of the sample; (2) the columns: `ReadsSupporting` and
+  `ReadsInformative` for every product, with a column saying where the counts come from; (3) the modes compared:
+  the five below; (4) run time: a default may run up to 50% longer than 3.1.2's; (5) the final build: release 3.2.0,
+  with the removal of the three-prime call. Of the read data of part R, release 3.1.2 has run the settle parts only
   ([`results/2026-12-12_v3.1.2_partR_settle_baseline`](results/2026-12-12_v3.1.2_partR_settle_baseline/README.md));
-  no build has run a judge part. Where these points and the additions above differ, these hold.
+  no build has run a judge part. Where these points and the additions above differ, these hold. Below, part C means
+  both its simulated half (`simulated_2026`) and its real half (`extension_ecoli94`), as in the additions above, and
+  the settle runs are those `run_settle.sh` names `A_E`, `A_B`, `S_B`, `S_C` and `ext94` (series T of part A is
+  within `A_E` and `A_B`).
   - **The scoring script**, [`partR/score_reads.py`](partR/score_reads.py), is frozen by this commit, before any
     rework code, with the scripts that make the settle inputs and runs (`partR/settle_inputs.py`,
-    `partR/run_settle.sh`). A later fix to it is dated in the record of the run it first scores, and every settle run
-    is scored again with it.
-  - **The share** (maintainer, 2026-12-12) is the share of the reads that carry an assay's primer at the product's
-    locus, not of the sample: a strain that lacks the locus is not in it. The report and the wiki say so.
-    `ReadsSupporting` and `ReadsInformative` carry it for every product (from the whole product, or from its primer
-    ends for a product longer than a read), with a new column for which; the declaration commit gives the mapping of
-    every column whose meaning changes, as above, and the scoring script follows it.
-  - **The modes compared** (maintainer, 2026-12-12): `off`, `unreported`, `target`, a new mode (named `leftover` in
-    the plan) that also extends an assay's primer reads that no product explains (reads at another locus, or of
-    another version), and that mode joined with `target`. Each build of the rework that proposes a default runs every
-    mode on every settle part (A, B, C and `extension_ecoli94`), with `run_settle.sh`.
-  - **The default** is chosen on the settle runs, in this order: (1) no wrong call that 3.1.2 at its defaults does
-    not make, on any settle part; (2) of those, the fewest unexplained units, summed over parts A, B and C; (3) then
-    the fewest true products lost against 3.1.2; (4) then the shortest run, if the others are within 10% of it. A
-    mode whose runs take more than 50% longer than 3.1.2's at its defaults, summed over the same settle parts, is made
-    the default only on the maintainer's word (maintainer, 2026-12-12).
-  - **The final build** (maintainer, 2026-12-12) is release 3.2.0, which also removes the three-prime call (shipped
-    off by default, flag line 0, since 3.1.1); the class `withheld (3')` then has no unit. It is declared and judged as
-    the addition of 2026-12-08 says; the judge runs and the rule are unchanged.
+    `partR/run_settle.sh`). A fix to it before the declaration commit is dated in the record of the run it first
+    scores, and every settle run is scored again with it; after the declaration commit it is not changed.
+  - **The share** is the share of the reads that carry an assay's primer at the product's locus, not of the
+    sample: a strain that lacks the locus is not in it. The report and the wiki say so. `ReadsSupporting` and
+    `ReadsInformative` carry it for every product (from the whole product, or from its primer ends for a product
+    longer than a read), with a new column for which; the declaration commit gives the mapping of every column whose
+    meaning changes, as above, and the scoring script follows it. The reported share is still compared with the truth
+    of the additions above (`truth.tsv`, the read pairs of the sample); where a strain lacks the locus, the two differ
+    by design, and the record says so.
+  - **The modes compared**: `off` (for reference), `unreported` (3.1.2's default), `target`, a new mode (named
+    `leftover` in the plan) that also extends an assay's primer reads that no product explains (reads at another
+    locus, or of another version), and that mode joined with `target`. The new mode is the one the addition of
+    2026-12-07 names "only products counted by the share stop extension", made exact: a product stops extension only
+    for the reads assigned to it. Each build of the rework that proposes a default runs every mode on every settle run
+    named above, with `run_settle.sh` (8 threads, `nice -n 10`, one run at a time, on the machine of the 3.1.2
+    baseline).
+  - **The default** is chosen on those runs, against 3.1.2 at its defaults on the same samples, in this order:
+    (1) no wrong call that 3.1.2 does not make, and no unit left unexplained that 3.1.2 reports or explains, on any
+    settle run (the judge rule, applied to the settle parts; wrong calls with cause `truth` do not count); (2) of the
+    modes that pass (1), the fewest unexplained units, summed over parts A, B and C; (3) then the fewest true products
+    lost against 3.1.2; (4) then the shortest run time, the seconds of each run's `log.txt` summed over the five
+    settle runs. A mode whose summed time is more than 50% above 3.1.2's is made the default only on the maintainer's
+    word, who then weighs time against units. If no mode passes (1), the record says so and the maintainer decides.
+  - **The final build** is release 3.2.0, which also removes the three-prime call (shipped off by default, flag line
+    0, since 3.1.1); the class `withheld (3')` then has no unit. It is declared and judged as the addition of
+    2026-12-08 says; the judge runs and the rule are unchanged.

@@ -23,16 +23,6 @@ def rows(path):
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def link(folder, source_dir, names):
-    os.makedirs(folder, exist_ok=False)
-    for name in names:
-        source = os.path.join(source_dir, name)
-        if not os.path.isfile(source):
-            sys.exit(f"missing: {source}")
-        os.symlink(source, os.path.join(folder, name))
-    print(folder, len(names), "files")
-
-
 def main(work, shares, sim, ext):
     design_a = rows(os.path.join(HERE, "shares_2026", "design.tsv"))
     design_s = rows(os.path.join(HERE, "simulated_2026", "design.tsv"))
@@ -41,24 +31,35 @@ def main(work, shares, sim, ext):
              | {r["sample"] for r in design_s if r["part"] == "judge"}
              | {r["run"] for r in runs if r["part"] == "judge"})
 
+    folders = {}  # part -> (source folder, sample names)
     for s in ("E", "B"):
         settle = [r for r in design_a if r["set"] == s and r["part"] == "settle"]
-        link(os.path.join(work, "input", "A_" + s), shares,
-             [f"{r['sample']}_{m}.fastq.gz" for r in settle for m in (1, 2)])
-        link(os.path.join(work, "input", "A_" + s + "_T"), shares,
-             [f"{r['sample']}_{m}.fastq.gz" for r in settle if r["series"] == "T" for m in (1, 2)])
+        folders["A_" + s] = (shares, [r["sample"] for r in settle], "_{}")
+        folders["A_" + s + "_T"] = (shares, [r["sample"] for r in settle if r["series"] == "T"], "_{}")
     for s in ("B", "C"):
-        settle = [r["sample"] for r in design_s if r["set"] == s and r["part"] == "settle"]
-        link(os.path.join(work, "input", "S_" + s), sim, [f"{x}_R{m}.fastq.gz" for x in settle for m in (1, 2)])
-    settle = [r["run"] for r in runs if r["part"] == "settle"]
-    link(os.path.join(work, "input", "ext94"), ext, [f"{x}_{m}.fastq.gz" for x in settle for m in (1, 2)])
+        folders["S_" + s] = (sim, [r["sample"] for r in design_s if r["set"] == s and r["part"] == "settle"], "_R{}")
+    folders["ext94"] = (ext, [r["run"] for r in runs if r["part"] == "settle"], "_{}")
 
-    # No judge sample anywhere.
-    for root, _, files in os.walk(os.path.join(work, "input")):
-        for f in files:
-            stem = f.split(".fastq")[0].rsplit("_", 1)[0]
-            if stem in judge:
-                sys.exit(f"judge sample linked: {os.path.join(root, f)}")
+    # Everything is checked before the first link: no judge sample, every file there, no folder made yet.
+    plan = {}
+    for part, (source_dir, samples, mate) in folders.items():
+        assert samples, part
+        leaked = sorted(set(samples) & judge)
+        if leaked:
+            sys.exit(f"judge sample in {part}: {leaked}")
+        names = [f"{x}{mate.format(m)}.fastq.gz" for x in samples for m in (1, 2)]
+        for name in names:
+            if not os.path.isfile(os.path.join(source_dir, name)):
+                sys.exit(f"missing: {os.path.join(source_dir, name)}")
+        folder = os.path.join(work, "input", part)
+        if os.path.exists(folder):
+            sys.exit(f"exists already: {folder}")
+        plan[folder] = (os.path.abspath(source_dir), names)
+    for folder, (source_dir, names) in plan.items():
+        os.makedirs(folder)
+        for name in names:
+            os.symlink(os.path.join(source_dir, name), os.path.join(folder, name))
+        print(folder, len(names), "files")
     print("checked: no judge sample in", os.path.join(work, "input"))
 
 

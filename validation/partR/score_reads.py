@@ -18,6 +18,7 @@ import collections
 import csv
 import json
 import math
+import statistics
 import os
 import re
 import sys
@@ -35,6 +36,10 @@ WITHIN = 10
 WITHHELD_STATUSES = {"WEAK_READ_SUPPORT", "EXTENSION_NOT_SUPPORTED_BY_PAIRS", "EXTENSION_THROUGH_UNRESOLVED_REPEAT"}
 # Units known beforehand (protocol): left out of the rule and the tables, and listed.
 LEFT_OUT = {("B02-D010", "BM_10")}
+# extension_ecoli94: a unit is an assay at its bench size. Where the bench band is not the declared size: IAI42 arpA,
+# a band of about 1.2 kb, an IS1 in the product (Sanger), 1,177 bp from the reads (400 + 768 + 9; the level 2 record
+# of 2026-12-02, its correction 1).
+BENCH_SIZES = {("ERR1949056", "arpA"): 1177}
 # The two near-calls of set E (maintainer's answer of 2026-12-11): pair, assay, size, whose reads ("minor"/"major").
 NEAR_CALLS = [("E12", "yjaA", 2918, "major"), ("E04", "chuA", 288, "minor")]
 
@@ -70,16 +75,16 @@ def sizes_in(text):
 
 
 def withheld_sizes(diagnostic):
-    """Sizes that a diagnostics row gives as a product not reported: every product size of the withheld statuses,
-    and in any status the sizes of a clause saying "not reported" or "too few to report"."""
+    """Sizes that a diagnostics row names as a product not reported, whatever its status: a clause saying "not
+    reported" or "too few to report", and a product of the reads followed by "a read-level call needs" (too few
+    reads: FastqDiagnostics.describe). Not the clauses of a product without its probe's site ("not detected")."""
     if diagnostic is None:
         return []
-    detail = diagnostic["ReadDetail"] or ""
+    clauses = (diagnostic["ReadDetail"] or "").split("; ")
     sizes = []
-    if diagnostic["Status"] in WITHHELD_STATUSES:
-        sizes += sizes_in(detail)
-    for clause in detail.split("; "):
-        if "not reported" in clause or "too few to report" in clause:
+    for i, clause in enumerate(clauses):
+        too_few = i + 1 < len(clauses) and clauses[i + 1].startswith("a read-level call needs")
+        if "not reported" in clause or "too few to report" in clause or too_few:
             sizes += sizes_in(clause)
     return sizes
 
@@ -122,9 +127,25 @@ class Unit:
         self.asm_holds = extra.get("asm_holds", False)  # ext94: the strain's SKESA assembly holds it (3.0.0)
         self.scored = extra.get("scored", True)          # ext94: an assay without a bench result is not scored
         self.from_truth = extra.get("from_truth", True)
+        self.members = extra.get("members")              # a unit at other sizes: the sizes of its cluster
+        self.bench_positive = extra.get("bench_positive", False)  # ext94: other size, the bench positive
+
+    def matches(self, size):
+        """A product size is this unit's: within 10 bp of a truth unit, or one of an other-size unit's sizes."""
+        return size in self.members if self.members is not None else near(size, self.size)
+
+    def near_any(self, size):
+        """For a reason: within 10 bp of the unit's size, or of any size of its cluster."""
+        return any(near(size, m) for m in (self.members or [self.size]))
 
     def key(self):
         return (self.sample, self.assay, self.size)
+
+
+def group_a(design_row):
+    """Set and series; a strain alone (series T at 0 or 100%) is its own group."""
+    alone = design_row["series"] == "T" and design_row["share_minor"] in ("0", "100")
+    return design_row["set"] + "/" + ("alone" if alone else design_row["series"])
 
 
 def truth_a(samples, sizes):
@@ -144,7 +165,7 @@ def truth_a(samples, sizes):
             base_share = by_role(float(b["base_share_minor"]))
             depth_share = by_role(float(b["depth_share_minor"]))
         units.append(Unit("A", row["sample"], row["assay"], sizes[row["assay"]], share, role=role,
-                          group=row["set"] + "/" + row["series"], base_share=base_share, depth_share=depth_share,
+                          group=group_a(design[row["sample"]]), base_share=base_share, depth_share=depth_share,
                           left_out=(row["sample"], row["assay"]) in LEFT_OUT or row["scored"] != "yes"))
     for pair, assay, size, whose in NEAR_CALLS:
         for sample in samples:
@@ -156,7 +177,7 @@ def truth_a(samples, sizes):
                 u.near_call = True
             if not same:
                 units.append(Unit("A", sample, assay, size, 0.0, role="near-call", near_call=True,
-                                  group=d["set"] + "/" + d["series"]))
+                                  group=group_a(d)))
     return units
 
 
@@ -167,6 +188,10 @@ def truth_b_c(part, samples, sizes):
     for row in read_tsv(os.path.join(SIM, "holders.tsv")):
         holders[(row["sample"], row["unit"])][int(row["size"])] = \
             holders[(row["sample"], row["unit"])].get(int(row["size"]), 0) + int(row["pairs_holding"])
+    held_ever = collections.Counter()  # (part, assay, size) -> pairs holding it whole, over the part's samples
+    for (sample, assay), by_size in holders.items():
+        for size, n in by_size.items():
+            held_ever[(design[sample]["part"], assay, size)] += n
     units = []
     for sample in sorted(samples):
         d = design[sample]
@@ -182,6 +207,8 @@ def truth_b_c(part, samples, sizes):
                 native, changed = int(r["native_size"]), int(r["changed_size"])
                 held = holders.get((sample, assay), {})
                 total = held.get(native, 0) + held.get(changed, 0)
+                if not held_ever[(d["part"], assay, changed)]:
+                    total = 0  # protocol: scored for being reported and for "0 of N", not for a share
                 units.append(Unit(part, sample, assay, changed, share, role="changed", group=group,
                                   held_share=100.0 * held.get(changed, 0) / total if total else None))
                 units.append(Unit(part, sample, assay, native, 100.0 - share, role="native", group=group,
@@ -201,7 +228,7 @@ def truth_ext94(samples, sizes):
     for row in read_tsv(os.path.join(BEGHAIN, "truth.tsv")):
         if row["sample"] not in samples:
             continue
-        size = sizes[row["assay"]]
+        size = BENCH_SIZES.get((row["sample"], row["assay"]), sizes[row["assay"]])
         asm = assembly.get((row["sample"], row["assay"]))
         asm_sizes = [int(s) for s in re.findall(r"\d+", asm["sizes"])] if asm else []
         units.append(Unit("ext94", row["sample"], row["assay"], size,
@@ -219,8 +246,11 @@ class Run:
         self.version = results["run"]["version"]
         self.settings = results["run"]["settings"]
         self.primer_file = self.settings["Primer file"]
-        mode = re.search(r"--read-extension (\S+)", " ".join(self._command()))
-        self.mode = mode.group(1) if mode else "default"
+        # The mode the run used, as its settings name it ("unreported: for assays ..."), and whether it was the default.
+        setting = next((v for k, v in self.settings.items() if "--read-extension" in k), "")
+        given = re.search(r"--read-extension[ =](\S+)", " ".join(self._command()))
+        self.mode = setting.split(":")[0].strip() or "?"
+        self.mode_given = given is not None
         self.samples = {s["Sample"]: s for s in results["samples"]}
         self.calls = {(c["Sample"], c["Assay"]): c for c in results["calls"]}
         self.products = collections.defaultdict(list)  # sample -> rows
@@ -261,21 +291,26 @@ def counts(row):
 
 
 def classify(run, unit, declared):
-    """(class, detail) of a unit in a run: reported, withheld, withheld (3'), probe not detected, not seen, failed."""
+    """(class, detail) of a unit in a run: reported, withheld, withheld (3'), probe not detected, not seen, failed.
+
+    A unit with rows of the designed pair at its size is classed by them: a counting row makes it reported;
+    otherwise a minority row withheld, then a row with ThreePrimePenalty withheld (3'), then probe not detected (the
+    protocol does not order rows of mixed kinds at one size; this order is fixed here). A unit without such rows is
+    withheld when fastq_diagnostics names a product of its size as not reported, otherwise not seen."""
     if run.failed(unit.sample):
         return "failed", run.samples.get(unit.sample, {}).get("Reason") or "not in the run"
-    rows = [p for p in run.designed(unit.sample, unit.assay) if near(p["AmpliconSize"], unit.size)]
+    rows = [p for p in run.designed(unit.sample, unit.assay) if unit.matches(p["AmpliconSize"])]
     if any(counts(p) for p in rows):
         return "reported", ",".join(sorted({p["Source"] for p in rows if counts(p)}))
-    if rows and any(p["Minority"] for p in rows):
+    if any(p["Minority"] for p in rows):
         return "withheld", "minority"
-    diagnostic = run.diagnostics.get((unit.sample, unit.assay))
-    if any(near(s, unit.size) for s in withheld_sizes(diagnostic)):
-        return "withheld", diagnostic["Status"]
-    if rows and any(p["ThreePrimePenalty"] is not None for p in rows):
+    if any(p["ThreePrimePenalty"] is not None for p in rows):
         return "withheld (3')", ""
-    if rows and any(p["ProbeDetected"] is False for p in rows):
+    if any(p["ProbeDetected"] is False for p in rows):
         return "probe not detected", ""
+    diagnostic = run.diagnostics.get((unit.sample, unit.assay))
+    if any(unit.matches(s) for s in withheld_sizes(diagnostic)):
+        return "withheld", diagnostic["Status"]
     if declared is not None and near(unit.size, declared):
         call = run.calls.get((unit.sample, unit.assay))
         return "not seen", (call["Group"] + "/" + call["Call"]) if call else "no call"
@@ -285,7 +320,7 @@ def classify(run, unit, declared):
 def reason(run, unit, declared):
     """The build's reason for a unit it does not report, as the protocol lists them; empty for none."""
     reasons = []
-    if any(near(p["AmpliconSize"], unit.size) for p in run.own(unit.sample, unit.assay)):
+    if any(unit.near_any(p["AmpliconSize"]) for p in run.own(unit.sample, unit.assay)):
         reasons.append("report row")
     diagnostic = run.diagnostics.get((unit.sample, unit.assay))
     no_product = run.no_product.get((unit.sample, unit.assay))
@@ -296,7 +331,7 @@ def reason(run, unit, declared):
         reasons.append("no_product")
     if diagnostic:
         detail = diagnostic["ReadDetail"] or ""
-        if any(near(s, unit.size) for s in sizes_in(detail)):
+        if any(unit.near_any(s) for s in sizes_in(detail)):
             reasons.append("ReadDetail names the size")
         elif is_declared and names_declared_in_words(detail):
             reasons.append("ReadDetail names the declared size")
@@ -309,7 +344,7 @@ def share_of(run, unit):
     """(share %, supporting, informative, support text) from the designed row at the unit's size that the probe
     detects (or no probe) with the most ReadsSupporting; share None for a row without counts or no row."""
     rows = [p for p in run.designed(unit.sample, unit.assay)
-            if near(p["AmpliconSize"], unit.size) and p["ProbeDetected"] in (None, True)]
+            if unit.matches(p["AmpliconSize"]) and p["ProbeDetected"] in (None, True)]
     if not rows:
         return None, None, None, "no row"
     counted = [p for p in rows if p["ReadsSupporting"] is not None and p["ReadsInformative"]]
@@ -373,11 +408,13 @@ def build_units(runs):
             if cluster and (s is None or s - cluster[-1] > WITHIN):
                 template = known[(part, sample, assay)] or [u for u in units if u.part == part and u.sample == sample]
                 group = template[0].group if template else ""
-                # ext94: an assay without a bench result in the sample is not scored, at any size
+                # ext94: an assay without a bench result in the sample is not scored, at any size; one the bench
+                # gives positive gives no wrong call at any size (the bench band can be of another size)
                 scored = part != "ext94" or bool(known[(part, sample, assay)])
-                units.append(Unit(part, sample, assay, cluster[0], 0.0, role="other size", group=group,
-                                  scored=scored, from_truth=False,
-                                  left_out=(sample, assay) in LEFT_OUT))
+                bench_positive = part == "ext94" and any(u.true_share > 0 for u in known[(part, sample, assay)])
+                units.append(Unit(part, sample, assay, cluster[0], 0.0, members=set(cluster),
+                                  role="other size" + (f" {cluster[0]}-{cluster[-1]}" if len(cluster) > 1 else ""),
+                                  group=group, scored=scored, from_truth=False, bench_positive=bench_positive))
                 cluster = []
             if s is not None:
                 cluster.append(s)
@@ -395,7 +432,7 @@ def score(runs, units, sizes):
             why = reason(run, u, declared.get(u.assay)) if cls != "reported" else ""
             share, supporting, informative, support = share_of(run, u)
             present = u.true_share > 0
-            wrong = cls == "reported" and not present and u.scored and not u.left_out
+            wrong = cls == "reported" and not present and u.scored and not u.left_out and not u.bench_positive
             ext_truth = wrong and u.part == "ext94" and u.asm_holds  # cause truth, does not count for the rule
             unexplained = (cls not in ("reported", "failed") and (present or u.near_call) and not why
                            and u.scored and not u.left_out)
@@ -407,7 +444,7 @@ def score(runs, units, sizes):
                 "reason": why, "reported_share": share, "supporting": supporting, "informative": informative,
                 "support": support, "wrong_call": wrong and not ext_truth, "wrong_call_truth": ext_truth,
                 "unexplained": unexplained, "near_call": u.near_call, "left_out": u.left_out, "scored": u.scored,
-                "from_truth": u.from_truth,
+                "from_truth": u.from_truth, "bench_positive": u.bench_positive,
             })
     return rows
 
@@ -437,21 +474,30 @@ def agreement(runs, units, sizes):
                 continue
             call = run.calls.get((u.sample, u.assay))
             reported = classify(run, u, declared[u.assay])[0] == "reported"
-            if call is not None and reported != (call["Positive"] is True):
+            if call is None:
+                out.append((run.label, u.sample, u.assay, u.size, reported, "no call", ""))
+            elif reported != (call["Positive"] is True):
                 out.append((run.label, u.sample, u.assay, u.size, reported, call["Group"], call["Call"]))
     return out
 
 
-def compare(rows, new, base):
-    """What NEW adds against BASE on the same units: wrong calls, unexplained units, true products lost."""
+def compare(rows, runs, new, base):
+    """What NEW adds against BASE on the same units: wrong calls, unexplained units, true products lost, and the
+    samples either build failed on (or that one of them lacks)."""
     by = collections.defaultdict(dict)
     for r in rows:
         by[r["run"]][(r["sample"], r["assay"], r["size"])] = r
-    added_wrong, newly_unexplained, lost, failed = [], [], [], []
+    added_wrong, newly_unexplained, lost = [], [], []
+    failed = collections.defaultdict(set)  # sample -> what failed
+    for label, other in ((new, base), (base, new)):
+        for s, info in runs[label].samples.items():
+            if runs[label].failed(s):
+                failed[s].add(f"{label}: {info.get('Reason') or info.get('Status')}")
+        for s in set(runs[other].samples) - set(runs[label].samples):
+            failed[s].add(f"{label}: not in the run")
     for key, n in by[new].items():
         b = by[base].get(key)
         if n["class"] == "failed":
-            failed.append(n)
             continue
         if n["wrong_call"] and not (b and b["wrong_call"]):
             added_wrong.append(n)
@@ -459,14 +505,42 @@ def compare(rows, new, base):
             newly_unexplained.append(n)
         if b and b["class"] == "reported" and n["class"] != "reported" and n["true_share"] > 0 and n["scored"]:
             lost.append(n)
-    return added_wrong, newly_unexplained, lost, failed
+    failed_rows = [{"sample": s, "detail": "; ".join(sorted(why))} for s, why in sorted(failed.items())]
+    return added_wrong, newly_unexplained, lost, failed_rows
+
+
+def totals(runs, rows):
+    """For each build and mode: the rule's numbers summed over its runs, each unit once (series T lies within the
+    whole set), and the seconds of the runs no other run of the build and mode contains."""
+    out = []
+    builds = collections.defaultdict(list)
+    for run in runs:
+        builds[(run.version, run.mode)].append(run)
+    for (version, mode), group in builds.items():
+        labels = {run.label for run in group}
+        units = {}
+        for r in rows:
+            if r["run"] in labels:
+                units.setdefault((r["part"], r["sample"], r["assay"], r["size"]), r)
+        whole = [run for run in group if not any(o is not run and o.part == run.part and set(run.samples) < set(o.samples)
+                                                 for o in group)]
+        seconds = [run.seconds for run in whole]
+        by_part = collections.Counter(r["part"] for r in units.values() if r["unexplained"])
+        out.append({"version": version, "mode": mode, "runs": ", ".join(sorted(r.label for r in whole)),
+                    "parts": ", ".join(sorted({run.part for run in group})),
+                    "wrong": sum(r["wrong_call"] for r in units.values()),
+                    "unexplained": sum(by_part.values()),
+                    "by_part": ", ".join(f"{k} {v}" for k, v in sorted(by_part.items())),
+                    "failed": sum(r["class"] == "failed" for r in units.values()),
+                    "seconds": None if None in seconds else sum(seconds)})
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------- writing
 COLUMNS = ["run", "part", "mode", "version", "sample", "group", "assay", "size", "declared", "role", "true_share",
            "held_share", "base_share", "depth_share", "class", "detail", "reason", "reported_share", "supporting",
            "informative", "support", "wrong_call", "wrong_call_truth", "unexplained", "near_call", "left_out",
-           "scored", "from_truth"]
+           "scored", "from_truth", "bench_positive"]
 
 
 def write_tsv(path, rows, columns):
@@ -498,7 +572,7 @@ def share_table(rows, key, truth="true_share"):
         stats = [sum(diffs) / len(diffs), min(diffs), nearest_rank(diffs, 10), nearest_rank(diffs, 90),
                  max(diffs)] if diffs else [None] * 5
         informative = sorted(r["informative"] for r in with_share)
-        median = informative[len(informative) // 2] if informative else None
+        median = statistics.median(informative) if informative else None
         lines.append("| " + " / ".join(fmt(x) for x in g) + f" | {len(rs)} | {len(with_share)} | {fmt(median)} | {zero} | "
                      f"{no_counts} | {no_row} | " + " | ".join(fmt(x) for x in stats) + " |")
     return lines
@@ -534,12 +608,22 @@ def listing(title, rows, columns):
 
 
 def summary(runs, rows, apart_rows, disagreements, comparisons):
-    out = ["# Part R scoring", "", "| run | part | version | mode | samples | failed | seconds | primer file |",
-           "|---|---|---|---|---|---|---|---|"]
+    out = ["# Part R scoring", "",
+           "| run | part | version | mode | option given | samples | failed | seconds | primer file |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for run in runs:
         failed = sum(run.failed(s) for s in run.samples)
-        out.append(f"| {run.label} | {run.part} | {run.version} | {run.mode} | {len(run.samples)} | {failed} | "
-                   f"{fmt(run.seconds)} | {os.path.basename(run.primer_file)} |")
+        out.append(f"| {run.label} | {run.part} | {run.version} | {run.mode} | {'yes' if run.mode_given else 'no'} | "
+                   f"{len(run.samples)} | {failed} | {fmt(run.seconds) or 'no Done line in log.txt'} | "
+                   f"{os.path.basename(run.primer_file)} |")
+    out += ["", "## Totals by build and mode", "",
+            "Each unit counted once over the runs of a build and mode (wrong calls with cause `truth` not counted); "
+            "seconds summed over the runs that no other run of the same part contains.", "",
+            "| version | mode | parts | runs timed | wrong calls | unexplained | by part | failed units | seconds |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for t in totals(runs, rows):
+        out.append(f"| {t['version']} | {t['mode']} | {t['parts']} | {t['runs']} | {t['wrong']} | {t['unexplained']} | "
+                   f"{t['by_part']} | {t['failed']} | {fmt(t['seconds'])} |")
     out.append("")
     for run in runs:
         rs = [r for r in rows if r["run"] == run.label]
@@ -547,14 +631,17 @@ def summary(runs, rows, apart_rows, disagreements, comparisons):
         if run.part == "A":
             out += ["Share, reported less true (share of read pairs), by set/series/true share:", ""]
             out += share_table(rs, lambda r: (r["group"], r["true_share"])) + [""]
+            out += ["Share, reported less the share of bases (bases.tsv), by set/series/true share:", ""]
+            out += share_table(rs, lambda r: (r["group"], r["true_share"]), truth="base_share") + [""]
             out += ["Share, reported less the share of the depth (bases.tsv), by set/series/true share:", ""]
             out += share_table(rs, lambda r: (r["group"], r["true_share"]), truth="depth_share") + [""]
         if run.part == "B":
-            out += ["Share, reported less held (pairs holding a version whole), by version/design share:", ""]
+            out += ["Share, reported less held (pairs holding a version whole), by assay/version/size/design share "
+                    "(none for an assay whose other version no read pair holds whole):", ""]
             out += share_table([r for r in rs if r["held_share"] is not None],
-                               lambda r: (r["role"], r["true_share"]), truth="held_share") + [""]
-            out += ["Share, reported less design share, by role/design share:", ""]
-            out += share_table(rs, lambda r: (r["role"], r["true_share"])) + [""]
+                               lambda r: (r["assay"], r["role"], r["size"], r["true_share"]), truth="held_share") + [""]
+            out += ["Share, reported less design share, by assay/role/size/design share:", ""]
+            out += share_table(rs, lambda r: (r["assay"], r["role"], r["size"], r["true_share"])) + [""]
         if run.part == "C":
             out += ["Share, reported less true, by profile/role/true share:", ""]
             out += share_table(rs, lambda r: (r["group"], r["role"], r["true_share"])) + [""]
@@ -580,6 +667,8 @@ def summary(runs, rows, apart_rows, disagreements, comparisons):
         if run.part == "ext94":
             out += listing("Units of assays without a bench result in the sample (not scored)",
                            [r for r in rs if not r["scored"]], ["sample", "assay", "size", "class", "detail"])
+            out += listing("Other sizes of an assay the bench gives positive in the sample (no wrong call)",
+                           [r for r in rs if r["bench_positive"]], ["sample", "assay", "size", "class", "detail"])
         out += listing("Left out beforehand", [r for r in rs if r["left_out"]],
                        ["sample", "assay", "size", "class", "detail"])
         out += listing("Products of one primer or of two assays",
@@ -595,7 +684,7 @@ def summary(runs, rows, apart_rows, disagreements, comparisons):
         out += listing("Wrong calls added", added, cols)
         out += listing("Units left unexplained that the base reports or explains", unexplained, cols)
         out += listing("True products lost", lost, cols)
-        out += listing("Samples failed", failed, ["sample", "assay", "detail"])
+        out += listing("Samples failed or missing in either run", failed, ["sample", "detail"])
     return out
 
 
@@ -669,6 +758,22 @@ def self_test():
               "350-base window held by at least 17 read pairs")
     s = share_of(Fake([ext]), Unit("C", "s", "X", 1000, 50.0))
     assert s[0] is None and s[3] == "no counts: extension F 29/150 R 56/150 window>=17 pairs closing 28%", s
+    # a weak read product beside an extension call is withheld; a product without its probe's site is not
+    beside = {"Status": "CALLED_BY_EXTENSION", "ReadDetail": "complete amplicon in 1 of 30 informative read(s) (3%), "
+              "size(s) 288 bp; a read-level call needs at least 2 reads or read pairs and 30% of informative reads; "
+              "reads extended through the reads baited in rounds hold a product of 1000 bp (26 of 28 forward-seeded "
+              "and 24 of 62 reverse-seeded reads)"}
+    assert withheld_sizes(beside) == [288]
+    no_probe = {"Status": "WEAK_READ_SUPPORT", "ReadDetail": weak["ReadDetail"] + "; reads hold a product of 131 bp "
+                "(5 of 5 informative read(s) (100%)), without an accepted site of its probe: not detected"}
+    assert withheld_sizes(no_probe) == [288]
+    assert classify(Fake([row(131, ProbeDetected=False)], [no_probe | {"Sample": "s", "Assay": "X"}]),
+                    Unit("A", "s", "X", 131, 0.0), 288) == ("probe not detected", "")
+    # units at other sizes: a product is the unit's only if its size is in the cluster (none near a truth unit)
+    chained = Unit("A", "s", "X", 200, 0.0, members={200, 209, 218})
+    assert classify(Fake([row(218)]), chained, 288)[0] == "reported"
+    assert classify(Fake([row(227)]), chained, 288)[0] == "not seen"
+    assert BENCH_SIZES[("ERR1949056", "arpA")] == 1177
     print("self-test passed")
 
 
@@ -683,12 +788,25 @@ def main(argv):
     for spec in specs:
         label, rest = spec.split("=", 1)
         part, folder = rest.split(":", 1)
+        if part not in ("A", "B", "C", "ext94"):
+            sys.exit(f"unknown part {part!r} in {spec}")
+        if any(run.label == label for run in runs):
+            sys.exit(f"run label given twice: {label}")
+        if not os.path.isfile(os.path.join(folder, "results.json")):
+            sys.exit(f"no results.json in {folder} (a run that did not finish is reported as failed by hand)")
         runs.append(Run(label, part, folder))
+    by_label = {run.label: run for run in runs}
+    for new, base in compares:
+        for label in (new, base):
+            if label not in by_label:
+                sys.exit(f"--compare names no run: {label}")
+        if by_label[new].part != by_label[base].part:
+            sys.exit(f"--compare {new}={base}: runs of different parts")
     units, sizes = build_units(runs)
     rows = score(runs, units, sizes)
     apart_rows = apart(runs)
     disagreements = agreement(runs, units, sizes)
-    comparisons = {(new, base): compare(rows, new, base) for new, base in compares}
+    comparisons = {(new, base): compare(rows, by_label, new, base) for new, base in compares}
     os.makedirs(out, exist_ok=True)
     write_tsv(os.path.join(out, "units.tsv"), rows, COLUMNS)
     write_tsv(os.path.join(out, "apart.tsv"), apart_rows, ["run", "sample", "assay", "size", "pairing", "source",

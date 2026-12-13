@@ -31,9 +31,11 @@ python3 -I validation/partR/score_reads.py --out $SCORE \
     --compare S_C_target=S_C_default --compare ext94_target=ext94_default
 ```
 
-The runs were made by an earlier copy of the two scripts with the paths written in; the scripts here take them as
-arguments and give the same input folders (checked link by link) and the same commands. Every run ended with exit 0
-and no sample failed.
+The runs were made by an earlier copy of the two scripts with the paths written in, into `runs/<run>`, and moved to
+`runs/3.1.2/<run>` afterwards (so the copies' `Output folder`, emptied here, named the first place); the scripts here
+take the paths as arguments and give the same input folders (checked link by link) and the same options. Every run
+ended with exit 0 and no sample failed. The scoring above is that of `score_reads.py` as committed with this record,
+after the five-reviewer round.
 
 | run | part | samples | mode | seconds |
 |---|---|---|---|---|
@@ -65,17 +67,32 @@ Part B was not run with `target` or `off`.
 
 - **No wrong call** in any run, and none that the SKESA assembly also holds. The products and the call agree at
   every declared size.
-- **Unexplained units**: 16 in part B (the changed versions of 200, 350 and 1,150 bp, hidden by the 150-bp
-  version of their assay at low shares, the 1,150-bp one at every share) and, in part C, the 1,000-bp product of
-  `L1000c` behind its 150-bp chance product: 16 at the default, 7 with `target`, 16 with `off`. None in part A or
-  `extension_ecoli94`.
-- **The share** (read pairs, `truth.tsv`): *E. coli* shares rest on 1 to 3 informative reads (median 2), and a
-  product at 10% reads 100% when the other strain lacks the gene, since its reads carry no primer there and never
-  count; *Brucella* shares run 5 to 16 points low on average, down to 42 points low; the native version of part B
-  reads 11 to 25 points low against the design share; in part C a product every read pair holds reads 96 to 97% on
-  average, down to 75%.
-- **Products without counts** (`ReadsSupporting` empty): set E of part A 137 (55 extended, 82 from the
-  mini-assembly), part B 46, part C 21, `extension_ecoli94` 95.
+- **Unexplained units**: 32 at the default, all in parts B and C (summary.md, "Totals by build and mode"). Part B,
+  16: the changed versions of 200 and 350 bp at design shares of 1 to 10%, and of 1,150 bp at 1 to 70% (reported
+  at 100%); in each, the report holds only the 150-bp version of the assay and nothing names the other. Part C,
+  16 at the default, 7 with `target`, 16 with `off`: the 1,000-bp product of `L1000c`, whose 150-bp chance product
+  is reported in every sample. None in part A or `extension_ecoli94`.
+- **The share** (part A against `truth.tsv`, the read pairs of the sample):
+  - *E. coli* (set E): 80 units with a share; their informative reads number 1 to 10, median 2, and 76 of the 80
+    rest on 1 to 3. A product held by one strain only reads 100% of the locus (at 10% of the sample, 90 points
+    high), since the other strain's reads carry no primer there and are never counted.
+  - *Brucella* (set B): every strain holds the locus. By assay, from 3.6 (BA) to 13.9 (`Bru_genus`) points low on
+    average, down to 42 points low; at a true share of 100%, 14 points low on average.
+  - Part B, the native version against the design share: 11 to 25 points low on average at 30 to 95%, 8 to 9 at
+    98 and 99%, 0 at 100%. Against the share among the read pairs that hold a version whole (`holders.tsv`): the
+    native version of `V_ins50` 20 points low on average, that of `V_del60` 2 points high; `V_ins200` and
+    `V_ins1000` get no such share (no read pair holds their changed version whole).
+  - Part C: the products both genomes hold read 96.6% on average, down to 75%.
+- **Reported products without counts** (`ReadsSupporting` empty): set E of part A 137 (55 extended, 82 from the
+  mini-assembly; 80 in series T with `target`), part B 46, part C 21 at the default (26 with `target`, 5 with
+  `off`), `extension_ecoli94` 95 in each mode (all from the mini-assembly); none in set B.
+- **Withheld at a true share of 0** (no wrong call, listed): B03-D010, BS at 85 bp (a minority product), and in
+  `extension_ecoli94`, *arpA* in ERR1949064 and ERR1949078 at the default and with `target` (not closed by
+  extension; not confirmed by read pairs).
 - **`target` against the default**: no wrong call added, no unexplained unit added, no true product lost, on part
   C, series T of part A and `extension_ecoli94`; part C 16 unexplained units to 7, at 31% more run time (851 to
   1,119 s); the others unchanged.
+- **`extension_ecoli94`**: IAI42 *arpA* (ERR1949056) is scored at its bench band of about 1.2 kb (1,177 bp from the
+  reads, an IS*1* in the product; the level 2 record of 2026-12-02), not at the declared 400 bp; 3.1.2 withholds it
+  (not confirmed by read pairs) at the default and with `target`, and gives no product with `off`. Five units of
+  assays without a bench result in the sample (GpC) are listed, not scored.

@@ -371,3 +371,29 @@ is decided afterwards, apart from this record.
   - **Approved by the maintainer on 2026-12-07, beyond the plan**: the extension modes also on series T of part A; a
     product at a size the sample does not hold as a wrong call; the 10th and 90th centiles (nearest rank), and results
     by species; the true products lost against 3.1.2; the set E judge numbers without the five pairs above.
+- **2026-12-12, the rework of reads and how its default is chosen, fixed before any rework code.** The maintainer
+  approved on 2026-12-12 the plan of the rework (decision 5 of 2026-12-05), taking its recommendation on each of its
+  five questions. Release 3.1.2 has run the settle parts, and only them
+  ([`results/2026-12-12_v3.1.2_partR_settle_baseline`](results/2026-12-12_v3.1.2_partR_settle_baseline/README.md));
+  no build has run a judge part. Where these points and the additions above differ, these hold.
+  - **The scoring script**, [`partR/score_reads.py`](partR/score_reads.py), is frozen by this commit, before any
+    rework code, with the scripts that make the settle inputs and runs (`partR/settle_inputs.py`,
+    `partR/run_settle.sh`). A later fix to it is dated in the record of the run it first scores, and every settle run
+    is scored again with it.
+  - **The share** (maintainer, 2026-12-12) is the share of the reads that carry an assay's primer at the product's
+    locus, not of the sample: a strain that lacks the locus is not in it. The report and the wiki say so.
+    `ReadsSupporting` and `ReadsInformative` carry it for every product (from the whole product, or from its primer
+    ends for a product longer than a read), with a new column for which; the declaration commit gives the mapping of
+    every column whose meaning changes, as above, and the scoring script follows it.
+  - **The modes compared** (maintainer, 2026-12-12): `off`, `unreported`, `target`, a new mode (named `leftover` in
+    the plan) that also extends an assay's primer reads that no product explains (reads at another locus, or of
+    another version), and that mode joined with `target`. Each build of the rework that proposes a default runs every
+    mode on every settle part (A, B, C and `extension_ecoli94`), with `run_settle.sh`.
+  - **The default** is chosen on the settle runs, in this order: (1) no wrong call that 3.1.2 at its defaults does
+    not make, on any settle part; (2) of those, the fewest unexplained units, summed over parts A, B and C; (3) then
+    the fewest true products lost against 3.1.2; (4) then the shortest run, if the others are within 10% of it. A
+    mode whose runs take more than 50% longer than 3.1.2's at its defaults, summed over the same settle parts, is made
+    the default only on the maintainer's word (maintainer, 2026-12-12).
+  - **The final build** (maintainer, 2026-12-12) is release 3.2.0, which also removes the three-prime call (shipped
+    off by default, flag line 0, since 3.1.1); the class `withheld (3')` then has no unit. It is declared and judged as
+    the addition of 2026-12-08 says; the judge runs and the rule are unchanged.

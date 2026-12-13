@@ -14,19 +14,24 @@ import java.util.TreeSet;
  * counts against it when it does not hold it ({@link ReadLevelCaller}): a sequencing error in the far primer's site
  * or the probe's is enough, and such reads made a product held by every copy of a locus read 14 points low (the
  * settle samples of the validation of 2026-12-13). Each such read is aligned, from its primer's 5' end, to each
- * product of the assay; the differences from the one it matches best are then judged against the other reads:
+ * product of the assay, and judged against the one it matches best by the bases it shows at the sites that could
+ * refuse it, the far primer's and the probe's:
  *
  * <ul>
- *   <li>a difference that {@link #MIN_VERSION_READS} read pairs or more, and {@link #MIN_VERSION_SHARE} or more of
- *       the product's informative read pairs, show is a version of the locus the reads hold and no product shows
- *       (another strain's site that the rules refuse, an insertion): the read stays in the product's informative
- *       reads, against it;</li>
- *   <li>a difference fewer show is a sequencing error: the read holds the product, and counts for it, when its
- *       differences are all errors and no more than {@link #maxErrors} of them.</li>
+ *   <li>bases at one of those sites that {@link #MIN_VERSION_READS} read pairs or more, and
+ *       {@link #MIN_VERSION_SHARE} or more of the product's informative read pairs, show alike are a version of the
+ *       locus that no product shows (another strain's site that the rules refuse): the read stays in the product's
+ *       informative reads, against it;</li>
+ *   <li>bases fewer show are sequencing errors: the read holds the product, and counts for it, unless it differs
+ *       from the product in more places than {@link #maxErrors} (a read of another version, or another locus, that
+ *       the primer's flank lets through).</li>
  * </ul>
  *
- * <p>Differences are placed on the product as its forward primer reads it, so that a read from either end shows
- * one difference at one place; an indel is placed as far towards the forward primer as it goes.</p>
+ * <p>A site's bases are judged whole, not base by base: reads with many errors (the settle samples' reads differed
+ * from their product in up to 1 base in 6) share one wrong base by chance, and seldom all of a site's. A difference
+ * elsewhere in the product refuses no site, and a read that holds the product shows such differences too.
+ * Differences are placed on the product as its forward primer reads it, so that a read from either end shows one
+ * difference at one place; an indel is placed as far towards the forward primer as it goes.</p>
  */
 final class ReadVersions {
 
@@ -43,11 +48,12 @@ final class ReadVersions {
     }
 
     /**
-     * Errors a read may have and still hold a product: 3, or 2% of the product's length when that is more. A read
-     * of another locus that the primer's flank lets through differs in many places, each its own.
+     * Differences a read may have from a product and still hold it: 1 in 10 of its bases, or 3 when that is more.
+     * The settle samples' reads of a product differed from it in up to 1 in 6, mostly fewer than 1 in 10; reads of
+     * another version, a single one each, in 1 in 5 or more.
      */
     static int maxErrors(int productLength) {
-        return Math.max(3, productLength / 50);
+        return Math.max(3, productLength / 10);
     }
 
     /**
@@ -67,8 +73,19 @@ final class ReadVersions {
      * @param informative how many read pairs could have held it
      * @param unheld      the read pairs that could have held it and do not, each with its reads' bases from the
      *                    assay's primer at the locus
+     * @param forward     the forward primer's site: the product's first bases, this many
+     * @param reverse     the reverse primer's site: its last bases, this many
+     * @param probe       the probe's site, as the forward primer reads the product; {@code null} for none
      */
-    record Version(String amplicon, int informative, Map<String, List<Segment>> unheld) {
+    record Version(String amplicon, int informative, Map<String, List<Segment>> unheld, int forward, int reverse,
+                   Span probe) {
+    }
+
+    /** Bases {@code from} (inclusive) to {@code to} (exclusive) of a product, as its forward primer reads it. */
+    record Span(int from, int to) {
+        boolean holds(Difference difference) {
+            return difference.position() >= from && difference.position() < to;
+        }
     }
 
     /**
@@ -78,26 +95,24 @@ final class ReadVersions {
      */
     static List<Set<String>> assign(List<Version> versions, Set<String> holders) {
         int n = versions.size();
-        List<Map<String, Aligned>> aligned = new ArrayList<>(n);
+        List<Map<String, Read>> aligned = new ArrayList<>(n);
+        // How many read pairs show each site's bases, of each product.
+        List<Map<List<Object>, Integer>> shown = new ArrayList<>(n);
         for (Version version : versions) {
-            Map<String, Aligned> byFragment = new HashMap<>();
+            Map<String, Read> byFragment = new HashMap<>();
+            Map<List<Object>, Integer> counts = new HashMap<>();
             if (version.amplicon() != null) {
                 version.unheld().forEach((fragment, segments) -> {
                     if (!holders.contains(fragment)) {
-                        Aligned best = best(version.amplicon(), segments);
-                        if (best != null) {
-                            byFragment.put(fragment, best);
+                        Read read = best(version, segments);
+                        if (read != null) {
+                            byFragment.put(fragment, read);
+                            read.sites().forEach(site -> counts.merge(site, 1, Integer::sum));
                         }
                     }
                 });
             }
             aligned.add(byFragment);
-        }
-        // How many read pairs show each difference from each product.
-        List<Map<Difference, Integer>> shown = new ArrayList<>(n);
-        for (Map<String, Aligned> byFragment : aligned) {
-            Map<Difference, Integer> counts = new HashMap<>();
-            byFragment.values().forEach(a -> a.differences().forEach(d -> counts.merge(d, 1, Integer::sum)));
             shown.add(counts);
         }
         Set<String> fragments = new TreeSet<>();
@@ -110,14 +125,15 @@ final class ReadVersions {
             int best = -1;
             boolean tied = false;
             for (int i = 0; i < n; i++) {
-                Aligned a = aligned.get(i).get(fragment);
-                if (a == null) {
+                Read read = aligned.get(i).get(fragment);
+                if (read == null) {
                     continue;
                 }
-                if (best < 0 || a.cost() < aligned.get(best).get(fragment).cost()) {
+                int cost = read.aligned().cost();
+                if (best < 0 || cost < aligned.get(best).get(fragment).aligned().cost()) {
                     best = i;
                     tied = false;
-                } else if (a.cost() == aligned.get(best).get(fragment).cost()) {
+                } else if (cost == aligned.get(best).get(fragment).aligned().cost()) {
                     tied = true;
                 }
             }
@@ -125,17 +141,52 @@ final class ReadVersions {
                 continue; // matched alike by two products: it tells them apart in no base it covers
             }
             Version version = versions.get(best);
-            Aligned a = aligned.get(best).get(fragment);
+            Read read = aligned.get(best).get(fragment);
             int versionReads = Math.max(MIN_VERSION_READS,
                     (int) Math.ceil(MIN_VERSION_SHARE * version.informative()));
-            Map<Difference, Integer> counts = shown.get(best);
-            boolean errorsOnly = a.differences().size() <= maxErrors(version.amplicon().length())
-                    && a.differences().stream().allMatch(d -> counts.get(d) < versionReads);
+            Map<List<Object>, Integer> counts = shown.get(best);
+            boolean errorsOnly = read.aligned().differences().size() <= maxErrors(version.amplicon().length())
+                    && read.sites().stream().allMatch(site -> counts.get(site) < versionReads);
             if (errorsOnly) {
                 assigned.get(best).add(fragment);
             }
         }
         return assigned;
+    }
+
+    /**
+     * A read pair aligned to a product: its read that aligns at the least cost, and that read's bases at each site
+     * that could refuse it where they differ from the product's, each as (the site, its differences there).
+     */
+    private record Read(Aligned aligned, List<List<Object>> sites) {
+    }
+
+    /** Of a read pair's reads, the one that aligns to the product at the least cost; {@code null} for none. */
+    private static Read best(Version version, List<Segment> segments) {
+        Aligned best = null;
+        boolean forward = true;
+        for (Segment segment : segments) {
+            Aligned a = align(version.amplicon(), segment);
+            if (a != null && (best == null || a.cost() < best.cost())) {
+                best = a;
+                forward = segment.forward();
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        int length = version.amplicon().length();
+        // The far primer's site: of a read from the forward primer, the reverse primer's; and the probe's.
+        Span far = forward ? new Span(length - version.reverse(), length) : new Span(0, version.forward());
+        List<List<Object>> sites = new ArrayList<>(2);
+        for (Span span : version.probe() == null ? List.of(far) : List.of(far, version.probe())) {
+            Set<String> there = new TreeSet<>();
+            best.differences().stream().filter(span::holds).forEach(d -> there.add(d.position() + d.change()));
+            if (!there.isEmpty()) {
+                sites.add(List.of(span, there));
+            }
+        }
+        return new Read(best, sites);
     }
 
     /** One way a read differs from a product, at one place of it as its forward primer reads it. */
@@ -144,18 +195,6 @@ final class ReadVersions {
 
     /** A read aligned to a product: its edit cost and its differences. */
     record Aligned(int cost, Set<Difference> differences) {
-    }
-
-    /** Of a read pair's reads, the one that aligns to the product at the least cost; {@code null} for none. */
-    private static Aligned best(String amplicon, List<Segment> segments) {
-        Aligned best = null;
-        for (Segment segment : segments) {
-            Aligned a = align(amplicon, segment);
-            if (a != null && (best == null || a.cost() < best.cost())) {
-                best = a;
-            }
-        }
-        return best;
     }
 
     /**

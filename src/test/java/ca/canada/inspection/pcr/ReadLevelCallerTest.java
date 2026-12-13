@@ -1082,4 +1082,23 @@ class ReadLevelCallerTest {
         assertTrue(evidence.readsWithOligo().get("a-F") instanceof ReadIds);
         assertEquals(3, evidence.readsCarrying(java.util.List.of("a-F", "b-F")));
     }
+
+    @Test
+    void theProbesSiteIsPlacedOnTheProductAsItsForwardPrimerReadsIt() {
+        // A product at 101-200 of a read; the probe's site at 131-150 of the read.
+        ReportRow.Binding binding = new ReportRow.Binding("A-F", 0, 0, 0);
+        ReportRow.Probe probe = new ReportRow.Probe("A-P", 131, 150, 0);
+        ReportRow plus = new ReportRow("S", "A", new ReportRow.Site(101, 200, 100, "r", "", '+'), binding, binding,
+                probe, ReportRow.Source.ASSEMBLY);
+        assertEquals(new ReadVersions.Span(30, 50), ReadLevelCaller.probeSpan(plus));
+        // On the minus strand the product reads from 200 down: the site is at 50-69 of it.
+        ReportRow minus = new ReportRow("S", "A", new ReportRow.Site(101, 200, 100, "r", "", '-'), binding, binding,
+                probe, ReportRow.Source.ASSEMBLY);
+        assertEquals(new ReadVersions.Span(50, 70), ReadLevelCaller.probeSpan(minus));
+        // No probe, or one without a site in the product: nothing to judge.
+        assertNull(ReadLevelCaller.probeSpan(new ReportRow("S", "A", plus.site(), binding, binding, null,
+                ReportRow.Source.ASSEMBLY)));
+        assertNull(ReadLevelCaller.probeSpan(new ReportRow("S", "A", plus.site(), binding, binding,
+                ReportRow.Probe.notDetected("A-P"), ReportRow.Source.ASSEMBLY)));
+    }
 }

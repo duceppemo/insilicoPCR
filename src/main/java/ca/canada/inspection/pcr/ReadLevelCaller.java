@@ -458,7 +458,7 @@ public final class ReadLevelCaller {
         for (String assay : withProduct) {
             List<Counted> products = new ArrayList<>(designedCounts.getOrDefault(assay, List.of()));
             products.addAll(lackingCounts.getOrDefault(assay, List.of()));
-            assignWithErrors(products, groups.get(assay), readSequences, fragments);
+            assignWithErrors(products, groups.get(assay), primers, readSequences);
         }
         Map<String, List<ReadCall>> calls = calls(designedCounts);
         Map<String, List<ReadCall>> lacking = calls(lackingCounts);
@@ -645,8 +645,8 @@ public final class ReadLevelCaller {
      * Adds to each of an assay's {@code products} the informative fragments that hold no product of the assay and
      * hold this one but for sequencing errors ({@link ReadVersions}).
      */
-    private static void assignWithErrors(List<Counted> products, PrimerId.Assay group,
-                                         Map<String, String> sequences, Map<String, String> fragments) {
+    private static void assignWithErrors(List<Counted> products, PrimerId.Assay group, PrimerPanel primers,
+                                         Map<String, String> sequences) {
         if (products.isEmpty() || group == null) {
             return;
         }
@@ -667,12 +667,25 @@ public final class ReadLevelCaller {
                     unheld.put(fragment, segments);
                 }
             });
-            versions.add(new ReadVersions.Version(product.amplicon(), product.informative(), unheld));
+            ReportRow row = product.row();
+            versions.add(new ReadVersions.Version(product.amplicon(), product.informative(), unheld,
+                    primers.length(row.forward().primer()), primers.length(row.reverse().primer()), probeSpan(row)));
         }
         List<Set<String>> assigned = ReadVersions.assign(versions, holders);
         for (int i = 0; i < products.size(); i++) {
             products.get(i).withErrors().addAll(assigned.get(i));
         }
+    }
+
+    /** The probe's site in the product of {@code row}, as its forward primer reads it; {@code null} for none. */
+    static ReadVersions.Span probeSpan(ReportRow row) {
+        ReportRow.Probe probe = row.probe();
+        if (probe == null || !probe.located()) {
+            return null;
+        }
+        ReportRow.Site site = row.site();
+        return site.strand() == '-' ? new ReadVersions.Span(site.end() - probe.end(), site.end() - probe.start() + 1)
+                : new ReadVersions.Span(probe.start() - site.start(), probe.end() - site.start() + 1);
     }
 
     /** A read's bases from a primer site's 5' end, in the primer's direction, upper case. */

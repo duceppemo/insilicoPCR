@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReadVersionsTest {
 
-    /** A 70-base product: forward primer, 30 bases, a run of 8 C, 12 bases. */
+    /** A 70-base product: forward primer (20 bases), 30 bases, a run of 8 C, the reverse primer's site (12). */
     private static final String PRODUCT = "ACGTACGTACGTACGTACGT" + "GATTACAGGCTTAACCGGTTAAGCCATGCA" + "CCCCCCCC"
             + "TGACTGACTGAC";
 
@@ -70,7 +70,12 @@ class ReadVersionsTest {
     private static ReadVersions.Version version(int informative, Map<String, String> unheld) {
         Map<String, List<ReadVersions.Segment>> segments = new HashMap<>();
         unheld.forEach((fragment, bases) -> segments.put(fragment, List.of(fromForward(bases))));
-        return new ReadVersions.Version(PRODUCT, informative, segments);
+        return version(informative, segments, null);
+    }
+
+    private static ReadVersions.Version version(int informative, Map<String, List<ReadVersions.Segment>> segments,
+                                                ReadVersions.Span probe) {
+        return new ReadVersions.Version(PRODUCT, informative, segments, 20, 12, probe);
     }
 
     @Test
@@ -101,12 +106,60 @@ class ReadVersionsTest {
 
     @Test
     void aReadThatDiffersInManyPlacesIsNotTheProduct() {
-        String many = PRODUCT;
-        for (int at : new int[]{22, 30, 38, 46}) {
-            many = substituted(many, at, many.charAt(at) == 'A' ? 'C' : 'A');
+        // 7 differences in 70 bases (1 in 10) hold it; 8 do not.
+        assertEquals(7, ReadVersions.maxErrors(PRODUCT.length()));
+        String seven = PRODUCT;
+        for (int at : new int[]{22, 26, 30, 34, 38, 42, 46}) {
+            seven = substituted(seven, at, seven.charAt(at) == 'A' ? 'C' : 'A');
         }
-        assertEquals(3, ReadVersions.maxErrors(PRODUCT.length()));
-        assertEquals(List.of(Set.of()), ReadVersions.assign(List.of(version(10, Map.of("r1", many))), Set.of()));
+        String eight = substituted(seven, 65, 'A');
+        assertEquals(List.of(Set.of("r1")), ReadVersions.assign(List.of(version(10, Map.of("r1", seven))), Set.of()));
+        assertEquals(List.of(Set.of()), ReadVersions.assign(List.of(version(10, Map.of("r1", eight))), Set.of()));
+    }
+
+    @Test
+    void aSitesBasesAreJudgedWholeNotBaseByBase() {
+        // Two reads with errors at the far primer's site share one wrong base: each site's bases are their own.
+        String one = substituted(substituted(PRODUCT, 65, 'A'), 60, 'G');
+        String two = substituted(substituted(PRODUCT, 65, 'A'), 62, 'A');
+        assertEquals(List.of(Set.of("r1", "r2")),
+                ReadVersions.assign(List.of(version(10, Map.of("r1", one, "r2", two))), Set.of()));
+    }
+
+    @Test
+    void aDifferenceOutsideTheSitesRefusesNothing() {
+        // Two reads show the same base inside the product, and an error each at the far primer's site.
+        String one = substituted(substituted(PRODUCT, 40, 'C'), 65, 'A');
+        String two = substituted(substituted(PRODUCT, 40, 'C'), 66, 'C');
+        assertEquals(List.of(Set.of("r1", "r2")),
+                ReadVersions.assign(List.of(version(10, Map.of("r1", one, "r2", two))), Set.of()));
+    }
+
+    @Test
+    void theProbesSiteIsJudgedToo() {
+        // The probe at 25-44: two reads show the same bases there (a version), a third its own (an error).
+        ReadVersions.Span probe = new ReadVersions.Span(25, 45);
+        String other = substituted(PRODUCT, 30, 'A');
+        Map<String, List<ReadVersions.Segment>> segments = new HashMap<>();
+        segments.put("r1", List.of(fromForward(other)));
+        segments.put("r2", List.of(fromReverse(other)));
+        segments.put("r3", List.of(fromForward(substituted(PRODUCT, 35, 'A'))));
+        assertEquals(List.of(Set.of("r3")), ReadVersions.assign(List.of(version(10, segments, probe)), Set.of()));
+    }
+
+    @Test
+    void aReadFromTheReversePrimerIsJudgedAtTheForwardPrimersSite() {
+        // From the reverse primer, the far site is the forward primer's: two reads with the same base there are a
+        // version; at the reverse primer's own site (accepted) the same bases refuse nothing.
+        String atForward = substituted(PRODUCT, 3, 'G');
+        String atReverse = substituted(PRODUCT, 65, 'A');
+        Map<String, List<ReadVersions.Segment>> segments = new HashMap<>();
+        segments.put("r1", List.of(fromReverse(atForward)));
+        segments.put("r2", List.of(fromReverse(atForward)));
+        segments.put("r3", List.of(fromReverse(atReverse)));
+        segments.put("r4", List.of(fromReverse(atReverse)));
+        assertEquals(List.of(Set.of("r3", "r4")), ReadVersions.assign(List.of(version(10, segments, null)),
+                Set.of()));
     }
 
     @Test
@@ -120,11 +173,11 @@ class ReadVersionsTest {
         String read = substituted(PRODUCT, 65, 'A');
         ReadVersions.Version one = version(10, Map.of("r1", read));
         ReadVersions.Version two = new ReadVersions.Version(substituted(PRODUCT, 65, 'G'), 10,
-                one.unheld());
+                one.unheld(), 20, 12, null);
         List<Set<String>> assigned = ReadVersions.assign(List.of(one, two), Set.of());
         assertTrue(assigned.get(0).isEmpty() && assigned.get(1).isEmpty());
         // A product whose sequence is not known gets no read.
         assertEquals(List.of(Set.of()), ReadVersions.assign(List.of(new ReadVersions.Version(null, 10,
-                one.unheld())), Set.of()));
+                one.unheld(), 20, 12, null)), Set.of()));
     }
 }

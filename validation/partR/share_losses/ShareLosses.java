@@ -12,21 +12,25 @@
 // (ReadLevelCaller.evaluate, Products, SiteTable, SiteRules, the run's site search), on the reads it searched
 // (work/<sample>/<sample>_baitedReads.fasta) and the sites it accepted on them (_baitedReads.blast.txt). The
 // informative and supporting reads of each product are worked out again here, as ReadLevelCaller.call does (it
-// keeps the counts only), and checked against the build's own counts, product by product, and against report.tsv;
-// any difference is written to OUT/LABEL_check.tsv and the script exits 1. Each informative read pair that does
-// not hold the product is then given one class, the first that fits:
+// keeps the counts only), and checked against the build's own counts (supporting, informative, elsewhere, sizes,
+// size shown), product by product; and against report.tsv both ways, version by version (ProbeDetected): every row
+// with read counts is a product here with the same counts ("0 of N": no product of that version, the other one
+// with N informative), and every product that 2 reads or more hold is a row with its counts. Any difference is
+// written to OUT/LABEL_check.tsv and the script exits 1. Each informative read pair that does not hold the product
+// is then given one class, the first that fits:
 //   other product         it holds another product of the assay (another size), with an accepted probe site
 //   probe not accepted    it holds this product without an accepted site of the assay's probe
 //   other product, no probe  it holds another product of the assay without an accepted probe site
+//   sites accepted        both primer sites accepted at this size, no product (should not happen)
+//   far primer off the read  the other primer's site at this size is accepted but its 5' end runs off the read
 //   far primer rejected   the search proposes the other primer at this product's size, the rules reject it
-//   far primer off the read  that site is accepted but its 5' end runs off the read
 //   far primer elsewhere  the search proposes the other primer at another size only (accepted or not)
-//   read ends inside      no site of the other primer is proposed, and the read is shorter than the product
+//   read ends inside      no site of the other primer is proposed, and the read is shorter than the size shown
 //   far primer not found  no site of the other primer is proposed, and the read is long enough: the best ungapped
 //                         match of the other primer at the product's sizes is given (mismatches)
-//   sites accepted        both sites accepted at this size, no product (should not happen)
 // For a read pair, its reads that carry the assay's primer at the locus are each classed, and the first class in
-// the order above is the pair's.
+// the order above is the pair's. A product's size here is measured from the 5' end of one site to the 5' end of the
+// other on the read, gaps in the sites included (the build counts the primers whole): within GAP, the same.
 import ca.canada.inspection.model.Hits;
 import ca.canada.inspection.model.Site;
 import ca.canada.inspection.pcr.AmpliconOptions;
@@ -68,8 +72,8 @@ import java.util.zip.GZIPInputStream;
 public class ShareLosses {
 
     static final String[] CLASSES = {"other product", "probe not accepted", "other product, no probe",
-            "far primer rejected", "far primer off the read", "far primer elsewhere", "read ends inside",
-            "far primer not found", "sites accepted"};
+            "sites accepted", "far primer off the read", "far primer rejected", "far primer elsewhere",
+            "read ends inside", "far primer not found"};
 
     // ReadLevelCaller's constants (package-private there): read from the class, so that this copy of its count
     // follows the build it runs against.
@@ -118,15 +122,18 @@ public class ShareLosses {
         if (!primers.annealTemps().isEmpty()) {
             options = options.withTmGate(options.tmGate().withAssayTemps(primers.annealTemps()));
         }
-        gate = options.tmGate();
         assays = primers.assays();
         SiteTable.tmThreads(threads);
 
-        // The run's search for primer sites, as the build makes it (SiteSearch, package-private).
+        // The run's search for primer sites, as the build makes it (SiteSearch, package-private), with the run's
+        // options: it searches reads with them as reads take them.
         Class<?> siteSearch = Class.forName("ca.canada.inspection.pipeline.SiteSearch");
         Method begin = siteSearch.getDeclaredMethod("begin", PrimerPanel.class, AmpliconOptions.class);
         begin.setAccessible(true);
         begin.invoke(null, primers, options);
+        // Reads are judged without the flag line, as the build judges them (InSilicoPcrPipeline, ReadLevelStage).
+        options = options.withoutThreePrimeFlag();
+        gate = options.tmGate();
         Method ofRun = siteSearch.getDeclaredMethod("ofRun");
         ofRun.setAccessible(true);
         Object search = ofRun.invoke(null);
@@ -193,7 +200,9 @@ public class ShareLosses {
             this.name = name;
             this.fasta = fasta;
             this.report = report;
-            int firstMate = Files.isRegularFile(merged) ? fastqRecords(merged) : -1;
+            // Paired input only (run_keepwork.sh): the merged reads come first, then the unmerged mates.
+            require(Files.isRegularFile(merged), "no merged reads kept: " + merged);
+            int firstMate = fastqRecords(merged);
             readFasta(firstMate);
             descriptions.forEach(accepted::describe);
             SiteTable.read(hitsFile, accepted, primers, options);
@@ -316,17 +325,24 @@ public class ShareLosses {
                     ReadLevelCaller.ReadCall call = b.get(i);
                     if (p.supporting.size() != call.supportingReads() || p.informative.size() != call
                             .informativeReads() || p.elsewhere.size() != call.elsewhereReads()
-                            || !p.sizes.equals(call.sizes())) {
+                            || !p.sizes.equals(call.sizes()) || p.shown != call.row().size()) {
                         checkLines.add(String.join("\t", label, name, assay, String.valueOf(p.shown), kind
                                 + ": here " + p.supporting.size() + "/" + p.informative.size() + "/"
-                                + p.elsewhere.size() + " " + p.sizes + ", build " + call.supportingReads() + "/"
-                                + call.informativeReads() + "/" + call.elsewhereReads() + " " + call.sizes()));
+                                + p.elsewhere.size() + " " + p.sizes + " shown " + p.shown + ", build "
+                                + call.supportingReads() + "/" + call.informativeReads() + "/"
+                                + call.elsewhereReads() + " " + call.sizes() + " shown " + call.row().size()));
                     }
                 }
             }
         }
 
-        /** Every row of report.tsv with read counts is one of the products here, with the same counts. */
+        /**
+         * report.tsv against the products here, both ways and version by version: a row with ProbeDetected "no" is a
+         * product without the probe's site, any other a designed one. A row "N of M" (N > 0) is a product of its
+         * version with those counts; "0 of M" is no product of its version at that size and one of the other
+         * version with M informative read pairs. Every product that 2 reads or more hold has a row of its version and
+         * size with its counts.
+         */
         void checkReport(Map<String, List<Product>> designed, Map<String, List<Product>> withoutProbe,
                          List<String> checkLines) {
             for (String[] row : report) {
@@ -334,15 +350,39 @@ public class ShareLosses {
                 int size = Integer.parseInt(row[1]);
                 int supporting = Integer.parseInt(row[2]);
                 int informative = Integer.parseInt(row[3]);
-                List<Product> candidates = new ArrayList<>(designed.getOrDefault(assay, List.of()));
-                candidates.addAll(withoutProbe.getOrDefault(assay, List.of()));
-                boolean found = candidates.stream().anyMatch(p -> ProductSizes.sameProduct(p.sizes, size)
-                        && p.informative.size() == informative
-                        && (supporting == 0 || p.supporting.size() == supporting));
+                boolean without = row[4].equals("no");
+                List<Product> version = (without ? withoutProbe : designed).getOrDefault(assay, List.of());
+                List<Product> other = (without ? designed : withoutProbe).getOrDefault(assay, List.of());
+                boolean found = supporting > 0
+                        ? version.stream().anyMatch(p -> ProductSizes.sameProduct(p.sizes, size)
+                                && p.supporting.size() == supporting && p.informative.size() == informative)
+                        : version.stream().noneMatch(p -> ProductSizes.sameProduct(p.sizes, size))
+                                && other.stream().anyMatch(p -> ProductSizes.sameProduct(p.sizes, size)
+                                && p.informative.size() == informative);
                 if (!found) {
                     checkLines.add(String.join("\t", label, name, assay, String.valueOf(size), "report.tsv: "
-                            + supporting + " of " + informative + " not found here"));
+                            + supporting + " of " + informative + (without ? " without the probe" : "")
+                            + " not found here"));
                 }
+            }
+            for (boolean without : new boolean[]{false, true}) {
+                (without ? withoutProbe : designed).forEach((assay, products) -> {
+                    for (Product p : products) {
+                        if (p.supporting.size() < ReadLevelCaller.MIN_SUPPORTING_READS) {
+                            continue;
+                        }
+                        boolean reported = report.stream().anyMatch(row -> row[0].equals(assay)
+                                && row[4].equals("no") == without
+                                && ProductSizes.sameProduct(p.sizes, Integer.parseInt(row[1]))
+                                && Integer.parseInt(row[2]) == p.supporting.size()
+                                && Integer.parseInt(row[3]) == p.informative.size());
+                        if (!reported) {
+                            checkLines.add(String.join("\t", label, name, assay, String.valueOf(p.shown),
+                                    "product here, " + p.supporting.size() + " of " + p.informative.size()
+                                            + (without ? " without the probe" : "") + ": no such row in report.tsv"));
+                        }
+                    }
+                });
             }
         }
 
@@ -421,9 +461,9 @@ public class ShareLosses {
                 return found.getFirst();
             }
             int room = hit.toSequenceEnd(length);
-            int largest = product.sizes.stream().mapToInt(Integer::intValue).max().orElseThrow();
-            if (room < largest) {
-                return new String[]{"read ends inside", "room " + room + " of " + largest, read};
+            if (room < product.shown) {
+                return new String[]{"read ends inside", "room " + room + ", sizes " + product.sizes + " shown "
+                        + product.shown, read};
             }
             return new String[]{"far primer not found", bestUngapped(read, hit, far, product), read};
         }
@@ -438,7 +478,7 @@ public class ShareLosses {
             String bestBases = "";
             for (String oligo : far) {
                 String primer = primers.sequence(oligo).toUpperCase(Locale.ROOT);
-                String facing = hit.plus() ? reverseComplement(primer) : primer; // as the read shows it
+                String facing = hit.plus() ? iupacReverseComplement(primer) : primer; // as the read shows it
                 for (int size = smallest; size <= largest; size++) {
                     int from = hit.plus() ? hit.fullStart() - 1 + size - primer.length()
                             : hit.fullEnd() - size;
@@ -607,7 +647,7 @@ public class ShareLosses {
         }
         int to = hit.fullStart() - 1;
         return to - length < 0 || to > sequence.length() ? null
-                : reverseComplement(sequence.substring(to - length, to).toUpperCase(Locale.ROOT));
+                : dnaReverseComplement(sequence.substring(to - length, to).toUpperCase(Locale.ROOT));
     }
 
     static int editDistance(String a, String b, int length) {
@@ -657,7 +697,7 @@ public class ShareLosses {
         return a.sizes.stream().anyMatch(size -> ProductSizes.sameProduct(b.sizes, size));
     }
 
-    /** report.tsv rows with read counts, by sample: {assay, size, supporting, informative}. */
+    /** report.tsv rows with read counts, by sample: {assay, size, supporting, informative, ProbeDetected}. */
     static Map<String, List<String[]>> reportRows(Path report) throws IOException {
         Map<String, List<String[]>> rows = new HashMap<>();
         List<String> lines = Files.readAllLines(report, StandardCharsets.UTF_8);
@@ -667,13 +707,14 @@ public class ShareLosses {
         int size = header.indexOf("AmpliconSize");
         int supporting = header.indexOf("ReadsSupporting");
         int informative = header.indexOf("ReadsInformative");
-        require(sample >= 0 && assay >= 0 && size >= 0 && supporting >= 0 && informative >= 0,
+        int probe = header.indexOf("ProbeDetected");
+        require(sample >= 0 && assay >= 0 && size >= 0 && supporting >= 0 && informative >= 0 && probe >= 0,
                 "report.tsv lacks a column");
         for (String line : lines.subList(1, lines.size())) {
             String[] f = line.split("\t", -1);
-            if (f.length > informative && !f[supporting].isEmpty()) {
+            if (f.length == header.size() && !f[supporting].isEmpty()) {
                 rows.computeIfAbsent(f[sample], k -> new ArrayList<>())
-                        .add(new String[]{f[assay], f[size], f[supporting], f[informative]});
+                        .add(new String[]{f[assay], f[size], f[supporting], f[informative], f[probe]});
             }
         }
         return rows;
@@ -683,8 +724,12 @@ public class ShareLosses {
         int lines = 0;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(
                 Files.newInputStream(gz)), StandardCharsets.UTF_8))) {
-            while (reader.readLine() != null) {
-                lines++;
+            String line;
+            while ((line = reader.readLine()) != null) {
+                // Blank lines are skipped, as FastqRecords skips them.
+                if (!line.isBlank()) {
+                    lines++;
+                }
             }
         }
         require(lines % 4 == 0, "not a FASTQ of 4-line records: " + gz);
@@ -711,7 +756,20 @@ public class ShareLosses {
         return bases.indexOf(base) >= 0;
     }
 
-    static String reverseComplement(String s) {
+    /** As Dna.reverseComplement: any base but A, C, G, T becomes N. */
+    static String dnaReverseComplement(String s) {
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = s.length() - 1; i >= 0; i--) {
+            out.append(switch (s.charAt(i)) {
+                case 'A' -> 'T'; case 'T' -> 'A'; case 'C' -> 'G'; case 'G' -> 'C';
+                default -> 'N';
+            });
+        }
+        return out.toString();
+    }
+
+    /** A primer's reverse complement, its IUPAC codes kept. */
+    static String iupacReverseComplement(String s) {
         StringBuilder out = new StringBuilder(s.length());
         for (int i = s.length() - 1; i >= 0; i--) {
             char c = s.charAt(i);

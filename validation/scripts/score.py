@@ -236,7 +236,8 @@ def main():
 
     with open(args.results, encoding="utf-8") as handle:
         results = json.load(handle)
-    if results["schema"] != "insilicoPCR/results/1":
+    # /2 (3.2) adds ReadsCountedOn to each row; nothing scored here reads it.
+    if results["schema"] not in ("insilicoPCR/results/1", "insilicoPCR/results/2"):
         raise SystemExit("unknown schema: " + results["schema"])
     truth = read_truth(args.truth)
     if not truth:

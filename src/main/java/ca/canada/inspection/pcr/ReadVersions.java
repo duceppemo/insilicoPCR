@@ -12,10 +12,11 @@ import java.util.TreeSet;
  * Reads at a product's locus that hold no product of the assay, assigned to the product they hold but for
  * sequencing errors (since 3.2). A read carrying the assay's primer at the locus, long enough to hold a product,
  * counts against it when it does not hold it ({@link ReadLevelCaller}): a sequencing error in the far primer's site
- * or the probe's is enough, and such reads made a product held by every copy of a locus read 14 points low (the
- * settle samples of the validation of 2026-12-13). Each such read is aligned, from its primer's 5' end, to each
- * product of the assay, and judged against the one it matches best by the bases it shows at the sites that could
- * refuse it, the far primer's and the probe's:
+ * is enough, and such reads made a product held by every copy of a locus read 14 points low (the settle samples of
+ * the validation of 2026-12-13). Each such read that reaches the product's far end is aligned, from its primer's
+ * 5' end, to each product of the assay, and judged against the one it matches best by the bases it shows at the
+ * sites that could refuse it, the far primer's and the probe's (a read whose only error is in the probe's site holds
+ * the product without the probe, and stays that product's):
  *
  * <ul>
  *   <li>bases at one of those sites that {@link #MIN_VERSION_READS} read pairs or more, and
@@ -86,8 +87,21 @@ final class ReadVersions {
 
     /** Bases {@code from} (inclusive) to {@code to} (exclusive) of a product, as its forward primer reads it. */
     record Span(int from, int to) {
+
+        /**
+         * Whether a difference changes these bases: a base changed among them, a deletion that takes one of them
+         * (wherever it starts), or bases inserted between two of them.
+         */
         boolean holds(Difference difference) {
-            return difference.position() >= from && difference.position() < to;
+            int at = difference.position();
+            String change = difference.change();
+            if (change.startsWith("-")) {
+                return at < to && at + Integer.parseInt(change.substring(1)) > from;
+            }
+            if (change.startsWith("+")) {
+                return at > from && at < to;
+            }
+            return at >= from && at < to;
         }
     }
 
@@ -99,8 +113,8 @@ final class ReadVersions {
     static List<Set<String>> assign(List<Version> versions, Set<String> holders) {
         int n = versions.size();
         List<Map<String, Read>> aligned = new ArrayList<>(n);
-        // How many read pairs show each site's bases, of each product.
-        List<Map<SiteBases, Integer>> shown = new ArrayList<>(n);
+        // Of each product, the site bases that make a version: shown alike by enough read pairs.
+        List<List<SiteBases>> versionBases = new ArrayList<>(n);
         for (Version version : versions) {
             Map<String, Read> byFragment = new HashMap<>();
             Map<SiteBases, Integer> counts = new HashMap<>();
@@ -116,7 +130,15 @@ final class ReadVersions {
                 });
             }
             aligned.add(byFragment);
-            shown.add(counts);
+            int versionReads = Math.max(MIN_VERSION_READS,
+                    (int) Math.ceil(MIN_VERSION_SHARE * version.informative()));
+            List<SiteBases> shown = new ArrayList<>();
+            counts.forEach((site, count) -> {
+                if (count >= versionReads) {
+                    shown.add(site);
+                }
+            });
+            versionBases.add(shown);
         }
         Set<String> fragments = new TreeSet<>();
         aligned.forEach(byFragment -> fragments.addAll(byFragment.keySet()));
@@ -132,29 +154,21 @@ final class ReadVersions {
                 if (read == null) {
                     continue;
                 }
-                int cost = read.aligned().cost();
-                if (best < 0 || cost < aligned.get(best).get(fragment).aligned().cost()) {
+                int cost = read.cost();
+                if (best < 0 || cost < aligned.get(best).get(fragment).cost()) {
                     best = i;
                     tied = false;
-                } else if (cost == aligned.get(best).get(fragment).aligned().cost()) {
+                } else if (cost == aligned.get(best).get(fragment).cost()) {
                     tied = true;
                 }
             }
             if (best < 0 || tied) {
                 continue; // matched alike by two products: it tells them apart in no base it covers
             }
-            Version version = versions.get(best);
             Read read = aligned.get(best).get(fragment);
-            int versionReads = Math.max(MIN_VERSION_READS,
-                    (int) Math.ceil(MIN_VERSION_SHARE * version.informative()));
-            List<SiteBases> shownByVersions = new ArrayList<>();
-            shown.get(best).forEach((site, count) -> {
-                if (count >= versionReads) {
-                    shownByVersions.add(site);
-                }
-            });
-            boolean errorsOnly = read.aligned().differences().size() <= maxErrors(version.amplicon().length())
-                    && read.sites().stream().noneMatch(site -> shownByVersions.stream().anyMatch(site::nearer));
+            List<SiteBases> shown = versionBases.get(best);
+            boolean errorsOnly = read.differences() <= maxErrors(versions.get(best).amplicon().length())
+                    && read.sites().stream().noneMatch(site -> shown.stream().anyMatch(site::nearer));
             if (errorsOnly) {
                 assigned.get(best).add(fragment);
             }
@@ -163,10 +177,10 @@ final class ReadVersions {
     }
 
     /**
-     * A read pair aligned to a product: its read that aligns at the least cost, and that read's bases at each site
-     * that could refuse it where they differ from the product's.
+     * A read pair aligned to a product, by its read that aligns at the least cost: that read's edit cost, how many
+     * differences it has, and its bases at each site that could refuse it where they differ from the product's.
      */
-    private record Read(Aligned aligned, List<SiteBases> sites) {
+    private record Read(int cost, int differences, List<SiteBases> sites) {
     }
 
     /** A read's bases at a site where they differ from the product's: its differences there, never none. */
@@ -207,7 +221,7 @@ final class ReadVersions {
                 sites.add(new SiteBases(span, there));
             }
         }
-        return new Read(best, sites);
+        return new Read(best.cost(), best.differences().size(), sites);
     }
 
     /** One way a read differs from a product, at one place of it as its forward primer reads it. */
@@ -220,52 +234,76 @@ final class ReadVersions {
 
     /**
      * {@code segment} aligned to the whole of {@code amplicon} (from the end its primer is at), the read free to go
-     * on past it; {@code null} when the read ends before the product does, or drifts more than {@link #BAND}.
+     * on past it; {@code null} when the read ends before the product does (it does not show the far primer's site
+     * whole), or drifts more than {@link #BAND}. Of two ends at the same cost, the one nearer the product's length
+     * is taken: a wrong last base is a substitution, not a deletion.
      */
     static Aligned align(String amplicon, Segment segment) {
         String target = segment.forward() ? amplicon : Dna.reverseComplement(amplicon);
         String read = segment.bases().toUpperCase(java.util.Locale.ROOT);
         int length = target.length();
-        if (read.length() < length - BAND) {
+        if (read.length() < length) {
             return null;
         }
         int columns = Math.min(read.length(), length + BAND);
-        final int far = Integer.MAX_VALUE / 4;
-        int[][] cost = new int[length + 1][columns + 1];
-        for (int[] row : cost) {
-            java.util.Arrays.fill(row, far);
-        }
+        Band cost = new Band(length);
         for (int j = 0; j <= Math.min(BAND, columns); j++) {
-            cost[0][j] = j;
+            cost.set(0, j, j);
         }
         for (int i = 1; i <= length; i++) {
             int from = Math.max(0, i - BAND);
             int to = Math.min(columns, i + BAND);
             if (from == 0) {
-                cost[i][0] = i;
+                cost.set(i, 0, i);
             }
             for (int j = Math.max(1, from); j <= to; j++) {
-                int match = cost[i - 1][j - 1] + (same(target.charAt(i - 1), read.charAt(j - 1)) ? 0 : 1);
-                int deletion = cost[i - 1][j] + 1;
-                int insertion = cost[i][j - 1] + 1;
-                cost[i][j] = Math.min(match, Math.min(deletion, insertion));
+                int match = cost.at(i - 1, j - 1) + (same(target.charAt(i - 1), read.charAt(j - 1)) ? 0 : 1);
+                int deletion = cost.at(i - 1, j) + 1;
+                int insertion = cost.at(i, j - 1) + 1;
+                cost.set(i, j, Math.min(match, Math.min(deletion, insertion)));
             }
         }
         int end = -1;
         for (int j = Math.max(0, length - BAND); j <= Math.min(columns, length + BAND); j++) {
-            if (cost[length][j] < far && (end < 0 || cost[length][j] < cost[length][end])) {
+            int c = cost.at(length, j);
+            if (c < Band.FAR && (end < 0 || c < cost.at(length, end)
+                    || c == cost.at(length, end) && Math.abs(j - length) < Math.abs(end - length))) {
                 end = j;
             }
         }
         if (end < 0) {
             return null;
         }
-        return new Aligned(cost[length][end], differences(target, read, cost, length, end, segment.forward(),
+        return new Aligned(cost.at(length, end), differences(target, read, cost, length, end, segment.forward(),
                 amplicon));
     }
 
+    /**
+     * Edit costs of an alignment, kept only within {@link #BAND} of the diagonal: row {@code i} (product bases),
+     * column {@code j} (read bases); a cell outside the band is {@link #FAR}, out of reach.
+     */
+    private static final class Band {
+        static final int FAR = Integer.MAX_VALUE / 4;
+        private static final int WIDTH = 2 * BAND + 1;
+        private final int[] cells;
+
+        Band(int length) {
+            cells = new int[(length + 1) * WIDTH];
+            java.util.Arrays.fill(cells, FAR);
+        }
+
+        int at(int i, int j) {
+            int k = j - i + BAND;
+            return j < 0 || k < 0 || k >= WIDTH ? FAR : cells[i * WIDTH + k];
+        }
+
+        void set(int i, int j, int value) {
+            cells[i * WIDTH + j - i + BAND] = value;
+        }
+    }
+
     /** The differences of an alignment, by its traceback, placed on the product as its forward primer reads it. */
-    private static Set<Difference> differences(String target, String read, int[][] cost, int i0, int j0,
+    private static Set<Difference> differences(String target, String read, Band cost, int i0, int j0,
                                                boolean forward, String amplicon) {
         // Columns from the end back: 'M' a base against a base, 'D' a product base the read lacks, 'I' a read base
         // the product lacks.
@@ -273,12 +311,12 @@ final class ReadVersions {
         int i = i0;
         int j = j0;
         while (i > 0 || j > 0) {
-            if (i > 0 && j > 0 && cost[i][j] == cost[i - 1][j - 1]
+            if (i > 0 && j > 0 && cost.at(i, j) == cost.at(i - 1, j - 1)
                     + (same(target.charAt(i - 1), read.charAt(j - 1)) ? 0 : 1)) {
                 ops.append('M');
                 i--;
                 j--;
-            } else if (i > 0 && cost[i][j] == cost[i - 1][j] + 1) {
+            } else if (i > 0 && cost.at(i, j) == cost.at(i - 1, j) + 1) {
                 ops.append('D');
                 i--;
             } else {

@@ -91,7 +91,7 @@ class ReadLevelCallerTest {
         assertTrue(row.minority() && row.detected() && !row.counted());
         assertEquals(new ReportRow.Source.Reads(2, 10, "20%", true), row.source());
         assertTrue(row.contigDescription().startsWith("FASTQ read-level call: complete amplicon in 2 of 10"
-                + " informative read(s) (20%), a minority product (under 30% of them), not in the mini-assembly"),
+                + " informative read(s) (20%), a minority product (under 30% of the informative reads), not in the mini-assembly"),
                 row.contigDescription());
         assertEquals(List.of("2", "10", "yes"), List.of(
                 ca.canada.inspection.report.ReportColumn.READS_SUPPORTING.value(row),
@@ -381,7 +381,7 @@ class ReadLevelCallerTest {
         assertEquals(both, fromReads.stream().map(ReadLevelCallerTest::version).toList());
         // The assay stays positive: its product with the probe counts, and the row beside it does not.
         assertEquals(List.of(true, false), fromReads.stream().map(ReportRow::counted).toList());
-        assertTrue(fromReads.get(1).contigDescription().contains("a minority product (under 30% of them)"));
+        assertTrue(fromReads.get(1).contigDescription().contains("a minority product (under 30% of the informative reads)"));
 
         // Two contigs, one of each version: the same two versions, with the same counts, and no row from reads.
         Sample twoContigs = assembled(List.of("contig1", "contig2"), List.of("contig1"));
@@ -532,7 +532,7 @@ class ReadLevelCallerTest {
             ReportRow row = ReadLevelCaller.reportRow(call);
             assertEquals(one[4], row.readSupport().percent());
             assertTrue(row.contigDescription().contains(one[1] + " of " + one[2] + " informative read(s) (" + one[4]
-                    + "), a minority product (under " + one[3] + " of them)"), row.contigDescription());
+                    + "), a minority product (under " + one[3] + " of the informative reads)"), row.contigDescription());
             assertTrue(call.thresholdSummary().endsWith(" and " + one[3] + " of informative reads"));
         }
         assertEquals("22.6%", ReadLevelCaller.threshold(0.226));
@@ -695,6 +695,56 @@ class ReadLevelCallerTest {
         assertEquals(2, version.supportingReads());
         assertEquals(4, version.informativeReads());
         assertEquals(0, version.withErrors());
+    }
+
+    @Test
+    void aProductOnTheMinusStrandTakesInAReadWithAnError() {
+        // The same three reads, each reverse-complemented: the forward primer on the minus strand at 72-91, the
+        // reverse primer's site on the plus strand at 22-41; the third read's error at its reverse primer's site.
+        Sample reads = reads();
+        Map<String, Integer> lengths = new HashMap<>();
+        Map<String, String> sequences = new HashMap<>();
+        for (int i = 1; i <= 3; i++) {
+            String read = "read_" + i;
+            lengths.put(read, 101);
+            reads.hits().add("assay-F", TestHits.minusHit("assay-F", read, 72));
+            if (i <= 2) {
+                reads.hits().add("assay-R", TestHits.plusHit("assay-R", read, 22));
+            }
+            sequences.put(read, Dna.reverseComplement(read(i <= 2 ? FLANK
+                    : FLANK + "C".repeat(10) + "A" + "C".repeat(9))));
+        }
+        ReadCall call = ReadLevelCaller.evaluate(reads.getName(), reads.hits(), lengths, Map.of(), PCR_PRIMERS,
+                DEFAULTS, ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION, ids -> sequences).products("assay").getFirst();
+        assertEquals(3, call.supportingReads());
+        assertEquals(1, call.withErrors());
+    }
+
+    @Test
+    void aReadFromTheReversePrimerWithAnErrorAtTheForwardPrimersSiteHoldsTheProduct() {
+        // The third read carries only the reverse primer: one base of its forward primer's site is wrong.
+        Sample reads = reads();
+        Map<String, Integer> lengths = new HashMap<>();
+        Map<String, String> sequences = new HashMap<>();
+        char[] primer = PRIMER_20.toCharArray();
+        primer[5] = primer[5] == 'A' ? 'C' : 'A';
+        for (int i = 1; i <= 3; i++) {
+            String read = "read_" + i;
+            lengths.put(read, 101);
+            reads.hits().add("assay-R", TestHits.minusHit("assay-R", read, 61));
+            if (i <= 2) {
+                reads.hits().add("assay-F", TestHits.plusHit("assay-F", read, 11));
+                sequences.put(read, read(FLANK));
+            } else {
+                String start = "A".repeat(10) + new String(primer) + FLANK;
+                sequences.put(read, start + "C".repeat(101 - start.length()));
+            }
+        }
+        ReadCall call = ReadLevelCaller.evaluate(reads.getName(), reads.hits(), lengths, Map.of(), PCR_PRIMERS,
+                DEFAULTS, ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION, ids -> sequences).products("assay").getFirst();
+        assertEquals(3, call.informativeReads());
+        assertEquals(3, call.supportingReads());
+        assertEquals(1, call.withErrors());
     }
 
     @Test
@@ -1091,6 +1141,10 @@ class ReadLevelCallerTest {
         ReportRow plus = new ReportRow("S", "A", new ReportRow.Site(101, 200, 100, "r", "", '+'), binding, binding,
                 probe, ReportRow.Source.ASSEMBLY);
         assertEquals(new ReadVersions.Span(30, 50), ReadLevelCaller.probeSpan(plus));
+        // A site found but refused (a product without the probe) is judged as well.
+        ReportRow refused = new ReportRow("S", "A", plus.site(), binding, binding,
+                new ReportRow.Probe("A-P", 131, 150, 2, 20, Double.NaN, false), ReportRow.Source.ASSEMBLY);
+        assertEquals(new ReadVersions.Span(30, 50), ReadLevelCaller.probeSpan(refused));
         // On the minus strand the product reads from 200 down: the site is at 50-69 of it.
         ReportRow minus = new ReportRow("S", "A", new ReportRow.Site(101, 200, 100, "r", "", '-'), binding, binding,
                 probe, ReportRow.Source.ASSEMBLY);

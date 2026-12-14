@@ -908,7 +908,7 @@ public final class ReadLevelCaller {
                         call.isMinority()),
                 ROW_PREFIX + ": complete amplicon in " + call.supportSummary()
                         + (call.isMinority() ? ", a minority product (under " + threshold(call.minSupportFraction())
-                        + " of them)" : "")
+                        + " of the informative reads)" : "")
                         + (assembledLessWell ? ", in the mini-assembly only with primer sites that pair less well"
                                 : ", not in the mini-assembly")
                         + (original.isEmpty() ? "" : "; representative read " + original));

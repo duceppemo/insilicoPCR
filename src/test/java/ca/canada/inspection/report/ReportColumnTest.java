@@ -61,7 +61,7 @@ class ReportColumnTest {
         // A minority product called from reads keeps its counts and its label when the report is read back.
         ReportRow minority = WITH_PROBE.calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true),
                 ca.canada.inspection.pcr.ReadLevelCaller.ROW_PREFIX + ": complete amplicon in 3 of 12 informative"
-                        + " read(s) (25%), a minority product (under 30% of them), not in the mini-assembly");
+                        + " read(s) (25%), a minority product (under 30% of the informative reads), not in the mini-assembly");
         Path minorityReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("minority")).resolve("report.tsv"),
                 List.of(minority),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,6 +66,31 @@ class ReadVersionsTest {
     @Test
     void aReadThatEndsBeforeTheProductDoesHoldsNoneOfIt() {
         assertNull(ReadVersions.align(PRODUCT, new ReadVersions.Segment(true, PRODUCT.substring(0, 50))));
+        // 3 bases short: it does not show the reverse primer's site whole, whatever it shows of it.
+        assertNull(ReadVersions.align(PRODUCT, new ReadVersions.Segment(true, PRODUCT.substring(0, 67))));
+        assertNull(ReadVersions.align(PRODUCT, new ReadVersions.Segment(false,
+                Dna.reverseComplement(PRODUCT).substring(0, 67))));
+    }
+
+    @Test
+    void aWrongLastBaseIsASubstitutionNotADeletion() {
+        assertEquals(Set.of(new ReadVersions.Difference(69, "A")),
+                ReadVersions.align(PRODUCT, fromForward(substituted(PRODUCT, 69, 'A'))).differences());
+        assertEquals(Set.of(new ReadVersions.Difference(0, "G")),
+                ReadVersions.align(PRODUCT, fromReverse(substituted(PRODUCT, 0, 'G'))).differences());
+    }
+
+    @Test
+    void aSiteHoldsTheDifferencesThatChangeItsBases() {
+        ReadVersions.Span site = new ReadVersions.Span(58, 70);
+        assertTrue(site.holds(new ReadVersions.Difference(58, "A")));
+        assertFalse(site.holds(new ReadVersions.Difference(57, "A")));
+        // A deletion from before the site that takes its first base changes it; one that ends before it does not.
+        assertTrue(site.holds(new ReadVersions.Difference(57, "-2")));
+        assertFalse(site.holds(new ReadVersions.Difference(56, "-2")));
+        // Bases inserted between two of its bases change it; before its first base, they do not.
+        assertTrue(site.holds(new ReadVersions.Difference(59, "+A")));
+        assertFalse(site.holds(new ReadVersions.Difference(58, "+A")));
     }
 
     private static ReadVersions.Version version(int informative, Map<String, String> unheld) {
@@ -102,6 +128,52 @@ class ReadVersionsTest {
         assertEquals(List.of(Set.of("r1", "r2")), ReadVersions.assign(List.of(twice), Set.of()));
         ReadVersions.Version thrice = version(300, Map.of("r1", other, "r2", other, "r3", other));
         assertEquals(List.of(Set.of()), ReadVersions.assign(List.of(thrice), Set.of()));
+    }
+
+    @Test
+    void theOnePercentIsRoundedUp() {
+        // 2 of 250 read pairs: 1% is 2.5, so 3 are needed; 2 are sequencing errors.
+        String other = substituted(PRODUCT, 65, 'A');
+        assertEquals(List.of(Set.of("r1", "r2")),
+                ReadVersions.assign(List.of(version(250, Map.of("r1", other, "r2", other))), Set.of()));
+    }
+
+    @Test
+    void aHolderShowsNoVersion() {
+        // Two read pairs that hold a product show 65A too: they are not counted, and the third read's base is its own.
+        String other = substituted(PRODUCT, 65, 'A');
+        ReadVersions.Version product = version(10, Map.of("r1", other, "r2", other, "r3", other));
+        assertEquals(List.of(Set.of("r3")), ReadVersions.assign(List.of(product), Set.of("r1", "r2")));
+    }
+
+    @Test
+    void aReadPairIsJudgedByItsReadThatMatchesBest() {
+        // A version at the reverse primer's site; r3's forward read shows it, its reverse read holds the product.
+        String other = substituted(PRODUCT, 65, 'A');
+        Map<String, List<ReadVersions.Segment>> segments = new HashMap<>();
+        segments.put("r1", List.of(fromForward(other)));
+        segments.put("r2", List.of(fromForward(other)));
+        segments.put("r3", List.of(fromForward(substituted(other, 40, 'C')), fromReverse(PRODUCT)));
+        assertEquals(List.of(Set.of("r3")), ReadVersions.assign(List.of(version(10, segments, null)), Set.of()));
+    }
+
+    @Test
+    void aReadIsAssignedToTheProductItMatchesBest() {
+        // Two products of the assay, 40C apart; a read of the second with an error at 65.
+        String second = substituted(PRODUCT, 40, 'C');
+        Map<String, List<ReadVersions.Segment>> segments = Map.of("r1",
+                List.of(fromForward(substituted(second, 65, 'A'))));
+        ReadVersions.Version one = version(10, segments, null);
+        ReadVersions.Version two = new ReadVersions.Version(second, 10, segments, 20, 12, null);
+        assertEquals(List.of(Set.of(), Set.of("r1")), ReadVersions.assign(List.of(one, two), Set.of()));
+    }
+
+    @Test
+    void halfOfAVersionsBasesIsNotNearerIt() {
+        // A version shows 60G and 65A; a read with 65A alone shows half of them: as near the product's.
+        String other = substituted(substituted(PRODUCT, 60, 'G'), 65, 'A');
+        assertEquals(List.of(Set.of("r3")), ReadVersions.assign(List.of(version(10, Map.of("r1", other,
+                "r2", other, "r3", substituted(PRODUCT, 65, 'A')))), Set.of()));
     }
 
     @Test

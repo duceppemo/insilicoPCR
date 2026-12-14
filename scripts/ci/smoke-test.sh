@@ -122,7 +122,7 @@ for NAME in samples.tsv no_product.tsv results.json run.json log.txt sites/isola
 done
 [[ ! -e "$RESULTS/work" ]] || { echo "FAIL: the working files are left in the results (work/)" >&2; exit 1; }
 # results.json: the same products as report.tsv, a field of each row counted; and a call for each sample and assay.
-grep -q '"schema": "insilicoPCR/results/1"' "$RESULTS/results.json" || { echo "FAIL: results.json does not name its schema" >&2; exit 1; }
+grep -q '"schema": "insilicoPCR/results/2"' "$RESULTS/results.json" || { echo "FAIL: results.json does not name its schema" >&2; exit 1; }
 ROWS="$(($(tr -d '\r' < "$REPORT" | wc -l) - 1))"
 IN_JSON="$(grep -c '"AmpliconSize": ' "$RESULTS/results.json" || true)"
 [[ "$IN_JSON" -eq "$ROWS" ]] || { echo "FAIL: results.json holds $IN_JSON products, report.tsv $ROWS" >&2; exit 1; }

@@ -4,7 +4,7 @@ The release process creates portable ZIP archives for Linux and Windows. Each ho
 
 ![insilicoPCR release pipeline](https://raw.githubusercontent.com/duceppemo/insilicoPCR/master/docs/assets/release-pipeline.svg)
 
-Releases are fully automated: pushing a `v*` tag builds the Linux and Windows portable ZIPs in parallel and publishes them, with their SHA256 checksums, as a GitHub Release, which Zenodo archives with a DOI. Pushes to `master` and pull requests run the same build and tests without publishing; their ZIPs are named for the version in `pom.xml` (before 0.15.3, for a placeholder, 0.8.0).
+Releases are fully automated: pushing a `v*` tag builds the Linux and Windows portable ZIPs in parallel and publishes them, with their SHA256 checksums, as a GitHub Release, which Zenodo archives with a DOI. Pushes to `master` run the same build and tests without publishing, and pull requests the Linux part of them (since December 2026: Windows minutes count double); their ZIPs are named for the version in `pom.xml` (before 0.15.3, for a placeholder, 0.8.0).
 
 ## CI release flow
 
@@ -81,7 +81,7 @@ release/insilicoPCR-<version>-windows-x64.zip.sha256
 
 `scripts/wintest/run-windows-tests.ps1 -Zip <Windows ZIP>` runs a Windows build about 70 ways, on the five-isolate example: the launcher from `cmd` and from PowerShell, installed and given data in folders whose names hold spaces, parentheses, accents, `&`, `%`, `!`, commas, an apostrophe or letters outside the code page; relative paths, forward slashes, a trailing backslash, a `subst` drive, a UNC path, paths past 260 characters; files as Windows tools write them (a byte order mark, CRLF line ends, `desktop.ini`); a copy marked as downloaded; a second run into a folder refused, `--force` replacing the first, a file held open as Excel holds it stopping a `--force` run; and, on a 30 Mb genome and 600,000 read pairs it writes, two runs into one folder and a run killed as Task Manager kills it, whose programs must end with it. Each case is `PASS`, `FAIL`, `KNOWN` (a documented limit, see [Troubleshooting](Troubleshooting)), `INFO` or `SKIP`; the script exits with 1 when one fails.
 
-CI runs it on the Windows ZIP of every build, pull requests included (job `windows-harness`, about 3 minutes); its results (`summary.tsv`, and each case's command, output and files) are the build's `wintest-results` artifact. On a Windows computer, from the `scripts\wintest` folder:
+CI runs it on the Windows ZIP of every build but a pull request's (job `windows-harness`, about 3 minutes); its results (`summary.tsv`, and each case's command, output and files) are the build's `wintest-results` artifact. On a Windows computer, from the `scripts\wintest` folder:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run-windows-tests.ps1 -Zip insilicoPCR-<version>-windows-x64.zip

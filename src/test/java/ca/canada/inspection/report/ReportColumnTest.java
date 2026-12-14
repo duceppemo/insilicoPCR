@@ -37,7 +37,7 @@ class ReportColumnTest {
         // The Tm columns of 2.0 after the size check: the columns of 1.x keep their places.
         assertEquals(String.join("\t", ReportColumn.BEFORE_SIZE_CHECK.stream().map(ReportColumn::header).toList())
                 + "\tSizeCheck\tForwardTm\tReverseTm\tProbeTm\tProbeDetected\tReadsSupporting\tReadsInformative\tMinority"
-                + "\tThreePrimePenalty",
+                + "\tThreePrimePenalty\tReadsCountedOn",
                 ConsolidatedReport.HEADER);
         assertEquals(ReportColumn.ALL.size() + 1, ConsolidatedReport.COLUMNS.size());
     }
@@ -57,15 +57,15 @@ class ReportColumnTest {
         Path report = ConsolidatedReport.write(tmp.resolve("report.tsv"), List.of(gated), ca.canada.inspection.pcr.PrimerPanel.of(
                 java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         String line = Files.readAllLines(report).get(1);
-        assertTrue(line.endsWith("\tdesigned\tassembly\t\t51.5\t59.4\t61.0\tyes\t\t\t\t"), line);
+        assertTrue(line.endsWith("\tdesigned\tassembly\t\t51.5\t59.4\t61.0\tyes\t\t\t\t\t"), line);
         // A minority product called from reads keeps its counts and its label when the report is read back.
         ReportRow minority = WITH_PROBE.calledFrom(new ReportRow.Source.Reads(3, 12, "25%", true),
                 ca.canada.inspection.pcr.ReadLevelCaller.ROW_PREFIX + ": complete amplicon in 3 of 12 informative"
-                        + " read(s) (25%), a minority product (under 30% of them), not in the mini-assembly");
+                        + " read(s) (25%), a minority product (under 30% of the informative reads), not in the mini-assembly");
         Path minorityReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("minority")).resolve("report.tsv"),
                 List.of(minority),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
-        assertTrue(Files.readAllLines(minorityReport).get(1).endsWith("\t3\t12\tyes\t"));
+        assertTrue(Files.readAllLines(minorityReport).get(1).endsWith("\t3\t12\tyes\t\tproduct"));
         ReportRow read = ReportTsv.read(minorityReport).getFirst();
         assertTrue(read.minority() && !read.counted());
         assertEquals(new ReportRow.Source.Reads(3, 12, "25%", true), read.source());
@@ -76,7 +76,7 @@ class ReportColumnTest {
         Path contigReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("contig")).resolve("report.tsv"), List.of(contig),
                 ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT", "a-P", "ACGT")));
         assertTrue(Files.readAllLines(contigReport).get(1).contains("\tmini-assembly\t"));
-        assertTrue(Files.readAllLines(contigReport).get(1).endsWith("\t1\t7\tyes\t"));
+        assertTrue(Files.readAllLines(contigReport).get(1).endsWith("\t1\t7\tyes\t\tproduct"));
         assertEquals(contig.source(), ReportTsv.read(contigReport).getFirst().source());
         ReportRow back = ReportTsv.read(report).getFirst();
         assertEquals(51.5, back.forwardTm());
@@ -91,7 +91,7 @@ class ReportColumnTest {
         Path flaggedReport = ConsolidatedReport.write(Files.createDirectories(tmp.resolve("flagged")).resolve("report.tsv"),
                 List.of(flagged), ca.canada.inspection.pcr.PrimerPanel.of(java.util.Map.of("a-F", "ACGT", "a-R", "ACGT",
                         "a-P", "ACGT")));
-        assertTrue(Files.readAllLines(flaggedReport).get(1).endsWith("\tyes\t\t\t\t2"));
+        assertTrue(Files.readAllLines(flaggedReport).get(1).endsWith("\tyes\t\t\t\t2\t"));
         ReportRow flaggedBack = ReportTsv.read(flaggedReport).getFirst();
         assertTrue(flaggedBack.threePrime() && !flaggedBack.counted());
         assertEquals(2, flaggedBack.threePrimePenalty());

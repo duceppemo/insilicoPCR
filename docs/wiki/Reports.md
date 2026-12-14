@@ -81,7 +81,7 @@ The consolidated report is the primary summary table: one row per predicted ampl
 Since 1.0, every report has every column, in one order, whatever the primer file holds; a column that does not apply to a row is empty. The header line is the format:
 
 ```text
-Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm	ProbeDetected	ReadsSupporting	ReadsInformative	Minority	ThreePrimePenalty
+Sample	Assay	GenomeLocation	AmpliconSize	Contig	ContigDescription	ForwardPrimer	ReversePrimer	ForwardMismatches	ReverseMismatches	Forward3PrimeMismatches	Reverse3PrimeMismatches	Strand	Probe	ProbeLocation	ProbeSize	ProbeMismatches	Forward5PrimeUnpaired	Reverse5PrimeUnpaired	Pairing	Source	SizeCheck	ForwardTm	ReverseTm	ProbeTm	ProbeDetected	ReadsSupporting	ReadsInformative	Minority	ThreePrimePenalty	ReadsCountedOn
 ```
 
 Before 1.0, the probe columns were there only when an assay of the primer file had a probe, and `SizeCheck` only when an assay declared a size, so the columns after them moved from one primer file to the next. Columns renamed in 1.0:
@@ -133,15 +133,16 @@ Probe-less assays in the same run keep these columns empty.
 
 ### Probe detection column
 
-Since 3.0, last in the file (the columns before it keep their places); `ThreePrimePenalty` since 3.1, after them:
+Since 3.0, last in the file (the columns before it keep their places); `ThreePrimePenalty` since 3.1, after them; `ReadsCountedOn` since 3.2, last:
 
 | Column | Meaning |
 |---|---|
 | `ProbeDetected` | `yes`: the probe has an accepted site entirely within the product. `no`: it has none there. Empty for an assay without a probe |
-| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it. Also for a product of the mini-assembly that a read or a merged pair holds whole: the reads that hold this version of it (with an accepted site of its probe or without, as the contig has it), all its sizes within 10 bp counted together as one product. It is `0` when no read holds this version and 2 reads or more hold the other one, at a size no shorter than the contig's. Empty for any other product: one of an assembly given as input, one found by read extension, one of the mini-assembly that no read holds whole in either version (as one longer than a read) or whose other version a single read holds, and one of the mini-assembly made by one primer alone or by the primers of two assays (`Pairing` `one-primer` or `two-assays`). Not for a product of the mini-assembly that the 3' rule alone refuses (`ThreePrimePenalty`, since 3.1): the reads keep the 3' rule without the flag line, and would count another product |
+| `ReadsSupporting` | Since 3.0, for a product called from reads (`Source` `reads`): the reads or read pairs that hold it; since 3.2, with those that hold it but for sequencing errors (see [Read-level calls](#read-level-calls)). Also for a product of the mini-assembly that a read or a merged pair holds whole: the reads that hold this version of it (with an accepted site of its probe or without, as the contig has it), all its sizes within 10 bp counted together as one product. It is `0` when no read holds this version and 2 reads or more hold the other one, at a size no shorter than the contig's. Empty for any other product: one of an assembly given as input, one found by read extension, one of the mini-assembly that no read holds whole in either version (as one longer than a read) or whose other version a single read holds, and one of the mini-assembly made by one primer alone or by the primers of two assays (`Pairing` `one-primer` or `two-assays`). Not for a product of the mini-assembly that the 3' rule alone refuses (`ThreePrimePenalty`, since 3.1): the reads keep the 3' rule without the flag line, and would count another product |
 | `ReadsInformative` | Since 3.0, for the same products: the reads that could have held the product (see [Read-level calls](#read-level-calls)). Empty for any other product |
 | `Minority` | Since 3.0: `yes` for a minority product: the reads that hold it are under `--read-min-fraction` of the informative reads. It is a product called from reads, which at least 2 reads hold, or a product of the mini-assembly that has the reads' counts (see `ReadsSupporting`), whatever the number of reads that hold it (none or one included). It is listed with its support and does not make its assay positive; up to 2.x it was not reported. Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
 | `ThreePrimePenalty` | Since 3.1: for a product whose primer site the 3' rule refuses and the flag line keeps (`--3p-flag-penalty`), the 3' penalty of that site (the higher of two): the site melts high enough, the 3' rule alone refuses it. The product is listed and does not make its assay positive (call `three-prime`). Empty otherwise. **A script that counts the rows of an assay as its positives must read this column too** |
+| `ReadsCountedOn` | Since 3.2: what `ReadsSupporting` and `ReadsInformative` were counted on: `product` when they count the reads that hold the whole product, or could have (a product no longer than the reads); the only value in 3.2, others may come. Empty for a product without counts |
 
 **A product whose probe does not detect it is reported, with `no`.** Up to 2.x such a product had no row: the report could not tell "no product" from "a product the probe misses". The product is what the primers make in the tube; the assay is still **not detected** in that sample: it stays in [`no_product.tsv`](#assays-without-a-product) with the probe's reason (also when the sample holds the same product with its probe as a minority product), and the HTML report does not count it as positive (its cell shows `⊘`, **Probe not detected**, with the product's size, and its hover text says `Not detected: a product was found, but its probe has no accepted site in it.`; the products table tags the probe `(not detected)`). On the [gel](Synthetic-Gel-Visualizer) it has a band, in a colour of its own with a legend entry, **Probe not detected**.
 
@@ -289,8 +290,8 @@ Since 3.0, every run that finishes writes `results.json` beside its reports: the
 
 ```json
 {
-  "schema": "insilicoPCR/results/1",
-  "run": { "version": "3.0.0", "date": "2026-11-30T19:15:02Z", "settings": { "Threads (-t)": "8", "...": "..." } },
+  "schema": "insilicoPCR/results/2",
+  "run": { "version": "3.2.0", "date": "2026-11-30T19:15:02Z", "settings": { "Threads (-t)": "8", "...": "..." } },
   "samples":  [ { "Sample": "isolate_01", "Status": "analysed", "Input": "assembly",
                   "Files": ["isolate_01.fasta"], "Products": 2, "Detected": 2, "Reason": null } ],
   "calls":    [ { "Sample": "isolate_01", "Assay": "stxQ", "Call": "target", "Group": "positive",
@@ -382,7 +383,7 @@ Before 3.0 the cell read "No product". Its `Note` says where the product is. Whe
 import json
 with open("results/results.json", encoding="utf-8") as file:
     results = json.load(file)
-assert results["schema"] == "insilicoPCR/results/1"
+assert results["schema"] == "insilicoPCR/results/2"
 for call in results["calls"]:
     print(call["Sample"], call["Assay"], call["Call"], call["Positive"], sep="\t")
 ```
@@ -391,13 +392,13 @@ With pandas, `pandas.DataFrame(results["calls"]).pivot(index="Sample", columns="
 
 ### What the schema promises
 
-`insilicoPCR/results/1` names the layout. Under the same number:
+`insilicoPCR/results/2` names the layout (since 3.2; `insilicoPCR/results/1` in 3.0 and 3.1: `ReadsSupporting` now also counts the reads that hold a product but for sequencing errors, and `ReadsCountedOn` was added). Under the same number:
 
 - a field, a list or a member may be **added**: a script ignores those it does not know;
-- a **value** may be added to a field that holds one of a few (`Call`, `Group`, `Status`, `Input`, `Pairing`, `Source`, `SizeCheck`, the `Status` and `Assembly` of the diagnostics): a script takes a `Call` it does not know by its `Group`, a `Group` it does not know as no answer, and any other value it does not know as one it has no rule for, not as an error;
+- a **value** may be added to a field that holds one of a few (`Call`, `Group`, `Status`, `Input`, `Pairing`, `Source`, `SizeCheck`, `ReadsCountedOn`, the `Status` and `Assembly` of the diagnostics): a script takes a `Call` it does not know by its `Group`, a `Group` it does not know as no answer, and any other value it does not know as one it has no rule for, not as an error;
 - the **wording** of what is written for people may change: `Reason`, `Note`, `ReadDetail`, `AssemblyDetail`, `ContigDescription`, and the labels and values of `run.settings`.
 
-A field renamed, removed or given another meaning, the type of a value changed, or the order of a list's rows changed, changes the number. Compare `schema` as a whole (`insilicoPCR/results/1`).
+A field renamed, removed or given another meaning, the type of a value changed, or the order of a list's rows changed, changes the number. Compare `schema` as a whole (`insilicoPCR/results/2`).
 
 **What is not in it.** The assays themselves (their primers' sequences, their declared sizes, their reactions) are in the primer file, whose checksum [`run.json`](#manifest) gives; a product's `SizeCheck` says what its size is for its assay. Each oligo's Tm on a perfect match, and the run's warnings, are in `log.txt`.
 
@@ -459,7 +460,8 @@ and the same hit filters, amplicon rules and probe check apply (a product its pr
 A product the assembly did not report is reported from reads when at least **2 reads** (the two reads of one pair count once) hold a complete amplicon.
 It makes its assay positive when they make up at least **30% of the informative reads**; under that share it is a **minority product**: listed all the same, with its support (`ReadsSupporting`, `ReadsInformative`) and `Minority` `yes`, the assay being neither positive nor negative (since 3.0; up to 2.x a product under the share was not reported, `WEAK_READ_SUPPORT`). The share labels a product and never hides one, as a declared size does. The informative reads are those that carry the assay's forward or reverse
 primer **at the product's locus** and reach far enough from it to have shown the amplicon. A real target shows in most informative reads
-(not all: a sequencing error in a primer or probe can lower a site's Tm below the minimum), while a few
+(not all: a sequencing error in a primer or probe can lower a site's Tm below the minimum; since 3.2 most such
+reads count for the product, below), while a few
 contaminating or index-hopped reads from another library show in few of them. The 30% default comes from the
 two read sets in [#7](https://github.com/duceppemo/insilicoPCR/issues/7) (real targets at 68% and 83%, a
 contaminant signal at 18%); change it with `--read-min-fraction` (0–1), or in the GUI under **FASTQ settings…**. Raise it for
@@ -472,10 +474,26 @@ hold the product. That is by design; keep it in mind when you raise it.
 of it, both primers included. A read is informative as soon as it carries one primer at the locus and has room
 for the product. So in a sample with two versions of a product, some reads of one version are informative for the
 other without supporting either, and the shares of the two versions add up to less than 1 (0.83 to 0.96 in
-simulated mixes). A true 50/50 mix can show one version under 30%. Read errors lower the share too: a read with
-an error in a primer or probe site does not hold the product, and stays informative. With 3% of errors per base,
-the product of a pure sample was under 30%, a minority product. These are known limits, to be revisited after
-3.0. Judge a minority product by its counts, and confirm on an assembly when the call matters.
+simulated mixes). A true 50/50 mix can show one version under 30%. These are known limits. Judge a minority product by its counts, and confirm on an assembly when the call matters.
+
+**Reads with sequencing errors** (since 3.2). A read with an error in its far primer's site does not hold the
+product by the rules: up to 3.1 it stayed informative, against the product, and the share of a product that every
+copy of a locus holds was about 14 points too low (*Brucella* read sets of the validation, 2026-12-13). A read at
+the locus that holds no product of the assay, and reaches the product's far end, is now aligned, from its primer, to each product of the assay, and judged against the one
+it matches best by its bases at the sites that could refuse it: the far primer's and the probe's. Bases at a site
+that 2 read pairs or more, and 1% of the informative read pairs or more, show alike are a version of the locus that
+no product shows (another strain's site that the rules refuse): its reads stay informative, against the product. So
+do a read's bases that show more than half of such a version's differences at the site: that version's read, with an
+error of its own there. Other bases are sequencing errors, and the read holds the product and counts in
+`ReadsSupporting`, unless it differs from the product in more than 1 place in 10 of its bases (3 at the least; a
+run of bases inserted or lost is one place, and an N none): such a read is of another version, or of another
+locus. A read that two products match equally well counts for neither. A site's bases are judged whole: reads with many errors share one wrong
+base by chance, and seldom a whole site's, or most of it. A difference elsewhere in the product refuses no site and makes no version (a read that holds the
+product can show one too); it counts only towards the 1 in 10. The description says how many of the supporting reads
+hold the product with a sequencing error (`…, 3 of them with a sequencing error in the product`). A real version
+that fewer read pairs show than that (1 or 2, or under 1% of the informative ones: 3 of 400) looks like errors, and
+its reads count for the product they are closest to. A read whose only error is in the probe's site holds the
+product without the probe, and counts there, as before 3.2 (`ProbeDetected` `no`, above).
 
 **Which reads are informative.** A primer can match other places in the genome, all the more under permissive
 settings (a large `--tm-margin` accepts short partial matches, which a 100 Mb genome holds hundreds of times by

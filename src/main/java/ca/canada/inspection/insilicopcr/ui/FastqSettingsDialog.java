@@ -67,7 +67,7 @@ public final class FastqSettingsDialog {
                         + ReadLevelCaller.MIN_SUPPORTING_READS + " reads (the two reads of a pair count once), and at "
                         + "least this share of the reads that "
                         + "carry one of its primers at the same locus and are long enough, hold a complete amplicon "
-                        + "(--read-min-fraction). Under this share the product is listed as a minority product,"
+                        + "(--read-min-fraction); a read that holds it but for sequencing errors counts too. Under this share the product is listed as a minority product,"
                         + " neither positive nor negative. The same share applies to a product of the mini-assembly"
                         + " that a read or a merged pair holds whole: under it, that product is a minority product too. Default "
                         + ReadLevelCaller.DEFAULT_MIN_SUPPORT_FRACTION + ".");

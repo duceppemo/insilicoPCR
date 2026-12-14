@@ -16,6 +16,9 @@ on:
         required: false
         default: ''
 
+# Artifacts are kept 3 days (retention-days): a release takes its ZIPs from its own run, and two ZIPs of about
+# 250 MB from every push and pull request, kept the default 90 days, held 270 GB in December 2026.
+#
 # Read only: a pull request's code runs here. The release job alone may write (its own permissions).
 permissions:
   contents: read
@@ -172,6 +175,7 @@ jobs:
             release/*linux-x64.zip
             release/*linux-x64.zip.sha256
           if-no-files-found: error
+          retention-days: 3
 
       - name: Build the ZIP without a runtime
         shell: bash
@@ -191,6 +195,7 @@ jobs:
             release/*linux-x64-no-runtime.zip
             release/*linux-x64-no-runtime.zip.sha256
           if-no-files-found: error
+          retention-days: 3
 
   conda-check:
     name: ZIP without a runtime, on conda's tools (BBTools ${{ matrix.bbtools }})
@@ -331,7 +336,9 @@ jobs:
     name: Windows tests
     # Paths, line ends and file names behave otherwise on Windows: the tests run there too, beside the
     # ZIP's build and harness rather than before them (they were half of the release's longest path).
-    # Coverage is uploaded from the Linux job.
+    # Coverage is uploaded from the Linux job. Not on pull requests (minutes count double on Windows): on pushes
+    # to master, tags, the monthly run and manual runs.
+    if: github.event_name != 'pull_request'
     needs: [ version ]
     runs-on: windows-latest
     timeout-minutes: 30
@@ -368,6 +375,8 @@ jobs:
 
   windows-zip:
     name: Windows portable ZIP
+    # Not on pull requests, as windows-tests.
+    if: github.event_name != 'pull_request'
     needs: [ version ]
     runs-on: windows-latest
     timeout-minutes: 30
@@ -413,12 +422,15 @@ jobs:
             release/*windows-x64.zip
             release/*windows-x64.zip.sha256
           if-no-files-found: error
+          retention-days: 3
 
   windows-harness:
     name: Windows test harness
     # The Windows ZIP of this build, through the situations a Windows user meets (install and data
     # folders with spaces, accents and symbols, long paths, files from Windows tools, reruns, two runs
-    # into one folder, a run killed from Task Manager): scripts/wintest/run-windows-tests.ps1.
+    # into one folder, a run killed from Task Manager): scripts/wintest/run-windows-tests.ps1. Not on pull
+    # requests, as windows-zip.
+    if: github.event_name != 'pull_request'
     needs: [ windows-zip ]
     runs-on: windows-latest
     timeout-minutes: 60
@@ -468,6 +480,7 @@ jobs:
           name: wintest-results
           path: scripts/wintest/results
           if-no-files-found: ignore
+          retention-days: 3
 
   publish-github-release:
     name: Publish GitHub Release
